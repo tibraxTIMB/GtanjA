@@ -1,0 +1,54 @@
+name: GTanjA Fjord Drive QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'fjord-drive/**'
+      - '.github/workflows/fjord-drive-qa.yml'
+permissions:
+  contents: read
+jobs:
+  arcade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Physics and source checks
+        run: |
+          node ignition/lightning/test-204.mjs
+          for f in fjord-drive/*.mjs; do node --check "$f"; done
+      - run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Browser QA
+        run: node fjord-drive/browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fjord-drive-arcade
+          path: fjord-qa/
+          if-no-files-found: warn
+  ammo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Experimental physical vehicle QA
+        env:
+          TEST_AMMO: '1'
+        run: node fjord-drive/browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fjord-drive-ammo
+          path: fjord-qa/
+          if-no-files-found: warn
