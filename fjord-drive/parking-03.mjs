@@ -7,8 +7,8 @@ export function rectangle(x,z,yaw,halfWidth,halfLength){const f=[Math.sin(yaw),M
 function overlap(a,b){for(const p of [a,b])for(let k=0;k<2;k++){const q=p[(k+1)%4],r=p[k],axis=[q[1]-r[1],r[0]-q[0]],project=v=>v.map(c=>c[0]*axis[0]+c[1]*axis[1]),u=project(a),v=project(b);if(Math.max(...u)<=Math.min(...v)||Math.max(...v)<=Math.min(...u))return false}return true}
 export const stages=[
  {name:'Rett inn',start:[0,-12,Math.PI],goal:[0,9,Math.PI],width:3.4,length:4.4},
- {name:'På skrå',start:[-5,-12,Math.PI+.18],goal:[0,9,Math.PI],width:3.4,length:4.4},
- {name:'Presisjonsparkering',start:[5,-12,Math.PI-.18],goal:[0,9,Math.PI],width:2.8,length:3.8}
+ {name:'På skrå',start:[-5,-12,Math.PI+.18],goal:[-1.1,9.9,Math.PI],width:3.4,length:4.4},
+ {name:'Presisjonsparkering',start:[5,-12,Math.PI-.18],goal:[1.1,9.9,Math.PI],width:2.8,length:3.8}
 ];
 export class ParkingDrive{
  constructor(){this.reset()}
