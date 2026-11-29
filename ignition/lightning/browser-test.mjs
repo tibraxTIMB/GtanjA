@@ -13,12 +13,31 @@ page.on('pageerror',e=>errors.push(e.message));
 await page.route('https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/**',async route=>{const path=new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1];try{const f=resolve(root,'node_modules/playcanvas',path);await route.fulfill({contentType:'text/javascript',body:await readFile(f)})}catch{await route.continue()}});
 await page.goto('http://127.0.0.1:8173/ignition/lightning/');
 await page.waitForFunction(()=>document.getElementById('loading').hidden,{},{timeout:45000});
-await page.screenshot({path:'lightning-qa/01-cockpit.png'});
+// Reject empty sky-only renders, even when the HUD runs.
+async function visibleScene(name){
+ await page.waitForTimeout(500);
+ const png=await page.screenshot({path:'lightning-qa/'+name+'.png'});
+ const result=await page.evaluate(async data=>{
+  const img=new Image();img.src=data;await img.decode();
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  const x=Math.floor(c.width*.25),y=Math.floor(c.height*.32),w=Math.floor(c.width*.5),h=Math.floor(c.height*.30);
+  const pixels=ctx.getImageData(x,y,w,h).data;const colors=new Set();
+  for(let i=0;i<pixels.length;i+=16)colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4));
+  return {colors:colors.size}
+ },'data:image/png;base64,'+png.toString('base64'));
+ assert(result.colors>=6,name+': empty/flat 3D frame '+JSON.stringify(result));
+ return result;
+}
+const landscape=await visibleScene('01-cockpit');
+await page.setViewportSize({width:393,height:852});
+const portrait=await visibleScene('01b-portrait');
+await page.setViewportSize({width:924,height:428});
 await page.keyboard.down('ArrowUp');await page.waitForTimeout(3000);await page.screenshot({path:'lightning-qa/02-driving.png'});await page.keyboard.up('ArrowUp');
 const speed=Number(await page.locator('#speed').textContent());assert(speed>0,'forward speed');
 await page.keyboard.down('ArrowDown');await page.waitForTimeout(3500);await page.keyboard.up('ArrowDown');await page.locator('#R').click();await page.keyboard.down('ArrowUp');await page.waitForTimeout(2200);await page.keyboard.up('ArrowUp');await page.screenshot({path:'lightning-qa/03-reverse.png'});assert(await page.locator('#R').evaluate(e=>e.classList.contains('active')),'reverse gear');
 await page.locator('#menu').click();await page.locator('#style').selectOption('wheel');await page.locator('#resume').click();await page.screenshot({path:'lightning-qa/04-wheel.png'});
 await page.locator('#menu').click();await page.locator('#style').selectOption('arrows');await page.locator('#resume').click();await page.screenshot({path:'lightning-qa/05-arrows.png'});
-await page.locator('#menu').click();await page.locator('#area').selectOption('world');await page.locator('#resume').click();await page.waitForTimeout(1800);await page.screenshot({path:'lightning-qa/06-hardanger.png'});assert.equal(errors.length,0,errors.join('\n'));
-await writeFile('lightning-qa/result.json',JSON.stringify({status:'PASS',forwardSpeed:speed,errors},null,2));
+await page.locator('#menu').click();await page.locator('#area').selectOption('world');await page.locator('#resume').click();await page.waitForTimeout(1800);await visibleScene('06-hardanger');assert.equal(errors.length,0,errors.join('\n'));
+await writeFile('lightning-qa/result.json',JSON.stringify({status:'PASS',forwardSpeed:speed,landscape,portrait,errors},null,2));
 }catch(e){await writeFile('lightning-qa/result.json',JSON.stringify({status:'FAIL',error:String(e),errors},null,2));throw e}finally{await browser?.close();server.close()}
