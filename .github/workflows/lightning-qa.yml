@@ -17,7 +17,9 @@ jobs:
         with:
           node-version: '22'
       - name: Physics regression
-        run: node ignition/lightning/test.mjs
+        run: |
+          node ignition/lightning/test.mjs
+          node ignition/lightning/test-203.mjs
       - name: Install browser harness
         run: |
           npm install --no-save --package-lock=false playwright playcanvas@2.8.0
