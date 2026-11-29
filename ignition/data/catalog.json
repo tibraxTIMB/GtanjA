@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "project": "GTanjA",
+  "units": "SI",
+  "sources": [
+    {
+      "id": "osm",
+      "url": "https://www.openstreetmap.org/",
+      "license": "ODbL",
+      "status": "existing vector import; verify provenance"
+    },
+    {
+      "id": "geonorge",
+      "url": "https://www.geonorge.no/",
+      "status": "dataset-specific terms to verify"
+    },
+    {
+      "id": "brenderup",
+      "url": "https://www.brenderup.com/",
+      "status": "technical reference only; dimensions unverified"
+    }
+  ],
+  "trailer": {
+    "id": "tanja",
+    "model": "Brenderup 750XL",
+    "specificationStatus": "unverified",
+    "massKg": null,
+    "axlePositionM": null,
+    "bedDimensionsM": null
+  },
+  "modules": [
+    "vehicles",
+    "mechanics",
+    "cargo",
+    "world",
+    "npc",
+    "missions",
+    "dialogue",
+    "career"
+  ],
+  "storage": {
+    "catalog": "versioned JSON",
+    "career": "local IndexedDB",
+    "cloud": "not required"
+  }
+}
