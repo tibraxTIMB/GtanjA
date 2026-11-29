@@ -64,6 +64,7 @@ jobs:
       - name: Asset and dynamics tests
         run: |
           node fjord-drive/asset-test-02.mjs
+          node fjord-drive/parking-test-03.mjs
           node ignition/lightning/test-204.mjs
           for f in fjord-drive/*.mjs; do node --check "$f"; done
       - run: |
