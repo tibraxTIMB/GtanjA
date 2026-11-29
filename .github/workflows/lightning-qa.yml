@@ -1,0 +1,32 @@
+name: REDLINE Lightning browser QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ignition/lightning/**'
+      - '.github/workflows/lightning-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Physics regression
+        run: node ignition/lightning/test.mjs
+      - name: Install browser harness
+        run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Browser and screenshots
+        run: node ignition/lightning/browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lightning-browser-qa
+          path: lightning-qa/
+          if-no-files-found: warn
