@@ -30,7 +30,7 @@ function input(){const vals=k=>[...pointers.values()].filter(v=>v.kind===k).map(
 function gear(g){if(Math.abs(p.speed)>.15){notice('Stopp før girskifte');return}requested=g}
 function notice(t){$('notice').textContent=t;notice.until=performance.now()+1800}
 for(const [id,g] of [['D',1],['N',0],['R',-1]])$(id).onclick=()=>gear(g);
-function reset(){clear();p.reset();requested=1;spin=0;acc=0;cam.setPosition(p.x-12,p.z===-80?6:8,p.z);cam.lookAt(p.x,1,p.z)}
+function reset(){clear();p.reset();requested=1;spin=0;acc=0;cam.setPosition(p.x-12,world.height(p.x,p.z)+6,p.z);cam.lookAt(new pc.Vec3(p.x,world.height(p.x,p.z)+1,p.z),new pc.Vec3(0,1,0))}
 $('reset').onclick=reset;$('camera').onclick=()=>{mode=(mode+1)%4};
 function menu(open){paused=open;clear();$('settings').hidden=!open}
 $('menu').onclick=()=>menu(!paused);$('resume').onclick=()=>menu(false);
@@ -48,7 +48,7 @@ pose(car,p.x,p.z,p.yaw);body.setLocalPosition(0,p.heave,0);body.setLocalEulerAng
 for(const w of wheels){w.pivot.setLocalEulerAngles(0,w.front?p.wheelAngle*deg:0,0);w.roll.setLocalEulerAngles(spin,0,0)}for(const w of tanja.wheels)w.setLocalEulerAngles(spin,0,0);
 const pace=Math.min(1,Math.abs(p.speed)/30.56),a=p.yaw,reverse=p.gear<0,dist=mode===1?19:mode===2?7:mode===3?0:11+pace*3,up=mode===1?20:mode===2?3:mode===3?27:reverse?8:5.5;
 const cx=p.x-Math.sin(a)*dist,cz=p.z-Math.cos(a)*dist,cy=Math.max(world.height(p.x,p.z)+up,world.height(cx,cz)+2.5);
-cam.setPosition(new pc.Vec3().lerp(cam.getPosition(),new pc.Vec3(cx,cy,cz),Math.min(1,dt*5)));cam.camera.fov=62+pace*10;const look=reverse?-2:Math.abs(p.speed)*.10;cam.lookAt(p.x+Math.sin(a)*look,world.height(p.x,p.z)+.8,p.z+Math.cos(a)*look,mode===3?new pc.Vec3(Math.sin(a),0,Math.cos(a)):pc.Vec3.UP);
+cam.setPosition(new pc.Vec3().lerp(cam.getPosition(),new pc.Vec3(cx,cy,cz),Math.min(1,dt*5)));cam.camera.fov=62+pace*10;const look=reverse?-2:Math.abs(p.speed)*.10;cam.lookAt(new pc.Vec3(p.x+Math.sin(a)*look,world.height(p.x,p.z)+.8,p.z+Math.cos(a)*look),mode===3?new pc.Vec3(Math.sin(a),0,Math.cos(a)):new pc.Vec3(0,1,0));
 if(audio){const t=audio.ctx.currentTime;audio.osc.frequency.setTargetAtTime(36+Math.abs(p.speed)*4+controls.gas*28,t,.12);audio.filter.frequency.setTargetAtTime(140+controls.gas*320,t,.12);audio.gain.gain.setTargetAtTime($('sound').checked&&!paused&&!document.hidden?.025+controls.gas*.025:0,t,.1)}
 frames++;elapsed+=dt;if(elapsed>.3){$('speed').textContent=Math.round(Math.abs(p.speed)*3.6);$('telemetry').textContent=({asphalt:'Asfalt',gravel:'Grus',grass:'Terreng'})[p.surface]+' · '+Math.round(frames/elapsed)+' FPS · Tanja '+Math.round(p.articulation*deg)+'°'+(reverse&&$('assist').checked?' · ASSIST':'');for(const [id,g] of [['D',1],['N',0],['R',-1]])$(id).classList.toggle('active',p.gear===g);frames=elapsed=0}if(performance.now()>notice.until)$('notice').textContent='';
 });$('loading').hidden=true;
