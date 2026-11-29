@@ -9,11 +9,11 @@ export class Redline {
  const road=world.isRoad(this.x,this.z),grip=road?7:3.2;
  this.steer+=(clamp(input.steer,-1,1)-this.steer)*(1-Math.exp(-12*dt));
  let f=this.vx*Math.sin(this.yaw)+this.vz*Math.cos(this.yaw),l=this.vx*Math.cos(this.yaw)-this.vz*Math.sin(this.yaw);
- const gear=input.gear<0?-1:1,max=gear<0?5:road?27:13;
- if(input.brake)f*=Math.exp(-8*dt);else if(input.gas)f+=gear*5.8*Math.max(.18,1-Math.abs(f)/max)*dt;else f*=Math.exp(-.65*dt);
- f=clamp(f,-5,max);this.yaw=angle(this.yaw+f*Math.tan(this.steer*.62/(1+Math.abs(f)*.055))/2.65*dt);
+ const gear=Math.sign(input.gear),max=gear<0?3.333:road?30.556:13;
+ if(input.brake)f*=Math.exp(-8*dt);else if(input.gas&&gear)f+=gear*(gear<0?2.2:6.5)*Math.max(.12,1-Math.abs(f)/max)*dt;else f*=Math.exp(-.65*dt);
+ f=clamp(f,-3.333,road?30.556:13);if(gear<0&&f>0)f=Math.max(0,f-5*dt);if(gear>0&&f<0)f=Math.min(0,f+5*dt);this.yaw=angle(this.yaw+f*Math.tan(this.steer*.72/(1+Math.abs(f)*.085))/2.65*dt);
  const lateral=l*Math.exp(-grip*dt);this.vx=Math.sin(this.yaw)*f+Math.cos(this.yaw)*lateral;this.vz=Math.cos(this.yaw)*f-Math.sin(this.yaw)*lateral;
- if(input.brake){this.vx*=Math.exp(-5*dt);this.vz*=Math.exp(-5*dt)}
+ if(input.brake){this.vx*=Math.exp(-3*dt);this.vz*=Math.exp(-3*dt)}if(Math.hypot(this.vx,this.vz)<.06&&(!input.gas||input.brake||!gear))this.vx=this.vz=0;
  this.x+=this.vx*dt;this.z+=this.vz*dt;
  const hx=this.x-Math.sin(this.yaw)*2.2,hz=this.z-Math.cos(this.yaw)*2.2;
  this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-Math.sin(this.tyaw)*2.6;this.tz=hz-Math.cos(this.tyaw)*2.6;
