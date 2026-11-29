@@ -51,7 +51,7 @@ export function buildTanja(pc,app){
  }
  part('Front wall','box',[0,.90,1.40],[1.64,.68,.045],zinc);
  part('Front top rail','box',[0,1.24,1.40],[1.69,.06,.07],rail);
- const gate=node('Tailgate hinge',[0,.58,-1.40]);part('Tailgate','box',[0,.32,0],[1.64,.68,.05],zinc,gate);panel('Rear brand',[[-.73,.10,-.028],[.73,.10,-.028],[.73,.59,-.028],[-.73,.59,-.028]],[0,0,-1],rearLivery,gate);
+ const gate=node('Tailgate hinge',[0,.58,-1.40]);part('Tailgate','box',[0,.32,0],[1.64,.68,.05],zinc,gate);panel('Rear brand',[[.73,.10,-.028],[-.73,.10,-.028],[-.73,.59,-.028],[.73,.59,-.028]],[0,0,-1],rearLivery,gate);
  for(const y of [.03,.65])part('Tailgate rail','box',[0,y,0],[1.69,.06,.075],rail,gate);
  const locks=[-1,1].map(s=>{const e=node('Latch',[s*.75,1.15,-1.455]);part('Latch plate','box',[0,0,0],[.09,.15,.035],rail,e);part('Lever','box',[0,-.03,-.03],[.05,.13,.045],dark,e);return e});
  part('Number plate','box',[0,.43,-1.51],[.34,.095,.025],white);
