@@ -1,8 +1,11 @@
 export const jobs=[
+['grill','Pratesjuke Per si grillrist',180,[['Bensinstasjonen','Per har mista grillrista. Hent eske til jakta','boxes'],['Ombruksbutikken','Finn grillrista'],['Bensinstasjonen','Lever grillrista','unload']]],
+['detour','Den permanente mellombelse omkøyringa',220,[['Rådhuset','Hent dei mellombelse skilta','wood'],['Entreprenørfirmaet','Finn rett omkøyring'],['Politistasjonen','Lever skiltplanen','unload']]],
+['campbreak','Campingplassen sitt store madrassmysterium',210,[['Campingplassen','Hent feil madrass','boxes'],['PimpMyTrailer','Byt madrassen'],['Campingplassen','Lever riktig madrass','unload']]],
 ['elk-sign','Elgopaten – det forsvunne skiltet',280,[['Rådhuset','Regulerings-Rolf har fjerna elgskiltet. Hent sakspapira','boxes'],['Byggjevarehuset','Hent nytt elgskilt','wood'],['Gardane','Set tilbake skiltet – kanskje elgen berre ville heim','unload'],['Rådhuset','Gje Rolf rapport om elgobservasjonen']]],
 ['benzen','Benzen: helten med tom tank',160,[['Bensinstasjonen','Hent reservedelar til den lokale helten','boxes'],['Bilverkstaden','Lever reservedelane','unload'],['Bensinstasjonen','Kom tilbake til Benzen']]],
-['strap','StropShop – stropp på avvegar',180,[['Tilhengjarsenteret','Hent stroppene som kom på feil pall','boxes'],['Byggjevarehuset','Byt pallen'],['Tilhengjarsenteret','Lever rett utstyr','unload']]],
-['pimp','PimpMyTrailer – draum på hjul',240,[['Tilhengjarsenteret','Hent teltstenger','wood'],['Møbelbutikken','Hent madrass','boxes'],['Campingplassen','Prøveoppsett','unload'],['Tilhengjarsenteret','Rapporter resultatet']]],
+['strap','StropShop – stropp på avvegar',180,[['StropShop','Hent stroppene som kom på feil pall','boxes'],['Byggjevarehuset','Byt pallen'],['StropShop','Lever rett utstyr','unload']]],
+['pimp','PimpMyTrailer – draum på hjul',240,[['PimpMyTrailer','Hent teltstenger','wood'],['Møbelbutikken','Hent madrass','boxes'],['Campingplassen','Prøveoppsett','unload'],['PimpMyTrailer','Rapporter resultatet']]],
 ['homeyard','SafeHouse – hagebonanza',180,[['Tanja sin heimebase','Hent hageavfall','wood'],['BIR','Lever hageavfallet','unload'],['Tanja sin heimebase','Rygg Tanja heim','reverse']]],
 ['rolf-sign','Rolf sin skiltrevisjon',200,[['Rådhuset','Hent skiltrapporten','boxes'],['Politistasjonen','Kontroller rapporten'],['Rådhuset','Lever endeleg rapport','unload']]],
 ['vaffel-league','Vaffelmeisterskapet',190,[['Vaffelstova','Last vaffelkassar','boxes'],['Idrettsplass','Lever premiane','unload'],['Vaffelstova','Hent resultatlista']]],
