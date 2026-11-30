@@ -9,3 +9,6 @@ verify('kulekunst',[[-.25,.38,0],[.25,.38,0],[-.25,1.13,0],[.25,1.13,0]],null,s=
 verify('kaoskontoret',Array.from({length:6},(_,i)=>[-.5+(i%3)*.5,.325+Math.floor(i/3)*.65,0]),null,s=>check(E.toggleGroup(s),'group'));
 verify('langlastduell',[[-.25,1.5,0],[.25,2,0]],s=>{for(const a of ['left','right','lower','remove'])check(E.gateAction(s,a),'gate')},s=>{for(const o of s.items){check(E.secure(s,o.id),'cross');check(E.longitudinal(s,o.id),'direct')}E.markLoad(s)});
 console.log('Minigame checks:',checks);
+{const s=E.makeGame('tanjatetris','practice');E.start(s);const p=E.suggestPlacement(s,s.items[0],-.318,.617,0);check(p&&p.x===-.3&&p.z===.6,'touch snap');}
+{const s=E.makeGame('perfekt750','practice');E.start(s);for(let i=0;i<6;i++)check(E.place(s,s.items[i].id,-.5+(i%3)*.5,.47+Math.floor(i/3)*.94,0),'pack');check(E.toggleGroup(s)&&E.groupRoutes(s).length===2,'group');check(E.remove(s,s.items[0].id)&&E.groupRoutes(s).length===0,'group invalidated');check(!E.setRig(s,s.items[1].id,'cross','L3','R3'),'nonexistent hook rejected');}
+console.log('Total RC4 checks:',checks);

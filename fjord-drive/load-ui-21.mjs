@@ -6,7 +6,7 @@ const sound=workshopAudio();let step='load';let testing=false;const $=id=>docume
 const miniGroup=document.createElement('optgroup'),oldGroup=document.createElement('optgroup');miniGroup.label='MINIGAMES';oldGroup.label='Øvrige oppdrag';$('mission').append(miniGroup,oldGroup);for(const m of E.missions){const o=document.createElement('option');o.value=m.id;o.textContent=m.name;(m.free?$('mission'):m.mini?miniGroup:oldGroup).append(o)}$('mission').value='free';
 function selected(){return s.items.find(o=>o.id===s.selected)}
 const randomOption=document.createElement('option');randomOption.value='random';randomOption.textContent='Tilfeldig oppdrag';$('mission').append(randomOption);
-function reset(){testing=false;step='load';mode='load';scene?.mode('load');$('stabilityPanel').hidden=true;scene?.showCG(false);$('gatePanel').hidden=true;s=E.makeGame($('mission').value,$('playMode').value);last=performance.now();result=null;scene?.reset();s.selected=s.items[0]?.id??null;refresh();if(s.items.some(o=>o.l>2))scene?.view('long')}
+function reset(){testing=false;step='load';mode='load';scene?.mode('load');$('stabilityPanel').hidden=true;scene?.showCG(false);$('gatePanel').hidden=true;s=E.makeGame($('mission').value,$('playMode').value);last=performance.now();result=null;scene?.reset();s.selected=s.items[0]?.id??null;refresh();if(s.mission.id==='tanjatetris')scene?.view('puzzle');else if(s.items.some(o=>o.l>2))scene?.view('long')}
 $('mission').onchange=reset;$('playMode').onchange=reset;$('reset').onclick=reset;
 function choose(id){s.selected=id;refresh()}
 function cycle(d){if(!s.items.length)return;let i=s.items.findIndex(o=>o.id===s.selected);choose(s.items[(i+d+s.items.length)%s.items.length].id)}
