@@ -66,3 +66,6 @@ Døgnrytme er lagt på dei øvrige 15 faste karakterane der eksisterande personm
 Tre stjerner utan kollisjon, to ved 1–2 kollisjonar, ei ved fleire. Alle førre kapittel krev minst ei stjerne. Sideoppdrag gir ikkje kampanjestjerner. Elgopaten er kapittel 19; Rolf si godkjenning er kapittel 20.
 
 Rivalane har fullstendige namn i minimap og bykart, og samtale ved parkert bil. Kvar rute er kontrollert for BIR, Benzen, StropShop og PimpMyTrailer. Parkeringsgeometri og trafikkflyt må framleis testast i nettlesar. Fotgjengarar vel roterande ærend ved tilgjengelege offentlege stader i tillegg til heim/arbeid. Private SafeHouse er ikkje offentleg besøksmål.
+
+## Story Gameplay 36
+Alle 20 kapittel har eigne opnings- og sluttreplikkar, stadbundne interaktive oppgåver med feilforsøk, 3D-køyring og eksisterande ryggjekrav. Sentrale kontrollpunkt krev godkjent oppgåve; stjerner tek omsyn til kollisjonar, oppgåvefeil og brå handtering med last. Finalevask krev haldeknapp. Elgopaten står ved garden i den siste scenen. Dette er eit første spelbart narrativlag, ikkje full fysisk lasting, stropping, vasking eller NPC-filmsekvens; dei separate Load Master/Hitch-motorane er ikkje kopla inn her.

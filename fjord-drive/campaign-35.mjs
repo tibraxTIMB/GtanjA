@@ -1,3 +1,4 @@
+import {storyMistakes} from './story-play-36.mjs';
 // Ordered main campaign. Side jobs cannot grant campaign stars.
 export const campaign=[
  [
@@ -47,8 +48,7 @@ export const campaign=[
   "Grillrista som forsvann",
   [
    "Bensinstasjonen",
-   "Høyr Per si altfor lange historie",
-   "talk"
+   "Høyr Per si altfor lange historie"
   ],
   [
    "Ombruksbutikken",
@@ -465,7 +465,7 @@ export const campaign=[
   ]
  ]
 ].map(([npc,character,origin,title,...steps],i)=>({id:'story:'+npc,npc,character,origin,title,steps,level:i+1,reward:160+i*15,story:true}));
-export const starsFor=j=>j.hits===0?3:j.hits<=2?2:1;
+export const starsFor=j=>{const errors=(j.hits||0)+storyMistakes(j)+(j.handlingFaults||0);return errors===0?3:errors<=2?2:1};
 export function unlocked(progress,i){return i>=0&&i<campaign.length&&campaign.slice(0,i).every(d=>(progress.stars?.[d.id]||0)>=1)}
 export function nextStory(progress){return campaign.find((d,i)=>unlocked(progress,i)&&!progress.stars?.[d.id])??null}
 export function awardStory(progress,j){if(!j.def.story)return 0;const i=campaign.findIndex(d=>d.id===j.def.id);if(!unlocked(progress,i))return 0;const s=starsFor(j);progress.stars??={};progress.stars[j.def.id]=Math.max(progress.stars[j.def.id]||0,s);return s}
