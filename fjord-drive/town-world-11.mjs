@@ -1,0 +1,107 @@
+import {buildCivic} from './civic-11.mjs';
+import {landscapeLift,materialLift} from './landscape-11.mjs';
+import {roadDesign,buildRoadDetails} from './road-design-11.mjs';
+import {makeLanes} from './junctions-10.mjs';
+import {addTownDetails} from './district-details-11.mjs';
+import {makeNetwork,ground,waterInfo,nodes,destinations,spawn,bounds,civicSites} from './town-plan-11.mjs';
+// Tile-batched original geometry, no paid assets. XZ plane, Y up.
+export function buildFjord(pc,app){
+ const root=new pc.Entity('Fjord world');app.root.addChild(root);const net=makeNetwork(),lanes=makeLanes(net,nodes),design=roadDesign(net,lanes,nodes),obstacles=[],buildings=[],batches=new Map(),stats={tunnelM:0,bridges:0,waterfalls:0,birBuildings:0,houses:0,shops:0,warehouses:0,trees:0,boats:0,lamps:0,details:0};
+ const mats={};function mat(name,rgb,gloss=.25){const m=new pc.StandardMaterial();m.name=name;m.diffuse.set(...rgb);m.gloss=gloss;m.update();mats[name]=m;return m}
+ const grass=mat('Meadow',[.31,.46,.23]),forest=mat('Forest floor',[.21,.33,.16]),rock=mat('Rock',[.40,.43,.41]),snow=mat('Snow',[.84,.90,.92]),road=mat('Asphalt',[.23,.25,.27]),shoulder=mat('Gravel',[.55,.52,.43]),white=mat('White paint',[.94,.93,.85]),yellow=mat('Yellow paint',[.96,.74,.18]),concrete=mat('Concrete',[.58,.60,.58]),pave=mat('Paving',[.66,.64,.59]),water=mat('Fjord and lake',[.13,.39,.52],.8),foam=mat('Water ripples',[.41,.66,.72],.7),wood=mat('Timber',[.33,.24,.16]),roof=mat('Slate',[.20,.23,.26]),redRoof=mat('Tile',[.40,.19,.13]),glass=mat('Glass',[.15,.25,.32],.8),metal=mat('Steel',[.60,.65,.68],.5),dark=mat('Dark trim',[.08,.10,.12]),leaf=mat('Leaves',[.28,.48,.18]),pine=mat('Pine',[.12,.30,.16]),flowers=mat('Blossom',[.79,.31,.47]),red=mat('Red paint',[.64,.15,.11]),blue=mat('Blue paint',[.13,.29,.44]),ochre=mat('Ochre',[.82,.60,.24]),cream=mat('Cream',[.88,.85,.73]),grey=mat('Grey',[.62,.66,.65]),brick=mat('Brick',[.53,.26,.19]),green=mat('Sage',[.48,.60,.43]),orange=mat('Orange',[.95,.40,.08]),lining=mat('Tunnel lining',[.43,.46,.48]),tunnelLight=mat('Tunnel lights',[1,.90,.66]),fallWater=mat('Cascade',[.63,.85,.91],.65);tunnelLight.emissive.set(1,.83,.45);tunnelLight.update();fallWater.emissive.set(.13,.21,.24);fallWater.update();
+ function grain(m,base,amp,period){const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),im=ctx.createImageData(128,128);let n=912;for(let i=0;i<128*128;i++){n=Math.imul(n,1664525)+1013904223|0;const v=((n>>>0)/4294967296-.5)*amp;for(let k=0;k<3;k++)im.data[i*4+k]=Math.max(0,Math.min(255,base[k]+v));im.data[i*4+3]=255}ctx.putImageData(im,0,0);const t=new pc.Texture(app.graphicsDevice,{width:128,height:128,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT,anisotropy:4});t.setSource(c);m.diffuseMap=t;m.diffuse.set(1,1,1);m.diffuseMapTiling.set(1/period,1/period);m.update()}
+ grain(grass,[81,121,58],32,5);grain(forest,[56,86,43],30,5);grain(rock,[112,117,116],40,8);grain(road,[57,62,65],28,3);grain(shoulder,[134,126,105],45,3);grain(water,[38,96,130],12,9);grain(fallWater,[155,207,220],65,.7);
+ function add(m,p,ix,uv=null){const x=p[0],z=p[2],key=m.name+'|'+Math.floor(x/160)+'|'+Math.floor(z/160);let b=batches.get(key);if(!b||b.p.length/3+p.length/3>60000){b={m,p:[],ix:[],uv:[]};batches.set(key+'|'+batches.size,b);batches.set(key,b)}const off=b.p.length/3;for(let i=0;i<p.length;i+=3){b.p.push(p[i],p[i+1],p[i+2]);b.uv.push(uv?uv[i/3*2]:p[i],uv?uv[i/3*2+1]:p[i+2])}for(const i of ix)b.ix.push(i+off)}
+ function box(x,y,z,w,h,d,m,yaw=0){const p=[],ix=[],c=Math.cos(yaw),s=Math.sin(yaw),v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];for(const f of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]]){const n=p.length/3;for(const k of f){const [a,b,t]=v[k],u=a*w/2,q=t*d/2;p.push(x+c*u+s*q,y+b*h/2,z-s*u+c*q)}ix.push(n,n+1,n+2,n,n+2,n+3)}add(m,p,ix);stats.details++}
+ function cone(x,y,z,r,h,m,n=7){const p=[x,y+h,z,x,y,z],ix=[];for(let i=0;i<n;i++){const a=i*Math.PI*2/n;p.push(x+r*Math.cos(a),y,z+r*Math.sin(a))}for(let i=0;i<n;i++){const a=2+i,b=2+(i+1)%n;ix.push(0,b,a,1,a,b)}add(m,p,ix);stats.details++}
+ function beam(a,b,w,h,m){const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||.01;box((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,h,l,m,Math.atan2(dx,dz))}
+ function mesh(m,p,ix,uv){add(m,p,ix,uv)}
+ const parcels=civicSites.map(s=>({...s,y:net.terrain(s.x,s.z)}));
+ function at(x,z){let y=net.terrain(x,z);for(const p of parcels){const d=Math.max(Math.abs(x-p.x)-p.w/2,Math.abs(z-p.z)-p.d/2),f=Math.max(0,Math.min(1,1-d/5));if(f>0&&design.pavementDistance(x,z)>1)y=y+(p.y-y)*f}return y}
+ const h=(x,z)=>design.pavementDistance(x,z)<=.3?net.height(x,z):at(x,z);
+ materialLift({pc,app,materials:{road,wood,roof,redRoof,concrete,brick,rock,grass,forest,water,glass,fallWater},stats});
+
+ // 5m tiles, common height function for terrain and driving.
+ for(let tx=-750;tx<800;tx+=100)for(let tz=-350;tz<750;tz+=100){const p=[],ix=[],n=21;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx+i*5,z=tz+j*5;p.push(x,at(x,z)-.06,z)}for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const k=j*n+i;ix.push(k,k+n,k+1,k+1,k+n,k+n+1)}const center=at(tx+50,tz+50);mesh(center>42?forest:grass,p,ix)}
+ mesh(water,[-800,-.10,-400,1100,-.10,-400,-800,-.10,850,1100,-.10,850],[0,2,1,1,2,3]);
+ // Distant mountain ridges: irregular connected triangles, not isolated cones.
+ for(const [x0,z0,dx,dz,cols,rows,seed] of [[-1050,840,30,28,65,13,1],[820,-450,27,35,16,45,2],[-1150,-420,24,30,17,43,3]]){const p=[],r=[],s=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=i/(cols-1),b=j/(rows-1),t=Math.sin(Math.PI*a)*Math.sin(Math.PI*b),height=Math.pow(Math.max(0,t),.5)*(130+95*Math.sin(i*.37+seed)**2+44*Math.sin(j*.92+i*.15)**2);p.push(x0+i*dx,height-3,z0+j*dz)}for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){let k=j*cols+i;for(const tri of [[k,k+cols,k+1],[k+1,k+cols,k+cols+1]])(tri.reduce((sum,v)=>sum+p[v*3+1],0)/3>157?s:r).push(...tri)}mesh(rock,p,r);if(s.length)mesh(snow,p,s)}
+ function normal(pts,i){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [dz/l,-dx/l]}
+ function strip(pts,w,m,offset,type,lateral=0){for(let i=1;i<pts.length;i++){const p=[];for(const j of [i-1,i]){const [nx,nz]=normal(pts,j);for(const k of [-1,1]){const x=pts[j][0]+nx*(lateral+k*w/2),z=pts[j][1]+nz*(lateral+k*w/2);p.push(x,net.roadHeight(x,z,type)+offset,z)}}add(m,p,[0,2,1,1,2,3])}}
+ for(const path of net.paths){const {points:pts,w,type}=path;if(type==='bridge')stats.bridges++;strip(pts,w+1.4,shoulder,.12,type);strip(pts,w,road,.19,type);
+ 
+ 
+ if(type==='bridge'){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,y=net.roadHeight(x,z,type);if(waterInfo(x,z)<0){box(x,y-.35,z,w+1.2,.95,l+.25,concrete,Math.atan2(dx,dz));if(i%8===0)box(x,(y+at(x,z))/2-.6,z,2.2,Math.max(1,y-at(x,z)-.8),2.8,concrete)}if(waterInfo(x,z)<2&&i>4&&i<pts.length-4)for(const sign of [-1,1]){const px=x+sign*dz/l*(w/2+.55),pz=z-sign*dx/l*(w/2+.55);box(px,y+.78,pz,.18,.28,l+.12,metal,Math.atan2(dx,dz));if(i%4===0){box(px,y+.44,pz,.18,.88,.18,metal);obstacles.push({x:px,z:pz,hx:.13,hz:.13})}}}}
+ }
+ // Through tunnel: arched interior, rock-covered outer shell, road remains continuous.
+ for(const path of net.paths.filter(p=>p.type==='tunnel')){
+ const pts=path.points,w=path.w,first=4,last=pts.length-5;stats.tunnelM=path.chain[last]-path.chain[first];
+ const rings=12;
+ for(let i=first+1;i<=last;i++){
+ const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
+ for(let k=0;k<rings;k++){
+ const p=[],q=[];for(const j of [i-1,i]){const [nx,nz]=normal(pts,j),y=path.elevations[j]+.20;for(const t of [k,k+1]){const angle=t*Math.PI/rings,rx=Math.cos(angle)*(w/2+.65),ry=3.2+Math.sin(angle)*4.2;p.push(pts[j][0]+nx*rx,y+ry,pts[j][1]+nz*rx);q.push(pts[j][0]+nx*Math.cos(angle)*(w/2+3),y+3.2+Math.sin(angle)*7.3,pts[j][1]+nz*Math.cos(angle)*(w/2+3))}}
+ add(lining,p,[0,1,2,1,3,2,0,2,1,1,2,3]);add(rock,q,[0,1,2,1,3,2,0,2,1,1,2,3]);
+ }
+ for(const side of [-1,1]){const x=(a[0]+b[0])/2+side*dz/l*(w/2+.6),z=(a[1]+b[1])/2-side*dx/l*(w/2+.6),y=(path.elevations[i-1]+path.elevations[i])/2;box(x,y+1.65,z,.36,3.3,l+.12,lining,Math.atan2(dx,dz));if(i%2===0)obstacles.push({x,z,hx:.18,hz:.18});if(i%5===0)box(x-side*dz/l*.45,y+3.6,z+side*dx/l*.45,.28,.15,1.5,tunnelLight,Math.atan2(dx,dz))}
+ if(i===first+1||i===last){const j=i===last?last:first,[x,z]=pts[j],y=path.elevations[j];for(let k=0;k<rings;k++){const angle=(k+.5)*Math.PI/rings,[nx,nz]=normal(pts,j);box(x+nx*Math.cos(angle)*(w/2+.65),y+3.2+Math.sin(angle)*4.2,z+nz*Math.cos(angle)*(w/2+.65),1.35,1.25,1.35,concrete)}}
+ }
+ }
+
+ stats.curvedTurns=lanes.turns.length;stats.rejectedTurns=lanes.rejected.length;stats.minTurnRadius=Math.min(...lanes.turns.map(t=>t.radius));
+ // Continuous intersection surfaces; preserve roundabout's central island.
+ function disc(x,z,r,m,offset=.21){const p=[x,h(x,z)+offset,z],ix=[];for(let i=0;i<40;i++){const a=i*Math.PI/20,xx=x+r*Math.cos(a),zz=z+r*Math.sin(a);p.push(xx,h(xx,zz)+offset,zz)}for(let i=0;i<40;i++)ix.push(0,1+(i+1)%40,1+i);add(m,p,ix)}
+ 
+ disc(0,0,18.8,pave,.215);disc(0,0,17.0,grass,.24);
+ let seed=8302;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ // Low, traversable island: crossing is a traffic violation rather than an invisible collision.
+ const civicPlot=(x,z,r=0)=>parcels.some(p=>Math.abs(x-p.x)<p.w/2+r+5&&Math.abs(z-p.z)<p.d/2+r+5)||parcels.some(p=>Math.abs(z-p.z)<6+r&&x>Math.min(p.x,72)-r&&x<Math.max(p.x,72)+r);
+ const birPlot=(x,z,r=0)=>x>-506-r&&x<-364+r&&z>-151-r&&z<-39+r;
+ function clear(x,z,r){if(civicPlot(x,z,r)||birPlot(x,z,r)||design.pavementDistance(x,z)<r+.35||Math.hypot(x,z)<19+r||waterInfo(x,z)<r+1||net.nearest(x,z)&&net.nearest(x,z).d<net.nearest(x,z).s.w/2+r)return false;return !obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)}
+ function occupy(x,z,w,d){obstacles.push({x,z,hx:w/2,hz:d/2})}
+ buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials:{road,white,yellow,pave,concrete,metal,dark,red,cream},stats,waterInfo,clear,occupy,pc,app});
+ function building(x,z,w,d,floors,m,kind){if(!clear(x,z,Math.hypot(w,d)/2+1))return false;const y=at(x,z),H=floors*2.75+0.4;box(x,y-.45,z,w+.5,1.1,d+.5,concrete);box(x,y+H/2,z,w,H,d,m);occupy(x,z,w,d);buildings.push({x,z,w,d,y,H,kind});
+ if(kind==='industrial'||kind==='shop'){box(x,y+H+.16,z,w+.5,.32,d+.5,roof);box(x,y+H+.45,z,w+.55,.36,.18,metal);if(kind==='industrial'){for(let a=-w/2+3;a<w/2-1;a+=6){box(x+a,y+1.8,z-d/2-.04,3.9,3.5,.10,dark);for(let j=0;j<5;j++)box(x+a,y+.4+j*.65,z-d/2-.11,3.8,.035,.03,metal)}box(x,y+H+.7,z,2.1,1.1,2.1,metal)}else{box(x,y+.2,z-d/2-2,w,.18,4,pave);box(x,y+2.6,z-d/2-.65,w,.16,1.5,red);for(let a=-w/2+2;a<w/2-1;a+=3.5){box(x+a,y+1.5,z-d/2-.045,2.7,2.2,.09,glass);box(x+a,y+2.7,z-d/2-.10,2.8,.18,.13,cream)}}}
+ else {const hh=w*.29,rr=rnd()<.4?redRoof:roof,p=[x-w/2-.35,y+H,z-d/2-.35,x+w/2+.35,y+H,z-d/2-.35,x,y+H+hh,z-d/2-.35,x-w/2-.35,y+H,z+d/2+.35,x+w/2+.35,y+H,z+d/2+.35,x,y+H+hh,z+d/2+.35];add(rr,p,[0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4]);box(x+w*.25,y+H+hh*.65,z+d*.2,.65,1.5,.65,brick);box(x,y+.95,z-d/2-.06,.95,1.9,.11,wood)}
+ for(let f=0;f<floors;f++){if(f===0&&kind!=='house')continue;for(let a=-w/2+1.4;a<w/2-1;a+=2.8)for(const sign of [-1,1]){box(x+a,y+1.75+f*2.75,z+sign*(d/2+.055),1.30,1.30,.11,cream);box(x+a,y+1.75+f*2.75,z+sign*(d/2+.12),1.05,1.05,.06,glass)}for(let b=-d/2+1.4;b<d/2-1;b+=3.2)for(const sign of [-1,1])box(x+sign*(w/2+.07),y+1.75+f*2.75,z+b,.13,1.1,1.05,glass)}
+ stats[kind==='industrial'?'warehouses':kind==='shop'?'shops':'houses']++;return true}
+ const civic=buildCivic({pc,app,sites:civicSites,box,cone,add,mat,at,occupy,stats,materials:{road,pave,concrete,white,wood,roof,glass,metal,dark,red,cream,brick,green,leaf},design,waterInfo});
+ const palette=[cream,red,ochre,grey,green,brick];
+ for(const [x,z] of [[350,-130],[350,-90],[350,-50],[350,30],[350,70],[350,108],[295,-150],[295,-112]])if(clear(x,z,14)){civic.apartment(x,z,17,16,3+Math.floor(rnd()*3));}
+ // Compact blocks around the downtown grid; industrial sheds have wide yards.
+ for(let x=176;x<306;x+=32)for(let z=-155;z<120;z+=33)building(x,z,15+rnd()*5,14+rnd()*5,2+Math.floor(rnd()*2),palette[Math.floor(rnd()*palette.length)],'shop');
+ for(let x=-287;x<-196;x+=48)for(let z=30;z<122;z+=53)building(x,z,30,24,2,grey,'industrial');
+ for(let x=-500;x<-325;x+=58)for(let z=36;z<115;z+=48)building(x,z,34,24,2,grey,'industrial');
+ for(const zone of [[-285,-155,-155,-45],[-570,-480,-135,-25],[180,335,365,555],[675,740,-100,120]])for(let x=zone[0];x<zone[1];x+=24)for(let z=zone[2];z<zone[3];z+=26){const xx=x+(rnd()-.5)*8,zz=z+(rnd()-.5)*8;if(building(xx,zz,8+rnd()*3,8+rnd()*3,1+(rnd()>.6?1:0),palette[Math.floor(rnd()*palette.length)],'house')){if(clear(xx+8,zz,2))cone(xx+8,at(xx+8,zz),zz,1.8,3.2,leaf)}}
+ // Expanded fictional recycling facility, inspired by the real site's functions.
+ for(let x=-494;x<-375;x+=3)for(let z=-139;z<-50;z+=3){const p=[x,at(x,z)+.12,z,x+3,at(x+3,z)+.12,z,x,at(x,z+3)+.12,z+3,x+3,at(x+3,z+3)+.12,z+3];add(road,p,[0,2,1,1,2,3])}
+ for(const [x,z,w,d,m] of [[-460,-85,34,18,grey],[-404,-112,32,20,grey],[-473,-123,24,13,cream]]){const y=at(x,z);box(x,y+3.1,z,w,6.2,d,m);box(x,y+6.4,z,w+.7,.4,d+.7,roof);for(let j=-w/2+4;j<w/2-3;j+=7){box(x+j,y+2,z-d/2-.1,4.5,4,.16,dark);for(let k=0;k<6;k++)box(x+j,y+.5+k*.58,z-d/2-.20,4.4,.04,.03,metal)}occupy(x,z,w,d);stats.birBuildings++;stats.warehouses++}
+ // Free circulation apron and marked material bays, no gate across the road.
+ const sign=document.createElement('canvas');sign.width=512;sign.height=256;const sc=sign.getContext('2d');if(sc.fillRect&&sc.fillText){sc.fillStyle='#16643b';sc.fillRect(0,0,512,256);sc.fillStyle='#fff';sc.font='bold 130px sans-serif';sc.textAlign='center';sc.fillText('BIR',256,160);sc.font='bold 36px sans-serif';sc.fillText('MILJØPARK',256,220)}const tex=new pc.Texture(app.graphicsDevice,{width:512,height:256,format:pc.PIXELFORMAT_RGBA8,mipmaps:true});tex.setSource(sign);const signMat=mat('BIR sign',[1,1,1]);signMat.diffuseMap=tex;signMat.update();const sy=at(-460,-85);add(signMat,[-467,sy+3.2,-94.22,-453,sy+3.2,-94.22,-453,sy+5.9,-94.22,-467,sy+5.9,-94.22],[0,2,1,0,3,2],[0,0,1,0,1,1,0,1]);
+ stats.birAreaM2=13000;
+ // Waterfall west of the lakeside road: rocky ledge, ribbons and plunge pool.
+ const fx=-153,fz=437,fy=at(fx,fz);for(let j=0;j<7;j++){const z=fz-7+j*2.4;box(fx+3,fy+7,z,9,15+(j%3),3.0,rock);occupy(fx+3,z,8,2.8)}
+ for(let i=0;i<8;i++){const z=fz-5+i*1.3,p=[fx+1,fy+15,z,fx+1,fy+15,z+1.2,fx-4,fy+6,z-.2,fx-4,fy+6,z+1.5,fx-9,Math.max(.2,fy-2),z-.5,fx-9,Math.max(.2,fy-2),z+1.7];add(fallWater,p,[0,1,2,1,3,2,2,3,4,3,5,4,0,2,1,1,2,3,2,4,3,3,4,5],p.filter((_,j)=>j%3!==0).reduce((a,v,j)=>{if(j%2===0)return [...a];return [...a,v*.35,p[Math.floor(j/2)*3+1]*.24]},[]))}
+ for(let j=0;j<12;j++)box(fx-10-j*.4,Math.max(.04,fy-2.1),fz-6+j,3,.04,.5,foam);stats.waterfalls=1;
+ // Parking bays, bollards, street furniture and crossings near downtown.
+ for(const [x,z] of [[185,-155],[295,25],[-285,110],[-215,35]]){if(!clear(x,z,7))continue;box(x,at(x,z)+.08,z,15,.15,10,road);for(let i=0;i<6;i++)box(x-7+i*2.8,at(x-7+i*2.8,z)+.18,z,.12,.04,9,white)}
+ for(const path of net.paths){if(path.type==='ring')continue;const pts=path.points;for(let i=10;i<pts.length-8;i+=18){const [nx,nz]=normal(pts,i),x=pts[i][0]+nx*(path.w/2+2),z=pts[i][1]+nz*(path.w/2+2);if(waterInfo(x,z)<1||!clear(x,z,.35))continue;if((x>100&&x<350&&z<150)||x<-150&&x>-520&&z>0&&z<150){const y=at(x,z);box(x,y+2.7,z,.14,5.4,.14,metal);box(x,y+5.3,z,.9,.14,.23,metal);box(x,y+5.2,z,.55,.06,.22,cream);stats.lamps++}}}
+ 
+ // Working waterfront scenery: continuous quay edge, floating docks, boat hulls.
+ for(let z=-160;z<=110;z+=18){const x=405+20*Math.sin(z/105)+15*Math.sin(z/43)-2;box(x,.18,z,9,.65,18.1,concrete);box(x-3.8,.7,z,.24,.45,18,metal)}
+ for(const z of [-143,-95,-47,16,70]){const x=405+20*Math.sin(z/105)+15*Math.sin(z/43);box(x+20,.23,z,43,.46,3.4,wood);for(let i=0;i<4;i++){const xx=x+7+i*10;box(xx,.27,z+5,3.0,.58,7.6,cream);box(xx,.77,z+5,2.1,.46,3.3,i%2?blue:red);box(xx,2.9,z+5,.09,4.9,.09,metal);add(cream,[xx,1.1,z+4.9,xx,5,z+4.9,xx,1.1,z+1.9],[0,1,2,2,1,0]);stats.boats++}}
+ // Storage containers and silos on the industrial plots, with road clearance.
+ for(let x=-490;x<-210;x+=25)for(const z of [18,115])if(clear(x,z,4)){box(x,at(x,z)+1.3,z,6.1,2.6,2.5,rnd()>.5?red:blue);for(let i=0;i<8;i++)box(x-2.8+i*.8,at(x,z)+1.3,z+1.27,.055,2.4,.06,metal);occupy(x,z,6.1,2.5)}
+ // District landmarks before vegetation, so props reserve their own space.
+ addTownDetails({pc,app,net,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,buildings,materials:{road,white,yellow,concrete,pave,wood,roof,glass,metal,dark,leaf,red,blue,cream,grey,green,orange,foam,rock},freeOfObstacles:(x,z,r)=>!obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)});
+ landscapeLift({pc,app,net,design,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,materials:{wood,rock,grass,forest,leaf,pine,concrete,metal,road,pave,white,foam,water,dark,green,red,cream},buildings,rnd});
+ // Scattered vegetation, varied height; avoid roads and building footprints.
+ for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf);stats.trees++;occupy(x,z,.30,.30)}
+ for(let i=0;i<180;i++){const x=-690+rnd()*1060,z=-300+rnd()*980;if(!clear(x,z,1.2))continue;const r=.35+rnd()*1.25;cone(x,at(x,z)-.12,z,r,r*.7,rock,5)}
+ // Small wave highlights on the lake and fjord.
+ for(let i=0;i<140;i++){const x=-540+rnd()*1200,z=-260+rnd()*900;if(waterInfo(x,z)<-8)box(x,-.072,z,2+rnd()*8,.012,.10,foam)}
+ // Finalize unique batches; spatial tiles allow normal frustum culling.
+ const unique=[...new Set(batches.values())];let tris=0;for(const b of unique){if(!b.ix.length)continue;const g=new pc.Mesh(app.graphicsDevice);g.setPositions(b.p);g.setNormals(pc.calculateNormals(b.p,b.ix));g.setUvs(0,b.uv);g.setIndices(b.ix);g.update();const e=new pc.Entity(b.m.name+' tile');root.addChild(e);e.addComponent('render',{meshInstances:[new pc.MeshInstance(g,b.m)]});tris+=b.ix.length/3}
+ const obstacleBins=new Map();for(const o of obstacles){for(let i=Math.floor((o.x-o.hx-6)/20);i<=Math.floor((o.x+o.hx+6)/20);i++)for(let j=Math.floor((o.z-o.hz-6)/20);j<=Math.floor((o.z+o.hz+6)/20);j++){const key=i+','+j;if(!obstacleBins.has(key))obstacleBins.set(key,[]);obstacleBins.get(key).push(o)}}
+ let flow=0;function animate(dt){flow=(flow+dt*.65)%1;if(fallWater.diffuseMapOffset)fallWater.diffuseMapOffset.y=flow;if(water.diffuseMapOffset)water.diffuseMapOffset.x=flow*.14;if(water.normalMapOffset)water.normalMapOffset.y=flow*.2;}const accessRoad=(x,z)=>civic.access.some(p=>Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2);return {root,...net,height:h,terrain:at,civicSites:civicSites,laneGuidance:lanes.guidance,laneData:lanes,speedLimit:design.speedLimit,animate,obstacles,nearObstacles:(x,z)=>obstacleBins.get(Math.floor(x/20)+','+Math.floor(z/20))??[],spawn,bounds,destinations,stats:{...stats,batches:unique.length,triangles:tris},isRoad:(x,z)=>accessRoad(x,z)||design.pavementDistance(x,z)<=.2,surface:(x,z)=>accessRoad(x,z)||design.pavementDistance(x,z)<=.2?'asphalt':design.pavementDistance(x,z)<1.2?'gravel':'grass',points:net.paths.flatMap(p=>p.points)};
+}
