@@ -98,7 +98,7 @@ export function buildFjord(pc,app){
  addTownDetails({pc,app,net,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,buildings,materials:{road,white,yellow,concrete,pave,wood,roof,glass,metal,dark,leaf,red,blue,cream,grey,green,orange,foam,rock},freeOfObstacles:(x,z,r)=>!obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)});
  landscapeLift({pc,app,net,design,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,materials:{wood,rock,grass,forest,leaf,pine,concrete,metal,road,pave,white,foam,water,dark,green,red,cream},buildings,rnd});
  // Scattered vegetation, varied height; avoid roads and building footprints.
- for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);crown(x,y+H*.19,z,r,H*.70,pine,x*.13+z*.17);crown(x+.07,y+H*.44,z,r*.67,H*.56,leaf,x*.19-z*.13);stats.trees++;occupy(x,z,.30,.30)}
+ stats.detailedTrees=0;for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);if(stats.detailedTrees<240&&net.nearest(x,z)?.d<38){crown(x,y+H*.19,z,r,H*.70,pine,x*.13+z*.17);crown(x+.07,y+H*.44,z,r*.67,H*.56,leaf,x*.19-z*.13);stats.detailedTrees++}else{cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf)}stats.trees++;occupy(x,z,.30,.30)}
  for(let i=0;i<180;i++){const x=-690+rnd()*1060,z=-300+rnd()*980;if(!clear(x,z,1.2))continue;const r=.35+rnd()*1.25;cone(x,at(x,z)-.12,z,r,r*.7,rock,5)}
  // Small wave highlights on the lake and fjord.
  for(let i=0;i<140;i++){const x=-540+rnd()*1200,z=-260+rnd()*900;if(waterInfo(x,z)<-8)box(x,-.072,z,2+rnd()*8,.012,.10,foam)}
