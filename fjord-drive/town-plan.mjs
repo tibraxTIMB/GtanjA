@@ -21,5 +21,5 @@ export function makeNetwork(){
  function height(x,z){const n=nearest(x,z);return n&&n.s.type==='bridge'&&n.d<n.s.w/2+1?deck(x,z):ground(x,z)}
  function isRoad(x,z){const n=nearest(x,z);return !!n&&n.d<=n.s.w/2+.3}
  function wet(x,z){return waterInfo(x,z)<-.7&&!(isRoad(x,z)&&nearest(x,z)?.s.type==='bridge')}
- return {paths,segments,nearest,height,isRoad,wet,roadHeight};
+ return {paths,segments,nearest,height,isRoad,wet,roadHeight,nearSegments:(x,z)=>bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]};
 }
