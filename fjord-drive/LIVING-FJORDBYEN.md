@@ -41,3 +41,26 @@ Rolf og den permanente mellombelse omkøyringa; BIR-Berits sofa; Vaffel-Vigdis o
 - Tommy Tysse
 - Trine Tredal
 Døgnrytme er lagt på dei øvrige 15 faste karakterane der eksisterande personmodell kan plasserast. Rivalar har eigne køyreplanar; seinare kan samtale ved parkert bil knytast til same identitet.
+
+## Hovudkampanje
+1. BIR-Berit – Sorteringsdebut (BIR)
+2. Kvist-Kari – Hagebonanza (Hagesenteret)
+3. Pratesjuke Per – Grillrista som forsvann (Bensinstasjonen)
+4. Vaffel-Vigdis – Vaffelmeisterskapet (Vaffelstova)
+5. Post-Petra – Pakke utan adresse (Postterminalen)
+6. Noldusen Nils – Opp ned og bak fram (Bilverkstaden)
+7. Betrevitar-Bjarte – Eksperten tek feil (StropShop)
+8. Sladre-Sissel – Rykte på hjul (Vaffelstova)
+9. Fiskar-Frode – Fisken som vaks (Hamna)
+10. Sykkel-Svein – Tour de Tanja (Idrettsplass)
+11. Traktor-Tor – Kortesjen som aldri tok slutt (Gardane)
+12. Camping-Camilla – Teltstonga som vart flaggstong (Campingplassen)
+13. Professor Pål – Fysikk utan dispensasjon (Skule)
+14. Gunnar Gaupen – Gaupen sitt stroppemysterium (StropShop)
+15. Tommy Tysse – Tysse-prøva (Bensinstasjonen)
+16. Trine Tredal – Tredal sin meisterprøve (PimpMyTrailer)
+17. Kontor-Knut – Vedlegg til vedlegget (Rådhuset)
+18. Ordførar-Odd – Byfest med budsjett på null (Rådhuset)
+19. Elgopaten – Bli ven med Elgopaten (Rådhuset)
+20. Regulerings-Rolf – Kommunale retningslinjer for tilhengjarvask (Rådhuset)
+Tre stjerner utan kollisjon, to ved 1–2 kollisjonar, ei ved fleire. Alle førre kapittel krev minst ei stjerne. Sideoppdrag gir ikkje kampanjestjerner. Elgopaten er kapittel 19; Rolf si godkjenning er kapittel 20.

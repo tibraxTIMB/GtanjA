@@ -1,0 +1,6 @@
+const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// Bays in the existing facility forecourts; preserve the drive lane and clear the entrance.
+export const visits=[{name:'Benzen',access:[-247,0],bay:[-247,-15]},{name:'StropShop',access:[-440,0],bay:[-455,16]},{name:'PimpMyTrailer',access:[-440,0],bay:[-425,16]},{name:'BIR',access:[-379,-101],bay:[-393,-101]}];
+export function addVisits(route,sites=visits){const pts=route.pts,at=new Map();for(const site of sites){let best=Infinity,index=-1;for(let i=2;i<pts.length-3;i++){const n=d(pts[i],site.access);if(n<best){best=n;index=i}}if(index<0||best>12)continue;const group=at.get(index)??[];group.push(site);at.set(index,group)}
+const out=[],lengths=[],marks=[];function push(q){if(out.length&&d(out.at(-1),q)<.001)return;lengths.push(out.length?lengths.at(-1)+d(out.at(-1),q):0);out.push(q)}
+for(let i=0;i<pts.length;i++){push(pts[i]);for(const site of at.get(i)??[]){const a=pts[i],b=site.access,c=site.bay;push(b);push(c);marks.push({name:site.name,d:lengths.at(-1),parked:true});push(b);push(a)}for(const m of route.marks.filter(m=>Math.abs(m.d-route.lengths[i])<.001&&m.name!=='BIR'))marks.push({...m,d:lengths.at(-1),parked:false})}return {...route,pts:out,lengths,marks}}
