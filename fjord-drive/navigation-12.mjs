@@ -42,11 +42,11 @@ export function createNavigation(world,waterInfo,ground,{onOpen,onClose,getPlaye
  const dest=chosen??getDelivery?.();ctx.font=large?'600 11px system-ui':'600 9px system-ui';ctx.textBaseline='middle';
  const shown=large?[...labels,...destinations]:destinations.filter(d=>dist([d.x,d.z],[p.x,p.z])<125);
  for(const d of shown){const [x,y]=project(d.x,d.z);if(x<7||x>cw-7||y<7||y>ch-7)continue;const isDest=d.label===dest?.label;ctx.fillStyle=isDest?'#ffad48':d.index===undefined?'#e2e8de':'#f4f0e6';if(d.index!==undefined){ctx.beginPath();ctx.arc(x,y,isDest?5:3,0,Math.PI*2);ctx.fill()}ctx.lineWidth=3;ctx.strokeStyle='#23373de8';ctx.strokeText(d.label,x+6,y-7);ctx.fillText(d.label,x+6,y-7)}
- const [px,py]=project(p.x,p.z);ctx.save();ctx.translate(px,py);ctx.rotate(-p.yaw);ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-6,7);ctx.lineTo(0,4);ctx.lineTo(6,7);ctx.closePath();ctx.fillStyle='#65e5f4';ctx.strokeStyle='#13242e';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
+ const [px,py]=project(p.x,p.z);ctx.save();ctx.translate(px,py);ctx.rotate(p.yaw);ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-6,7);ctx.lineTo(0,4);ctx.lineTo(6,7);ctx.closePath();ctx.fillStyle='#65e5f4';ctx.strokeStyle='#13242e';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
  ctx.font='bold 11px system-ui';ctx.fillStyle='#fff';ctx.fillText('N ↑',9,12);if(large){const bar=100*scale;ctx.fillRect(12,ch-15,bar,2);ctx.fillText('100 m',12,ch-24)}
  }
  function tick(p){updateRoute(p);draw(mini,p,false);if(opened)draw(full,p,true);const dest=chosen??getDelivery?.(),ins=nextInstruction(current,p.yaw);$('navCue').textContent=dest&&current?(current.metres<8?'Framme: '+dest.label:ins.text+(ins.distance?' · '+ins.distance+' m':'')+' · '+Math.round(current.metres)+' m'):'Trykk for bykart';$('navCue').title=dest?.label??'';$('mapSummary').textContent=dest&&current?dest.label+' · '+Math.round(current.metres)+' m · ca. '+Math.max(1,Math.ceil(current.seconds/60))+' min':'Vel eit mål for å få køyrelinje';}
- function open(){if(opened)return;opened=true;overlay.hidden=false;onOpen();tick(getPlayer())}
+ function open(){if(opened||$('mapButton').disabled)return;opened=true;overlay.hidden=false;onOpen();tick(getPlayer())}
  function close(){if(!opened)return;opened=false;overlay.hidden=true;onClose()}
  function choose(i){chosen=destinations.find(d=>d.index===Number(i))??null;select.value=chosen?String(chosen.index):'';updateRoute(getPlayer(),true);tick(getPlayer())}
  $('mapButton').onclick=open;$('closeMap').onclick=close;$('clearRoute').onclick=()=>choose(-1);select.onchange=()=>choose(select.value===''?-1:select.value);
