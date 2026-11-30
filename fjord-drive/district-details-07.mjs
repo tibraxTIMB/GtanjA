@@ -4,7 +4,7 @@ export function addTownDetails(api){
  const {road,white,yellow,concrete,pave,wood,roof,glass,metal,dark,leaf,red,blue,cream,grey,green,orange,foam,rock}=materials;
  const turf=mat('Sports turf',[.20,.47,.19]),sand=mat('Sand and gravel',[.68,.60,.43]),hedge=mat('Hedge',[.23,.39,.16]),rubber=mat('Black rubber',[.045,.05,.05]),gold=mat('Hay',[.73,.57,.26]),teal=mat('Recycling green',[.07,.38,.22]);
  const c=document.createElement('canvas');c.width=1024;c.height=1024;const ctx=c.getContext('2d');
- const labels=['MATBUTIKK','KAFÉ','VERKSTAD','APOTEK','BAKERI','HOTELL','BIR','INN','UT','VEKT','TREVERK','METALL','RESTAVFALL','GLAS','FOSSEN','HAMN'];
+ const labels=['MATBUTIKK','KAFÉ','VERKSTAD','APOTEK','BAKERI','HOTELL','BIR','INN','UT','VEKT','TREVERK','METALL','RESTAVFALL','GLAS','FOSSEN','OMBRUK'];
  if(ctx.fillRect&&ctx.fillText){for(let i=0;i<labels.length;i++){const x=i%4*256,y=Math.floor(i/4)*256;ctx.fillStyle=i>=6&&i<=13?'#176343':'#243a49';ctx.fillRect(x+4,y+70,248,112);ctx.fillStyle='#f9f6e9';ctx.font='bold 32px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],x+128,y+137,232)}}
  const atlas=new pc.Texture(app.graphicsDevice,{width:1024,height:1024,format:pc.PIXELFORMAT_RGBA8,mipmaps:true});atlas.setSource(c);const signs=mat('District sign atlas',[1,1,1]);signs.diffuseMap=atlas;signs.update();
  function sign(x,y,z,w,height,index,yaw=0){const dx=Math.cos(yaw)*w/2,dz=-Math.sin(yaw)*w/2,u=(index%4)/4,v=1-Math.floor(index/4)/4;add(signs,[x-dx,y-height/2,z-dz,x+dx,y-height/2,z+dz,x+dx,y+height/2,z+dz,x-dx,y+height/2,z-dz],[0,2,1,0,3,2,0,1,2,0,2,3],[u+.004,v-.18,u+.246,v-.18,u+.246,v-.068,u+.004,v-.068]);stats.signs++}
@@ -35,6 +35,7 @@ export function addTownDetails(api){
  const bays=[[-487,-63,10],[-477,-63,11],[-467,-63,12],[-457,-63,13],[-447,-63,10],[-437,-63,11],[-427,-63,12],[-417,-63,13],[-407,-63,10],[-397,-63,11]];
  for(const [x,z,label] of bays){if(Math.hypot(x+455,z+45)<7||net.nearest(x,z)?.d<6||!api.freeOfObstacles(x,z,2.4))continue;const y=at(x,z);box(x,y+1,z,4.4,2,3.2,label%2?teal:blue);box(x,y+2.1,z,4.6,.18,3.4,dark);sign(x,y+1.3,z-1.62,4.2,.65,label);occupy(x,z,4.6,3.4);stats.containers++}
  for(const [x,z,i] of [[-370,-34,6],[-490,-35,7],[-360,-145,8],[-419,-80,9]])if(api.freeOfObstacles(x,z,.6)&&net.nearest(x,z)?.d>4.5){post(x,z,2.3);sign(x,at(x,z)+2.0,z,2.8,1.05,i);occupy(x,z,.25,.25)}
+ const reuseY=at(-473,-123);sign(-473,reuseY+4.7,-129.7,9,1.2,15);
  // Lay a flush weighbridge across the entrance straight, leaving no blocking gate.
  for(let x=-405;x<-389;x+=2)pad(x,-45,2,3.2,metal,.23);
  for(const z of [-48.1,-41.9])for(let i=0;i<16;i++)box(-405+i,h(-405+i,z)+.24,z,.55,.025,.12,yellow);
