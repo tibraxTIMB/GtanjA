@@ -1,3 +1,4 @@
+import {predictParking} from './parking-academy-37.mjs';
 import {predictCorridor} from './steering-09.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),deg=180/Math.PI;
 export function createFeedback(pc,app,cam){
@@ -8,7 +9,7 @@ export function createFeedback(pc,app,cam){
  const u=clamp(raw||0,-1,1),mid=Math.abs(u)<.025,angle=-u*(style==='rotary'?270:100);
  $('steer').classList.toggle('gripped',locked);$('steer').classList.toggle('centered',mid);
  $('commandNeedle').setAttribute('transform','rotate('+angle+' 100 100)');
- $('steerRead').textContent=mid?'MIDT':Math.round(Math.abs(u)*100)+'% '+(u>0?'V':'H');
+ $('steerRead').textContent=mid?'MIDT':Math.round(Math.abs(u)*(parking?270:100))+(parking?'° ':'% ')+(u>0?'V':'H');
  $('arcThumb').setAttribute('cx',String(100-u*69));$('arcThumb').setAttribute('cy',String(50+u*u*38));
  $('slideThumb').setAttribute('cx',String(100-u*69));
  if(style==='wheel'||style==='rotary')$('knob').style.transform='rotate('+angle+'deg)';
@@ -17,15 +18,15 @@ export function createFeedback(pc,app,cam){
  function line(points,p,w,color,reverse){ctx.beginPath();let started=false;for(const [x,z] of points){const height=w.height(x,z)+(w.isRoad?.(x,z)?.25:.18),pos=new pc.Vec3(x,height,z),cp=cam.getPosition(),forward=cam.forward;if((x-cp.x)*forward.x+(height-cp.y)*forward.y+(z-cp.z)*forward.z<=.5){started=false;continue}const q=cam.camera.worldToScreen(pos);if(!Number.isFinite(q.x)||!Number.isFinite(q.y)){started=false;continue}const xx=q.x*canvas.width/Math.max(1,app.graphicsDevice.canvas.clientWidth),yy=q.y*canvas.height/Math.max(1,app.graphicsDevice.canvas.clientHeight);if(!started){ctx.moveTo(xx,yy);started=true}else ctx.lineTo(xx,yy)}ctx.strokeStyle=color;ctx.stroke()}
  function guides(p,w,dt,parking){guideClock+=dt;if(guideClock<.045)return;guideClock=0;const r=canvas.getBoundingClientRect(),width=Math.max(1,Math.round(r.width)),height=Math.max(1,Math.round(r.height));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}ctx.clearRect(0,0,width,height);
  const mode=$('guideMode').value,reverse=p.gear<0;
- if(mode==='off'||mode==='auto'&&!reverse&&!parking&&Math.abs(p.wheelAngle||0)<.055&&!['turn','entry','exit','ring'].includes(p.assistKind))return;
- const count=reverse||parking?14:clamp(Math.round(Math.abs(p.speed)*1.4),10,22),pred=predictCorridor(p,reverse,count);ctx.lineWidth=2;ctx.setLineDash([6,5]);
+ if(parking&&p.exam||mode==='off'||mode==='auto'&&!reverse&&!parking&&Math.abs(p.wheelAngle||0)<.055&&!['turn','entry','exit','ring'].includes(p.assistKind))return;
+ if(parking){const q=predictParking(p,w);ctx.lineWidth=2;ctx.setLineDash([5,4]);for(const [list,color] of [[q.car,'rgba(110,210,242,.9)'],[q.trailer,'rgba(255,181,90,.95)']])for(let i=0;i<4;i++)line(list.map(a=>a[i]),p,w,color,reverse);ctx.setLineDash([]);for(const tick of q.ticks.slice(1))line([tick.trailer[0],tick.trailer[1]],p,w,tick.metres<=1?'#ed6559':tick.metres<=3?'#ffc16a':'#79d6a3',reverse);if(q.contact!==null){const last=q.samples.at(-1);for(const poly of [last.car,last.trailer])line([...poly,poly[0]],p,w,'#ff4545',reverse)}return}const count=reverse||parking?14:clamp(Math.round(Math.abs(p.speed)*1.4),10,22),pred=predictCorridor(p,reverse,count);ctx.lineWidth=2;ctx.setLineDash([6,5]);
  for(let side=0;side<2;side++){line(pred.car.map(a=>a[side]),p,w,'rgba(110,210,242,.8)',reverse);line(pred.trailer.map(a=>a[side]),p,w,'rgba(255,181,90,.8)',reverse)}ctx.setLineDash([]);
  }
  function paint(p,w,input,dt,parking,style,locked,raw,rawGas,rawBrake,gasLocked,brakeLocked){
  const now=performance.now(),u=parking?raw:raw||0;command(u,locked,style,parking);
- const actual=clamp((p.wheelAngle||0)/.72,-1,1),assist=Math.abs(p.assistAngle||0)>.012;
- $('actualNeedle').setAttribute('transform','rotate('+(-actual*100)+' 100 100)');
- $('actualNeedle').style.opacity=$('actualSteer').checked&&!parking?'1':'0';
+ const actual=clamp((p.wheelAngle||0)/(parking?.61:.72),-1,1),assist=Math.abs(p.assistAngle||0)>.012;
+ $('actualNeedle').setAttribute('transform','rotate('+(-actual*(parking?270:100))+' 100 100)');
+ $('actualNeedle').style.opacity=$('actualSteer').checked?'1':'0';
  $('assistState').textContent=assist?'KURVEHJELP':'MANUELL';$('assistState').classList.toggle('assisting',assist);
  $('steerScale').style.opacity=$('centerMark').checked?'1':'0';
  for(const [id,raw,active] of [['gas',rawGas,gasLocked],['brake',rawBrake,brakeLocked]]){const e=$(id),v=clamp(raw||0,0,1);e.classList.toggle('gripped',!!active);e.style.setProperty('--request',v*100+'%');e.style.setProperty('--applied',clamp(id==='gas'&&!parking?(p.driveDemand||0):(input[id]||0),0,1)*100+'%')}

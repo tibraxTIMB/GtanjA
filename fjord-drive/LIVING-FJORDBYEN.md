@@ -69,3 +69,6 @@ Rivalane har fullstendige namn i minimap og bykart, og samtale ved parkert bil. 
 
 ## Story Gameplay 36
 Alle 20 kapittel har eigne opnings- og sluttreplikkar, stadbundne interaktive oppgåver med feilforsøk, 3D-køyring og eksisterande ryggjekrav. Sentrale kontrollpunkt krev godkjent oppgåve; stjerner tek omsyn til kollisjonar, oppgåvefeil og brå handtering med last. Finalevask krev haldeknapp. Elgopaten står ved garden i den siste scenen. Dette er eit første spelbart narrativlag, ikkje full fysisk lasting, stropping, vasking eller NPC-filmsekvens; dei separate Load Master/Hitch-motorane er ikkje kopla inn her.
+
+## Back That Ass Up – Precision Academy 37
+Fem øvingar: rett, sideforskyving, skrå, 90° god side, 90° blindside. Same låg-farts geometrimotor for køyrebanen og prediksjon, inkludert bilfront/drag. Seks kamera, roterande ratt, cm- og vinkelmåling, praksis/prøve, stjerner. Innebygd seksdelars animert instruksjonsfilm med valfri systemtale. Modellen er pedagogisk og ikkje kalibrert mot eit fysisk køyretøy; spegelutsyn er kamera, ikkje spegelflate. Må verifiserast praktisk før opplæringsbruk.
