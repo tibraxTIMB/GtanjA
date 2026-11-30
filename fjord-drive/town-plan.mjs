@@ -12,14 +12,26 @@ export function samplePath(points){const out=[];for(let i=0;i<points.length-1;i+
 export function makeNetwork(){
  const paths=links.map(([a,b,via,w,type])=>({a,b,w,type,points:samplePath([nodes[a],...via,nodes[b]])}));
  paths.push({a:'rW',b:'rE',w:9,type:'ring',points:Array.from({length:97},(_,i)=>[24*Math.cos(i*Math.PI/48),24*Math.sin(i*Math.PI/48)])});
- const segments=[];for(const p of paths)for(let i=1;i<p.points.length;i++)segments.push({a:p.points[i-1],b:p.points[i],w:p.w,width:p.w,s:'asphalt',type:p.type});
+ // Shared node elevations and grade-limited road engineering.
+ const elevations=Object.fromEntries(Object.entries(nodes).map(([n,[x,z]])=>[n,ground(x,z)]));
+ const roundY=ground(0,0);for(const n of ['rW','rE','rS','rN'])elevations[n]=roundY;
+ for(const p of paths){p.chain=[0];for(let i=1;i<p.points.length;i++)p.chain.push(p.chain.at(-1)+Math.hypot(p.points[i][0]-p.points[i-1][0],p.points[i][1]-p.points[i-1][1]));}
+ const grade=.12;
+ for(let j=0;j<20;j++)for(const p of paths){const cap=p.chain.at(-1)*grade;if(elevations[p.a]>elevations[p.b]+cap)elevations[p.a]=elevations[p.b]+cap;if(elevations[p.b]>elevations[p.a]+cap)elevations[p.b]=elevations[p.a]+cap}
+ const segments=[];for(const p of paths){const len=p.chain.at(-1),y0=elevations[p.a],y1=elevations[p.b];
+ const y=p.points.map(([x,z],i)=>{const d=p.chain[i],base=ground(x,z),raw=p.type==='ring'?roundY:p.type==='bridge'?Math.max(8,base):base;return clamp(raw,Math.max(y0-grade*d,y1-grade*(len-d)),Math.min(y0+grade*d,y1+grade*(len-d)))});
+ y[0]=y0;y[y.length-1]=y1;
+ for(let i=1;i<y.length;i++){const d=(p.chain[i]-p.chain[i-1])*grade;y[i]=clamp(y[i],y[i-1]-d,y[i-1]+d)}
+ y[y.length-1]=y1;for(let i=y.length-2;i>=0;i--){const d=(p.chain[i+1]-p.chain[i])*grade;y[i]=clamp(y[i],y[i+1]-d,y[i+1]+d)}
+ p.elevations=y;
+ for(let i=1;i<p.points.length;i++)segments.push({a:p.points[i-1],b:p.points[i],ya:y[i-1],yb:y[i],w:p.w,width:p.w,s:'asphalt',type:p.type});}
  const bins=new Map(),cell=40,key=(a,b)=>a+','+b;
- for(const s of segments)for(let i=Math.floor((Math.min(s.a[0],s.b[0])-18)/cell);i<=Math.floor((Math.max(s.a[0],s.b[0])+18)/cell);i++)for(let j=Math.floor((Math.min(s.a[1],s.b[1])-18)/cell);j<=Math.floor((Math.max(s.a[1],s.b[1])+18)/cell);j++){const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
- function nearest(x,z){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d-s.w/2<best.d-best.s.w/2)best={s,d,x:a,z:b}}return best}
- function deck(x,z){const base=ground(x,z),t=clamp((z-150)/45,0,1)*clamp((320-z)/45,0,1);return base*(1-t)+8*t}
- function roadHeight(x,z,type){return type==='bridge'?deck(x,z):ground(x,z)}
- function height(x,z){const n=nearest(x,z);return n&&n.s.type==='bridge'&&n.d<n.s.w/2+1?deck(x,z):ground(x,z)}
+ for(const s of segments)for(let i=Math.floor((Math.min(s.a[0],s.b[0])-35)/cell);i<=Math.floor((Math.max(s.a[0],s.b[0])+35)/cell);i++)for(let j=Math.floor((Math.min(s.a[1],s.b[1])-35)/cell);j<=Math.floor((Math.max(s.a[1],s.b[1])+35)/cell);j++){const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
+ function nearest(x,z,type=null){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){if(type!==null&&s.type!==type)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d-s.w/2<best.d-best.s.w/2)best={s,d,x:a,z:b,y:s.ya+(s.yb-s.ya)*t}}return best}
+ function roadHeight(x,z,type){return nearest(x,z,type??null)?.y??ground(x,z)}
+ function terrain(x,z){const g=ground(x,z),n=nearest(x,z);if(!n||n.s.type==='bridge'&&waterInfo(x,z)<1)return g;const blend=clamp((n.s.w/2+18-n.d)/16,0,1);return g+(n.y-g)*blend}
+ function height(x,z){const n=nearest(x,z);return n&&n.d<n.s.w/2+1?n.y:terrain(x,z)}
  function isRoad(x,z){const n=nearest(x,z);return !!n&&n.d<=n.s.w/2+.3}
  function wet(x,z){return waterInfo(x,z)<-.7&&!(isRoad(x,z)&&nearest(x,z)?.s.type==='bridge')}
- return {paths,segments,nearest,height,isRoad,wet,roadHeight,nearSegments:(x,z)=>bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]};
+ return {paths,segments,nearest,height,terrain,isRoad,wet,roadHeight,nearSegments:(x,z)=>bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]};
 }
