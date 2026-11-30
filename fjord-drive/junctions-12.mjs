@@ -59,7 +59,7 @@ export function makeLanes(net,nodes){
  const error=wrap(Math.atan2(dx,dz)-p.yaw),angle=Math.atan(2*2.65*Math.sin(error)/L);
  // Anticipate actual bend radius and braking distance over the next 45 metres.
  const r=best.r,Lr=r.lengths.at(-1);let recommended=Infinity;
- for(let ahead=3;ahead<=45;ahead+=3){const d=best.along+ahead;if(r.kind!=='ring'&&d+3>Lr)break;const a=target(r,d-3),b=target(r,d),c=target(r,d+3),radius=minimumRadius([a,b,c]);if(!Number.isFinite(radius))continue;const safe=Math.sqrt(Math.max(3.2*radius,9));recommended=Math.min(recommended,Math.sqrt(safe*safe+2*2.7*Math.max(0,ahead-4)))}
+ for(let ahead=3;ahead<=45;ahead+=3){const d=best.along+ahead;if(r.kind!=='ring'&&d+3>Lr)break;const a=target(r,d-3),b=target(r,d),c=target(r,d+3),radius=minimumRadius([a,b,c]);if(!Number.isFinite(radius))continue;const safe=Math.sqrt(Math.max(3.8*radius,9));recommended=Math.min(recommended,Math.sqrt(safe*safe+2*2.7*Math.max(0,ahead-4)))}
  return {angle:clamp(angle,-.48,.48),kind:r.kind,route:r.id,distance:best.d,recommended};
  }
  return {lanes,turns,rejected,nearestTurn,guidance,target};
