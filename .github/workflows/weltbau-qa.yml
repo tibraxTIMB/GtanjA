@@ -1,0 +1,36 @@
+name: WELTBAU candidate QA
+on:
+  pull_request:
+    paths:
+      - 'fjord-drive/**'
+      - '.github/workflows/weltbau-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  weltbau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Geometry, steering and parking regression
+        run: |
+          node fjord-drive/town-test-11.mjs
+          node fjord-drive/steering-test-09.mjs
+          node fjord-drive/cockpit-test-09.mjs
+          node fjord-drive/parking-test-03.mjs
+          for f in fjord-drive/*.mjs; do node --check "$f"; done
+      - run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Actual engine render and driving tests
+        run: node fjord-drive/browser-test-11.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weltbau-qa
+          path: weltbau-qa/
+          if-no-files-found: warn
