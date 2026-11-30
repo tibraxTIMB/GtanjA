@@ -1,0 +1,37 @@
+name: PLUG & PRAY release QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'fjord-drive/hitch*'
+      - 'fjord-drive/load-tanja-05.mjs'
+      - '.github/workflows/hitch-qa.yml'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Logic regression
+        run: |
+          for f in fjord-drive/hitch*.mjs; do node --check "$f"; done
+          for f in fjord-drive/hitch-mechanics-test-14.mjs fjord-drive/hitch-jack-test-14.mjs fjord-drive/hitch-plug-test-14.mjs fjord-drive/hitch-light-test-14.mjs fjord-drive/hitch-release-test-14.mjs fjord-drive/hitch-gesture-test-10.mjs fjord-drive/hitch-feedback-test-15.mjs fjord-drive/hitch-mission-test-16.mjs fjord-drive/hitch-quality-test-17.mjs; do node "$f" || exit 1; done
+      - name: Browser setup
+        run: |
+          npm install --no-save --no-package-lock playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Real 3D and mobile layout smoke test
+        run: node fjord-drive/hitch-browser-test-17.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitch-viewport-screens
+          path: hitch-*.png
+          if-no-files-found: ignore
+          retention-days: 7
