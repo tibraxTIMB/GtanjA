@@ -1,0 +1,34 @@
+name: LOAD MASTER RC1 QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'fjord-drive/load*'
+      - '.github/workflows/load-master-qa.yml'
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Current engine and all 200 cargo models
+        run: |
+          for f in fjord-drive/load*.mjs; do node --check "$f"; done
+          node fjord-drive/load-regression-18.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Real 3D browser QA
+        run: node fjord-drive/load-browser-test-18.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-master-rc1
+          path: load-qa/
+          if-no-files-found: warn
