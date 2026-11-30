@@ -6,21 +6,30 @@ export function materialLift({pc,app,materials,stats}){
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=Math.imul(seed,1664525)+1013904223|0;const noise=((seed>>>0)/4294967296-.5),v=pattern(x,y,noise),i=(y*256+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,base[k]+v));im.data[i+3]=255}ctx.putImageData(im,0,0);
  const t=new pc.Texture(app.graphicsDevice,{width:256,height:256,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT,anisotropy:4});t.setSource(c);m.diffuseMap=t;m.diffuse.set(1,1,1);m.diffuseMapTiling.set(1/period,1/period);m.update();return t
  }
- texture(road,[54,58,60],3,(x,y,n)=>n*32+4*Math.sin(x*.22+y*.11)+3*Math.sin(y*.48));
+ texture(road,[54,57,59],5,(x,y,n)=>n*25+2*Math.sin(x*.22+y*.11));
  texture(wood,[124,86,50],2,(x,y,n)=>n*15+15*Math.sin(x*.24+3*Math.sin(y*.035))-(x%64<3?35:0));
  texture(roof,[49,54,58],2,(x,y,n)=>n*12-(y%32<3?19:0)-(x%64<2?10:0));
  texture(redRoof,[142,70,44],2,(x,y,n)=>n*16+9*Math.sin(x*Math.PI/16)-(y%32<3?33:0));
  texture(concrete,[149,151,145],3,(x,y,n)=>n*19+8*Math.sin(x*.036+y*.08)-(x%128<2?25:0));
  texture(brick,[133,72,51],2,(x,y,n)=>n*17+(y%32<3||(x+(Math.floor(y/32)%2)*32)%64<3?45:0));
  texture(rock,[110,114,110],5,(x,y,n)=>n*29+21*Math.sin(x*.051+y*.09)+13*Math.sin(x*.22-y*.07));
- texture(grass,[82,119,52],5,(x,y,n)=>n*31+12*Math.sin(x*.09)*Math.sin(y*.07));
- texture(forest,[47,76,35],6,(x,y,n)=>n*30+9*Math.sin(x*.14+y*.08));
+ texture(grass,[91,116,62],17,(x,y,n)=>n*19+4*Math.sin(x*.09+y*.03)+3*Math.cos(y*.19-x*.06));
+ texture(forest,[54,80,42],21,(x,y,n)=>n*22+5*Math.sin(x*.14+y*.08));
  texture(water,[36,95,119],12,(x,y,n)=>n*4+9*Math.sin(x*Math.PI/32+y*Math.PI/16)+6*Math.cos(y*Math.PI/8-x*Math.PI/64));
  texture(fallWater,[170,216,224],1.5,(x,y,n)=>n*23+26*Math.sin(x*.32+Math.sin(y*.05)));
  // Tileable wave normal map: direct sunlight produces moving specular highlights, not a fake reflection capture.
  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),im=ctx.createImageData(128,128);
  for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=x*Math.PI/64,v=y*Math.PI/64,dx=.26*Math.cos(4*u+2*v)+.16*Math.cos(7*u-v),dy=.22*Math.cos(4*u+2*v)-.18*Math.cos(7*u-v),l=Math.hypot(dx,dy,1),i=(y*128+x)*4;im.data[i]=128+127*dx/l;im.data[i+1]=128+127*dy/l;im.data[i+2]=128+127/l;im.data[i+3]=255}ctx.putImageData(im,0,0);const t=new pc.Texture(app.graphicsDevice,{width:128,height:128,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT});t.setSource(c);
  water.normalMap=t;if(water.normalMapTiling)water.normalMapTiling.set(.18,.18);if(water.specular)water.specular.set(.7,.8,.9);water.gloss=.82;water.bumpiness=.7;water.update();glass.gloss=.8;if(glass.specular)glass.specular.set(.65,.72,.78);glass.update();stats.materialsUpgraded=12;
+ // Cheap sky/environment reflection: a generated cubemap, not a second scene render.
+ // Texture upload supports six canvases in PlayCanvas. Mock tests intentionally skip this path.
+ if(pc.TEXTURETYPE_DEFAULT!==undefined&&typeof water.cubeMap!=='undefined'){
+ try{const faces=[];for(let f=0;f<6;f++){const face=document.createElement('canvas');face.width=face.height=64;const g=face.getContext('2d'),im=g.createImageData(64,64);
+ for(let j=0;j<64;j++)for(let i=0;i<64;i++){const u=(i+.5)/32-1,v=(j+.5)/32-1,dir=[[1,-v,-u],[-1,-v,u],[u,1,v],[u,-1,-v],[u,-v,1],[-u,-v,-1]][f],h=dir[1]/Math.hypot(...dir),t=Math.max(0,h),horizon=Math.exp(-Math.abs(h)*6),cloud=Math.max(0,Math.sin(dir[0]*8+dir[2]*5)*Math.cos(dir[2]*9-dir[1]*4)-.15)*t,idx=(j*64+i)*4;const rgb=h<0?[64+70*horizon,87+55*horizon,85+65*horizon]:[111+76*horizon-35*t+58*cloud,155+55*horizon-20*t+48*cloud,191+37*horizon+35*cloud];for(let k=0;k<3;k++)im.data[idx+k]=Math.max(0,Math.min(255,rgb[k]));im.data[idx+3]=255}g.putImageData(im,0,0);faces.push(face)}
+ const env=new pc.Texture(app.graphicsDevice,{name:'Fjord sky reflection',width:64,height:64,cubemap:true,format:pc.PIXELFORMAT_RGBA8,mipmaps:true});env.setSource(faces);water.cubeMap=env;water.reflectivity=.33;water.update();glass.cubeMap=env;glass.reflectivity=.17;glass.update();stats.skyReflection=1;
+ }catch(e){console.warn('Optional sky reflection unavailable',e.message);stats.skyReflection=0}
+ }
+
 }
 export function landscapeLift({net,design,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,materials,buildings,rnd}){
  const {wood,rock,grass,forest,leaf,pine,concrete,metal,road,pave,white,foam,water,dark,green,red,cream}=materials;
