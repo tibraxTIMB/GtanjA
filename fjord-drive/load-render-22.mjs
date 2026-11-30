@@ -14,7 +14,48 @@ function node(p,n,pos){const e=new pc.Entity(n);p.addChild(e);e.setLocalPosition
 function part(p,n,t,pos,size,m){const e=node(p,n,pos);e.addComponent('render',{type:t});e.render.material=m;e.setLocalScale(...size);return e}
 function beam(p,a,b,w,m){const d=b.map((x,i)=>x-a[i]),e=part(p,'Beam','box',a.map((x,i)=>(x+b[i])/2),[w,w,Math.hypot(...d)],m);e.setLocalEulerAngles(-Math.atan2(d[1],Math.hypot(d[0],d[2]))*180/Math.PI,Math.atan2(d[0],d[2])*180/Math.PI,0);return e}
 part(root,'Workshop floor','box',[0,-.035,-2.5],[12,.07,13],floor);for(let i=-4;i<=4;i++){part(root,'Floor seam','box',[i,.003,-1.5],[.009,.004,9],mark);part(root,'Floor seam','box',[0,.003,i-1.5],[9,.004,.009],mark)}
-const trailer=buildXL(pc,root,mat,part,node,beam,app.graphicsDevice);trailer.update({x:0,z:0,h:430,handle:0,latched:true,crank:0,clamp:1,wheel:1,retract:1,clampTurns:0});
+
+// LOAD MASTER: reuse the approved Tanja flame/heart artwork from tanja-03,
+// fitted to the dimensioned XL body. All panels are visual-only and gate-local.
+function applyTanjaLivery(trailer){
+ function material(name,rgb,metal=0,gloss=.35){const m=new pc.StandardMaterial();m.name=name;m.diffuse.set(...rgb);m.useMetalness=true;m.metalness=metal;m.gloss=gloss;m.update();return m}
+ function texture(canvas,name){const t=new pc.Texture(app.graphicsDevice,{name,width:canvas.width,height:canvas.height,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,flipY:true,anisotropy:4});t.setSource(canvas);return t}
+ // Repeatable original zinc texture; no external assets.
+ let seed=750;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ const steel=document.createElement('canvas');steel.width=steel.height=256;const sc=steel.getContext('2d');sc.fillStyle='#b5bdc3';sc.fillRect(0,0,256,256);
+ for(let i=0;i<1800;i++){const x=rand()*256,y=rand()*256,r=1+rand()*8,v=145+Math.floor(rand()*70);sc.fillStyle='rgba('+v+','+(v+4)+','+(v+8)+',.24)';sc.beginPath();sc.moveTo(x,y-r);sc.lineTo(x+r,y);sc.lineTo(x+r*.25,y+r);sc.lineTo(x-r,y+r*.1);sc.closePath();sc.fill()}
+ zinc.diffuseMap=texture(steel,'zinc grain');zinc.diffuse.set(1,1,1);zinc.update();
+ function decal(rear=false){const c=document.createElement('canvas');c.width=rear?1024:2048;c.height=512;const g=c.getContext('2d');g.scale(2,2);g.drawImage(steel,0,0,c.width/2,c.height/2);
+ if(rear){g.fillStyle='#17191c';g.fillRect(14,26,484,158);g.fillStyle='#c41c19';g.fillRect(14,26,484,8);g.fillStyle='#ffcc36';g.fillRect(14,176,484,8);g.textAlign='center';g.font='italic 900 106px sans-serif';g.fillStyle='#ffffff';g.fillText('TANJA',256,129,454);g.font='bold 36px sans-serif';g.fillText('TILHENGER',256,167);g.fillStyle='#17191c';g.font='bold italic 35px sans-serif';g.fillText('Brenderup 750XL',256,231);}
+ else{
+  g.fillStyle='#161719';g.fillRect(0,181,1024,55);for(let j=0;j<2;j++)for(let i=0;i<32;i++)if((i+j)%2===0){g.fillStyle='#f4f3e8';g.fillRect(i*32,181+j*27,32,27)}
+  function flame(color,y,s){g.fillStyle=color;g.beginPath();g.moveTo(10,150);g.bezierCurveTo(125,146,105,78,240,93);g.bezierCurveTo(208,72,288,38,357,51);g.bezierCurveTo(312,20,446,33,500,68);g.bezierCurveTo(615,3,633,78,735,57);g.bezierCurveTo(701,95,870,54,1000,32);g.bezierCurveTo(904,105,911,137,1024,117);g.bezierCurveTo(964,201,755,195,620,190);g.lineTo(18,183);g.closePath();g.save();g.translate(0,y);g.scale(1,s);g.fill();g.restore()}
+  flame('#691211',0,1);flame('#e52b13',10,.87);flame('#ff8c08',21,.72);flame('#ffdb36',31,.53);
+  g.fillStyle='#12151a';g.beginPath();g.moveTo(174,30);g.lineTo(843,30);g.lineTo(792,222);g.lineTo(128,222);g.closePath();g.fill();g.textAlign='center';g.font='italic 900 158px sans-serif';g.lineJoin='round';g.strokeStyle='#17191a';g.lineWidth=10;g.strokeText('TANJA',493,151,655);g.fillStyle='#ffffff';g.fillText('TANJA',493,151,655);g.font='italic 900 62px sans-serif';g.fillText('TILHENGER',473,209,580);
+  function heart(x,y,r){g.save();g.translate(x,y);g.rotate(.22);g.beginPath();g.moveTo(0,r);g.bezierCurveTo(-r*2,-r*.1,-r,-r*1.45,0,-r*.55);g.bezierCurveTo(r,-r*1.45,r*2,-r*.1,0,r);g.fillStyle='#e71b26';g.strokeStyle='#22090b';g.lineWidth=5;g.stroke();g.fill();g.restore()}
+  heart(864,92,42);heart(914,151,30);
+ }
+ const m=material(rear?'Rear identity':'Tanja flame livery',[1,1,1],0,.24);m.diffuseMap=texture(c,rear?'tailgate livery':'side livery');m.emissiveMap=m.diffuseMap;m.emissive.set(.16,.16,.16);m.update();return m}
+ const livery=decal(),rearLivery=decal(true);
+ function panel(parent,name,points,normal,m){
+  const mesh=new pc.Mesh(app.graphicsDevice);mesh.setPositions(points.flat());
+  mesh.setNormals([...normal,...normal,...normal,...normal]);
+  mesh.setUvs(0,[0,0,1,0,1,1,0,1]);mesh.setIndices([0,1,2,0,2,3]);mesh.update();
+  const e=node(parent,name,[0,0,0]);e.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,m)]});return e;
+ }
+ for(const sign of [-1,1]){
+  const x=sign*.802,front=-.9775,back=-2.9025;
+  const a=sign>0?front:back,b=sign>0?back:front;
+  panel(trailer.root,'TANJA flame and heart livery',[[x,.60,a],[x,.60,b],[x,1.125,b],[x,1.125,a]],[sign,0,0],livery);
+ }
+ const gate=trailer.root.findByName('Removable tailgate');
+ if(!gate)throw new Error('Tanja tailgate missing');
+ panel(gate,'TANJA tailgate identity',[[.705,.045,-.041],[-.705,.045,-.041],[-.705,.555,-.041],[.705,.555,-.041]],[0,0,-1],rearLivery);
+}
+const trailer=buildXL(pc,root,mat,part,node,beam,app.graphicsDevice);
+// Parked trailer: wheel radius .10 m, centre .43 - .33 = .10 m.
+trailer.update({x:0,z:0,h:430,handle:0,latched:false,crank:0,clamp:1,wheel:0,retract:0,clampTurns:0});
+applyTanjaLivery(trailer);
 const cgGroup=node(root,'Centre of gravity indicator',[0,0,0]),cgDot=part(cgGroup,'Centre of gravity','sphere',[0,0,0],[.095,.095,.095],mat([1,.79,.20])),cgLine=part(cgGroup,'Gravity projection','box',[0,0,0],[.012,1,.012],mat([1,.79,.20]));cgGroup.enabled=false;
 const cargo=node(root,'Cargo',[0,0,0]),rigging=node(root,'Rigging',[0,0,0]),selection=node(root,'Selected cargo',[0,0,0]);const selectMat=mat([1,.74,.19]);const selectEdges=Array.from({length:4},(_,i)=>part(selection,'Selection edge','box',[0,0,0],[.015,.015,.015],selectMat));selection.enabled=false;let objects=new Map(),current=null,grab=null,events=null,trialTime=0,trialData=[],trialDone=null,rigDrag=null,rigTool='cross';const preview=node(root,'Placement guide',[0,.57,0]);const pm=mat([.25,.75,.36]).clone();const guide=part(preview,'Drop footprint','box',[0,0,0],[1,.008,1],pm);const overGuide=part(preview,'Unsupported overhang guide','box',[0,0,0],[1,.008,1],mat([.96,.51,.13]));overGuide.enabled=false;preview.enabled=false;
 const sun=node(root,'Sun',[0,0,0]);sun.addComponent('light',{type:'directional',intensity:1.6,castShadows:true,shadowDistance:12,shadowResolution:1024,color:new pc.Color(1,.94,.86)});sun.setEulerAngles(52,35,0);
