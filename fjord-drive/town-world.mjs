@@ -42,7 +42,7 @@ export function buildFjord(pc,app){
  for(let x=176;x<306;x+=32)for(let z=-155;z<120;z+=33)building(x,z,15+rnd()*5,14+rnd()*5,2+Math.floor(rnd()*2),palette[Math.floor(rnd()*palette.length)],'shop');
  for(let x=-287;x<-196;x+=48)for(let z=30;z<122;z+=53)building(x,z,30,24,2,grey,'industrial');
  for(let x=-500;x<-325;x+=58)for(let z=36;z<115;z+=48)building(x,z,34,24,2,grey,'industrial');
- for(const zone of [[-285,-155,-25,-45],[180,335,365,555],[-575,-410,-140,-25],[-65,110,365,550],[-540,-180,550,650]])for(let x=zone[0];x<zone[1];x+=24)for(let z=zone[2];z<zone[3];z+=26){const xx=x+(rnd()-.5)*8,zz=z+(rnd()-.5)*8;if(building(xx,zz,8+rnd()*3,8+rnd()*3,1+(rnd()>.6?1:0),palette[Math.floor(rnd()*palette.length)],'house')){if(clear(xx+8,zz,2))cone(xx+8,at(xx+8,zz),zz,1.8,3.2,leaf)}}
+ for(const zone of [[-285,-155,-155,-45],[180,335,365,555],[-575,-410,-140,-25],[-65,110,365,550],[-540,-180,550,650]])for(let x=zone[0];x<zone[1];x+=24)for(let z=zone[2];z<zone[3];z+=26){const xx=x+(rnd()-.5)*8,zz=z+(rnd()-.5)*8;if(building(xx,zz,8+rnd()*3,8+rnd()*3,1+(rnd()>.6?1:0),palette[Math.floor(rnd()*palette.length)],'house')){if(clear(xx+8,zz,2))cone(xx+8,at(xx+8,zz),zz,1.8,3.2,leaf)}}
  // Parking bays, bollards, street furniture and crossings near downtown.
  for(const [x,z] of [[185,-155],[295,25],[-285,110],[-215,35]]){if(!clear(x,z,7))continue;box(x,at(x,z)+.08,z,15,.15,10,road);for(let i=0;i<6;i++)box(x-7+i*2.8,at(x-7+i*2.8,z)+.18,z,.12,.04,9,white)}
  for(const path of net.paths){if(path.type==='ring')continue;const pts=path.points;for(let i=10;i<pts.length-8;i+=18){const [nx,nz]=normal(pts,i),x=pts[i][0]+nx*(path.w/2+2),z=pts[i][1]+nz*(path.w/2+2);if(waterInfo(x,z)<1||!clear(x,z,.35))continue;if((x>100&&x<350&&z<150)||x<-150&&x>-520&&z>0&&z<150){const y=at(x,z);box(x,y+2.7,z,.14,5.4,.14,metal);box(x,y+5.3,z,.9,.14,.23,metal);box(x,y+5.2,z,.55,.06,.22,cream);stats.lamps++}}}
@@ -53,7 +53,7 @@ export function buildFjord(pc,app){
  // Storage containers and silos on the industrial plots, with road clearance.
  for(let x=-490;x<-210;x+=25)for(const z of [18,115])if(clear(x,z,4)){box(x,at(x,z)+1.3,z,6.1,2.6,2.5,rnd()>.5?red:blue);for(let i=0;i<8;i++)box(x-2.8+i*.8,at(x,z)+1.3,z+1.27,.055,2.4,.06,metal);occupy(x,z,6.1,2.5)}
  // Scattered vegetation, varied height; avoid roads and building footprints.
- for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf);stats.trees++;if(i%4===0)occupy(x,z,.30,.30)}
+ for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf);stats.trees++;occupy(x,z,.30,.30)}
  for(let i=0;i<180;i++){const x=-690+rnd()*1060,z=-300+rnd()*980;if(!clear(x,z,1.2))continue;const r=.35+rnd()*1.25;cone(x,at(x,z)-.12,z,r,r*.7,rock,5)}
  // Small wave highlights on the lake and fjord.
  for(let i=0;i<140;i++){const x=-540+rnd()*1200,z=-260+rnd()*900;if(waterInfo(x,z)<-8)box(x,-.072,z,2+rnd()*8,.012,.10,foam)}
