@@ -27,7 +27,7 @@ export function makeNetwork(){
  for(let i=1;i<p.points.length;i++)segments.push({a:p.points[i-1],b:p.points[i],ya:y[i-1],yb:y[i],w:p.w,width:p.w,s:'asphalt',type:p.type});}
  const bins=new Map(),cell=40,key=(a,b)=>a+','+b;
  for(const s of segments)for(let i=Math.floor((Math.min(s.a[0],s.b[0])-35)/cell);i<=Math.floor((Math.max(s.a[0],s.b[0])+35)/cell);i++)for(let j=Math.floor((Math.min(s.a[1],s.b[1])-35)/cell);j<=Math.floor((Math.max(s.a[1],s.b[1])+35)/cell);j++){const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
- function nearest(x,z,type=null){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){if(type!==null&&s.type!==type)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d-s.w/2<best.d-best.s.w/2)best={s,d,x:a,z:b,y:s.ya+(s.yb-s.ya)*t}}return best}
+ function nearest(x,z,type=null){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){if(type!==null&&s.type!==type)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d<best.d-1e-8||Math.abs(d-best.d)<1e-8&&s.w>best.s.w)best={s,d,x:a,z:b,y:s.ya+(s.yb-s.ya)*t}}return best}
  function roadHeight(x,z,type){return nearest(x,z,type??null)?.y??ground(x,z)}
  function terrain(x,z){const g=ground(x,z),n=nearest(x,z);if(!n||n.s.type==='bridge'&&waterInfo(x,z)<1)return g;const blend=clamp((n.s.w/2+18-n.d)/16,0,1);return g+(n.y-g)*blend}
  function tunnelAt(x,z){const n=nearest(x,z,'tunnel');return !!n&&n.d<n.s.w/2+1}
