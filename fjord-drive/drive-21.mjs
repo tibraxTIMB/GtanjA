@@ -29,9 +29,29 @@ const yr=this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
 this.slip=move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8),-1.6,1.6),dt*9);
 this.x+=(Math.sin(this.yaw)*this.speed+Math.cos(this.yaw)*this.slip)*dt;this.z+=(Math.cos(this.yaw)*this.speed-Math.sin(this.yaw)*this.slip)*dt;
 const hx=this.x-2.2*Math.sin(this.yaw),hz=this.z-2.2*Math.cos(this.yaw);this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-2.6*Math.sin(this.tyaw);this.tz=hz-2.6*Math.cos(this.tyaw);
-const hit=(x,z,yaw,len,r)=>Math.abs(x)>980||z< -350||z>980||(w.nearObstacles?.(x,z)??w.obstacles??[]).some(o=>[-len/2,0,len/2].some(t=>Math.hypot(Math.max(0,Math.abs(x+Math.sin(yaw)*t-o.x)-o.hx),Math.max(0,Math.abs(z+Math.cos(yaw)*t-o.z)-o.hz))<r));
+// Moving traffic may overlap an already stationary rig. Allow escape, not deeper penetration.
+const overlaps=(x,z,yaw,len,r)=>{
+ const hits=new Map();
+ if(Math.abs(x)>980||z< -350||z>980)hits.set('boundary',1+Math.max(0,Math.abs(x)-980,-350-z,z-980));
+ for(const o of w.nearObstacles?.(x,z)??w.obstacles??[]){
+  let depth=0;
+  for(const t of [-len/2,0,len/2]){
+   const dx=Math.abs(x+Math.sin(yaw)*t-o.x)-o.hx,dz=Math.abs(z+Math.cos(yaw)*t-o.z)-o.hz;
+   const d=Math.hypot(Math.max(0,dx),Math.max(0,dz))+Math.min(0,Math.max(dx,dz));
+   depth+=Math.max(0,r-d);
+  }
+  if(depth>0)hits.set([o.x,o.z,o.hx,o.hz].join(','),depth);
+ }
+ return hits;
+};
+const carAfter=overlaps(this.x,this.z,this.yaw,2.4,1.02),trailerAfter=overlaps(this.tx,this.tz,this.tyaw,1.6,1.02);
+const worsens=(after,x,z,yaw,len,r)=>{
+ if(!after.size)return false;
+ const before=overlaps(x,z,yaw,len,r);
+ return [...after].some(([key,depth])=>!before.has(key)||depth>before.get(key)+1e-7);
+};
 const next=wrap(this.yaw-this.tyaw);this.impact=Math.max(0,this.impact-dt*2);
-if(hit(this.x,this.z,this.yaw,2.4,1.02)||hit(this.tx,this.tz,this.tyaw,1.6,1.02)||(g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
+if(worsens(carAfter,old.x,old.z,old.yaw,2.4,1.02)||worsens(trailerAfter,old.tx,old.tz,old.tyaw,1.6,1.02)||(g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
 this.articulation=wrap(this.yaw-this.tyaw);this.distance+=Math.hypot(this.x-old.x,this.z-old.z);
 this.pitch=move(this.pitch,-clamp((this.speed-previous)/dt,-12,8)*.45,dt*18);this.roll=move(this.roll,clamp(-yr*this.speed*.8,-7,7),dt*24);
 this.heave=(this.surface==='asphalt'?.015:this.surface==='gravel'?.045:.09)*Math.sin(this.distance*5)*Math.min(1,Math.abs(this.speed)/3);
