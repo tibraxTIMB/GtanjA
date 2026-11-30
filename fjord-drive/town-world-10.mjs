@@ -41,7 +41,7 @@ export function buildFjord(pc,app){
  if(i===first+1||i===last){const j=i===last?last:first,[x,z]=pts[j],y=path.elevations[j];for(let k=0;k<rings;k++){const angle=(k+.5)*Math.PI/rings,[nx,nz]=normal(pts,j);box(x+nx*Math.cos(angle)*(w/2+.65),y+3.2+Math.sin(angle)*4.2,z+nz*Math.cos(angle)*(w/2+.65),1.35,1.25,1.35,concrete)}}
  }
  }
- buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials:{road,white,yellow,pave,concrete,metal,dark,red,cream},stats,waterInfo});
+
  stats.curvedTurns=lanes.turns.length;stats.rejectedTurns=lanes.rejected.length;stats.minTurnRadius=Math.min(...lanes.turns.map(t=>t.radius));
  // Continuous intersection surfaces; preserve roundabout's central island.
  function disc(x,z,r,m,offset=.21){const p=[x,h(x,z)+offset,z],ix=[];for(let i=0;i<40;i++){const a=i*Math.PI/20,xx=x+r*Math.cos(a),zz=z+r*Math.sin(a);p.push(xx,h(xx,zz)+offset,zz)}for(let i=0;i<40;i++)ix.push(0,1+(i+1)%40,1+i);add(m,p,ix)}
@@ -52,6 +52,7 @@ export function buildFjord(pc,app){
  const birPlot=(x,z,r=0)=>x>-506-r&&x<-364+r&&z>-151-r&&z<-39+r;
  function clear(x,z,r){if(birPlot(x,z,r)||design.pavementDistance(x,z)<r+.35||Math.hypot(x,z)<19+r||waterInfo(x,z)<r+1||net.nearest(x,z)&&net.nearest(x,z).d<net.nearest(x,z).s.w/2+r)return false;return !obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)}
  function occupy(x,z,w,d){obstacles.push({x,z,hx:w/2,hz:d/2})}
+ buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials:{road,white,yellow,pave,concrete,metal,dark,red,cream},stats,waterInfo,clear,occupy,pc,app});
  function building(x,z,w,d,floors,m,kind){if(!clear(x,z,Math.hypot(w,d)/2+1))return false;const y=at(x,z),H=floors*2.75+0.4;box(x,y-.45,z,w+.5,1.1,d+.5,concrete);box(x,y+H/2,z,w,H,d,m);occupy(x,z,w,d);buildings.push({x,z,w,d,y,H,kind});
  if(kind==='industrial'||kind==='shop'){box(x,y+H+.16,z,w+.5,.32,d+.5,roof);box(x,y+H+.45,z,w+.55,.36,.18,metal);if(kind==='industrial'){for(let a=-w/2+3;a<w/2-1;a+=6){box(x+a,y+1.8,z-d/2-.04,3.9,3.5,.10,dark);for(let j=0;j<5;j++)box(x+a,y+.4+j*.65,z-d/2-.11,3.8,.035,.03,metal)}box(x,y+H+.7,z,2.1,1.1,2.1,metal)}else{box(x,y+.2,z-d/2-2,w,.18,4,pave);box(x,y+2.6,z-d/2-.65,w,.16,1.5,red);for(let a=-w/2+2;a<w/2-1;a+=3.5){box(x+a,y+1.5,z-d/2-.045,2.7,2.2,.09,glass);box(x+a,y+2.7,z-d/2-.10,2.8,.18,.13,cream)}}}
  else {const hh=w*.29,rr=rnd()<.4?redRoof:roof,p=[x-w/2-.35,y+H,z-d/2-.35,x+w/2+.35,y+H,z-d/2-.35,x,y+H+hh,z-d/2-.35,x-w/2-.35,y+H,z+d/2+.35,x+w/2+.35,y+H,z+d/2+.35,x,y+H+hh,z+d/2+.35];add(rr,p,[0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4]);box(x+w*.25,y+H+hh*.65,z+d*.2,.65,1.5,.65,brick);box(x,y+.95,z-d/2-.06,.95,1.9,.11,wood)}
