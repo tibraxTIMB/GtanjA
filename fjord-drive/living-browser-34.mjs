@@ -34,5 +34,17 @@ for(const label of ['Kopla på','Fest wire','Kopla straum','Hev støttehjul']){a
 d=await diagnostics();assert(d.homeState.coupled&&d.homeState.wire&&d.homeState.plug&&d.homeState.jack);
 await page.locator('#facilityAction').click();assert.equal((await diagnostics()).homeState.coupled,false);
 await page.locator('#mapOpen').click();assert(await page.locator('#mapDestination option').filter({hasText:'StropShop'}).count());assert(await page.locator('#mapDestination option').filter({hasText:'PimpMyTrailer'}).count());await page.locator('#mapClose').click();
-await page.setViewportSize({width:390,height:844});await visibleScene('living-portrait');await page.setViewportSize({width:693,height:320});await visibleScene('living-small-landscape');assert.deepEqual(errors,[]);console.log('Living browser smoke passed');
+await page.setViewportSize({width:390,height:844});await visibleScene('living-portrait');await page.setViewportSize({width:693,height:320});await visibleScene('living-small-landscape');// P01: exercise the new cockpit through the actual public controls, not a mocked camera.
+await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?mode=parking');
+await page.waitForFunction(()=>window.lightningDiagnostics?.().bzCockpit?.active===true,{},{timeout:60000});
+assert.equal((await diagnostics()).bzCockpit.mirrors.filter(m=>m.enabled).length,2);
+await visibleScene('bz4x-driver-693x320');
+await page.locator('#bzLeft').click();await page.waitForFunction(()=>window.lightningDiagnostics().bzCockpit.focus===-1);await visibleScene('bz4x-left');
+await page.locator('#bzRight').click();await page.waitForFunction(()=>window.lightningDiagnostics().bzCockpit.focus===1);await visibleScene('bz4x-right');
+await page.locator('#bzFront').click();await page.waitForFunction(()=>window.lightningDiagnostics().bzCockpit.focus===0);
+await page.locator('#academyExam').check();await page.waitForFunction(()=>document.getElementById('academyGuide').disabled);
+for(let i=0;i<3;i++){await page.locator('#camera').click();await page.waitForTimeout(100);assert((await diagnostics()).bzCockpit.active,'Exam allowed outside camera')}
+await page.locator('#academyExam').uncheck();await page.locator('#academyFilmOpen').click();assert(await page.locator('#academyFilm').isVisible());await page.locator('#academyFilmClose').click();
+await page.setViewportSize({width:390,height:844});await visibleScene('bz4x-driver-portrait');
+assert.deepEqual(errors,[]);console.log('Living and cockpit browser smoke passed');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
