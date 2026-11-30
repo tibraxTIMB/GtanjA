@@ -6,13 +6,13 @@ export function roadDesign(net,lanes,nodes){
  const cells=new Map(),size=24,key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
  for(const n of junctions){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(n.x+a*size,n.z+b*size);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}}
  function junctionDistance(x,z){let d=Infinity;for(const n of cells.get(key(x,z))??[])d=Math.min(d,Math.hypot(x-n.x,z-n.z)-n.r);return d}
- function patchDistance(x,z){return Math.min(lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
+ function patchDistance(x,z){return Math.min(100,lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
  function pavementDistance(x,z){const n=net.nearest(x,z);return Math.min(n?n.d-n.s.w/2:Infinity,patchDistance(x,z))}
  function nearJunction(x,z){return Math.hypot(x,z)<37||(cells.get(key(x,z))??[]).some(n=>Math.hypot(x-n.x,z-n.z)<15)||lanes.nearestTurn(x,z)<2.5}
  function speedLimit(x,z){return Math.min(net.speedLimit(x,z),lanes.nearestTurn(x,z)<8?8.9:Infinity)}
  return {junctions,patchDistance,pavementDistance,nearJunction,speedLimit};
 }
-export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials,stats,waterInfo}){
+export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials,stats,waterInfo,clear,occupy,pc,app}){
  const {road,white,yellow,pave,concrete,metal,dark,red,cream}=materials;
  const curb=mat('Kerb stone',[.66,.68,.66]),paint=mat('Road marking',[.93,.94,.88]);
  const sample=(path,d)=>{const L=path.chain;d=clamp(d,0,L.at(-1));let a=0,b=L.length-1;while(b-a>1){const m=(a+b)>>1;if(L[m]<d)a=m;else b=m}const t=(d-L[a])/(L[b]-L[a]||1),p=path.points[a],q=path.points[b],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1;return {x:p[0]+dx*t,z:p[1]+dz*t,nx:dz/l,nz:-dx/l,dx:dx/l,dz:dz/l}};
@@ -31,7 +31,7 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  stats.junctionTriangles=patchTriangles;stats.markingRuns=0;stats.crossings=0;stats.yieldLines=0;stats.roundaboutArrows=0;stats.kerbMetres=0;
  // Arc-length road markings. Keep the middle of intersections clear.
  for(const path of net.paths){const length=path.chain.at(-1);if(path.type==='private')continue;
- for(let d=0;d<length-1;d+=3){const q=sample(path,d+1.5);if(path.type!=='ring'&&design.nearJunction(q.x,q.z))continue;for(const side of [-1,1])strip(path,d,Math.min(length,d+3),side*(path.w/2-.38),.13,white);stats.markingRuns+=2}
+ for(let d=0;d<length-1;d+=3){const q=sample(path,d+1.5);if(path.type!=='ring'&&design.nearJunction(q.x,q.z))continue;for(const side of [-1,1]){const offset=side*(path.w/2-.38);if(path.type==='ring'&&lanes.nearestTurn(q.x+q.nx*offset,q.z+q.nz*offset)<3.1)continue;strip(path,d,Math.min(length,d+3),offset,.13,white);stats.markingRuns++}}
  if(path.type!=='ring'&&path.w>=8)for(let d=0;d+3<length;d+=9){const q=sample(path,d+1.5);if(design.nearJunction(q.x,q.z))continue;strip(path,d,d+3,0,.16,yellow);stats.markingRuns++}
  }
  // Distinct raised kerb ring: low enough that a deliberate shortcut remains possible.
@@ -49,4 +49,17 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  // Replace the previous arbitrary crossings by road-aligned zebra crossings.
  for(const name of ['town','quay','south','harbour']){const p=net.paths.find(p=>p.a===name&&p.type!=='bridge'&&p.type!=='tunnel');if(!p||p.chain.at(-1)<32)continue;const q=sample(p,19);if(waterInfo(q.x,q.z)<3)continue;
  for(let offset=-p.w/2+.75;offset<p.w/2-.4;offset+=1.15)strip(p,18,20.6,offset,.55,white,.273);stats.crossings++}
+ // Clear, readable signs on the right verge. Single atlas, no external assets.
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');
+ const labels=['65','40','25','20','30','BIR','SENTRUM','HAMN','TUNNEL','FOSSEN','BRU','VIK'];
+ if(ctx.fillRect&&ctx.fillText){for(let i=0;i<labels.length;i++){const x=(i%4)*128,y=Math.floor(i/4)*160;ctx.fillStyle='#153343';ctx.fillRect(x+3,y+3,122,154);ctx.fillStyle='#fff';ctx.font='bold '+(i<5?60:18)+'px sans-serif';ctx.textAlign='center';if(i<5&&ctx.arc){ctx.beginPath();ctx.arc(x+64,y+80,50,0,Math.PI*2);ctx.fillStyle='#f7f5ee';ctx.fill();ctx.strokeStyle='#c63b31';ctx.lineWidth=9;ctx.stroke();ctx.fillStyle='#192027'}ctx.fillText(labels[i],x+64,y+(i<5?101:86),112)}}
+ const tex=new pc.Texture(app.graphicsDevice,{width:512,height:512,format:pc.PIXELFORMAT_RGBA8,mipmaps:true});tex.setSource(canvas);const signMat=mat('Road sign atlas',[1,1,1]);signMat.diffuseMap=tex;signMat.update();
+ stats.roadSigns=0;stats.safetyRailM=0;
+ function sign(path,d,reverse,index){const q=sample(path,d),dir=reverse?-1:1,nx=-q.nx*dir,nz=-q.nz*dir;let x=q.x+nx*(path.w/2+2.2),z=q.z+nz*(path.w/2+2.2);if(!clear(x,z,.55))return;const y=at(x,z),w=index<5?.85:1.45,hh=index<5?.95:.95,dx=q.nx*w/2,dz=q.nz*w/2;box(x,y+1.1,z,.10,2.2,.10,metal);const u=(index%4)*.25,v=1-Math.floor(index/4)*160/512;add(signMat,[x-dx,y+1.75,z-dz,x+dx,y+1.75,z+dz,x+dx,y+1.75+hh,z+dz,x-dx,y+1.75+hh,z-dz],[0,1,2,0,2,3,0,2,1,0,3,2],[u+.006,v-.305,u+.244,v-.305,u+.244,v-.006,u+.006,v-.006]);occupy(x,z,.12,.12);stats.roadSigns++}
+ for(const path of net.paths){const length=path.chain.at(-1);if(length<65||path.type==='ring'||path.type==='private')continue;const i=path.a.startsWith('bir')||path.b.startsWith('bir')?3:path.type==='tunnel'?8:path.type==='bridge'?10:path.w>=9?0:1;sign(path,22,false,i);sign(path,length-22,true,i);
+ // Short verge guardrail on elevated hills, never across junctions.
+ if(path.type==='tunnel'||path.type==='bridge')continue;
+ for(let d=25;d<length-25;d+=5){const q=sample(path,d+2.5);if(design.nearJunction(q.x,q.z)||waterInfo(q.x,q.z)<5)continue;for(const side of [-1,1]){const x=q.x+q.nx*side*(path.w/2+1.15),z=q.z+q.nz*side*(path.w/2+1.15),y=h(q.x,q.z);const outer=at(x+q.nx*side*7,z+q.nz*side*7);if(y-outer<2.5||!clear(x,z,.35))continue;const a=sample(path,d),b=sample(path,d+5);const ax=a.x+a.nx*side*(path.w/2+1.15),az=a.z+a.nz*side*(path.w/2+1.15),bx=b.x+b.nx*side*(path.w/2+1.15),bz=b.z+b.nz*side*(path.w/2+1.15);const ay=at(ax,az)+.68,by=at(bx,bz)+.68;add(metal,[ax,ay-.12,az,bx,by-.12,bz,bx,by+.12,bz,ax,ay+.12,az],[0,1,2,0,2,3,0,2,1,0,3,2]);box(x,at(x,z)+.37,z,.13,.74,.13,metal);occupy(x,z,.12,.12);stats.safetyRailM+=5}}
+ }
+
 }
