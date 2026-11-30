@@ -90,6 +90,7 @@ jobs:
       - name: Terrain and road QA
         run: |
           node fjord-drive/town-test.mjs
+          node fjord-drive/town-test-06.mjs
           node fjord-drive/parking-test-03.mjs
           node ignition/lightning/test-204.mjs
           for f in fjord-drive/*.mjs; do node --check "$f"; done
@@ -97,10 +98,10 @@ jobs:
           npm install --no-save --package-lock=false playwright playcanvas@2.8.0
           npx playwright install --with-deps chromium
       - name: Render world and test controls
-        run: node fjord-drive/browser-test-04.mjs
+        run: node fjord-drive/browser-test-06.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fjord-world-qa
-          path: fjord-world-qa/
+          name: fjord-world-06-qa
+          path: fjord-world-06-qa/
           if-no-files-found: warn
