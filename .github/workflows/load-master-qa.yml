@@ -1,4 +1,4 @@
-name: LOAD MASTER RC4 QA
+name: LOAD MASTER RC5 QA
 on:
   workflow_dispatch:
   push:
@@ -20,7 +20,8 @@ jobs:
         run: |
           for f in fjord-drive/load*.mjs; do node --check "$f"; done
           node fjord-drive/load-regression-18.mjs
-          node fjord-drive/load-minigame-test-21.mjs
+          node fjord-drive/load-minigame-test-22.mjs
+          node fjord-drive/load-pose-test-22.mjs
       - name: Install browser
         run: |
           npm install --no-save --package-lock=false playwright playcanvas@2.8.0
@@ -30,6 +31,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: load-master-rc4
+          name: load-master-rc5
           path: load-qa/
           if-no-files-found: warn
