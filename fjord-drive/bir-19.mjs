@@ -49,11 +49,14 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  box(-379,at(-379,-39)+5.6,-39,13.7,.6,.65,metal);sign(-379,at(-379,-39)+5.6,-38.63,10,.85,11,1);
  sign(-376,at(-376,-39)+4.5,-38.62,3.5,.85,12,1);sign(-382,at(-382,-39)+4.5,-39.38,3.5,.85,13,-1);
  // One-way arrows on the actual road centerline, and two opposing portal arrows.
- function arrow(x,z,dx,dz){const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const nx=dz,nz=-dx,pt=(f,n)=>{const a=x+dx*f+nx*n,b=z+dz*f+nz*n;return [a,h(a,b)+.31,b]};const v=[...pt(-2,-.20),...pt(-2,.20),...pt(.5,-.20),...pt(.5,.20),...pt(.4,-.85),...pt(.4,.85),...pt(2,0)];add(white,v,[0,2,1,1,2,3,4,6,5,0,1,2,1,3,2,4,5,6])}
- for(const path of net.paths.filter(p=>p.type==='bir')){for(let i=5;i<path.points.length-4;i+=9){const a=path.points[i-1],b=path.points[i+1],q=path.points[i];arrow(q[0],q[1],b[0]-a[0],b[1]-a[1])}}
- arrow(-376,-34,0,-1);arrow(-382,-34,0,1);
+ function arrow(x,z,dx,dz){const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const nx=dz,nz=-dx,pt=(f,n)=>{const a=x+dx*f+nx*n,b=z+dz*f+nz*n;return [a,h(a,b)+.31,b]};const v=[...pt(-2,-.20),...pt(-2,.20),...pt(.5,-.20),...pt(.5,.20),...pt(.4,-.85),...pt(.4,.85),...pt(2,0)];add(white,v,[0,2,1,1,2,3,4,6,5])}
+ for(const path of net.paths.filter(p=>p.type==='bir')){for(let i=5;i<path.points.length-4;i+=9){const a=path.points[i-1],b=path.points[i+1],q=path.points[i];if(q[1]>-63&&q[0]>-389)continue;arrow(q[0],q[1],b[0]-a[0],b[1]-a[1])}}
+ arrow(-376,-34,0,-1);arrow(-382,-34,0,1);arrow(-376,-53,0,-1);arrow(-382,-53,0,1);
  for(const z of [-34,-30,-26])box(-379,h(-379,z)+.27,z,.13,.035,2,white);
  for(const [x,z] of [[-500,-143],[-370,-143],[-500,-76],[-368,-79]]){solid(x,z,.18,.18,6,metal);box(x,at(x,z)+6,z,.9,.18,.45,cream)}
- stats.birBuildings=1;stats.birAreaM2=142*112;stats.birStations=stations.length;stats.birContainers=6;
+ // Staff office and parking pocket, separated from the circulation lane.
+ solid(-395,-55,7,7,3.4,grey);box(-395,at(-395,-55)+3.5,-55,7.5,.35,7.5,roof);
+ for(const z of [-110,-104,-98,-92]){box(-393,at(-393,z)+.16,z,5,.025,.10,white)}box(-390.5,at(-390.5,-101)+.16,-101,.10,.025,18,white);
+ stats.birBuildings=2;stats.birAreaM2=142*112;stats.birStations=stations.length;stats.birContainers=6;
  return {stations,site,isPublic,atStation};
 }
