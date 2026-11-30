@@ -1,0 +1,38 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+await mkdir('weltbau-qa',{recursive:true});
+const root=process.cwd(),server=createServer(async(req,res)=>{try{let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(path.endsWith('/'))path+='index.html';let file=resolve(root,'.'+path);if(!file.startsWith(root+'/'))throw Error('invalid path');res.setHeader('Content-Type',({'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.statusCode=404;res.end('Not found')}});
+await new Promise(r=>server.listen(8173,'127.0.0.1',r));
+let browser,page;const errors=[],consoleErrors=[],requests=[];try{
+browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+page=await browser.newPage({viewport:{width:924,height:428},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.stack||e.message)});page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());console.error('BROWSER',m.text())}});page.on('requestfailed',r=>{requests.push(r.url()+' '+r.failure()?.errorText);console.error('REQUEST',requests.at(-1))});
+await page.route('https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/**',async route=>{const path=new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1];try{const f=resolve(root,'node_modules/playcanvas',path);await route.fulfill({contentType:'text/javascript',body:await readFile(f)})}catch{await route.continue()}});
+await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html');
+await page.waitForFunction(()=>document.getElementById('loading').hidden||document.getElementById('loading').textContent.includes('Oppstartsfeil'),{},{timeout:60000});const loading=await page.locator('#loading').textContent();assert(!loading.includes('Oppstartsfeil'),loading);
+// Reject empty sky-only renders, even when the HUD runs.
+async function visibleScene(name){
+ await page.waitForTimeout(500);
+ const png=await page.screenshot({path:'weltbau-qa/'+name+'.png'});
+ const result=await page.evaluate(async data=>{
+  const img=new Image();img.src=data;await img.decode();
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  const x=Math.floor(c.width*.25),y=Math.floor(c.height*.32),w=Math.floor(c.width*.5),h=Math.floor(c.height*.30);
+  const pixels=ctx.getImageData(x,y,w,h).data;const colors=new Set();
+  for(let i=0;i<pixels.length;i+=16)colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4));
+  return {colors:colors.size}
+ },'data:image/png;base64,'+png.toString('base64'));
+ assert(result.colors>=6,name+': empty/flat 3D frame '+JSON.stringify(result));
+ return result;
+}
+await visibleScene('living-safehouse');const diagnostics=()=>page.evaluate(()=>window.lightningDiagnostics());let d=await diagnostics();assert.equal(d.homeState.coupled,false);assert.equal(d.worldStats.residents,12);assert.equal(d.elk.friend,false);
+for(const label of ['Kopla på','Fest wire','Kopla straum','Hev støttehjul']){await page.waitForFunction(l=>document.querySelector('#facilityAction')?.textContent===l,label);await page.locator('#facilityAction').click()}
+d=await diagnostics();assert(d.homeState.coupled&&d.homeState.wire&&d.homeState.plug&&d.homeState.jack);
+await page.locator('#facilityAction').click();assert.equal((await diagnostics()).homeState.coupled,false);
+await page.locator('#mapOpen').click();assert(await page.locator('#mapDestination option').filter({hasText:'StropShop'}).count());assert(await page.locator('#mapDestination option').filter({hasText:'PimpMyTrailer'}).count());await page.locator('#mapClose').click();
+await page.setViewportSize({width:390,height:844});await visibleScene('living-portrait');await page.setViewportSize({width:693,height:320});await visibleScene('living-small-landscape');assert.deepEqual(errors,[]);console.log('Living browser smoke passed');
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
