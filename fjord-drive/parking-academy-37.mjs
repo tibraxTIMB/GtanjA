@@ -3,8 +3,9 @@
 import {rectangle,rotateWheel,absoluteSteer} from './parking-03.mjs';
 export {rectangle,rotateWheel,absoluteSteer};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),toward=(v,t,d)=>v+clamp(t-v,-d,d);
-export const geometry=Object.freeze({wheelbase:2.65,rear:1.36,hitch:2.2,trailer:2.6,maxSteer:.61,carHalfW:1.08,carHalfL:2.14,trailerHalfW:1.15,trailerHalfL:1.52});
+export const geometry=Object.freeze({wheelbase:2.72,rear:1.36,hitch:2.2,trailer:2.6,maxSteer:.61,carHalfW:1.08,carHalfL:2.14,trailerHalfW:1.15,trailerHalfL:1.52});
 const G=geometry;
+export function ackermann(angle,x){const k=Math.tan(angle)/G.wheelbase;return Math.atan2(G.wheelbase*k,1-x*k)}
 export function poseAt(x,z,yaw,tyaw=yaw){return {x,z,yaw:wrap(yaw),tyaw:wrap(tyaw),tx:x-G.hitch*Math.sin(yaw)-G.trailer*Math.sin(tyaw),tz:z-G.hitch*Math.cos(yaw)-G.trailer*Math.cos(tyaw)}}
 export function advance(p,ds,angle){const k=Math.tan(clamp(angle,-G.maxSteer,G.maxSteer))/G.wheelbase,dy=ds*k,mid=p.yaw+dy/2,scale=Math.abs(dy)<1e-8?1:Math.sin(dy/2)/(dy/2);let x=p.x-G.rear*Math.sin(p.yaw)+ds*scale*Math.sin(mid),z=p.z-G.rear*Math.cos(p.yaw)+ds*scale*Math.cos(mid);const rate=(a,b)=>(Math.sin(a-b)-(G.hitch-G.rear)*k*Math.cos(a-b))/G.trailer;const m=p.tyaw+ds*rate(p.yaw,p.tyaw)/2,tyaw=wrap(p.tyaw+ds*rate(mid,m)),yaw=wrap(p.yaw+dy);return poseAt(x+G.rear*Math.sin(yaw),z+G.rear*Math.cos(yaw),yaw,tyaw)}
 export function footprints(p){return [rectangle(p.x,p.z,p.yaw,G.carHalfW,G.carHalfL),rectangle(p.tx,p.tz,p.tyaw,G.trailerHalfW,G.trailerHalfL),rectangle(p.tx+1.95*Math.sin(p.tyaw),p.tz+1.95*Math.cos(p.tyaw),p.tyaw,.48,.70)]}
@@ -22,8 +23,8 @@ export const stages=[
  makeStage('01 · Rett bak','Hald rattet i ro. Små korrigeringar. Stopp på merket.',[[16,0]],3.6,4.6,.45,8),
  makeStage('02 · Sideforskyving','Flytt hengaren sidevegs og rett opp att før målet.',[[6,0],[5,.28],[5,-.28],[4,0]],3.3,4.3,.32,6),
  makeStage('03 · Skrå innkøyring','Bygg ein moderat vinkel, følg etter med bilen, rett opp.',[[5,0],[7,.32],[5,0]],3.1,4.1,.25,5),
- makeStage('04 · 90° på god side','Følg hengaren rundt hjørnet. Pass på bilfronten.',[[4,0],[8,.48],[6,0]],2.95,3.9,.20,4),
- makeStage('05 · Blindside meisterprøva','90° motsett side, smal bås. Bruk spegelutsyn, stopp og korriger.',[[4,0],[8,-.48],[5,0]],2.75,3.7,.14,3)
+ makeStage('04 · 90° på god side','Følg hengaren rundt hjørnet. Pass på bilfronten.',[[4,0],[8.22,.48],[6,0]],2.95,3.9,.20,4),
+ makeStage('05 · Blindside meisterprøva','90° motsett side, smal bås. Bruk spegelutsyn, stopp og korriger.',[[4,0],[8.22,-.48],[5,0]],2.75,3.7,.14,3)
 ];
 export function parkingStatus(p,s){const [x,z,yaw]=s.goal,dx=p.tx-x,dz=p.tz-z,lat=dx*Math.cos(yaw)-dz*Math.sin(yaw),long=dx*Math.sin(yaw)+dz*Math.cos(yaw),angle=Math.abs(wrap(p.tyaw-yaw)),distance=Math.hypot(dx,dz),inside=rectangle(p.tx,p.tz,p.tyaw,G.trailerHalfW,G.trailerHalfL).every(([a,b])=>Math.abs((a-x)*Math.cos(yaw)-(b-z)*Math.sin(yaw))<=s.width/2-.035&&Math.abs((a-x)*Math.sin(yaw)+(b-z)*Math.cos(yaw))<=s.length/2-.035);return {inside,angle,distance,lat,long,complete:inside&&Math.abs(lat)<=s.tolerance&&Math.abs(long)<=s.tolerance&&angle<=s.angle*Math.PI/180&&Math.abs(p.speed)<.055}}
 export function predictParking(p,w,metres=8){const car=[],trailer=[],ticks=[],samples=[],direction=p.gear===1?1:-1;let q={...p},contact=null;for(let i=0;i<=Math.round(metres/.10);i++){if(i){q=advance(q,direction*.10,p.wheelAngle||0)}const [a,b]=footprints(q);samples.push({car:a,trailer:b});if(i%5===0){car.push(a);trailer.push(b)}if(i%10===0)ticks.push({metres:i/10,car:a,trailer:b});if(blocked(q,w)||Math.abs(wrap(q.yaw-q.tyaw))>1.35){contact=i/10;break}}return {car,trailer,ticks,samples,contact}}
