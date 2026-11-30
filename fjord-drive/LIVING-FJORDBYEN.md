@@ -18,3 +18,26 @@ Rolf og den permanente mellombelse omkøyringa; BIR-Berits sofa; Vaffel-Vigdis o
 4. Døgnrytme, fotgjengarar og aktivitetsflater.
 5. Elgopaten full karakterboge og fleire forteljingar.
 6. Mobil-/nettlesartest, lagring, kollisjonar, ytelse, navigasjon og publisering.
+
+## Folketal og persongalleri (fast ramme)
+200 menneskelege innbyggjarar: nøyaktig 19 faste NPC-ar og 181 kulisseinnbyggjarar. Elgopaten er eigen, namngjeven dyre-NPC utanfor folketalet. Kulissepersonar kan gå, køyra eller stå på stader, men har ikkje individuelle samtaletre, oppdragsidentitet eller relasjonar. Folketalet er eit verdsmodell-tal, ikkje krav om å rendera alle samtidig. Dei tre rivalane tel med som førarar; ingen ekstra fotgjengarkopiar. BIR-Berit tel med og brukar eksisterande arbeidsrute. Andre BIR-tilsette kan vera kulisser. Roster:
+- BIR-Berit
+- Pratesjuke Per
+- Vaffel-Vigdis
+- Regulerings-Rolf
+- Kvist-Kari
+- Camping-Camilla
+- Traktor-Tor
+- Sladre-Sissel
+- Betrevitar-Bjarte
+- Ordførar-Odd
+- Kontor-Knut
+- Fiskar-Frode
+- Sykkel-Svein
+- Post-Petra
+- Noldusen Nils
+- Professor Pål
+- Gunnar Gaupen
+- Tommy Tysse
+- Trine Tredal
+Døgnrytme er lagt på dei øvrige 15 faste karakterane der eksisterande personmodell kan plasserast. Rivalar har eigne køyreplanar; seinare kan samtale ved parkert bil knytast til same identitet.
