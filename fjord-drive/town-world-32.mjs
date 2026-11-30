@@ -83,6 +83,16 @@ export function buildFjord(pc,app){
  for(let x=-287;x<-196;x+=48)for(let z=30;z<122;z+=53)building(x,z,30,24,2,grey,'industrial');
  for(let x=-500;x<-325;x+=58)for(let z=36;z<115;z+=48)building(x,z,34,24,2,grey,'industrial');
  for(const zone of [[-285,-155,-155,-45],[-165,-85,32,105],[-570,-480,-135,-25],[180,335,365,555],[675,740,-100,120]])for(let x=zone[0];x<zone[1];x+=24)for(let z=zone[2];z<zone[3];z+=26){const xx=x+(rnd()-.5)*8,zz=z+(rnd()-.5)*8;if(building(xx,zz,8+rnd()*3,8+rnd()*3,1+(rnd()>.6?1:0),palette[Math.floor(rnd()*palette.length)],'house')){if(clear(xx+8,zz,2))cone(xx+8,at(xx+8,zz),zz,1.8,3.2,leaf)}}
+ // Infill blocks: protect roads, civic parcels, water and existing obstacles.
+ let infill=0;
+ for(const zone of [[-310,-155,-305,-165],[-165,-35,-320,-160],[-170,-25,105,230],[-575,-455,-245,-140],[185,325,200,350],[345,445,225,420],[650,755,130,265]]){
+ for(let x=zone[0];x<zone[1]&&infill<100;x+=19)for(let z=zone[2];z<zone[3]&&infill<100;z+=20){
+  const nearest=net.nearest(x,z);if(!nearest||nearest.d>85||waterInfo(x,z)<12)continue;
+  const rise=Math.max(Math.abs(at(x+5,z)-at(x-5,z)),Math.abs(at(x,z+5)-at(x,z-5)));
+  if(rise>2.8)continue;
+  if(building(x,z,8+(infill%3),8+(infill%2),1+(infill%4===0?1:0),palette[infill%palette.length],'house'))infill++;
+ }}
+ stats.infillHouses=infill;
  const bir=buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:{road,white,yellow,concrete,metal,dark,grey,green,roof,glass,wood,red,orange,cream,rock,leaf}});
  // Waterfall west of the lakeside road: rocky ledge, ribbons and plunge pool.
  const fx=-153,fz=437,fy=at(fx,fz);for(let j=0;j<7;j++){const z=fz-7+j*2.4;box(fx+3,fy+7,z,9,15+(j%3),3.0,rock);occupy(fx+3,z,8,2.8)}
