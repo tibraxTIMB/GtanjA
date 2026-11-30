@@ -43,6 +43,19 @@ export function landscapeLift({net,design,box,cone,add,mat,at,h,clear,occupy,sta
  // Irregular shoreline rock groups and small deciduous groves.
  for(let i=0;i<260;i++){const x=-560+rnd()*1160,z=-260+rnd()*880,d=waterInfo(x,z);if(d<1||d>8||!clear(x,z,.9))continue;const y=at(x,z),r=.45+rnd()*1.25;cone(x,y-.16,z,r,.55+rnd()*.8,rock,5);stats.shoreDetails++}
  for(let i=0;i<100;i++){const x=-300+rnd()*620,z=-175+rnd()*300;if(!clear(x,z,2))continue;const y=at(x,z),H=3+rnd()*3;box(x,y+H*.43,z,.19,H*.86,.19,birch);cone(x,y+H*.38,z,1.6,H*.8,leaf,9);cone(x+.6,y+H*.6,z-.3,1.25,H*.55,green,9);occupy(x,z,.25,.25);stats.extraTrees++}
+ // Landmark tunnel mouths: continuous arch voussoirs and wing walls, outside the running envelope.
+ stats.portalDetails=0;stats.bridgeAbutments=0;
+ for(const path of net.paths){
+ if(path.type==='tunnel'){
+ for(const j of [4,path.points.length-5]){const [x,z]=path.points[j],a=path.points[j-1],b=path.points[j+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,fx=dx/L,fz=dz/L,nx=fz,nz=-fx,y=path.elevations[j],R=path.w/2+.95;
+ for(let k=0;k<16;k++){const a=k*Math.PI/16,b=(k+1)*Math.PI/16,p=[];for(const depth of [-.38,.38])for(const angle of [a,b])for(const r of [0,.65]){p.push(x+fx*depth+nx*(R+r)*Math.cos(angle),y+3.2+(4.45+r)*Math.sin(angle),z+fz*depth+nz*(R+r)*Math.cos(angle))}add(concrete,p,[0,1,2,1,3,2,4,6,5,5,6,7,0,4,1,1,4,5,2,3,6,3,7,6,0,2,4,2,6,4,1,5,3,3,5,7]);stats.portalDetails++}
+ const outward=j===4?-1:1;
+ for(const side of [-1,1]){for(let m=0;m<4;m++){const xx=x+fx*outward*(m*1.7)+nx*side*(R+1.4+m*.38),zz=z+fz*outward*(m*1.7)+nz*side*(R+1.4+m*.38);if(design.pavementDistance(xx,zz)<.9)continue;const ht=3.5-m*.55;box(xx,y+ht/2,zz,.7,ht,1.9,concrete,Math.atan2(fx,fz));stats.portalDetails++}}
+ }}
+ if(path.type==='bridge'){
+ for(let j=1;j<path.points.length-1;j++){const [x,z]=path.points[j],p=path.points[j-1],q=path.points[j+1];if((waterInfo(...p)<0)===(waterInfo(x,z)<0))continue;const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L,y=path.elevations[j],base=at(x,z),H=Math.max(.8,y-base);
+ box(x,y-H/2-.1,z,path.w+1.8,H,2.2,concrete,Math.atan2(dx,dz));for(const side of [-1,1])box(x+nx*side*(path.w/2+.95),y+.35,z+nz*side*(path.w/2+.95),.55,.9,2.2,concrete,Math.atan2(dx,dz));stats.bridgeAbutments++}
+ }}
  // Pool foam around existing cascade; layered bands animated by shared waterfall texture.
  for(let i=0;i<18;i++){const x=-165-i*.45,z=431+i*.66,y=Math.max(.03,at(x,z)+.04);if(waterInfo(x,z)<2)box(x,y,z,2+rnd()*2,.025,.25+rnd()*.35,foam)}
 }
