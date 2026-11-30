@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 await mkdir('weltbau-qa',{recursive:true});
 const root=process.cwd(),server=createServer(async(req,res)=>{try{let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(path.endsWith('/'))path+='index.html';let file=resolve(root,'.'+path);if(!file.startsWith(root+'/'))throw Error('invalid path');res.setHeader('Content-Type',({'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(8173,'127.0.0.1',r));
-let browser;const errors=[];try{
+let browser,page;const errors=[],consoleErrors=[],requests=[];try{
 browser=await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-const page=await browser.newPage({viewport:{width:924,height:428},deviceScaleFactor:1,hasTouch:true,isMobile:true});
-page.on('pageerror',e=>errors.push(e.message));
+page=await browser.newPage({viewport:{width:924,height:428},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.stack||e.message)});page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());console.error('BROWSER',m.text())}});page.on('requestfailed',r=>{requests.push(r.url()+' '+r.failure()?.errorText);console.error('REQUEST',requests.at(-1))});
 await page.route('https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/**',async route=>{const path=new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1];try{const f=resolve(root,'node_modules/playcanvas',path);await route.fulfill({contentType:'text/javascript',body:await readFile(f)})}catch{await route.continue()}});
 await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html');
-await page.waitForFunction(()=>document.getElementById('loading').hidden,{},{timeout:45000});
+await page.waitForFunction(()=>document.getElementById('loading').hidden||document.getElementById('loading').textContent.includes('Oppstartsfeil'),{},{timeout:60000});const loading=await page.locator('#loading').textContent();assert(!loading.includes('Oppstartsfeil'),loading);
 // Reject empty sky-only renders, even when the HUD runs.
 async function visibleScene(name){
  await page.waitForTimeout(500);
@@ -45,4 +45,4 @@ await page.locator('#steerInfo').click();await page.locator('#style').selectOpti
 await page.locator('#menu').click();await page.locator('#area').selectOption('reverse');await page.locator('#resume').click();await page.waitForTimeout(1000);await visibleScene('06-parking');assert(await page.locator('#assist').isDisabled());assert(!(await page.locator('#assist').isChecked()));assert.equal(await page.locator('#style').inputValue(),'rotary');assert.equal(errors.length,0,errors.join('\n'));
 const info=await page.evaluate(()=>window.lightningDiagnostics());assert(info.renderers>100);assert.equal(info.build,'WELTBAU 1.0');assert.equal(info.backend,'Precision');assert(info.worldStats.houses>=100);assert(info.worldStats.signs>=40);assert(info.worldStats.parkedCars>=10);assert(info.worldStats.curvedTurns>=150);assert(info.worldStats.minTurnRadius>=8);assert.equal(info.worldStats.rejectedTurns,0);assert.equal(info.worldStats.civicBuildings,4);assert.equal(info.worldStats.civicAccess,5);assert(info.worldStats.apartments>=6);assert(info.worldStats.roadSigns>=30);assert(info.worldStats.yieldLines===4);assert(info.worldStats.birAreaM2>=12000);
 await writeFile('weltbau-qa/result.json',JSON.stringify({status:'PASS',forwardSpeed:speed,softwareWebGLFPS,landscape,portrait,info,errors},null,2));
-}catch(e){await writeFile('weltbau-qa/result.json',JSON.stringify({status:'FAIL',error:String(e),errors},null,2));throw e}finally{await browser?.close();server.close()}
+}catch(e){const loading=await page?.locator('#loading').textContent().catch(()=>null);console.error({loading,errors,consoleErrors,requests});await page?.screenshot({path:'weltbau-qa/failure.png'}).catch(()=>{});await writeFile('weltbau-qa/result.json',JSON.stringify({status:'FAIL',error:String(e),loading,errors,consoleErrors,requests},null,2));throw e}finally{await browser?.close();server.close()}
