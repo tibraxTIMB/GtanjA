@@ -64,3 +64,5 @@ Døgnrytme er lagt på dei øvrige 15 faste karakterane der eksisterande personm
 19. Elgopaten – Bli ven med Elgopaten (Rådhuset)
 20. Regulerings-Rolf – Kommunale retningslinjer for tilhengjarvask (Rådhuset)
 Tre stjerner utan kollisjon, to ved 1–2 kollisjonar, ei ved fleire. Alle førre kapittel krev minst ei stjerne. Sideoppdrag gir ikkje kampanjestjerner. Elgopaten er kapittel 19; Rolf si godkjenning er kapittel 20.
+
+Rivalane har fullstendige namn i minimap og bykart, og samtale ved parkert bil. Kvar rute er kontrollert for BIR, Benzen, StropShop og PimpMyTrailer. Parkeringsgeometri og trafikkflyt må framleis testast i nettlesar. Fotgjengarar vel roterande ærend ved tilgjengelege offentlege stader i tillegg til heim/arbeid. Private SafeHouse er ikkje offentleg besøksmål.
