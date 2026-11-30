@@ -72,3 +72,6 @@ Alle 20 kapittel har eigne opnings- og sluttreplikkar, stadbundne interaktive op
 
 ## Back That Ass Up – Precision Academy 37
 Fem øvingar: rett, sideforskyving, skrå, 90° god side, 90° blindside. Same låg-farts geometrimotor for køyrebanen og prediksjon, inkludert bilfront/drag. Seks kamera, roterande ratt, cm- og vinkelmåling, praksis/prøve, stjerner. Innebygd seksdelars animert instruksjonsfilm med valfri systemtale. Modellen er pedagogisk og ikkje kalibrert mot eit fysisk køyretøy; spegelutsyn er kamera, ikkje spegelflate. Må verifiserast praktisk før opplæringsbruk.
+
+## Toyota bZ4X MY25 cockpit (38)
+Pre-facelift European LHD, official length 4.69 m, width 1.86 m, height 1.65 m, wheelbase 2.85 m, turning radius 5.7 m, 7-inch cluster above steering wheel and 12.3-inch multimedia option. Sources: https://newsroom.toyota.eu/the-all-new-toyota-bz4x/ and https://www.toyota.no/nybil/bz4x/specifications. Driver eye, mirror mounting coordinates, optical FOV, towball setback and steering ratio are provisional; no CAD or field measurements. Live mirrored render targets (two 320×192 textures) and focus views, adjustable aiming, exam camera restriction. Current cockpit is procedural dash overlay with functional control wheel, not a scanned interior. Academy only; existing open-world physics unchanged. Real device and optical verification pending.
