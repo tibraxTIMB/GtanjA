@@ -23,3 +23,5 @@ await import('./traffic-detour-test-46.mjs');
 await import('./traffic-crossing-test-46.mjs');
 
 await import('./culture-test-47.mjs');
+
+await import('./culture-visibility-test-50.mjs');
