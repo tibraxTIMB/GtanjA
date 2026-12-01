@@ -1,9 +1,9 @@
-# MASTER DRIVE 100 — GTanjA 6 / BIR City
+# MASTER DRIVE 100 + BIR WORLD 30 — GTanjA 6 / BIR City
 Dato 2026-12-01. Baseline DRIVE252 bfad57536df165c9b51c57840342afeef3b87e51; PR #6.
-100 nye arbeidsordrar, ikkje påstand om fullført arbeid. Alle P0/P1 og P2 er del av samla kø. Nullbudsjett, separat repo, ingen endringar i GarasjeGym eller Kontorkaffe.
+130 nye arbeidsordrar (100 grunnordrar + 30 BIR-ordrar), ikkje påstand om fullført arbeid. Alle P0/P1 og P2 er del av samla kø. Nullbudsjett, separat repo, ingen endringar i GarasjeGym eller Kontorkaffe.
 
 ## Køyrereglar
-Start A01–A04, J01 og I01. Deretter A–H i avhengnadsorden, I02–I10 og J02–J10. Om ei ordre har blokkering, prøv opptil to avgrensa reparasjonar, dokumenter årsaka og fortset med uavhengige ordrar. Ikkje hopp over avhengnader. Les oppdatert grein før kvar pakke. Implementer, test, lagra commit, oppdater status per ID med SHA og testbevis. Ingen påstand om bakgrunnsarbeid eller ferdig test før verifisert. Stopp ved ressurs-/verktøygrense med neste ordre og checkpoint, eller ved publiseringsporten. Ikkje svekk testar eller endre eksisterande data. Gjenbruk motorane. BTAU og Plug & Pray skal behalda realistisk manuell presisjon; ingen automatisk styring, ikkje høgare fartsgrense. Ingen betalingsløysingar eller tredjepartsressursar utan kompatibel lisens. Referansar: CarX Street, Truckers of Europe 3, GRID Autosport, Asphalt Legends og Google Maps som designinspirasjon.
+Start A01–A04, J01 og I01. Deretter A–H i avhengnadsorden, K–M (BIR WORLD), I02–I10 og J02–J10. I01-profilering skal nyttast løpande; J02–J10 omfattar også BIR WORLD. Om ei ordre har blokkering, prøv opptil to avgrensa reparasjonar, dokumenter årsaka og fortset med uavhengige ordrar. Ikkje hopp over avhengnader. Les oppdatert grein før kvar pakke. Implementer, test, lagra commit, oppdater status per ID med SHA og testbevis. Ingen påstand om bakgrunnsarbeid eller ferdig test før verifisert. Stopp ved ressurs-/verktøygrense med neste ordre og checkpoint, eller ved publiseringsporten. Ikkje svekk testar eller endre eksisterande data. Gjenbruk motorane. BTAU og Plug & Pray skal behalda realistisk manuell presisjon; ingen automatisk styring, ikkje høgare fartsgrense. Ingen betalingsløysingar eller tredjepartsressursar utan kompatibel lisens. Referansar: CarX Street, Truckers of Europe 3, GRID Autosport, Asphalt Legends og Google Maps som designinspirasjon.
 
 ## Baseline og kjende avvik
 - WELTBAU 46732927219: load-handoff og pedal-safety grøne; actual gameplay stoppa ved fullscreen resize i living-browser-34.mjs:42. Tidlegare 251 portrait-overlapp dokumentert; retting ikkje verifisert. Software-renderer målte 0,22 FPS og 5436 renderers, ikkje eit fysisk mobilresultat.
@@ -149,6 +149,51 @@ Prioritet P0. Avhengnader: J01 tidleg; J02–J10 etter A–I. Relevante filer: G
 - [ ] **J08** Samanlikn baseline mot kandidat med objektive tal og faktiske skjermbilete. Godkjenningsport: Rapport med før/etter, ikkje oppdikta prosenttal.
 - [ ] **J09** Gjennomfør fysisk mobilprøve og manuell visuell vurdering av kjøreglede. Godkjenningsport: Brukarfeedback eller eksplisitt ikkje verifisert; ikkje simuler bestått.
 - [ ] **J10** Stopp ved publiseringsport; dokumenter SHA, opne avvik og rollback. Godkjenningsport: Ingen merge/deploy før godkjend port og eksplisitt publiseringsordre.
+
+## BIR WORLD — porten er skiljet
+Innanfor porten skal spelet kjennast som eit anna spelmiljø, ikkje eit by-HUD med ei ekstra boks. Overgangen er saumlaus innanfor eksisterande verd: same bil, Tanja, last, fysikk og lagring. Gratisdelen (ombruk, farleg avfall, EE, plast, papp/papir) og containerrekkja (stein, trevirke, impregnert, store gjenstandar, rest, hage) står uendra i eksisterande rekkjefølgje. Berre offentleg køyresløyfe; ingen køyring bak containerane. Ingen oppdikta faktiske BIR-prisar; spelpoeng er fiktive. Kjeftskala 0–5 og belønning for kvalitet, ikkje fart. BIR kan testast isolert, men inngår i same samla byggjekø.
+
+## K – BIR WORLD – gjennom porten til ei anna verd
+Prioritet P1 (sikker state og data P0). Avhengnader: A, B, C, G03. Gjenbruk bir-20.mjs, bir-staff-22.mjs, main-33.mjs, load-bridge-75.mjs, cargo-bed-85.mjs, city-session-86.mjs og eksisterande sorteringsreglar.
+
+- [ ] **K01** Implementer faktisk portpassering med retningsbestemt trigger og tilstand outside/approach/inside/exit; ikkje berre nærleik. Godkjenningsport: Køyring forbi porten aktiverer ikkje BIR; inn/ut med begge køyretøya korrekt.
+- [ ] **K02** Ved passering: kort filmatisk overgang til eigen BIR WORLD-presentasjon med industriell grøn, gul og mørk profil, eige lydmiljø og velkomstskilt. Godkjenningsport: Same kontinuerlege 3D-verd og last; ingen ny lasting, teleportering eller tap av input.
+- [ ] **K03** Bygg ein tydeleg grafisk kontrast: eigen material-, lys-, skilt-, asfalt- og containerprofil innanfor porten. Godkjenningsport: Faktiske skjermbilete frå port, hall, containerrekkje og utgang viser tydeleg skilnad frå Fjordbyen.
+- [ ] **K04** Eige BIR-HUD med stasjonsnummer, neste stopp, attverande bos, framdrift og kjeftstatus; skjul byinfo. Godkjenningsport: Ingen overlapp i åtte viewportar; fart og kritiske kontrollar synlege.
+- [ ] **K05** Byt til lokalt anleggskart med hall, gratisdel, seks containerar, kø, inn/ut og sperra driftsareal. Godkjenningsport: Alle 11 eksisterande stasjonar og lovlege ruter synlege.
+- [ ] **K06** Eigne farge- og symbolkoda stasjonsnummer i 3D, kart og UI; synleg leiing til neste relevante mottak. Godkjenningsport: Same ID og namn i alle flater; ikkje berre farge.
+- [ ] **K07** Mjuk kameraføring ved innkøyring og parkering, nærare Tanja og anlegget; valfri manuell kamera. Godkjenningsport: Ingen automatisk flytting av bil eller hengar; presisjonskontroll bevart.
+- [ ] **K08** Vis parkeringslomme og korrekt framkøyringsretning; aktiver lossing først når riggen står trygt. Godkjenningsport: Ingen lossing i fart eller frå driftsarealet.
+- [ ] **K09** BIR-Berit, Roger, Container-Arne og Sorterings-Sissel får rollebaserte situasjonsmeldingar og synleg arbeidsaktivitet. Godkjenningsport: Ingen tvungne dialogar i køyring; relevant rettleiing når spelaren stoppar.
+- [ ] **K10** Ved utpassering: vis kort leveringsresultat, fas ut BIR-HUD og returner til Fjordbyen med same turstate. Godkjenningsport: Ingen duplikatbelønning, lasttap eller fastlåst kamera ved gjentekne besøk.
+
+## L – BOS DELIVERY – lossing som spelmekanikk
+Prioritet P1 (sikker state og data P0). Avhengnader: K, H03, H08. Gjenbruk bir-20.mjs, bir-staff-22.mjs, main-33.mjs, load-bridge-75.mjs, cargo-bed-85.mjs, city-session-86.mjs og eksisterande sorteringsreglar.
+
+- [ ] **L01** Bruk eksisterande objekt-ID, massar, pose, kategori og sikring frå Load Master som autoritativ leveringsmanifest. Godkjenningsport: Ingen parallell bosdatabase; identiske ID-ar og totalmasse ved innkøyring.
+- [ ] **L02** Vis kva som faktisk ligg på Tanja i interaktivt lossingspanel med synleg attverande last. Godkjenningsport: Alle objekt kan veljast; 3D og panel samsvarar.
+- [ ] **L03** Opne lossing via eit trykk når riggen står ved stasjonen; eige høgkvalitets lossingsgrensesnitt. Godkjenningsport: Ingen ekstra navigasjonssider; trygg retur til køyrevisning.
+- [ ] **L04** Slepp/sikring: opne karm, frigjer relevante stroppar/nett, vel objekt og lossa i lovleg rekkjefølgje. Godkjenningsport: Blokker fysisk utilgjengelege objekt; frigjer ikkje sikring automatisk utan handling.
+- [ ] **L05** Dra eller trykk valt bos til synleg mottak; korte, stiliserte losseanimasjonar og tydeleg respons. Godkjenningsport: Same handling støttar touch og tastatur; ingen objektforsvinning før stadfesta levering.
+- [ ] **L06** Kontroller fraksjon mot eksisterande sorteringsreglar; skil farleg avfall, EE, ombruk og øvrige kategoriar. Godkjenningsport: Rett kategori godkjend; feil blir registrert utan å miste objekt.
+- [ ] **L07** Oppdater attverande masse, balanse og synleg last etter kvar godkjend lossing; krev ny sikring før vidare køyring dersom nødvendig. Godkjenningsport: Manifest, fysikk og render er samde; ingen negativ masse.
+- [ ] **L08** Ruteplanlegg berre relevante stopp for ordinært oppdrag, men bevar eksisterande 11-stasjonars treningsrunde. Godkjenningsport: Ingen tvungen full runde ved éin fraksjon; treningsmodus framleis tilgjengeleg.
+- [ ] **L09** Støtt feilretting, angre før stadfesting og forsvarleg avbrot/reload midt i lossing. Godkjenningsport: Ingen dobbel levering eller dobbel belønning ved gjentekne trykk.
+- [ ] **L10** Køyr komplette blandingslastar med hageavfall, tre, sykkel, grill, papp, EE og andre eksisterande objekt gjennom BIR. Godkjenningsport: Alle relevante kombinasjonar testa mot same bossystem; rapport med uavklarte fraksjonar.
+
+## M – BIR KJEFT – spelglede, feedback og sluttresultat
+Prioritet P1 (sikker state og data P0). Avhengnader: K, L; før J02–J10. Gjenbruk bir-20.mjs, bir-staff-22.mjs, main-33.mjs, load-bridge-75.mjs, cargo-bed-85.mjs, city-session-86.mjs og eksisterande sorteringsreglar.
+
+- [ ] **M01** Formaliser eksisterande 0–5-stjerners kjeftsystem som éin felles state for besøket. Godkjenningsport: Same score i HUD, dialog og sluttrapport; 0 er ingen kjeft, 5 er maksimal kjeft.
+- [ ] **M02** Gi kjeft for faktisk feilfraksjon, ulovleg driftsveg, farleg lossing og brot på anleggsreglar; ikkje tilfeldig straff. Godkjenningsport: Kvar reaksjon har konkret dokumenterbar årsak og terskel.
+- [ ] **M03** Gi ulike reaksjonar frå BIR-personalet: mild rettleiing, tørr humor, strengare gjentakingsreaksjon. Godkjenningsport: Reaksjonar passar rolle og feil; ikkje personangrep.
+- [ ] **M04** Vis kjeft som kort animert feedback med stjerner, kort tekst og eventuelt lyd; navigasjon og kontrollar blir ikkje blokkert. Godkjenningsport: Ingen repetisjonsspam, ingen skjult bremsefunksjon.
+- [ ] **M05** La korrekt sortering, god parkering og effektiv arbeidsflyt gje positiv feedback utan å oppmoda til fart. Godkjenningsport: Poeng premiar kvalitet, ikkje farleg tempo.
+- [ ] **M06** Gi moglegheit til å retta sorteringsfeil og få nyttige råd utan å bli sitjande fast. Godkjenningsport: Alle ordinære feil kan rettast eller avbrytast med bevart manifest.
+- [ ] **M07** Lag særskilde BIR-spelvariantar: perfekt sortering, blanda last og stressfri runde; ikkje endre hovudreglane. Godkjenningsport: Tre modus med ulike mål, same bos- og stasjonsmotor.
+- [ ] **M08** Sluttskjerm ved utgang: levert mengd, korrekte fraksjonar, feil, kjeft 0–5, poeng og kort kommentar frå Tanja. Godkjenningsport: Score kan reknast att frå loggen; null dobbeltregistrering.
+- [ ] **M09** Lagre lokale rekordar per variant og eige besøkssamandrag; vis ny rekord diskret. Godkjenningsport: Reload, reset og fullføring gir korrekt state.
+- [ ] **M10** Full BIR WORLD-revisjon av inn–kø–park–loss–kjeft–ut, også feil og avbrot. Godkjenningsport: Minimum tre komplette blandingslastbesøk, 11-stasjonsrunde og fire avbrotsscenario; faktiske skjermbilete; fysisk mobiltest framleis eigen port.
 
 ## Checkpoint
 Ingen ordrar utførte enno. Neste: A01 / J01 / I01. Publiseringsport: STENGD.
