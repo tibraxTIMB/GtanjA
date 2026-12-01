@@ -61,5 +61,5 @@ export function buildXL(pc,root,mat,part,node,beam,device){
  }
  function setExtensions(state){for(const [key,k] of Object.entries(kit)){const p=state?.[key];k.p.enabled=!!p?.mounted;for(const [id,l] of Object.entries(k.latches)){l.pivot.setLocalEulerAngles(p?.[id]?0:75,0,0);l.status.render.material=p?.[id]?lockGreen:lockRed}}}
 
- return {root:e,update,setLights,setGate,animateGate,setExtensions}
+ return {root:e,zinc,update,setLights,setGate,animateGate,setExtensions}
 }

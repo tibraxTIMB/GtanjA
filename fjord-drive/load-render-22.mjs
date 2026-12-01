@@ -25,7 +25,7 @@ function applyTanjaLivery(trailer){
  let seed=750;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
  const steel=document.createElement('canvas');steel.width=steel.height=256;const sc=steel.getContext('2d');sc.fillStyle='#b5bdc3';sc.fillRect(0,0,256,256);
  for(let i=0;i<1800;i++){const x=rand()*256,y=rand()*256,r=1+rand()*8,v=145+Math.floor(rand()*70);sc.fillStyle='rgba('+v+','+(v+4)+','+(v+8)+',.24)';sc.beginPath();sc.moveTo(x,y-r);sc.lineTo(x+r,y);sc.lineTo(x+r*.25,y+r);sc.lineTo(x-r,y+r*.1);sc.closePath();sc.fill()}
- zinc.diffuseMap=texture(steel,'zinc grain');zinc.diffuse.set(1,1,1);zinc.update();
+ trailer.zinc.diffuseMap=texture(steel,'zinc grain');trailer.zinc.diffuse.set(1,1,1);trailer.zinc.update();
  function decal(rear=false){const c=document.createElement('canvas');c.width=rear?1024:2048;c.height=512;const g=c.getContext('2d');g.scale(2,2);g.drawImage(steel,0,0,c.width/2,c.height/2);
  if(rear){g.fillStyle='#17191c';g.fillRect(14,26,484,158);g.fillStyle='#c41c19';g.fillRect(14,26,484,8);g.fillStyle='#ffcc36';g.fillRect(14,176,484,8);g.textAlign='center';g.font='italic 900 106px sans-serif';g.fillStyle='#ffffff';g.fillText('TANJA',256,129,454);g.font='bold 36px sans-serif';g.fillText('TILHENGER',256,167);g.fillStyle='#17191c';g.font='bold italic 35px sans-serif';g.fillText('Brenderup 750XL',256,231);}
  else{
