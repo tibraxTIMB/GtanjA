@@ -41,3 +41,5 @@ await import('./hitch-guide-test-72.mjs');
 await import('./load-bridge-test-75.mjs');
 
 await import('./academy-coach-test-76.mjs');
+
+await import('./pilot-load-test-75.mjs');

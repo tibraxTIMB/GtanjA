@@ -51,7 +51,7 @@ export function longReport(s){const p=projectedBalance(s);return {...p,holdOK:p.
 
 const item=(id,name,kg,w,l,h,kind,secure='strap')=>({id,name,kg,w,l,h,kind,secure});
 const originalMissions=[
-{id:'ombruk',name:'BIR-Berit · Ombrukslasset',brief:'Hent stolen og dei to kassane. Pakk og sikre før turen til BIR.',items:[item('ombruk-chair','Lenestol',35,.72,.78,.83,'chair'),item('ombruk-a','Ombrukskasse A',18,.38,.42,.35,'box'),item('ombruk-b','Ombrukskasse B',22,.38,.42,.35,'box')]},
+{id:'ombruk',name:'BIR-Berit · Ombrukslasset',brief:'Hent dei tre ombrukskassane. Pakk og sikre før turen til BIR.',items:[item('ombruk-a','Ombrukskasse A',25,.50,.65,.35,'box'),item('ombruk-b','Ombrukskasse B',25,.50,.65,.35,'box'),item('ombruk-c','Ombrukskasse C',25,.50,.65,.35,'box')]},
 {id:'garden',name:'Hagearbeid på høggir',brief:'Kvist-Kari har klipt hekken. Sorter og sikre alle sekkane.',items:[item('soil','Jordsekk',40,.40,.55,.24,'soil'),item('twig','Kvistbunt',25,.48,.65,.65,'branches','net'),item('leaves','Lauvsekk',18,.45,.56,.45,'leaves','net'),item('soil2','Jordsekk 2',40,.40,.55,.24,'soil')]},
 {id:'move',name:'Sofa på avvegar',brief:'Sladre-Sissel har ein stol, ei kommode og flyttekassar.',items:[item('chair','Lenestol',35,.72,.78,.83,'chair'),item('dresser','Kommode',65,.54,.76,.67,'dresser'),item('box1','Flyttekasse',18,.38,.42,.35,'box'),item('box2','Flyttekasse 2',22,.38,.42,.35,'box')]},
 {id:'stone',name:'Stein, saks, last',brief:'Container-Arne har tung last. Vekta er viktigare enn volumet.',items:[item('stone1','Steinkasse A',180,.48,.62,.40,'stone'),item('stone2','Steinkasse B',180,.48,.62,.40,'stone'),item('stone3','Steinkasse C',120,.48,.62,.35,'stone'),item('sand','Sandsekk',75,.43,.53,.25,'soil')]},
