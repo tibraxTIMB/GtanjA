@@ -1,3 +1,4 @@
+import {stages,courseObstacles} from './parking-academy-37.mjs';
 // Dedicated parking yard with visible obstacles and stage-specific markings.
 export function buildParkingYard(pc,app){
  const root=new pc.Entity('Back That Ass Up — academy');app.root.addChild(root);
@@ -10,7 +11,7 @@ export function buildParkingYard(pc,app){
  for(const x of [-24,-14,14,24]){box('Storage container',x,1.3,21,7,2.6,8,x<0?red:dark);obstacles.push({x,z:21,hx:3.5,hz:4});for(let i=0;i<8;i++)box('Container ribs',x-3+i*.85,1.3,16.96,.07,2.35,.06,metal)}
  for(let x=-32;x<=32;x+=8){box('Bay marking',x,.016,18,.12,.026,12,white);box('Bay end',x+4,.016,24,8,.026,.12,white)}
  const goal=new pc.Entity('Target bay');root.addChild(goal);const stripes=[box('Left marking',0,.024,0,.13,.03,1,orange,goal),box('Right marking',0,.024,0,.13,.03,1,orange,goal),box('End marking',0,.024,0,1,.03,.13,orange,goal),box('Entry marking',0,.024,0,1,.03,.13,white,goal)];
- const posts=[-1,1].map(s=>box('Target bollard',s*2,.40,2.6,.22,.8,.22,orange,goal));const fixedCount=obstacles.length;
- function setStage(stage){const [x,z,yaw]=stage.goal;goal.setLocalPosition(x,0,z);goal.setLocalEulerAngles(0,yaw*180/Math.PI,0);for(let i=0;i<2;i++){stripes[i].setLocalPosition((i?1:-1)*stage.width/2,.024,0);stripes[i].setLocalScale(.13,.03,stage.length)}for(let i=2;i<4;i++){stripes[i].setLocalPosition(0,.024,(i===2?-1:1)*stage.length/2);stripes[i].setLocalScale(stage.width,.03,.13)}obstacles.length=fixedCount;posts.forEach((e,i)=>{const px=(i?1:-1)*(stage.width/2+.3),pz=-stage.length/2-.2;e.setLocalPosition(px,.4,pz);obstacles.push({x:x+px*Math.cos(yaw)+pz*Math.sin(yaw),z:z-px*Math.sin(yaw)+pz*Math.cos(yaw),hx:.11,hz:.11})})}
+ const posts=[-1,1].map(s=>box('Target bollard',s*2,.40,2.6,.22,.8,.22,orange,goal));const fixedCount=obstacles.length,cones=new pc.Entity('Course obstacles');root.addChild(cones);
+ function setStage(stage){const [x,z,yaw]=stage.goal;goal.setLocalPosition(x,0,z);goal.setLocalEulerAngles(0,yaw*180/Math.PI,0);for(let i=0;i<2;i++){stripes[i].setLocalPosition((i?1:-1)*stage.width/2,.024,0);stripes[i].setLocalScale(.13,.03,stage.length)}for(let i=2;i<4;i++){stripes[i].setLocalPosition(0,.024,(i===2?-1:1)*stage.length/2);stripes[i].setLocalScale(stage.width,.03,.13)}obstacles.length=fixedCount;for(const child of [...cones.children])child.destroy();for(const o of courseObstacles(stage,Math.max(0,stages.indexOf(stage)))){box('Course cone',o.x,.3,o.z,.36,.6,.36,orange,cones);obstacles.push(o)}posts.forEach((e,i)=>{const px=(i?1:-1)*(stage.width/2+.3),pz=-stage.length/2-.2;e.setLocalPosition(px,.4,pz);obstacles.push({x:x+px*Math.cos(yaw)+pz*Math.sin(yaw),z:z-px*Math.sin(yaw)+pz*Math.cos(yaw),hx:.11,hz:.11})})}
  return {root,obstacles,height:()=>0,isRoad:()=>true,surface:()=> 'asphalt',segments:[],setStage};
 }

@@ -39,3 +39,6 @@ Eit sjølvstendig, spelbart ryggjeakademi med pedagogisk verdi, integrert i Fjor
 G0 = stabil baseline (P00); G1 = optisk brukbar cockpit (P01–04); G2 = validert spelgeometri og baner (P05–08); G3 = komplett akademi (P09–12); G4 = kampanje, mobil og release (P13–15). Ingen port får status godkjend utan testbevis.
 ## Status ved oppretting
 P00: konkret syntaksretting og utvida smoke-test lagra. CI må stadfesta resultat. P01–15: planlagde eller delvis eksisterande funksjonar, ikkje godkjende. Ingen publisering. Opplæringsverdi krev fysisk kalibrering, praktisk testing og fagleg vurdering.
+
+## Kandidat 39 – implementasjonsstatus
+P02: lagra og avgrensa sete/spegelkalibrering (spelestimat, ikkje fysisk kalibrert). P03: enkle stolpesilhuettar, eksisterande dash; full 3D-interiør og midtspegel manglar. P04: eksisterande to spegelkamera + lagra justering; eksakt refleksjonsplan og fysisk blindsonemåling manglar. P05: fri rattlab. P06–08: dragprediksjon og fem baner med 0/2/4/6/8 særskilde hindringar; referansesveip testa. P09: tilstandsbasert coach. P10: 48 s demonstrasjon; visuell fagtest att. P11: 10 Hz Ghost Replay med siste fullførte opptak lagra. P12: redusert prøve-HUD og ingen trekk berre for framdrag. P14: kompakt skjermtilpassing, yting ikkje fysisk målt. P13 og P15 ikkje godkjende.
