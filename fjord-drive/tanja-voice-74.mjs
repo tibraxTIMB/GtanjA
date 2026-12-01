@@ -90,6 +90,10 @@ export const lines=Object.freeze({
     "Her står eg godt. Du kjem vel att?",
     "Takk for turen! Eg skal passa på plassen så lenge."
   ],
+  "town": ["Det er mykje å sjå i Fjordbyen. Me treng ikkje ta alt på éin tur.","Eg har ingen eigen kalender. Men ein kaffipause høyrest fint ut."],
+  "loaded": ["No har me litt å bera på. Mjuke svingar, takk.","Eg er klar for tur med lass. Du tek styringa."],
+  "delivered": ["Då var det lasset i boks. Eller rettare sagt i container.","Godt levert! Skal me ta ein roleg tur vidare?"],
+  "meeting": ["Det ser ut som nokon har tid til ein prat.","Me kan godt stoppa og helsa. Eg står her."],
   "passed": [
     "Du verden, så fint du fekk meg på plass!",
     "Der sat han! No byrjar me verkeleg å kjenna kvarandre."
