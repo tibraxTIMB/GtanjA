@@ -17,8 +17,10 @@ const chat=[
 ];
 export function beginGateFee(token,cargo){
  if(typeof token!=='string'||!token.trim()||token.length>90)return null;
- const load=classifyLoad(cargo),choice=Math.floor(hash(token+':greeting')*greetings.length);
- return {version:1,token,load,price:100,phase:'offer',turns:0,attempted:false,receipt:null,line:greetings[choice]};
+ return beginClassified(token,classifyLoad(cargo));
+}
+function beginClassified(token,load){const choice=Math.floor(hash(token+':greeting')*greetings.length);
+ return {version:1,token,load,price:100,phase:'offer',turns:0,attempted:false,receipt:null,actions:[],line:greetings[choice]};
 }
 export function gateFeeChoices(s){
  if(!s||s.receipt)return [];
@@ -27,14 +29,39 @@ export function gateFeeChoices(s){
 }
 export function chooseGateFee(s,action){
  if(!s||s.receipt||!gateFeeChoices(s).some(a=>a.id===action))return s;
- if(action==='pay')return {...s,phase:'paid',receipt:{token:s.token,amount:s.price,currency:'game-kr'},line:s.price===0?'Null kroner! Dette blei no reint hyggeleg. Køyr pent, og hels Tanja!':'Takk for hundrelappen! Køyr pent. Du, me tek resten av historia neste gong!'};
- if(action==='chat')return {...s,turns:s.turns+1,line:chat[Math.floor(hash(s.token+':chat:'+s.turns)*chat.length)]};
+ if(action==='pay')return {...s,actions:[...s.actions,'pay'],phase:'paid',receipt:{token:s.token,amount:s.price,currency:'game-kr'},line:s.price===0?'Null kroner! Dette blei no reint hyggeleg. Køyr pent, og hels Tanja!':'Takk for hundrelappen! Køyr pent. Du, me tek resten av historia neste gong!'};
+ if(action==='chat')return {...s,actions:[...s.actions,'chat'],turns:s.turns+1,line:chat[Math.floor(hash(s.token+':chat:'+s.turns)*chat.length)]};
  const won=s.load.small&&hash(s.token+':discount')<cashier.discountChance;
- return {...s,attempted:true,phase:'settle',price:won?0:100,line:won?'Så lite, ja? Veit du kva, me seier null i dag. Men ikkje sei det til Container-Arne!':s.load.small?'Du er god til å pruta, men i dag må eg diverre ha hundrelappen.':'Det der er eit ordentleg lass, du. Hundre kroner, men praten får du gratis.'};
+ return {...s,actions:[...s.actions,'bargain'],attempted:true,phase:'settle',price:won?0:100,line:won?'Så lite, ja? Veit du kva, me seier null i dag. Men ikkje sei det til Container-Arne!':s.load.small?'Du er god til å pruta, men i dag må eg diverre ha hundrelappen.':'Det der er eit ordentleg lass, du. Hundre kroner, men praten får du gratis.'};
 }
 // A single receipt per visit. Caller must commit this with city economy/visit state atomically.
 export function settleGateFee(s,existing=[]){
  if(!s?.receipt||!Array.isArray(existing))return {ok:false,receipts:existing,amount:0};
  if(existing.some(r=>r.token===s.token))return {ok:false,receipts:existing,amount:0};
  return {ok:true,receipts:[...existing,s.receipt],amount:s.receipt.amount};
+}
+
+export function restoreGateFee(saved){
+ if(!saved||saved.version!==1||typeof saved.token!=='string'||!saved.token.trim()||saved.token.length>90||!Array.isArray(saved.actions)||saved.actions.length>4)return null;
+ const l=saved.load;if(!l||typeof l.known!=='boolean')return null;
+ if(l.known&&(!Number.isFinite(l.kg)||l.kg<=0||!Number.isInteger(l.count)||l.count<1||l.count>40))return null;
+ const load=l.known?{known:true,kg:l.kg,count:l.count,small:l.kg<=cashier.smallMaxKg&&l.count<=cashier.smallMaxObjects}:{known:false,kg:null,count:null,small:false};
+ let state=beginClassified(saved.token,load);
+ for(const action of saved.actions){const next=chooseGateFee(state,action);if(next===state)return null;state=next}
+ return state;
+}
+export function normalizeBirAccount(value){
+ const int=n=>Number.isFinite(n)?Math.max(0,Math.min(1e9,Math.floor(n))):0;
+ const total=int(value?.total),debt=Math.min(total,int(value?.debt));
+ return {total,debt,visits:int(value?.visits),lastToken:typeof value?.lastToken==='string'&&value.lastToken.length<=90?value.lastToken:null};
+}
+export function applyGatePayment(progress,visit){
+ const verified=restoreGateFee(visit),account=normalizeBirAccount(progress?.birAccount),credits=Number.isFinite(progress?.credits)?Math.max(0,progress.credits):0;
+ if(!verified?.receipt||account.lastToken===verified.token)return null;
+ const amount=verified.receipt.amount,paid=Math.min(credits,amount);
+ return {...progress,credits:credits-paid,birAccount:{total:account.total+amount,debt:account.debt+amount-paid,visits:account.visits+1,lastToken:verified.token}};
+}
+export function settleBirDebt(progress){
+ const account=normalizeBirAccount(progress?.birAccount),credits=Number.isFinite(progress?.credits)?Math.max(0,progress.credits):0,paid=Math.min(credits,account.debt);
+ return {...progress,credits:credits-paid,birAccount:{...account,debt:account.debt-paid}};
 }
