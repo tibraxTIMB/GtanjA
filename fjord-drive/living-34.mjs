@@ -36,7 +36,7 @@ export const products=[
  {id:'poles',shop:'pimp',label:'Teltstenger',cost:120},
  {id:'canvas',shop:'pimp',label:'Teltduk',cost:140}
 ];
-export function freshGarage(){return {owned:[],paint:'paint-stock',strap:null,camping:false,elkMet:false,elkFriend:false}}
+export function freshGarage(){return {owned:[],paint:'paint-stock',strap:null,camping:false,elkMet:false,elkFriend:false,elkSign:false}}
 export function buy(g,id,xp,shop){const item=products.find(p=>p.id===id&&p.shop===shop);if(!item)return {ok:false,xp};const owned=g.owned.includes(id)||id==='paint-stock',price=owned?0:item.cost;if(xp<price)return {ok:false,xp};if(!owned)g.owned.push(id);if(id.startsWith('paint-'))g.paint=id;if(id.startsWith('strap-'))g.strap=id;return {ok:true,xp:xp-price}}
 export const campingReady=g=>['mattress','poles','canvas'].every(k=>g.owned.includes(k));
 export const phase=m=>m<360||m>=1380?'home':m<540?'work':m<900?'work':m<1080?'leisure':m<1260?'leisure':'home';
