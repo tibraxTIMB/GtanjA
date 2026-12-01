@@ -40,10 +40,14 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  const xl=X-W/2-.6,xr=X+W/2+.6,zt=Z-D/2-.6,zb=Z+D/2+.6,ey=Y+H,ry=ey+3;
  add(roof,[xl,ey,zt,xr,ey,zt,xl,ry,Z,xr,ry,Z,xl,ey,zb,xr,ey,zb],[0,2,1,1,2,3,2,4,3,3,4,5]);
  add(panel,[xl,ey,zt,xl,ey,zb,xl,ry,Z,xr,ey,zt,xr,ry,Z,xr,ey,zb],[0,1,2,3,4,5]);
- for(let i=0;i<5;i++){const s=stations[i],x=s.x,z=-115.5,y=at(x,z);box(x,y+2.5,z+2.6,11.5,5,.28,dark);box(x-6.4,y+2.7,z,.35,5.4,5.6,panel);box(x+6.4,y+2.7,z,.35,5.4,5.6,panel);box(x,y+5.25,z,12.8,1.1,.55,panel);sign(x,y+5.25,z-.31,12.2,2.1,i,-1);for(const off of [-5.7,5.7]){solid(x+off,z-2.8,.20,.20,1.1,yellow)}for(let j=0;j<4;j++){const xx=x-4+j*2.4;box(xx,y+.65,z+1.1,1.5,1.3,1.2,[wood,red,grey,cream,wood][i])}box(x,y+.15,z-4.7,11,.035,.12,yellow)}
+ for(let i=0;i<5;i++){const s=stations[i],x=s.x,z=-115.5,y=at(x,z);box(x,y+2.5,z+2.6,11.5,5,.28,dark);box(x-6.4,y+2.7,z,.35,5.4,5.6,panel);box(x+6.4,y+2.7,z,.35,5.4,5.6,panel);box(x,y+5.25,z,12.8,1.1,.55,panel);sign(x,y+5.25,z-.31,12.2,2.1,i,-1);for(const off of [-5.7,5.7]){solid(x+off,z-2.8,.20,.20,1.1,yellow)}for(let j=0;j<4;j++){const xx=x-4+j*2.4;box(xx,y+.65,z+1.1,1.5,1.3,1.2,[wood,red,grey,cream,wood][i])}box(x,y+.15,z-4.7,11,.035,.12,yellow);for(const side of [-1,1]){box(x+side*5.92,y+2.65,z-.33,.11,4.9,.09,metal);box(x+side*5.6,y+4.4,z-.37,.40,.16,.24,cream)}for(let k=0;k<8;k++)box(x,y+.18+k*.28,z+2.43,11.15,.045,.055,metal)}
  sign(X,Y+4.6,Z+D/2+.23,16,2.3,11,1);
  // Containers face the public lane, with an inaccessible service strip behind.
- for(let i=5;i<stations.length;i++){const s=stations[i],x=s.x,z=-55,y=at(x,z),ww=10.5,dd=8;box(x,y+.25,z,ww,.5,dd,bin);for(const off of [-1,1])box(x+off*ww/2,y+1.35,z,.28,2.7,dd,bin);box(x,y+1.35,z+dd/2,ww,2.7,.28,bin);box(x,y+.65,z-dd/2,ww,1.3,.28,bin);occupy(x,z,ww,dd);sign(x,y+3.7,z+dd/2-.2,10.2,2.05,i,-1);for(let j=0;j<9;j++){const xx=x-4+(j%3)*3,zz=z-2+Math.floor(j/3)*2,mm=[rock,wood,green,cream,grey,leaf][i-5];box(xx,y+.65+(j%2)*.18,zz,i===6||i===7?2.8:1.5,.65,1.2,mm,(j%3)*.27)}box(x,at(x,-62)+.17,-62,11,.035,.12,white)}
+ for(let i=5;i<stations.length;i++){const s=stations[i],x=s.x,z=-55,y=at(x,z),ww=10.5,dd=8;box(x,y+.25,z,ww,.5,dd,bin);for(const off of [-1,1])box(x+off*ww/2,y+1.35,z,.28,2.7,dd,bin);box(x,y+1.35,z+dd/2,ww,2.7,.28,bin);box(x,y+.65,z-dd/2,ww,1.3,.28,bin);occupy(x,z,ww,dd);sign(x,y+2.2,z-dd/2-.17,9.6,1.15,i,-1);// Visible steel reinforcements, worn loading lip and individual container numbers face the public lane.
+ for(let k=0;k<7;k++){const xx=x-4.6+k*1.53;box(xx,y+.76,z-dd/2-.155,.085,1.12,.06,metal)}
+ for(const side of [-1,1]){box(x+side*(ww/2-.18),y+1.38,z-dd/2-.16,.23,2.75,.11,metal);box(x+side*3.8,y+.33,z-dd/2-.16,.34,.18,.075,orange)}
+ box(x,y+1.33,z-dd/2-.17,ww,.14,.23,metal);
+ for(let j=0;j<9;j++){const xx=x-4+(j%3)*3,zz=z-2+Math.floor(j/3)*2,mm=[rock,wood,green,cream,grey,leaf][i-5];box(xx,y+.65+(j%2)*.18,zz,i===6||i===7?2.8:1.5,.65,1.2,mm,(j%3)*.27)}box(x,at(x,-62)+.17,-62,11,.035,.12,white)}
  // Solid collision strips follow fences, leaving exactly one shared two-lane portal.
  function barrier(x,z,w,d){box(x,at(x,z)+.23,z,w,.46,d,concrete);box(x,at(x,z)+1.05,z,w,1.25,d*.45,fence);occupy(x,z,w,d)}
  barrier(-506,-95,.5,112);barrier(-364,-95,.5,112);barrier(-435,-151,142,.5);barrier(-445.5,-39,121,.5);barrier(-368.5,-39,9,.5);
@@ -66,6 +70,6 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  // Staff office and parking pocket, separated from the circulation lane.
  solid(-395,-55,7,7,3.4,grey);box(-395,at(-395,-55)+3.5,-55,7.5,.35,7.5,roof);
  for(const z of [-110,-104,-98,-92]){box(-393,at(-393,z)+.16,z,5,.025,.10,white)}box(-390.5,at(-390.5,-101)+.16,-101,.10,.025,18,white);
- stats.birBuildings=2;stats.birAreaM2=142*112;stats.birStations=stations.length;stats.birContainers=6;
+ stats.birPublicSignage=6;stats.birLoadingDetails=11;stats.birBuildings=2;stats.birAreaM2=142*112;stats.birStations=stations.length;stats.birContainers=6;
  return {stations,site,isPublic,atStation};
 }
