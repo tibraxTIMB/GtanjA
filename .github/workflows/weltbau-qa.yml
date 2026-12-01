@@ -24,6 +24,7 @@ jobs:
       - name: Geometry, steering and parking regression
         run: |
           node fjord-drive/playcanvas-runtime-test-249.mjs
+          node fjord-drive/road-feel-test-231.mjs
           node fjord-drive/gameplay-view-test-250.mjs
           node fjord-drive/navigation-test-111.mjs
           node fjord-drive/town-test-11.mjs
