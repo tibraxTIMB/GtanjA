@@ -1,0 +1,2 @@
+# TRAFFIC ENGINE 41
+Two phase snapshot and occupancy guard; vehicle/trailer/drawbar footprints, priority for circulating traffic, crossing prediction, queue braking, emergency priority and waiting counters. Road priority is an approximation. Existing overlaps may unwind. Rival parking spurs still provisional. Next: explicit junction reservations, robust gridlock recovery, parking geometry, indicators and brake lights, long-run browser profiling. Candidate only.
