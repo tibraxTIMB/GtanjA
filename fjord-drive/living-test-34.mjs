@@ -59,3 +59,5 @@ await import('./auto-gear-motor-test-84.mjs');
 await import('./cargo-bed-test-85.mjs');
 
 await import('./city-session-test-86.mjs');
+
+await import('./tow-load-test-88.mjs');
