@@ -41,3 +41,8 @@ $('sound').checked=sound.enabled;$('sound').onchange=()=>sound.enable($('sound')
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
 $('objectMenuOpen').onclick=()=>{$('objectMenu').hidden?openObject():closeObject()};$('objectClose').onclick=closeObject;$('cameraOpen').onclick=()=>{closeObject();$('cameraPanel').hidden=!$('cameraPanel').hidden};$('cameraClose').onclick=()=>$('cameraPanel').hidden=true;$('gameOpen').onclick=()=>{closeObject();$('cameraPanel').hidden=true;$('gamePanel').hidden=false};$('gameClose').onclick=()=>$('gamePanel').hidden=true;$('mission').addEventListener('change',()=>$('gamePanel').hidden=true);$('playMode').addEventListener('change',()=>$('gamePanel').hidden=true);document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeObject();$('cameraPanel').hidden=true;$('gamePanel').hidden=true}});
+
+// Loopback-only QA fixture: invokes real engine operations, not approval shortcuts.
+if(embedded&&['127.0.0.1','localhost'].includes(location.hostname)&&query.get('qa')==='pilot85')window.qaPackPilot85=()=>{
+const cases={ombruk:{positions:[[-.5,.325,0],[0,.325,0],[.5,.325,0]],modes:[0,0,0]},garden:{positions:[[-.3,.55,0],[.3,1.25,0],[-.3,1.25,0],[.3,.55,0]],modes:[2,1,1,2]}},c=cases[s.mission.id];if(!c||s.started||!scene)return {ok:false};if(!E.start(s))return {ok:false};for(let i=0;i<c.positions.length;i++)if(!E.place(s,s.items[i].id,...c.positions[i]))return {ok:false,at:i};E.toggleGroup(s);E.toggleNet(s);for(let i=0;i<c.modes.length;i++){if(c.modes[i]&1)E.secure(s,s.items[i].id);if(c.modes[i]&2)E.longitudinal(s,s.items[i].id)}refresh();return {ok:E.issues(s).length===0,issues:E.issues(s),mass:E.metrics(s).load};
+};
