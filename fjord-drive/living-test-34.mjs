@@ -65,3 +65,5 @@ await import('./tow-load-test-88.mjs');
 await import('./navigation-test-111.mjs');
 
 await import('./btau-speed-test-205.mjs');
+
+await import('./academy-diploma-test-221.mjs');
