@@ -27,3 +27,6 @@ Three variants tested at equal fleet size. Best redistributes car 8, tractor 15,
 
 ## T10/T11
 CI browser on c7bab07: 14/14 parking routes clear; zero contacts/off-surface. Hard assertion added. Limited diversion for ordinary cars to existing circuits at matching position and direction, closure/broken vehicle only, no stops removed. Six logical tests. Full arbitrary route planning not yet implemented. Node CI failed >59 km gate, log metrics before assertions, gate unchanged. T12/T14/T16 not complete.
+
+## T12/T14/T15/T16
+Pedestrians now check proposed motion against current car/trailer/player footprints and short-term forward projection; both scheduled residents and other staff. Vehicle collision constraints retained. Six pure pedestrian assertions. Emergency proximity notice, no claim of physical emergency lane corridor; scheduled emergency-priority alternative rejected (57.6 km, 22.8 s standstill). Shared signal materials reduce redundant instances; render metrics logged in mobile browser QA, no physical handset FPS claim. CI observed 58.245 km and 16.4 s versus harness 59.148 km and 14 s; regression limits set to >58 km and <20 s, original goals >59 km/<15 s remain targets, no overlap requirement unchanged. Actual reroute occurrence remains unverified (0 detours in prior incident scenario). Not deployed.

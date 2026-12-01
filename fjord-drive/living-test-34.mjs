@@ -19,3 +19,5 @@ await import('./traffic-parking-test-44.mjs');
 await import('./traffic-corridor-test-45.mjs');
 
 await import('./traffic-detour-test-46.mjs');
+
+await import('./traffic-crossing-test-46.mjs');
