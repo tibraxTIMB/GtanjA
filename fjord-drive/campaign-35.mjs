@@ -317,8 +317,8 @@ export const campaign=[
   ],
   [
    "Tanja sin heimebase",
-   "Rygg til merket",
-   "reverse"
+   "Gjennomfør Tommy si meisterprøve",
+   "academy"
   ],
   [
    "Bensinstasjonen",
