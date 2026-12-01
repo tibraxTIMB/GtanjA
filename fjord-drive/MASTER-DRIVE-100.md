@@ -13,10 +13,10 @@ Start A01–A04, J01 og I01. Deretter A–H i avhengnadsorden, K–M (BIR WORLD)
 ## A – Tanja-identitet og oppstart
 Prioritet P0/P1. Avhengnader: A før B–J; A01–A04 først. Relevante filer: weltbau.html, tanja-03.mjs, playcanvas-runtime-249.mjs, living-browser-34.mjs.
 
-- [ ] **A01** Rett fullscreen-resize i nettlesar-QA; gjenopprett normalt vindauge før viewport-byte. Godkjenningsport: Fire storleikar fullførte utan protokollfeil.
+- [x] **A01** Rett fullscreen-resize i nettlesar-QA; gjenopprett normalt vindauge før viewport-byte. Godkjenningsport: Fire storleikar fullførte utan protokollfeil.
 - [ ] **A02** Verifiser importkjeda mot GitHub Pages, inkludert MIME og CDN-fallback. Godkjenningsport: Oppstart frå publisert URL; begge CDN-feil gir lesbar diagnostikk.
 - [ ] **A03** Skil kald oppstart, gjenopptaking og ny tur; vis faktisk lastestatus. Godkjenningsport: Ingen falsk 100 % eller fastlåst lasteskjerm.
-- [ ] **A04** Kontroller original Tanja-logo byte-for-byte mot diplomressursen. Godkjenningsport: Same ressurs, ingen generert erstatning.
+- [x] **A04** Kontroller original Tanja-logo byte-for-byte mot diplomressursen. Godkjenningsport: Same ressurs, ingen generert erstatning.
 - [ ] **A05** Bruk faktisk 3D-Tanja 750XL som hero i startprofilen, med nasehjul nede; ikkje påstå at render er foto. Godkjenningsport: Same modell og livery som spelet, alle hjul synlege.
 - [ ] **A06** Bygg responsiv startkomposisjon med logo, hero og éin primærknapp. Godkjenningsport: Ingen avkutta motiv eller knappar i fire viewportar.
 - [ ] **A07** Gjer hurtigkopling til tydeleg startval utan å omgå state-validering. Godkjenningsport: Start tur med korrekt wire, straum, nasehjul og posisjon.
@@ -27,10 +27,10 @@ Prioritet P0/P1. Avhengnader: A før B–J; A01–A04 først. Relevante filer: w
 ## B – HUD og informasjon undervegs
 Prioritet P0/P1. Avhengnader: A01; B før C/D/I. Relevante filer: weltbau.html, main-33.mjs, gameplay-view-250.mjs.
 
-- [ ] **B01** Etabler felles HUD-layout med målte safe areas og faktisk panelhøgd. Godkjenningsport: Ingen overlapp på 360×640, 412×915, 693×320, 924×428.
+- [x] **B01** Etabler felles HUD-layout med målte safe areas og faktisk panelhøgd. Godkjenningsport: Ingen overlapp på 360×640, 412×915, 693×320, 924×428.
 - [ ] **B02** Mål også 320×568, 393×852, 844×390 og 1280×720. Godkjenningsport: Alle kritiske kontrollar innan viewport.
 - [ ] **B03** Fart, gir og fartsgrense i éin kompakt instrumentklynge. Godkjenningsport: Lesbar ved minste viewport, utan dobbeltvisning.
-- [ ] **B04** Separat navigasjonsstripe med avstand og neste handling. Godkjenningsport: Instruksjonen er synleg i portrett og landskap.
+- [x] **B04** Separat navigasjonsstripe med avstand og neste handling. Godkjenningsport: Instruksjonen er synleg i portrett og landskap.
 - [ ] **B05** Prioriter kontekstmeldingar: kritisk > manøver > oppdrag > sosialt. Godkjenningsport: Ingen to samtidige toastar over same felt.
 - [ ] **B06** Samle oppdragets namn, neste handling og framdrift i eitt kompakt panel. Godkjenningsport: Lang tekst blir ikkje avkutta; full tekst på trykk.
 - [ ] **B07** Skjul NPC/verkstad-CTA ved fart; vis ved roleg tilnærming med hysterese. Godkjenningsport: Ikkje flimmer rundt terskelen.
@@ -139,7 +139,7 @@ Prioritet P0/P1. Avhengnader: Start profilering etter A01; optimalisering etter 
 ## J – Integrasjon, test og publiseringsport
 Prioritet P0. Avhengnader: J01 tidleg; J02–J10 etter A–I. Relevante filer: GitHub Actions, living-browser-34.mjs, testartefaktar.
 
-- [ ] **J01** Opprett reproduserbar testmatrise med seed, SHA og viewport. Godkjenningsport: Alle testresultat sporbare til kandidat.
+- [x] **J01** Opprett reproduserbar testmatrise med seed, SHA og viewport. Godkjenningsport: Alle testresultat sporbare til kandidat.
 - [ ] **J02** Køyr eksisterande unit- og integrasjonstestar utan å svekkje assertar. Godkjenningsport: Alle kritiske testar grøne.
 - [ ] **J03** Køyr oppstart med ekte nettverksavhengnader og blokkert primær-CDN. Godkjenningsport: Fallback og feilmelding verifisert utan mock av feilpunktet.
 - [ ] **J04** Ta faktiske gameplay-skjermbilete i alle åtte viewportar. Godkjenningsport: Start, fri køyring, navigasjon, NPC, BIR, revers og BTAU dokumentert.
@@ -207,3 +207,10 @@ Checkpoint 01 — implementering, ikkje godkjent sluttstatus.
 - I01: rullande frame-time p50/p95, draw-call-statistikk i diagnostikk; sonebaseline/fysisk mobil att.
 - K01: isolert porttilstandsmotor og einingstest, ikkje integrert i gameplay; avhengnadsportar B/C/G03 att.
 - Alle boksar står opne til faktisk godkjenning. Neste: CI-resultat; A02 Pages-smoke; A05–A09; B01 og resten etter avhengnadsplan. Publiseringsport: STENGD.
+
+### Checkpoint 02
+- Verified checkpoint 01: WELTBAU 46739226529 all three jobs green; A01, A04, B01/B04 (measured five HUD zones/turn cue, eight formats), J01 (matrix + build trace) marked verified for stated scope. B02 remains open because critical controls outside measured zones still need hit testing. C03 near-turn unit test green, wider hysteresis remains. K01 pure gate unit test green, live integration not yet. Legacy world-10 run 46739210907 failed forward speed with controls.gas=0; added focus/resize settlement before new input, not weakened assertion. Actual cause not confirmed.
+- A05/A06: live actual Tanja model as title hero via existing camera viewport; initial jack-down preserved; no fake photo/second world. Test camera restoration, logo identity and menu. Visual composition and all four viewports need verification.
+- B05: priority-aware notice state integrated, selected critical/social callers classified; full contextual audit remains.
+- K05/K06/L08 independent foundation: canonical BIR station map projection/numbering + relevant-stop selector; not wired to gameplay, no route claim or actual cargo mutations. The existing public-area predicate is not a road graph. Integration remains gated by B/C/G03 and manifest work.
+- Next: verify new CI, A02 live smoke, A05/A06 visuals, A07–A09 and remaining B/C dependencies. No production change.
