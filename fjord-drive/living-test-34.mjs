@@ -71,3 +71,5 @@ await import('./academy-diploma-test-221.mjs');
 await import('./academy-experience-test-228.mjs');
 
 await import('./road-feel-test-231.mjs');
+
+await import('./folk-life-test-245.mjs');
