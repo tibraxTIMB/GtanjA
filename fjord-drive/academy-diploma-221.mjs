@@ -1,9 +1,9 @@
 import logo from './tanja-diploma-logo-221.mjs';
 // Completion reflects the actual saved training results, never a preview or free practice.
-export function diplomaProgress(store,count){
+export function diplomaProgress(store,count,examIndex=count-1){
  const passed=(mode,i)=>{try{const n=Number(store.getItem('gtanja.academy37.'+mode+'.'+i));return Number.isFinite(n)&&n>=1&&n<=3}catch{return false}};
  const completed=Array.from({length:count},(_,i)=>passed('practice',i)||passed('exam',i)).filter(Boolean).length;
- const exam=count>0&&passed('exam',count-1);
+ const exam=count>0&&passed('exam',examIndex);
  return {completed,count,exam,eligible:count>0&&completed===count&&exam};
 }
 export const cleanName=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().replace(/\s+/g,' ').slice(0,100);
@@ -33,9 +33,9 @@ export function jpegPdf(jpg,w,h){
  offsets[4]=length;append('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');append(jpg);append('\nendstream\nendobj\n');
  const paint='q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';object(5,'<< /Length '+e.encode(paint).length+' >>\nstream\n'+paint+'endstream');const xref=length;append('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)append(String(offsets[i]).padStart(10,'0')+' 00000 n \n');append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return new Blob(chunks,{type:'application/pdf'});
 }
-export function installDiploma({count,pause}){
+export function installDiploma({count,examIndex=()=>count()-1,pause}){
  const $=id=>document.getElementById(id),panel=$('diplomaPanel'),name=$('diplomaName'),canvas=$('diplomaCanvas'),save=$('diplomaSave');let resume=null,serial=0;
- const progress=()=>diplomaProgress(localStorage,count());
+ const progress=()=>diplomaProgress(localStorage,count(),examIndex());
  function getDate(){try{const key='gtanja.diploma.issued.'+count();let d=localStorage.getItem(key);if(!d){d=new Date().toISOString();localStorage.setItem(key,d)}return new Date(d).toLocaleDateString('nn-NO')}catch{return new Date().toLocaleDateString('nn-NO')}}
  function refresh(){const p=progress(),label=p.eligible?'Opne diplom':'Diplom · '+p.completed+'/'+p.count+(p.exam?'':' + sluttprøve');for(const id of ['titleDiploma','academyDiploma']){const b=$(id);b.disabled=!p.eligible;b.textContent=label;if(id==='academyDiploma')b.hidden=!p.eligible}return p}
  async function preview(){const version=++serial;save.disabled=true;try{await drawDiploma(canvas,cleanName(name.value),getDate(),count());if(version!==serial)return;save.disabled=!cleanName(name.value)||!progress().eligible;$('diplomaStatus').textContent=save.disabled?'Skriv inn namnet ditt.':'Klart til å lagra.'}catch{$('diplomaStatus').textContent='Fekk ikkje teikna diplomet.'}}
