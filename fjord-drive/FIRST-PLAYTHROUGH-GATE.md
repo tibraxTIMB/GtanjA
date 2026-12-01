@@ -10,3 +10,6 @@ Candidate baseline: a69387dd2027a289f849d2a8f1949e083c682c49
 - [ ] Explicit publication approval.
 
 Scope: game candidate for first user-driven playthrough, not proof of continuous actual driving of every chapter. Arrival and academy fixtures do not constitute a driven campaign. No production modifications.
+
+## RC1 test fixture correction
+Reverse arrival now positions the trailer reference on the goal, not the car reference; the ordinary ready() rule remains unchanged. New Node preflight uses canonical road geometry and actual campaign target definitions, then existing rendered-world audit runs separately. Required 74 steps, 81 restores (including seven delivered items), 60 stars, no missing routes. Results pending.

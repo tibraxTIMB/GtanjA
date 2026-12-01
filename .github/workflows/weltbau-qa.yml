@@ -29,6 +29,7 @@ jobs:
           node fjord-drive/elgopaten-test-310.mjs
           node fjord-drive/elgopaten-ride-test-311.mjs
           node fjord-drive/tanja-spa-test-312.mjs
+          node fjord-drive/first-playthrough-preflight-314.mjs
           node fjord-drive/bir-recheck-test-305.mjs
           node fjord-drive/bir-travel-policy-test-305b.mjs
           node fjord-drive/bir-cashier-test-306.mjs

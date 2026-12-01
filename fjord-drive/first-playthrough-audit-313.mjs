@@ -31,7 +31,7 @@ export function auditCampaign({targets,paths,speedAt,origin}){
   const saveReload=(p)=>{const snap=snapshot({job:j,player:p,home,profile,delivery,progress,npcXP:0});check(snap.active,'No active snapshot '+def.id+':'+j.i);check(writeSession(storage,snap),'Save failed');const restored=restoreActive(readSession(storage),env);check(restored,'Resume failed '+def.id+':'+j.i);check(restored.job.i===j.i&&restored.job.runId===j.runId&&restored.job.cargo===j.cargo,'State mismatch '+def.id+':'+j.i);check(JSON.stringify(restored.profile)===JSON.stringify(profile),'Profile mismatch '+def.id);check(JSON.stringify(restored.delivery??null)===JSON.stringify(delivery),'Ledger mismatch '+def.id);j=restored.job;profile=restored.profile;delivery=restored.delivery??null;reloads++};
   let lastResult=null;
   while(j.i<j.steps.length){
-   const n=j.i,step=j.steps[n],p=pose(step.target);route(step.target,def.id+':'+n);saveReload(p);j.reverse=3;j.spray=5;
+   const n=j.i,step=j.steps[n],p=pose(step.target);if(step.kind==='reverse'){p.z=step.target.z+4.8;p.tz=step.target.z}route(step.target,def.id+':'+n);saveReload(p);j.reverse=3;j.spray=5;check(ready(j,p),'Invalid arrival fixture '+def.id+':'+n+' '+step.kind);
    // Task completion is verified through the real reducer, not by directly setting the done flag.
    const task=taskFor(j);if(task){check(!finish(j,p,progress).ok,'Task bypass '+def.id);const state=j.storyTasks[n]=newTask();for(const r of task.rounds)check(answerTask(state,task,r.correct),'Task answer '+def.id);storyTasks++}
    if(step.kind==='academy'){check(!finish(j,p,progress).ok,'Academy bypass');j.academyResult={passed:true,stage:4,exam:true}}
