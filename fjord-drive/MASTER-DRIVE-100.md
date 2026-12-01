@@ -275,3 +275,7 @@ Checkpoint 01 — implementering, ikkje godkjent sluttstatus.
 
 ### Checkpoint 13B — RC1 preflight
 - Source review found two reverse steps would fail due to synthetic pose (trailer 4.8 m from target). Fixed test fixture to place trailer reference on target, preserve actual ready() threshold, assert readiness for every synthetic arrival. Added fast Node preflight against canonical engineered road paths and actual facility/destination definitions. Retains rendered-world audit and full regression; no gameplay changes. No publish.
+
+### Checkpoint 13C — PERFECTION / first playthrough polish
+- Actual RC1B WELTBAU failure: Group garden fixture asserted optional group rig; existing successful pilot does not require it. Retain real approved profile, individual secure modes and all final checks. Corrected test only.
+- Visible RC1C version label replaces misleading WELTBAU 1.0. Compact driving dashboard, short-screen wheel/pedal height limit, smaller map, higher contrast speed, suppress redundant normal automatic state while retaining release/brake warning. Idle BIR panel compact during driving; active delivery and stop interactions retained. No changes to drive physics or academy UI. Added actual viewport primary control/instrument collision checks to existing eight-layout matrix. No claim of physical device verification. New exact SHA QA required. Publication gate closed.

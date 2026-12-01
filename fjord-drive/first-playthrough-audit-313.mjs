@@ -13,7 +13,8 @@ const fixtures={ombruk:{positions:[[-.5,.325,0],[0,.325,0],[.5,.325,0]],modes:[0
 function loadFixture(id){
  const q=fixtures[id],s=makeGame(id,'practice');check(q&&start(s),'Cannot start '+id);
  for(let i=0;i<s.items.length;i++)check(place(s,s.items[i].id,...q.positions[i]),'Placement '+id);
- check(toggleGroup(s),'Group '+id);check(toggleNet(s),'Net '+id);
+ // Match pilot-load-test-75: group rig is an optional attempt, not a requirement for the garden fixture.
+ toggleGroup(s);check(toggleNet(s),'Net '+id);
  for(let i=0;i<s.items.length;i++){if(q.modes[i]&1)secure(s,s.items[i].id);if(q.modes[i]&2)longitudinal(s,s.items[i].id)}
  check(approve(s),'Load approval '+id);const profile=drivingProfile(s);check(validateProfile(profile),'Invalid profile '+id);return profile;
 }

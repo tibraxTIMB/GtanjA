@@ -53,12 +53,13 @@ for(const viewport of testedViewports){
  await page.waitForFunction(()=>document.body.classList.contains('gameplayHUD')&&!document.querySelector('#navMini').hidden);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
  const layout=await page.evaluate(()=>{
   const rect=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height}};
-  const boxes=['mapOpen','hud','navMini','gameplayContext','parkingNow'].map(rect);
+  const boxes=['mapOpen','hud','navMini','gameplayContext','parkingNow'].map(rect);const controls=['steer','gas','brake'].filter(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return !e.hidden&&r.width>0&&r.height>0}).map(rect);
   const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.x,b.x)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>2;
-  return {boxes,collisions:boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+' / '+b.id)),outside:boxes.filter(a=>a.x<-.5||a.y<-.5||a.right>innerWidth+.5||a.bottom>innerHeight+.5).map(a=>a.id),instruction:getComputedStyle(document.getElementById('navMiniInstruction')).display};
+  return {boxes,controls,controlCollisions:controls.flatMap(c=>boxes.filter(v=>['mapOpen','hud','navMini','parkingNow'].includes(v.id)&&overlap(c,v)).map(v=>c.id+' / '+v.id)),collisions:boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+' / '+b.id)),outside:boxes.filter(a=>a.x<-.5||a.y<-.5||a.right>innerWidth+.5||a.bottom>innerHeight+.5).map(a=>a.id),instruction:getComputedStyle(document.getElementById('navMiniInstruction')).display};
  });
  assert.deepEqual(layout.collisions,[],'Gameplay HUD overlap '+JSON.stringify({viewport,layout}));
  assert.deepEqual(layout.outside,[],'Gameplay HUD clipped '+JSON.stringify({viewport,layout}));
+ assert.deepEqual(layout.controlCollisions,[],'Primary controls overlap instruments '+JSON.stringify({viewport,layout}));
  assert.notEqual(layout.instruction,'none','Turn instructions must remain visible on compact screens');
  await page.screenshot({path:'weltbau-qa/gameplay-250-'+viewport.width+'x'+viewport.height+'.png'});
  console.log('GAMEPLAY 250 ACTUAL HUD',JSON.stringify({viewport,layout}));

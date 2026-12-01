@@ -13,3 +13,6 @@ Scope: game candidate for first user-driven playthrough, not proof of continuous
 
 ## RC1 test fixture correction
 Reverse arrival now positions the trailer reference on the goal, not the car reference; the ordinary ready() rule remains unchanged. New Node preflight uses canonical road geometry and actual campaign target definitions, then existing rendered-world audit runs separately. Required 74 steps, 81 restores (including seven delivered items), 60 stars, no missing routes. Results pending.
+
+## RC1C perfection pass
+RC1B test failed at `Group garden`. The already-passing pilot fixture attempts optional group restraint and validates the completed load through the same real approval function. Campaign audit now uses that identical rule: approval and all cargo/ledger/route assertions remain mandatory. HUD compact landscape polish and extra primary-control collision assertions added. Build label is visible as RC1C. Exact new candidate tests pending. Do not merge with a red gate.
