@@ -37,7 +37,7 @@ export function installDiploma({count,pause}){
  const $=id=>document.getElementById(id),panel=$('diplomaPanel'),name=$('diplomaName'),canvas=$('diplomaCanvas'),save=$('diplomaSave');let resume=null,serial=0;
  const progress=()=>diplomaProgress(localStorage,count());
  function getDate(){try{const key='gtanja.diploma.issued.'+count();let d=localStorage.getItem(key);if(!d){d=new Date().toISOString();localStorage.setItem(key,d)}return new Date(d).toLocaleDateString('nn-NO')}catch{return new Date().toLocaleDateString('nn-NO')}}
- function refresh(){const p=progress(),label=p.eligible?'Opne diplom':'Diplom · '+p.completed+'/'+p.count+(p.exam?'':' + sluttprøve');for(const id of ['titleDiploma','academyDiploma']){const b=$(id);b.disabled=!p.eligible;b.textContent=label}return p}
+ function refresh(){const p=progress(),label=p.eligible?'Opne diplom':'Diplom · '+p.completed+'/'+p.count+(p.exam?'':' + sluttprøve');for(const id of ['titleDiploma','academyDiploma']){const b=$(id);b.disabled=!p.eligible;b.textContent=label;if(id==='academyDiploma')b.hidden=!p.eligible}return p}
  async function preview(){const version=++serial;save.disabled=true;try{await drawDiploma(canvas,cleanName(name.value),getDate(),count());if(version!==serial)return;save.disabled=!cleanName(name.value)||!progress().eligible;$('diplomaStatus').textContent=save.disabled?'Skriv inn namnet ditt.':'Klart til å lagra.'}catch{$('diplomaStatus').textContent='Fekk ikkje teikna diplomet.'}}
  function open(){if(!refresh().eligible||!panel.hidden)return;resume=pause();panel.hidden=false;try{name.value=localStorage.getItem('gtanja.diploma.name')||''}catch{}preview();name.focus()}
  function close(){panel.hidden=true;serial++;resume?.();resume=null}
