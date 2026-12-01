@@ -15,3 +15,5 @@ await import('./traffic-test-42.mjs');
 await import('./traffic-stress-42.mjs');
 
 await import('./traffic-parking-test-44.mjs');
+
+await import('./traffic-corridor-test-45.mjs');

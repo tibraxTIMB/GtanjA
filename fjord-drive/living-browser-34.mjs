@@ -29,7 +29,7 @@ async function visibleScene(name){
  assert(result.colors>=6,name+': empty/flat 3D frame '+JSON.stringify(result));
  return result;
 }
-await visibleScene('living-safehouse');const diagnostics=()=>page.evaluate(()=>window.lightningDiagnostics());let d=await diagnostics();assert.equal(d.homeState.coupled,false);assert.equal(d.worldStats.population,200);assert.equal(d.worldStats.humanNPCs,19);assert.equal(d.worldStats.backgroundPopulation,181);assert.equal(d.worldStats.namedAnimalNPCs,1);assert.equal(d.elk.friend,false);assert(d.parkingAudit.routes>=12);console.log('TRAFFIC PARKING AUDIT '+JSON.stringify(d.parkingAudit));
+await visibleScene('living-safehouse');const diagnostics=()=>page.evaluate(()=>window.lightningDiagnostics());let d=await diagnostics();assert.equal(d.homeState.coupled,false);assert.equal(d.worldStats.population,200);assert.equal(d.worldStats.humanNPCs,19);assert.equal(d.worldStats.backgroundPopulation,181);assert.equal(d.worldStats.namedAnimalNPCs,1);assert.equal(d.elk.friend,false);assert(d.parkingAudit.routes>=12);assert(d.worldStats.parkingSurfaceM2>0);console.log('TRAFFIC PARKING AUDIT '+JSON.stringify(d.parkingAudit));
 for(const label of ['Kopla på','Fest wire','Kopla straum','Hev støttehjul']){await page.waitForFunction(l=>document.querySelector('#facilityAction')?.textContent===l,label);await page.locator('#facilityAction').click()}
 d=await diagnostics();assert(d.homeState.coupled&&d.homeState.wire&&d.homeState.plug&&d.homeState.jack);
 await page.locator('#facilityAction').click();assert.equal((await diagnostics()).homeState.coupled,false);

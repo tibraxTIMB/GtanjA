@@ -18,3 +18,6 @@ Limited 0.65 m/s queue recovery when predictive yielding would deadlock, outside
 No claims of fully solved traffic locks or static parking clearance; no detour implementation yet. Candidate only.
 
 Parking audit added to actual world initialization: samples each marked pull-off from -40 to +50 m at 0.5 m, including the predicted trailer body and drag; tests against actual static obstacle bins and public/road surface. Results exposed in diagnostics and browser CI log. Audit is diagnostic only, not a passed clearance certificate or runtime static collision guard. Tests for clear/blocked/off-surface synthetic route passed. Actual-world results pending CI.
+
+## T11 · parking corridor 45
+Actual predecessor audit: 3/14 clear (all BIR), 9 contact routes and 11 off-surface routes. Reserve swept footprints with a 0.6 m buffer, protect corridor before scenery construction, physically pave uncovered verge cells and share surface query with player. Move selected facility lamps/signposts and keep display trailers outside corridor; preserve BIR layout. No blanket suppression of building collision. Await actual browser audit to determine improvement; not a certification. Runtime static obstacle guard and visual grade checks still pending.
