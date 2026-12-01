@@ -8,3 +8,5 @@ export function miniMapView(size,speed,active){
  const scale=active?Math.max(.60,1.35-speedKmh*.012):.72;
  return {scale,cx:size/2,cy:size*(active?.66:.54)};
 }
+
+export function shouldRefreshMap(last,next,elapsed){if(!last||elapsed>=.6||last.goal!==next.goal)return true;const rotation=Math.abs(Math.atan2(Math.sin(next.yaw-last.yaw),Math.cos(next.yaw-last.yaw)));return Math.hypot(next.x-last.x,next.z-last.z)>=.7||rotation>=.025||Math.abs(next.speed-last.speed)>=.7;}

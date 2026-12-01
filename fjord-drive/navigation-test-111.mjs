@@ -11,3 +11,5 @@ assert.equal(distanceText(1250),'1,3 km');assert.equal(timeText(61),'2 min');ass
 const net=makeNetwork({engineering:true,junctionEngineering:true}),g=buildRouteGraph(net.paths,net.speedLimit);
 for(const label of ['Sentrum','Hamna','BIR','Industriparken','Fjordbrua','Fossen']){const goal=destinations.find(d=>d.label===label),result=g.route(spawn,goal);assert(result,'Missing real-network route to '+label);assert(result.distance+1e-6>=Math.hypot(spawn.x-goal.x,spawn.z-goal.z));assert(result.seconds>0);console.log('NAV REAL ROUTE',label,Math.round(result.distance),Math.round(result.seconds))}
 console.log('NAVIGATION TEST PASS');
+
+const closeTurn=a.route({x:0,z:36},{x:30,z:40});assert.equal(directions(closeTurn,0).symbol,'↰');assert.equal(directions(closeTurn,0).distance,4);console.log('NAV near-turn regression PASS');
