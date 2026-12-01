@@ -1,22 +1,22 @@
 // Warm, lightly suggestive trailer humour; manoeuvring instructions always take priority.
 export const lines=Object.freeze({
   "contact": [
-    "Oi! Eg likar nærkontakt, men ikkje med betong. Stopp litt.",
-    "Den der kjende eg heilt bak i understellet. Stopp og sjekk.",
-    "Me treng ikkje bli så intime med veggen. Stopp og korriger."
+    "Oi, den var litt nær. Stopp, så finn me ut av det.",
+    "Betongen står støtt, men eg vil helst sleppa å testa han. Stopp litt.",
+    "Ein liten bomtur. Stopp og sjekk før me prøver igjen."
   ],
   "ready": [
-    "No står eg perfekt ved kroken din. Lås koplinga, då!",
-    "Du traff akkurat der du skulle. No kan du låsa koplinga.",
-    "Sjå der, ja. Rett på kroken! Lås meg fast."
+    "No står eg perfekt ved kroken din. Du kan låsa koplinga!",
+    "Der ja! Rett på kroken. Lås koplinga, så er me eit lag.",
+    "Du og eg, altså. Lås koplinga, så er me på rett veg."
   ],
   "overshoot": [
-    "Litt for ivrig, du! Køyr nokre centimeter fram att.",
-    "No kom du litt for langt. Fram att, berre eit lite stykke."
+    "Eit par centimeter for mykje. Køyr litt fram att.",
+    "Nesten! Litt fram att, så sit det."
   ],
   "alignment": [
-    "Rett opp litt. Eg likar at me møtest på same linje.",
-    "Du kjem litt skeivt på meg. Rett opp bilen først."
+    "Me står litt på skeiva. Rett opp bilen, så møtest me fint.",
+    "Rett opp litt, du. Eg har god tid."
   ],
   "sideLeft": [
     "Eg er litt til venstre for kula di. Sjekk spegelen.",
@@ -28,71 +28,71 @@ export const lines=Object.freeze({
   ],
   "close": [
     "No snakkar me centimeter. Brems mjukt, du.",
-    "Ikkje bli for ivrig no. Dei siste centimetrane tel.",
-    "Å, så nære! Hald farten nede og brems sjølv."
+    "Dei siste centimetrane er halve moroa. Brems sjølv.",
+    "No er du nære! Ta det heilt roleg og brems mjukt."
   ],
   "approach": [
-    "Rygg roleg inn mot meg. Eg fell for folk med god kontroll.",
-    "Ta det med ro, eg har ikkje tenkt å gå nokon stad.",
-    "Kom litt nærare, du. Eg lovar å stå heilt stille."
+    "Kom roleg bakover, du. Eg ventar på deg.",
+    "Ta den tida du treng. Eg har ikkje akkurat noko å rekkja.",
+    "Rygg roleg mot meg. Me har god tid, begge to."
   ],
   "danger": [
-    "Au, no blir eg heilt knekt! Stopp og køyr fram att.",
-    "Den vinkelen toler ikkje forholdet vårt. Stopp og rett opp."
+    "Au, no blir eg vel skeiv! Stopp og køyr litt fram att.",
+    "No må me ta ein liten tenkjepause. Stopp og rett opp."
   ],
   "warning": [
-    "Eg er mjuk i draget, men det finst grenser. Rett opp litt.",
-    "Me er på veg inn i ein litt vrien positur. Reduser vinkelen."
+    "No byrjar eg å stå litt vel på skrå. Rett opp litt.",
+    "Me er i ferd med å laga ein krøll. Reduser vinkelen."
   ],
   "finish": [
-    "Å, så fint eg står! Berre finjuster og stopp.",
-    "Du veit kvar du skal ha meg. Finjuster og stopp mjukt."
+    "Så fint eg står! Berre finjuster og stopp.",
+    "Dette ser lovande ut. Litt finjustering, så kan me ta kaffipausen."
   ],
   "growing": [
-    "Ikkje meir på skrå no. Tid for litt motstyring.",
-    "Vinkelen aukar, kjære sjåfør. Kontra før det blir for mykje."
+    "No aukar vinkelen vår. Tid for litt motstyring.",
+    "Litt motstyring no, så slepp me ein ekstra runde."
   ],
   "fast": [
-    "Eg likar tempo, men ikkje akkurat her. Senk farten.",
-    "Ingen grunn til å bli ferdig så fort. Ta det rolegare."
+    "Me skal ikkje setja fartsrekord her. Senk farten.",
+    "Ta det rolegare, du. Eg har ikkje noko møte klokka tre."
   ],
   "arcade": [
-    "Dette går fint, du. Hald auge med bakenden min.",
-    "Eg heng med! Pass berre på svingane mine.",
-    "Fint samarbeid. Du tek rattet, eg tek bakparten."
+    "Dette går fint! Hald auge med kvar eg svingar.",
+    "Eg heng med, bokstaveleg tala. Pass på svingane mine.",
+    "Du tek rattet, eg tek resten. Hald auge med bakenden min."
   ],
   "academy": [
     "Mjukt på rattet, du. Sjå i begge speglane.",
-    "Du og eg, me finn ut av det. Små rattutslag.",
-    "Eg likar ein sjåfør med fingerspisskjensle. Små rattutslag og begge speglar."
+    "Du og eg finn ut av dette. Små rattutslag.",
+    "Små rørsler gjer store underverk. Bruk begge speglane."
   ],
   "wire": [
-    "Fest tryggingswiren min. Eg vil helst ikkje bli laus i svingane.",
-    "Litt ekstra tryggleik skadar aldri eit godt forhold. Fest wiren."
+    "Fest tryggingswiren min. Eg vil gjerne vera med heilt fram.",
+    "Fest wiren, du. Greitt å ha litt ekstra tryggleik på tur."
   ],
   "plug": [
-    "Støpselet, takk. Eg vil gjerne at det skal gnista mellom oss, men helst ikkje i kontakten.",
-    "Kopla til straumen, så kan eg blinka til deg."
+    "Støpselet, takk. Eg vil gjerne kunna blinka til deg.",
+    "Kopla til straumen, så får eg lys i kvardagen."
   ],
   "jack": [
-    "Hev nasehjulet mitt, så er eg klar for å bli med deg.",
-    "No kan du få meg opp på hjula. Hev nasehjulet."
+    "Hev nasehjulet mitt, så er me klare for tur.",
+    "Nasehjulet opp, takk. Eg treng ikkje tre hjul på landevegen."
   ],
   "depart": [
-    "Fast på kroken, med lys og det heile. No tek me oss ein tur!",
-    "Du har meg på kroken no. Ikkje skuff meg!"
+    "No har du meg på kroken. Kvar skal me i dag?",
+    "Fast på kroken og lysa i orden. Då er me klare, du og eg!"
   ],
   "detach": [
-    "Skal du verkeleg setja meg frå deg? Støttehjul ned, straum og wire frå, så opnar me koplinga.",
-    "Me kan ta ein liten pause. Støttehjul ned, straum og wire frå, så opnar me koplinga."
+    "Skal me ta ein liten pause? Støttehjul ned, straum og wire frå, så opnar me koplinga.",
+    "Set meg fint frå deg. Støttehjul ned, straum og wire frå, så opnar me koplinga."
   ],
   "parked": [
-    "Her står eg fint. Du kjem vel att?",
-    "Det var koseleg å vera på kroken din. Me sjåast!"
+    "Her står eg godt. Du kjem vel att?",
+    "Takk for turen! Eg skal passa på plassen så lenge."
   ],
   "passed": [
-    "For ein plassering! Eg kunne ikkje ha gjort det betre sjølv.",
-    "Der sat han! Du har verkeleg fått dreisen på bakenden min."
+    "Du verden, så fint du fekk meg på plass!",
+    "Der sat han! No byrjar me verkeleg å kjenna kvarandre."
   ]
 });
 const state=new Map();export function tanjaLine(key,channel='drive',now=Date.now()){const variants=lines[key];if(!variants)return '';const old=state.get(channel);if(old?.key===key&&now-old.at<14000)return variants[old.index];const index=old?.key===key?(old.index+1)%variants.length:old?.counts?.[key]!==undefined?(old.counts[key]+1)%variants.length:0;state.set(channel,{key,index,at:now,counts:{...old?.counts,[key]:index}});return variants[index]}
