@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
       - name: Geometry, steering and parking regression
         run: |
+          node fjord-drive/playcanvas-runtime-test-249.mjs
           node fjord-drive/town-test-11.mjs
           node fjord-drive/steering-test-09.mjs
           node fjord-drive/cockpit-test-09.mjs

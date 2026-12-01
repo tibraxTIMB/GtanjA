@@ -24,7 +24,7 @@ import {jobs,incidents,fresh,createJob,current,tick,ready,finish,jobOrigin,canSt
 import {nearestFacility} from './city-sites-27.mjs';
 import {createRivalTags} from './rival-tags-26.mjs';
 import {begin as beginDialogue,choices as dialogueChoices,choose as dialogueChoose,EXIT as DIALOGUE_EXIT,statistics as dialogueStatistics} from './dialogue-engine-33.mjs';
-import * as pc from 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/build/playcanvas.mjs';
+import {loadPlayCanvas} from './playcanvas-runtime-249.mjs';
 import {Lightning} from './drive-21.mjs';
 import {CockpitInput,profiles,thumbSteer,pedalTarget,swipeGear} from './cockpit-input-08.mjs';
 import {fixedInput} from './steering-09.mjs';
@@ -40,6 +40,7 @@ import {createBZCockpit,bz4x} from './bz4x-cockpit-38.mjs';
 import {installAcademyFilm} from './academy-film-37.mjs';
 import {buildParkingYard} from './yard-03.mjs';
 import {loadAmmo,AmmoDrive} from './ammo-drive.mjs';
+const pc=await loadPlayCanvas();
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),deg=180/Math.PI;
 const app=new pc.Application($('view'),{graphicsDeviceOptions:{antialias:true,alpha:false}});app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);app.setCanvasResolution(pc.RESOLUTION_AUTO);app.start();
 app.scene.ambientLight=new pc.Color(.39,.45,.53);if(pc.FOG_LINEAR!==undefined){const fog=app.scene.fog;if(fog&&typeof fog==='object'){fog.type=pc.FOG_LINEAR;fog.color?.set(.65,.76,.84);fog.start=160;fog.end=1250;}else if(Object.getOwnPropertyDescriptor(Object.getPrototypeOf(app.scene),'fog')?.set){app.scene.fog=pc.FOG_LINEAR;app.scene.fogColor=new pc.Color(.65,.76,.84);app.scene.fogStart=160;app.scene.fogEnd=1250;}}const sun=new pc.Entity('sun');sun.addComponent('light',{type:'directional',intensity:1.65,color:new pc.Color(1,.95,.86),castShadows:true,shadowDistance:100,shadowResolution:2048,shadowBias:.25,normalOffsetBias:.12});sun.setEulerAngles(53,35,0);app.root.addChild(sun);
