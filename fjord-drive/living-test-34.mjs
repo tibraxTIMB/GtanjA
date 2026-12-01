@@ -45,3 +45,5 @@ await import('./academy-coach-test-76.mjs');
 await import('./pilot-load-test-75.mjs');
 
 await import('./academy-optics-test-77.mjs');
+
+await import('./academy-reference-test-81.mjs');
