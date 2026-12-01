@@ -9,3 +9,5 @@ import {scenes,newTask,answerTask,taskPassed} from './story-play-36.mjs';import 
 await import('./academy-test-37.mjs');
 
 await import('./traffic-test-41.mjs');
+
+await import('./traffic-test-42.mjs');

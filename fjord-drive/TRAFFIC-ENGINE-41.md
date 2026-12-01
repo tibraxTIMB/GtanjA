@@ -1,2 +1,4 @@
 # TRAFFIC ENGINE 41
 Two phase snapshot and occupancy guard; vehicle/trailer/drawbar footprints, priority for circulating traffic, crossing prediction, queue braking, emergency priority and waiting counters. Road priority is an approximation. Existing overlaps may unwind. Rival parking spurs still provisional. Next: explicit junction reservations, robust gridlock recovery, parking geometry, indicators and brake lights, long-run browser profiling. Candidate only.
+## Traffic 42 · T02–T08
+Conservative junction reservation, smooth forward pull-offs preserving all rival sites, time-of-day dwell/pace, driver headway, active lamps, correct incident barrier footprint. 300 simulation steps on actual road network, no rendering or rescue vehicles; no nonfinite state. Full deadlock recovery, general detours, static-world parking clearance and long-run browser verification remain open. Do not publish until tested.
