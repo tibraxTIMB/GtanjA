@@ -1,5 +1,10 @@
 name: WELTBAU candidate QA
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'fjord-drive/**'
+      - '.github/workflows/weltbau-qa.yml'
   pull_request:
     paths:
       - 'fjord-drive/**'
