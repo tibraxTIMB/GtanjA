@@ -34,7 +34,7 @@ export function chooseGateFee(s,action){
  const won=s.load.small&&hash(s.token+':discount')<cashier.discountChance;
  return {...s,actions:[...s.actions,'bargain'],attempted:true,phase:'settle',price:won?0:100,line:won?'Så lite, ja? Veit du kva, me seier null i dag. Men ikkje sei det til Container-Arne!':s.load.small?'Du er god til å pruta, men i dag må eg diverre ha hundrelappen.':'Det der er eit ordentleg lass, du. Hundre kroner, men praten får du gratis.'};
 }
-// A single receipt per visit. Caller must commit this with city economy/visit state atomically.
+// A single pretend receipt per visit. No effect on economy.
 export function settleGateFee(s,existing=[]){
  if(!s?.receipt||!Array.isArray(existing))return {ok:false,receipts:existing,amount:0};
  if(existing.some(r=>r.token===s.token))return {ok:false,receipts:existing,amount:0};
@@ -49,19 +49,4 @@ export function restoreGateFee(saved){
  let state=beginClassified(saved.token,load);
  for(const action of saved.actions){const next=chooseGateFee(state,action);if(next===state)return null;state=next}
  return state;
-}
-export function normalizeBirAccount(value){
- const int=n=>Number.isFinite(n)?Math.max(0,Math.min(1e9,Math.floor(n))):0;
- const total=int(value?.total),debt=Math.min(total,int(value?.debt));
- return {total,debt,visits:int(value?.visits),lastToken:typeof value?.lastToken==='string'&&value.lastToken.length<=90?value.lastToken:null};
-}
-export function applyGatePayment(progress,visit){
- const verified=restoreGateFee(visit),account=normalizeBirAccount(progress?.birAccount),credits=Number.isFinite(progress?.credits)?Math.max(0,progress.credits):0;
- if(!verified?.receipt||account.lastToken===verified.token)return null;
- const amount=verified.receipt.amount,paid=Math.min(credits,amount);
- return {...progress,credits:credits-paid,birAccount:{total:account.total+amount,debt:account.debt+amount-paid,visits:account.visits+1,lastToken:verified.token}};
-}
-export function settleBirDebt(progress){
- const account=normalizeBirAccount(progress?.birAccount),credits=Number.isFinite(progress?.credits)?Math.max(0,progress.credits):0,paid=Math.min(credits,account.debt);
- return {...progress,credits:credits-paid,birAccount:{...account,debt:account.debt-paid}};
 }
