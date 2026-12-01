@@ -48,7 +48,12 @@ const driveStart=await page.evaluate(()=>window.prepareScenicDrive());assert(dri
 await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?mode=parking&qa=mirrors');
 await page.waitForFunction(()=>{const d=window.lightningDiagnostics?.();return d?.academy?.view===0&&d.frames>2&&!d.bzCockpit.active},{},{timeout:60000});
 assert.equal(await page.locator('#guideMode').inputValue(),'off');assert(!(await page.locator('#lessonToggle').isChecked()));await visibleScene('btau-exterior-default');
-await page.locator('#camera').click();await page.waitForFunction(()=>window.lightningDiagnostics().academy.view===3);await visibleScene('btau-plan-view');
+await page.locator('#camera').click();await page.waitForFunction(()=>{const p=window.lightningDiagnostics().academy.plan;return p&&p.height>0&&p.projection===1});
+const plan=(await diagnostics()).academy.plan,viewport=page.viewportSize(),aspect=viewport.width/viewport.height;
+const project=([x,z])=>[.5+(x-plan.center[0])/(2*plan.height*aspect),.5+(z-plan.center[1])/(2*plan.height)];
+for(const pt of [...plan.footprints.flat(),plan.goal]){const [x,y]=project(pt);assert(x>.04&&x<.96&&y>.04&&y<.96,'Plan framing '+JSON.stringify({pt,x,y,plan}))}
+const screenshot=await page.screenshot({path:'weltbau-qa/btau-plan-view.png'});
+const detail=await page.evaluate(async ({data,regions})=>{const img=new Image();img.src=data;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return regions.map(poly=>{const xs=poly.map(p=>p[0]*c.width),ys=poly.map(p=>p[1]*c.height),x=Math.max(0,Math.floor(Math.min(...xs)-3)),y=Math.max(0,Math.floor(Math.min(...ys)-3)),w=Math.min(c.width-x,Math.ceil(Math.max(...xs)-x+3)),h=Math.min(c.height-y,Math.ceil(Math.max(...ys)-y+3));const pixels=ctx.getImageData(x,y,w,h).data,colors=new Set();for(let i=0;i<pixels.length;i+=4)colors.add((pixels[i]>>4)*256+(pixels[i+1]>>4)*16+(pixels[i+2]>>4));return colors.size})},{data:'data:image/png;base64,'+screenshot.toString('base64'),regions:plan.footprints.slice(0,2).map(poly=>poly.map(project))});assert(detail.every(n=>n>=6),'Plan car/trailer render detail '+JSON.stringify(detail));console.log('BTAU PLAN GEOMETRY AND PIXELS',JSON.stringify({plan,detail}));
 await page.locator('#camera').click();await page.waitForFunction(()=>window.lightningDiagnostics?.().bzCockpit?.active===true,{},{timeout:60000});
 assert.equal((await diagnostics()).bzCockpit.mirrors.filter(m=>m.enabled).length,2);
 await visibleScene('bz4x-driver-693x320');
