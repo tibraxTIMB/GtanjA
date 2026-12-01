@@ -56,7 +56,7 @@ export function makeLanes(net,nodes){
  }
  if(!best){p.laneRoute=null;return null}p.laneRoute=best.r.id;
  const look=driverAssist?clamp(p.speed*.55+3.5,5,13):clamp(p.speed*.75+3,5,12),q=target(best.r,best.along+look),dx=q[0]-p.x,dz=q[1]-p.z,L=Math.hypot(dx,dz);if(L<1.4)return null;
- const error=wrap(Math.atan2(dx,dz)-p.yaw),angle=Math.atan(2*2.65*Math.sin(error)/L);
+ const error=wrap(Math.atan2(dx,dz)-p.yaw),angle0=Math.atan(2*2.65*Math.sin(error)/L),far=driverAssist?target(best.r,best.along+look+Math.min(5,p.speed*.25)):q,fx2=far[0]-p.x,fz2=far[1]-p.z,L2=Math.hypot(fx2,fz2),angle=driverAssist&&L2>1.4?.88*angle0+.12*Math.atan(2*2.65*Math.sin(wrap(Math.atan2(fx2,fz2)-p.yaw))/L2):angle0;
  return {angle:clamp(angle,-.48,.48),kind:best.r.kind,route:best.r.id,distance:best.d,along:best.along,driverAssist};
  }
  return {lanes,turns,rejected,nearestTurn,guidance,target};
