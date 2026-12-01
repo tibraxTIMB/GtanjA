@@ -71,6 +71,16 @@ const meet=await page.evaluate(()=>window.qaMeetPerson('berit'));assert(meet,'Di
 
 await setTestViewport({width:390,height:844});await visibleScene('living-portrait');await setTestViewport({width:693,height:320});await visibleScene('living-small-landscape');// P01: exercise the new cockpit through the actual public controls, not a mocked camera.
 // Dedicated real-engine landscape views at roadside height.
+// BIR WORLD: real rendered UI with loopback-only synthetic pose setup; not a full road journey.
+const gatePose=(z,tz)=>page.evaluate(([z,tz])=>window.qaBirGatePose(-379,z,-379,tz),[z,tz]);
+await setTestViewport({width:924,height:428});
+await gatePose(-26,-21);await gatePose(-34,-29);let gate=await gatePose(-41,-36);assert.equal(gate.active,false,'Trailer has not passed port');
+gate=await gatePose(-46,-41);assert.equal(gate.active,true);assert.equal(gate.entries,1);
+await page.waitForFunction(()=>document.body.classList.contains('birWorld')&&!document.querySelector('#birGame').hidden);
+assert(await page.locator('#birBrand').isVisible());assert.equal(await page.locator('#mapOpen').getAttribute('aria-label'),'Opne anleggskart');assert.equal((await diagnostics()).navigation.miniPins.length,11);
+await visibleScene('bir-world-entry');await setTestViewport({width:393,height:852});await visibleScene('bir-world-portrait');
+await gatePose(-40,-45);gate=await gatePose(-34,-39.5);assert.equal(gate.active,true);gate=await gatePose(-29,-34);assert.equal(gate.active,false);assert.equal(gate.exits,1);
+assert.equal(await page.locator('#mapOpen').getAttribute('aria-label'),'Opne bykart');console.log('BIR WORLD ACTUAL HUD GATE PASS (synthetic pose setup)');
 await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?qa=culture');
 await page.waitForFunction(()=>typeof window.inspectCulture==='function'&&document.getElementById('loading').hidden,{},{timeout:90000});
 const cultural=(await diagnostics()).worldStats.cultureSites;

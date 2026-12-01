@@ -214,3 +214,8 @@ Checkpoint 01 — implementering, ikkje godkjent sluttstatus.
 - B05: priority-aware notice state integrated, selected critical/social callers classified; full contextual audit remains.
 - K05/K06/L08 independent foundation: canonical BIR station map projection/numbering + relevant-stop selector; not wired to gameplay, no route claim or actual cargo mutations. The existing public-area predicate is not a road graph. Integration remains gated by B/C/G03 and manifest work.
 - Next: verify new CI, A02 live smoke, A05/A06 visuals, A07–A09 and remaining B/C dependencies. No production change.
+
+### Checkpoint 03
+- Checkpoint 02 WELTBAU 46743815280 and Fjord Drive 46743803801: 7/7 jobs green. Actual title hero camera, original identity, coupling, legacy input and full browser suite passed; visual aesthetic/manual phone review still open.
+- K01/K02/K04/K05/K06/K07: first live integration of portal state, industrial HUD, local numbered map from canonical paths and building footprint, closer default camera. Both car/trailer references must cross the portal; no cargo/position mutation in production. Existing 11-station round retained. Active city mission is not replaced. BIR large map, load interaction, score, sound/material pass and full actual drive remain open. Loopback fixture proves rendered transition with synthetic poses, not a full actual drive; candidate CI pending.
+- No additional full-order checkboxes closed because full acceptance criteria (including manual visuals and all BIR states) not yet verified. Next: CI, route and loss-manifest contracts, K/L/M after remaining dependencies. No production deployment.
