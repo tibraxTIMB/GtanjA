@@ -1,9 +1,10 @@
+import {cargoBed} from './cargo-bed-85.mjs';
 import {library,challengeDefs} from './load-library-18.mjs';
 import {massProperties,reactions,evaluateEnvelope} from './load-dynamics-17.mjs';
 // LOAD MASTER: separate metric static engineering puzzle. Game assumptions, not road approval.
-export const spec=Object.freeze({w:1.5,l:2,h:.60,tare:145,payload:750,axle:1.94,front: .94,emptyBall:20,ballMax:75,ballMin:5,gateMass:8,sideMax:.12});
+export const spec=Object.freeze({w:cargoBed.width,l:cargoBed.length,h:cargoBed.wall,tare:145,payload:750,axle:cargoBed.axleFromBall,front: .94,emptyBall:20,ballMax:75,ballMin:5,gateMass:8,sideMax:.12});
 // B07: fictional removable 40 cm mesh extension kit. All masses are game assumptions.
-export const extensionSpec=Object.freeze({height:.40,panels:Object.freeze({left:Object.freeze({kg:8,x:-.762,z:1}),right:Object.freeze({kg:8,x:.762,z:1}),front:Object.freeze({kg:6,x:0,z:0}),rear:Object.freeze({kg:6,x:0,z:2})})});
+export const extensionSpec=Object.freeze({height:cargoBed.extension,panels:Object.freeze({left:Object.freeze({kg:8,x:-.762,z:1}),right:Object.freeze({kg:8,x:.762,z:1}),front:Object.freeze({kg:6,x:0,z:0}),rear:Object.freeze({kg:6,x:0,z:2})})});
 export const newExtensions=()=>Object.fromEntries(Object.keys(extensionSpec.panels).map(k=>[k,{mounted:false,a:false,b:false}]));
 export function extensionInfo(s){const mounted=Object.entries(s.extensions??{}).filter(([k,p])=>p.mounted&&extensionSpec.panels[k]);const mass=mounted.reduce((n,[k])=>n+extensionSpec.panels[k].kg,0);const moment=mounted.reduce((n,[k])=>n+extensionSpec.panels[k].kg*(spec.axle-spec.front-extensionSpec.panels[k].z)*9.81,0);const lateral=mounted.reduce((n,[k])=>n+extensionSpec.panels[k].kg*extensionSpec.panels[k].x,0);const complete=mounted.length===4&&mounted.every(([,p])=>p.a&&p.b),unlocked=mounted.some(([,p])=>!p.a||!p.b);return {mass,moment,lateral,complete,unlocked,count:mounted.length,height:spec.h+(complete?extensionSpec.height:0),volume:spec.w*spec.l*(spec.h+(complete?extensionSpec.height:0))}}
 export function payloadLimit(s){return spec.payload-extensionInfo(s).mass}
@@ -39,7 +40,7 @@ export function trailerMassParts(s,cargo=s.items.filter(o=>o.loaded)){
 }
 export function massState(s){return massProperties(trailerMassParts(s),spec.axle)}
 export function stability(s,acc={forward:0,right:0}){const p=massState(s);return {...p,reaction:reactions(p,acc),envelope:evaluateEnvelope(p)}}
-export function drivingProfile(s){if(!s.done||s.expired||issues(s).length)return null;const m=massState(s);return {schema:'gtanja.load.v1',approved:true,mission:s.mission.id,massProperties:m,envelope:evaluateEnvelope(m),equipment:{groupRig:groupRoutes(s).map(r=>({type:r.type,a:r.a,b:r.b})),gate:{...s.gate},extensions:Object.fromEntries(Object.entries(s.extensions).map(([k,v])=>[k,{...v}])),net:s.net,marked:s.marked},cargo:s.items.filter(o=>o.loaded).map(o=>({id:o.id,name:o.name,kind:o.kind,kg:o.kg,x:o.x,z:spec.front+o.z,y:.5625+(o.y??0),w:o.w,l:o.l,h:effectiveHeight(o),pose:o.pose??'upright',shapeW:o.shapeW??o.w,shapeH:o.shapeH??o.h,shapeL:o.shapeL??o.l,units:o.units??1,sort:o.sort??null,rot:o.rot,secured:!!o.secured,long:!!o.long,supports:[...parentsOf(o)],routes:routesFor(o).map(r=>({type:r.type,a:r.a,b:r.b}))}))}}
+export function drivingProfile(s){if(!s.done||s.expired||issues(s).length)return null;const m=massState(s);return {schema:'gtanja.load.v1',approved:true,mission:s.mission.id,massProperties:m,envelope:evaluateEnvelope(m),equipment:{groupRig:groupRoutes(s).map(r=>({type:r.type,a:r.a,b:r.b,points:r.points.map(p=>({x:p.x,y:p.y,z:p.z}))})),gate:{...s.gate},extensions:Object.fromEntries(Object.entries(s.extensions).map(([k,v])=>[k,{...v}])),net:s.net,marked:s.marked,markers:s.marked?markingTargets(s).map(o=>({x:o.x,y:(o.y??0)+effectiveHeight(o)*.5,z:longGeometry(o).end+.012})):[]},cargo:s.items.filter(o=>o.loaded).map(o=>({id:o.id,name:o.name,kind:o.kind,kg:o.kg,x:o.x,z:spec.front+o.z,y:.5625+(o.y??0),w:o.w,l:o.l,h:effectiveHeight(o),baseH:o.h,pose:o.pose??'upright',shapeW:o.shapeW??o.w,shapeH:o.shapeH??o.h,shapeL:o.shapeL??o.l,units:o.units??1,sort:o.sort??null,rot:o.rot,secured:!!o.secured,long:!!o.long,supports:[...parentsOf(o)],routes:routesFor(o).map(r=>({type:r.type,a:r.a,b:r.b,points:r.points.map(p=>({x:p.x,y:p.y,z:p.z}))}))}))}}
 
 export function projectedBalance(s,o=null,x=o?.x,z=o?.z,rot=o?.rot){
  const a=s.items.filter(q=>q.loaded&&q.id!==o?.id);if(o)a.push({...o,x,z,rot,loaded:true});const gateMass=s.gate.position==='removed'?spec.gateMass:0;
@@ -51,6 +52,7 @@ export function longReport(s){const p=projectedBalance(s);return {...p,holdOK:p.
 
 const item=(id,name,kg,w,l,h,kind,secure='strap')=>({id,name,kg,w,l,h,kind,secure});
 const originalMissions=[
+{id:'ombruk',name:'BIR-Berit · Ombrukslasset',brief:'Hent dei tre ombrukskassane. Pakk og sikre før turen til BIR.',items:[item('ombruk-a','Ombrukskasse A',25,.50,.65,.35,'box'),item('ombruk-b','Ombrukskasse B',25,.50,.65,.35,'box'),item('ombruk-c','Ombrukskasse C',25,.50,.65,.35,'box')]},
 {id:'garden',name:'Hagearbeid på høggir',brief:'Kvist-Kari har klipt hekken. Sorter og sikre alle sekkane.',items:[item('soil','Jordsekk',40,.40,.55,.24,'soil'),item('twig','Kvistbunt',25,.48,.65,.65,'branches','net'),item('leaves','Lauvsekk',18,.45,.56,.45,'leaves','net'),item('soil2','Jordsekk 2',40,.40,.55,.24,'soil')]},
 {id:'move',name:'Sofa på avvegar',brief:'Sladre-Sissel har ein stol, ei kommode og flyttekassar.',items:[item('chair','Lenestol',35,.72,.78,.83,'chair'),item('dresser','Kommode',65,.54,.76,.67,'dresser'),item('box1','Flyttekasse',18,.38,.42,.35,'box'),item('box2','Flyttekasse 2',22,.38,.42,.35,'box')]},
 {id:'stone',name:'Stein, saks, last',brief:'Container-Arne har tung last. Vekta er viktigare enn volumet.',items:[item('stone1','Steinkasse A',180,.48,.62,.40,'stone'),item('stone2','Steinkasse B',180,.48,.62,.40,'stone'),item('stone3','Steinkasse C',120,.48,.62,.35,'stone'),item('sand','Sandsekk',75,.43,.53,.25,'soil')]},
@@ -71,7 +73,7 @@ export const miniModes=[
 {id:'langlastduell',name:'Langlastduell',brief:'To lange kolli. Utnytt heile planet og merk overhenget.',seconds:240,mini:true,maxExtraOver:.02,items:['board300','board400'].map(pick)}
 ];
 
-export const missions=[{id:'free',name:'Fri lasting · Bossbibliotek',brief:'Vel fritt frå biblioteket. Ingen tidsfrist.',free:true,items:[]},...miniModes,...originalMissions.map((m,i)=>({...m,seconds:[100,115,125,115,100,135][i]})),...challengeDefs.map(([id,name,brief,seconds,ids])=>({id,name,brief,seconds,items:ids.map((id,i)=>({...library.find(o=>o.id===id),id:id+'-'+i}))}))];
+export const missions=[{id:'free',name:'Fri lasting · Bossbibliotek',brief:'Vel fritt frå biblioteket. Ingen tidsfrist.',free:true,items:[]},...miniModes,...originalMissions.map((m,i)=>({...m,seconds:[120,100,115,125,115,100,135][i]})),...challengeDefs.map(([id,name,brief,seconds,ids])=>({id,name,brief,seconds,items:ids.map((id,i)=>({...library.find(o=>o.id===id),id:id+'-'+i}))}))];
 export const catalog=library;
 const instance=o=>({...o,x:0,z:0,rot:0,loaded:false,secured:false,long:false,y:0,support:null,supports:[],supportShares:[],compression:0});
 export function makeGame(id='free',playMode='timed',rng=Math.random){const pool=missions.filter(m=>!m.free);const mission=id==='random'?pool[Math.min(pool.length-1,Math.floor(Math.max(0,rng())*pool.length))]:missions.find(m=>m.id===id)??missions[0];return {mission,playMode:mission.free?'free':playMode==='practice'?'practice':'timed',items:mission.items.map(instance),net:false,marked:false,gate:{position:'closed',left:true,right:true},extensions:newExtensions(),done:false,attempts:0,selected:null,elapsed:0,started:false,expired:false,serial:0,message:mission.free?'Opne bossbiblioteket og vel last.':'Trykk Start når du er klar.'}}
@@ -156,7 +158,7 @@ export function rotate(s,id){const o=s.items.find(i=>i.id===id);if(!o||!active(s
 // B08: fixed floor anchors, geometric force components in kgf-equivalent.
 // Fictional capacities; not a certified lashing calculator.
 export const rigSpec=Object.freeze({anchorCapacity:500,crossPreload:35,directLimit:210,contactTolerance:.035});
-export const anchors=Object.freeze([-1,1].flatMap(side=>[.08,1.92].map((z,i)=>Object.freeze({id:(side<0?'L':'R')+i,x:side*.72,z,y:.055,side}))));
+export const anchors=Object.freeze([-1,1].flatMap(side=>[cargoBed.hookInset,cargoBed.length-cargoBed.hookInset].map((z,i)=>Object.freeze({id:(side<0?'L':'R')+i,x:side*cargoBed.hookX,z,y:cargoBed.hookY,side}))));
 export const anchorById=id=>anchors.find(a=>a.id===id);
 export function surfaceMu(o){return ['washer','dryer','dishwasher','fridge','freezer','stove','microwave','appliance','metal','barrel','window','toilet','sink','pipe','slab','gutter','ladder'].includes(o.kind)?.18:['soil','leaves','bag','twig','branches','tyre'].includes(o.kind)?.45:['boards','treated','wood','pallet','log','logpile'].includes(o.kind)?.32:.28}
 export function contactBounds(o){const [w,l]=dims(o);return {left:o.x-w/2,right:o.x+w/2,front:Math.max(0,o.z-l/2),rear:Math.min(spec.l,o.z+l/2),y:(o.y??0)+effectiveHeight(o)+.015}}

@@ -37,3 +37,41 @@ await import('./road-geometry-test-66.mjs');
 await import('./road-traffic-test-71.mjs');
 
 await import('./hitch-guide-test-72.mjs');
+
+await import('./load-bridge-test-75.mjs');
+
+await import('./academy-coach-test-76.mjs');
+
+await import('./pilot-load-test-75.mjs');
+
+await import('./academy-optics-test-77.mjs');
+
+await import('./academy-reference-test-81.mjs');
+
+await import('./academy-rig-test-82.mjs');
+
+await import('./auto-gear-test-84.mjs');
+
+await import('./cargo-transfer-test-85.mjs');
+
+await import('./auto-gear-motor-test-84.mjs');
+
+await import('./cargo-bed-test-85.mjs');
+
+await import('./city-session-test-86.mjs');
+
+await import('./tow-load-test-88.mjs');
+
+await import('./navigation-test-111.mjs');
+
+await import('./btau-speed-test-205.mjs');
+
+await import('./academy-diploma-test-221.mjs');
+
+await import('./academy-experience-test-228.mjs');
+
+await import('./road-feel-test-231.mjs');
+
+await import('./folk-life-test-245.mjs');
+
+await import('./quick-coupling-test-246.mjs');
