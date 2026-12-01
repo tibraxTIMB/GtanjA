@@ -25,6 +25,7 @@ jobs:
         run: |
           node fjord-drive/bir-delivery-test-304.mjs
           node fjord-drive/bir-flow-test-308.mjs
+          node fjord-drive/bir-portal-flow-test-309.mjs
           node fjord-drive/bir-recheck-test-305.mjs
           node fjord-drive/bir-travel-policy-test-305b.mjs
           node fjord-drive/bir-cashier-test-306.mjs

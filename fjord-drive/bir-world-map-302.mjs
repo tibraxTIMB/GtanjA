@@ -20,7 +20,7 @@ export function paintBirMap(ctx,width,height,player,targetId,paths=[],route=null
  }
  if(route?.points?.length>1){ctx.strokeStyle='#ffd16a';ctx.lineWidth=3;ctx.beginPath();for(const [i,v] of route.points.entries()){const q=p(v.x,v.z);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y)}ctx.stroke()}
  for(const s of map.stations){const q=s.screen;ctx.beginPath();ctx.arc(q.x,q.y,s.id===targetId?Math.max(8,width/36):Math.max(6,width/46),0,Math.PI*2);ctx.fillStyle=s.id===targetId?'#ffd16a':s.free?'#8ebda2':'#dbe3dc';ctx.fill();ctx.fillStyle='#11251c';ctx.font='bold '+Math.max(9,Math.round(width/24))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.number),q.x,q.y)}
- ctx.fillStyle='#ffd16a';ctx.fillRect(map.gate.x-5,map.gate.y-3,10,6);
+ ctx.fillStyle='#ffd16a';ctx.fillRect(map.gate.x-5,map.gate.y-3,10,6);if(targetId==='bir-exit'){ctx.beginPath();ctx.arc(map.gate.x,map.gate.y,9,0,Math.PI*2);ctx.strokeStyle='#fff0a9';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff0a9';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('UT',map.gate.x,map.gate.y-12)}
  if(player&&Number.isFinite(player.x)&&Number.isFinite(player.z)){const q=p(player.x,player.z);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.PI-player.yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore()}
  return map;
 }
