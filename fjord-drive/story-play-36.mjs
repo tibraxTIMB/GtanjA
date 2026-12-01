@@ -1,3 +1,4 @@
+import {benzenStudy} from './tanja-spa-312.mjs';
 // Narrative checkpoint challenges. Real driving and reversing remain in the world engine.
 export const scenes=Object.fromEntries([
  [
@@ -708,25 +709,25 @@ export const scenes=Object.fromEntries([
   "rolf",
   {
    "step": 5,
-   "intro": "Rolf: Me har aldri hatt kommunale retningslinjer for tilhengjarvask. Det er eit alvorleg hol i planverket.",
-   "title": "Endeleg sakshandsaming",
-   "outro": "Rolf: Retningslinjene er godkjende. Eg har til og med fjerna kravet om eit nytt utval.",
+   "intro": "Rolf: Det er eit alvorleg hol i planverket. Fjordbyen manglar ei kommunal handbok for påboden tilhengjarvask og spa! Benzen skal greia ut vaskehjelp med ekstra mjuke kostar og såpe med ekstra mykje skum. Tanja: Endeleg ei sak av nasjonal interesse.",
+   "title": "Sluttbehandling av spa-handboka",
+   "outro": "Rolf: Handboka er vedteken. Benzen er pålagd å greia ut vaskehjelp med ekstra mjuke kostar og såper med ekstra mykje skum. Eg har til og med fjerna kravet om eit nytt utval. Tanja: No snakkar me! Elgopaten: HRRRM!",
    "rounds": [
     {
-     "prompt": "Kva høyrer heime i retningslinjene?",
+     "prompt": "Kva skal vera den kommunale standarden for tilhengjarvask?",
      "options": [
-      "Krav om raud tilhengjar",
-      "Eigna vaskeplass og handtering av vaskevatn",
-      "Forbod mot alle stropper"
+      "Vask med stålbørste",
+      "Ekstra mjuke kostar, mykje skum og eigna vaskeplass",
+      "Berre eit nytt kommunalt skjema"
      ],
      "correct": 1
     },
     {
-     "prompt": "Kva omsyn må takast?",
+     "prompt": "Kva har Benzen fått pålegg om å greia ut?",
      "options": [
-      "Trygg tilkomst og miljø",
-      "Berre utsjånaden",
-      "Ingen, det er ein tilhengjar"
+      "Vaskehjelp for tilhengjarar med mjuke kostar og ekstra skumsåpe",
+      "Eit nytt elgskilt utan elg",
+      "Å leggja ned heile bensinstasjonen"
      ],
      "correct": 0
     },
@@ -735,7 +736,7 @@ export const scenes=Object.fromEntries([
      "options": [
       "Utset utan grunn",
       "Fjern elgskiltet igjen",
-      "Godkjenn dei kommunale retningslinjene"
+      "Vedta kommunal handbok for påboden tilhengjarvask og spa"
      ],
      "correct": 2
     }
@@ -744,7 +745,7 @@ export const scenes=Object.fromEntries([
  ]
 ]);
 export function sceneFor(j){return j?.def.story?scenes[j.def.npc]??null:null}
-export function taskFor(j){const s=sceneFor(j);return s&&s.step===j.i?s:null}
+export function taskFor(j){if(j?.def?.id==='story:rolf'&&j.i===benzenStudy.step)return benzenStudy;const s=sceneFor(j);return s&&s.step===j.i?s:null}
 export function newTask(){return {round:0,mistakes:0,done:false,feedback:''}}
 export function answerTask(task,scene,choice){if(!task||task.done||!scene||!Number.isInteger(choice))return false;const r=scene.rounds[task.round];if(!r||choice<0||choice>=r.options.length)return false;if(choice!==r.correct){task.mistakes++;task.feedback='Ikkje heilt. Sjå på oppgåva ein gong til.';return false}task.round++;task.done=task.round===scene.rounds.length;task.feedback=task.done?'Godkjent!':'Rett. Neste del.';return true}
 export function taskPassed(j){const s=taskFor(j);return !s||!!j.storyTasks?.[j.i]?.done}

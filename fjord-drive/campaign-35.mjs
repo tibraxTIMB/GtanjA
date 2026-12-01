@@ -435,32 +435,32 @@ export const campaign=[
   "rolf",
   "Regulerings-Rolf",
   "Rådhuset",
-  "Kommunale retningslinjer for tilhengjarvask",
+  "Kommunal handbok for påboden tilhengjarvask og spa",
   [
    "Rådhuset",
-   "Hent mandat og saksutgreiing",
+   "Hent mandat til kommunal handbok for påboden vask og spa",
    "boxes"
   ],
   [
    "Bil- og hengarvask",
-   "Demonstrer forsvarleg tilhengjarvask",
+   "Demonstrer skånsam tilhengjarvask på vaskeplassen",
    "wash"
   ],
   [
    "BIR",
-   "Få Berit si miljøfråsegn"
+   "Få Berit si miljøfråsegn om vaskevatn"
   ],
   [
    "Politistasjonen",
-   "Få trafikktryggleiksfråsegn"
+   "Få trafikkfråsegn om tilkomst til tilhengjarspa"
   ],
   [
    "Bensinstasjonen",
-   "Hent innspel frå dei lokale heltane"
+   "Pålegg Benzen å greia ut vaskehjelp med ekstra mjuke kostar og ekstra mykje skum"
   ],
   [
    "Rådhuset",
-   "Lever saka og få kommunale retningslinjer godkjende",
+   "Lever utgreiinga og vedta kommunal handbok for tilhengjarvask og spa",
    "unload"
   ]
  ]
