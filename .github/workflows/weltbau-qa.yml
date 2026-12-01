@@ -23,6 +23,8 @@ jobs:
           node-version: '22'
       - name: Geometry, steering and parking regression
         run: |
+          node fjord-drive/master-drive-identity-test-301.mjs
+          node fjord-drive/bir-gate-test-301.mjs
           node fjord-drive/playcanvas-runtime-test-249.mjs
           node fjord-drive/road-feel-test-231.mjs
           node fjord-drive/gameplay-view-test-250.mjs

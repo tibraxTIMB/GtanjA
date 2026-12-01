@@ -196,4 +196,14 @@ Prioritet P1 (sikker state og data P0). Avhengnader: K, L; før J02–J10. Gjenb
 - [ ] **M10** Full BIR WORLD-revisjon av inn–kø–park–loss–kjeft–ut, også feil og avbrot. Godkjenningsport: Minimum tre komplette blandingslastbesøk, 11-stasjonsrunde og fire avbrotsscenario; faktiske skjermbilete; fysisk mobiltest framleis eigen port.
 
 ## Checkpoint
-Ingen ordrar utførte enno. Neste: A01 / J01 / I01. Publiseringsport: STENGD.
+Checkpoint 01 — implementering, ikkje godkjent sluttstatus.
+- A01: fullscreen-exit + CDP normal vindauge før viewport-endring. CI att.
+- A03: reelle oppstartssteg og versjonert feilvisning. Kald/reload QA att.
+- A04: byte-identitetstest mot original diplomlogo. CI att.
+- A10: lesbar checkpoint-ID i innstillingar/diagnostikk; eksakt SHA i QA-metadata, releasekopling att.
+- B02/J01: åtte viewportar og SHA/run/browser-metadata; CI att.
+- B07: hysterese for kontaktinfo. Browser-test att.
+- C03: avstand også under 12 m. Full manøvertest att.
+- I01: rullande frame-time p50/p95, draw-call-statistikk i diagnostikk; sonebaseline/fysisk mobil att.
+- K01: isolert porttilstandsmotor og einingstest, ikkje integrert i gameplay; avhengnadsportar B/C/G03 att.
+- Alle boksar står opne til faktisk godkjenning. Neste: CI-resultat; A02 Pages-smoke; A05–A09; B01 og resten etter avhengnadsplan. Publiseringsport: STENGD.
