@@ -1,0 +1,154 @@
+# MASTER DRIVE 100 — GTanjA 6 / BIR City
+Dato 2026-12-01. Baseline DRIVE252 bfad57536df165c9b51c57840342afeef3b87e51; PR #6.
+100 nye arbeidsordrar, ikkje påstand om fullført arbeid. Alle P0/P1 og P2 er del av samla kø. Nullbudsjett, separat repo, ingen endringar i GarasjeGym eller Kontorkaffe.
+
+## Køyrereglar
+Start A01–A04, J01 og I01. Deretter A–H i avhengnadsorden, I02–I10 og J02–J10. Om ei ordre har blokkering, prøv opptil to avgrensa reparasjonar, dokumenter årsaka og fortset med uavhengige ordrar. Ikkje hopp over avhengnader. Les oppdatert grein før kvar pakke. Implementer, test, lagra commit, oppdater status per ID med SHA og testbevis. Ingen påstand om bakgrunnsarbeid eller ferdig test før verifisert. Stopp ved ressurs-/verktøygrense med neste ordre og checkpoint, eller ved publiseringsporten. Ikkje svekk testar eller endre eksisterande data. Gjenbruk motorane. BTAU og Plug & Pray skal behalda realistisk manuell presisjon; ingen automatisk styring, ikkje høgare fartsgrense. Ingen betalingsløysingar eller tredjepartsressursar utan kompatibel lisens. Referansar: CarX Street, Truckers of Europe 3, GRID Autosport, Asphalt Legends og Google Maps som designinspirasjon.
+
+## Baseline og kjende avvik
+- WELTBAU 46732927219: load-handoff og pedal-safety grøne; actual gameplay stoppa ved fullscreen resize i living-browser-34.mjs:42. Tidlegare 251 portrait-overlapp dokumentert; retting ikkje verifisert. Software-renderer målte 0,22 FPS og 5436 renderers, ikkje eit fysisk mobilresultat.
+- Fjord Drive QA 46732911219: success. Original logo lasta i 252; høgoppløyseleg originalfoto ikkje påvist. Ingen ny fotoidentitet skal diktast opp.
+- Ingen påstand om ferdig fysisk mobiltest, faktisk skjermbiletegjennomgang eller publisering.
+
+## A – Tanja-identitet og oppstart
+Prioritet P0/P1. Avhengnader: A før B–J; A01–A04 først. Relevante filer: weltbau.html, tanja-03.mjs, playcanvas-runtime-249.mjs, living-browser-34.mjs.
+
+- [ ] **A01** Rett fullscreen-resize i nettlesar-QA; gjenopprett normalt vindauge før viewport-byte. Godkjenningsport: Fire storleikar fullførte utan protokollfeil.
+- [ ] **A02** Verifiser importkjeda mot GitHub Pages, inkludert MIME og CDN-fallback. Godkjenningsport: Oppstart frå publisert URL; begge CDN-feil gir lesbar diagnostikk.
+- [ ] **A03** Skil kald oppstart, gjenopptaking og ny tur; vis faktisk lastestatus. Godkjenningsport: Ingen falsk 100 % eller fastlåst lasteskjerm.
+- [ ] **A04** Kontroller original Tanja-logo byte-for-byte mot diplomressursen. Godkjenningsport: Same ressurs, ingen generert erstatning.
+- [ ] **A05** Bruk faktisk 3D-Tanja 750XL som hero i startprofilen, med nasehjul nede; ikkje påstå at render er foto. Godkjenningsport: Same modell og livery som spelet, alle hjul synlege.
+- [ ] **A06** Bygg responsiv startkomposisjon med logo, hero og éin primærknapp. Godkjenningsport: Ingen avkutta motiv eller knappar i fire viewportar.
+- [ ] **A07** Gjer hurtigkopling til tydeleg startval utan å omgå state-validering. Godkjenningsport: Start tur med korrekt wire, straum, nasehjul og posisjon.
+- [ ] **A08** Vis Fortsett med aktivt oppdrag eller fri køyring basert på lagra state. Godkjenningsport: Reload gjenopprettar same tur utan duplikat.
+- [ ] **A09** Gjer Academy, oppdrag og innstillingar sekundære med visuell hierarki. Godkjenningsport: Alle tre kan nåast med maksimalt to trykk.
+- [ ] **A10** Legg inn lesbar build-ID i innstillingar og diagnostikk, ikkje over gameplay. Godkjenningsport: Rett SHA/release vist i begge flater.
+
+## B – HUD og informasjon undervegs
+Prioritet P0/P1. Avhengnader: A01; B før C/D/I. Relevante filer: weltbau.html, main-33.mjs, gameplay-view-250.mjs.
+
+- [ ] **B01** Etabler felles HUD-layout med målte safe areas og faktisk panelhøgd. Godkjenningsport: Ingen overlapp på 360×640, 412×915, 693×320, 924×428.
+- [ ] **B02** Mål også 320×568, 393×852, 844×390 og 1280×720. Godkjenningsport: Alle kritiske kontrollar innan viewport.
+- [ ] **B03** Fart, gir og fartsgrense i éin kompakt instrumentklynge. Godkjenningsport: Lesbar ved minste viewport, utan dobbeltvisning.
+- [ ] **B04** Separat navigasjonsstripe med avstand og neste handling. Godkjenningsport: Instruksjonen er synleg i portrett og landskap.
+- [ ] **B05** Prioriter kontekstmeldingar: kritisk > manøver > oppdrag > sosialt. Godkjenningsport: Ingen to samtidige toastar over same felt.
+- [ ] **B06** Samle oppdragets namn, neste handling og framdrift i eitt kompakt panel. Godkjenningsport: Lang tekst blir ikkje avkutta; full tekst på trykk.
+- [ ] **B07** Skjul NPC/verkstad-CTA ved fart; vis ved roleg tilnærming med hysterese. Godkjenningsport: Ikkje flimmer rundt terskelen.
+- [ ] **B08** Flytt sekundære instrument og feilsøking til eit valfritt detaljpanel. Godkjenningsport: Fri køyring viser berre nødvendig info.
+- [ ] **B09** Innfør kontrast, tekstskalering og trykkflatekrav utan boks-i-boks. Godkjenningsport: Tekstkontrast minst 4,5:1 normalt; hovudhandlingar 44 CSS px der plass tillet.
+- [ ] **B10** Test lange nynorske namn, meldingar, zoom og alle modal-overgangar. Godkjenningsport: Ingen skjulte obligatoriske handlingar eller trykk som fell gjennom.
+
+## C – Google Maps-inspirert navigasjon
+Prioritet P1. Avhengnader: B01–B04; før D07 og I. Relevante filer: navigation-111.mjs, main-33.mjs, navigation-test-111.mjs.
+
+- [ ] **C01** Fjern retningsfeil ved venstre/høgre-sving med syntetiske aksekart. Godkjenningsport: Fire kardinalretningar og begge svingretningar testar korrekt.
+- [ ] **C02** Identifiser faktiske kryssmanøvrar framfor kvar vegkurve. Godkjenningsport: Samanhengande kurve gir ikkje serie falske svingvarsel.
+- [ ] **C03** Varsle også nær sving og grupper manøvrar med avstandsbasert hysterese. Godkjenningsport: Ingen hoppande instruksjon ved 0–12 m.
+- [ ] **C04** Gi rundkøyringar rett avkøyringsnummer basert på veggraf. Godkjenningsport: Alle gyldige inn-/utkombinasjonar testast.
+- [ ] **C05** Rutevalg skal respektere einveg, BIR-port og samanhengande vegnett. Godkjenningsport: Ingen rute gjennom sperra eller driftsareal.
+- [ ] **C06** Forbetre map matching med retning, vegavstand og stabilitet ved parallelle vegar. Godkjenningsport: Rute hoppar ikkje tilfeldig mellom vegar.
+- [ ] **C07** Rerut ved faktisk avvik; ikkje kvar meter. Godkjenningsport: Omruting innan 2 s etter stadfesta avvik; ingen loop.
+- [ ] **C08** Adaptiv zoom, stabil heading-up og tydeleg posisjonspil med meir veg framover. Godkjenningsport: Framoverrute er synleg ved 0, 30 og 60 km/t.
+- [ ] **C09** Stort kart med søk etter stad, NPC, verkstad og oppdrag; panorering og zoom. Godkjenningsport: Vel, zoom og lukk utan å mista mål eller tur.
+- [ ] **C10** Vis attverande distanse og estimert reisetid, marker framme og stopp rettleiing. Godkjenningsport: Monoton nedgang på rett rute; avvik oppdaterer estimat.
+
+## D – Køyrekjensle og fysikk
+Prioritet P1. Avhengnader: A02, B03; D før E/F/H. Relevante filer: drive-21.mjs, cockpit-input-08.mjs, road-feel-231.mjs, reverse-profile-73.mjs.
+
+- [ ] **D01** Mål faktisk akselerasjon 0–30/50 km/t, med og utan last på flat veg. Godkjenningsport: Baseline og etterverdi lagra i rapport.
+- [ ] **D02** Juster framover-motorkurve i arkademodus for meir umiddelbar respons. Godkjenningsport: Betre 0–30-tid mot baseline; ingen høgare fartsgrense.
+- [ ] **D03** Kalibrer pedalopptrapping og slepp-respons utan hopp eller etterheng. Godkjenningsport: Monoton gassrespons; slepp gir null gass neste steg.
+- [ ] **D04** Juster rullefriksjon, motbakke og fartstap med last. Godkjenningsport: Stabil fart ved lovleg full gass; tydeleg lastskilnad.
+- [ ] **D05** Behald faktisk bremsekapasitet og retningslås ved motsett pedal. Godkjenningsport: Pedaltryggleik og stopplengdetestar grøne.
+- [ ] **D06** Synkroniser simuleringstid, trafikktid og frame recovery med fast timestep. Godkjenningsport: 30/60 FPS gir ≤5 % distanseavvik; stalls avgrensa.
+- [ ] **D07** Tydleggjør svinghjelp som valfri; unngå skjult fartskutt på rett veg. Godkjenningsport: Samanlikn manuell/hjelp; ingen assist i presisjon.
+- [ ] **D08** Fjern unødvendig kamera- og styringsforsinking utan å endra hengarens geometri. Godkjenningsport: Målt respons og stabilt svingforløp.
+- [ ] **D09** Test bruer, stigning, grus, rundkøyring, BIR og full last på same rute. Godkjenningsport: Ingen tunnellering, jackknife-regresjon eller fastlåsing.
+- [ ] **D10** Frys BTAU og Plug & Pray sine presisjonsparametrar som regresjonskontrakt. Godkjenningsport: Referansetest og manuell kopling med eksisterande toleransar.
+
+## E – Kamera og visuell fartskjensle
+Prioritet P1. Avhengnader: D01–D08. Relevante filer: road-feel-231.mjs, main-33.mjs, bz4x-cockpit-38.mjs.
+
+- [ ] **E01** Følgjekamera med mjuk, avgrensa fartstilpassa FOV. Godkjenningsport: Jamn overgang, ingen brå zoom ved gass.
+- [ ] **E02** Senk og trekk kamera kontrollert ved framoverfart; bevar sikt til Tanja. Godkjenningsport: Bil, hengar og vegkant synlege i representativ kurve.
+- [ ] **E03** Bruk framoversyn gjennom kurver utan å snu kamera frå faktisk retning. Godkjenningsport: Ingen kameraomslag eller retningsforvirring.
+- [ ] **E04** Lag tre følgjeavstandar: nær, normal og oversikt. Godkjenningsport: Byt med eitt trykk; lagra preferanse.
+- [ ] **E05** Hald førarplass og speglar separate frå chase-presentasjon. Godkjenningsport: Optiske spegeltestar grøne; korrekt horisont.
+- [ ] **E06** Forbetre kamerakollisjon mot terreng, vegg og tunnel. Godkjenningsport: Ingen gjennomkøyring av flater eller svart kamera.
+- [ ] **E07** Reduser mikrorykk ved FPS-fall med avgrensa interpolasjon. Godkjenningsport: Mål kamerarørsle ved 15/30/60 FPS.
+- [ ] **E08** Synleg fjøring, karosserirørsle og hjulrotasjon som samsvarar med fart. Godkjenningsport: Ingen kunstig hjulspinn ved stillstand.
+- [ ] **E09** Forbetre baklys, bremselys og ryggelys knytt til tilstand. Godkjenningsport: Rette lys i dag/natt og alle gir.
+- [ ] **E10** Gjer kameraeffektar valfrie med redusert rørsle-modus. Godkjenningsport: Slå av ekstra effektar utan å påverka fysikk.
+
+## F – Touch, lyd og respons
+Prioritet P1. Avhengnader: B, D. Relevante filer: main-33.mjs, cockpit-input-08.mjs, auto-gear-84.mjs, adaptive-feedback-09.mjs.
+
+- [ ] **F01** Standardiser trykkflater og kontrollavstand for begge tomlar. Godkjenningsport: Ingen overlapp med meny, kart eller systemfelt.
+- [ ] **F02** Test simultan gass og styring med ekte touch events. Godkjenningsport: Begge verdiar registrerte utan tapt pointer.
+- [ ] **F03** Behald pointer capture og rydd state ved avbrot, rotasjon og bakgrunn. Godkjenningsport: Ingen hengande gass/brems.
+- [ ] **F04** Gjer ratt, piler og tommelstyring lette å velja med forhåndsvising. Godkjenningsport: Byt utan å nullstilla lagra tur.
+- [ ] **F05** Gjer venstrehendt oppsett reelt spegelvendt, inkludert informasjonsknappar. Godkjenningsport: Alle kontrollar nåelege og synlege.
+- [ ] **F06** Forenkle automatgir-status: fram, brems, bak og slepp. Godkjenningsport: Ingen tvitydig eller overlappande status.
+- [ ] **F07** Motorlyd som reagerer på belastning, gass og fart, med mjuk overgang. Godkjenningsport: Ingen knepp; lyd følgjer faktisk motorstate.
+- [ ] **F08** Veglyd etter underlag og vind etter fart med balansert miks. Godkjenningsport: Grus/asfalt kan skiljast; ingen lyd ved pause.
+- [ ] **F09** Valfri kort haptisk feedback for trykk, kollisjon og viktige signal. Godkjenningsport: Ingen vibrasjonsspam; fallback ved manglande støtte.
+- [ ] **F10** Lyd- og kontrollpreferansar lagra lokalt med trygg reset. Godkjenningsport: Reload og mute fungerer; ingen autoplay-feil.
+
+## G – Fjordbyen, trafikk og visuell verd
+Prioritet P1/P2. Avhengnader: D, E; før I. Relevante filer: town-world-32.mjs, traffic-30.mjs, street-life-117.mjs, road-design-19.mjs.
+
+- [ ] **G01** Revider vegmarkeringar og skilt frå førar- og chase-kamera. Godkjenningsport: Skilt peikar rett og er lesbare før kryss.
+- [ ] **G02** Forbetre sikt og orientering ved minikraftverket/Kvernplassen og nærliggande avkøyrsler. Godkjenningsport: Målet kan finnast frå veg og kart utan gjetting.
+- [ ] **G03** Verifiser BIR inn/ut, einvegssløyfe og leveringssoner. Godkjenningsport: Ingen tilgang til driftsveg; godkjend rute.
+- [ ] **G04** Skil trafikkflyt frå statiske hinder og reduser unødvendig fastlåsing. Godkjenningsport: Ingen overlapp eller varig kø i definert stresstest.
+- [ ] **G05** Betre synlegheit av vikeplikt og rundkøyringsinngangar. Godkjenningsport: Korrekt NPC-prioritet og synlege signal.
+- [ ] **G06** Forbetre landemerke ved sentrum, hamna, fossen og industriområdet. Godkjenningsport: Fem kjende mål kan identifiserast visuelt.
+- [ ] **G07** Skap varierande vegoppleving gjennom fjord, by og terreng utan kunstig fart. Godkjenningsport: Tre ruter med tydeleg forskjellig miljø.
+- [ ] **G08** Synleg rivalidentitet på bil/hengar og kart når relevant. Godkjenningsport: Ingen feil rivalnamn eller duplikat.
+- [ ] **G09** Optimaliser fotgjengarar og møtepunkt utan å fjerne dialogtilbod. Godkjenningsport: 19 eksisterande NPC-identitetar bevart.
+- [ ] **G10** Forbetre nattlys, vegkontrast og tunnelovergangar. Godkjenningsport: Køyrebana synleg dag/natt utan blending.
+
+## H – Oppdrag, Tanja og samanhengande spel
+Prioritet P1. Avhengnader: A, B, C, D. Relevante filer: activities-31.mjs, city-session-86.mjs, dialogue-engine-33.mjs, tanja-voice-74.mjs.
+
+- [ ] **H01** Gjer fri køyring til ein fullverdig modus utan oppdragspress. Godkjenningsport: 20 min fri køyring utan tvungne dialogar.
+- [ ] **H02** Vis neste handling i aktivt oppdrag, ikkje heile manus. Godkjenningsport: Oppdrag kan fullførast utan opne ekstra panel.
+- [ ] **H03** Gi klar framdrift frå henting via lasting og BIR-sortering. Godkjenningsport: Tilstandar i rett rekkjefølgje.
+- [ ] **H04** Tanja-kommentarar skal vera lune, kontekstuelle og sjeldne. Godkjenningsport: Ingen identisk gjentaking innan cooldown.
+- [ ] **H05** Prioriter navigasjon framfor småprat ved manøver. Godkjenningsport: Svinginstruksjon blir ikkje overskriven.
+- [ ] **H06** Gjer NPC-møte frivillige og lett å avslutta. Godkjenningsport: Stopp, snakk, avslutt og køyr vidare utan lås.
+- [ ] **H07** Tydleg skilje mellom speloppdrag, fri Academy og tilbake til byen. Godkjenningsport: Same posisjon, last og oppdrag ved retur.
+- [ ] **H08** Vis diskret positiv feedback ved oppdaging og fullført oppdrag. Godkjenningsport: Belønning skjer éin gong, ikkje ved reload.
+- [ ] **H09** Lag tre korte, frivillige køyreturar med ulike mål og varierte vegar. Godkjenningsport: Alle tre kan startast, avbrytast og fullførast.
+- [ ] **H10** Sikre recovery frå avbrot under last, BTAU, kopling og dialog. Godkjenningsport: Ingen tapt framdrift eller duplikatbelønning.
+
+## I – Yting og stabilitet
+Prioritet P0/P1. Avhengnader: Start profilering etter A01; optimalisering etter B–H. Relevante filer: town-world-32.mjs, main-33.mjs, gameplay-view-250.mjs, rendering/LOD.
+
+- [ ] **I01** Mål frametime, draw calls, renderers, CPU/GPU-indikatorar og minne per sone. Godkjenningsport: Baseline for SafeHouse, sentrum, BIR, fjell og natt.
+- [ ] **I02** Identifiser kostnad ved tusenvis av renderers; slå saman statisk geometri der trygt. Godkjenningsport: Målbar reduksjon i draw calls, same synlege innhald.
+- [ ] **I03** LOD og culling av fjerne detaljar, trafikk og dekor. Godkjenningsport: Ingen bortfall av kollisjonsobjekt eller kritiske skilt.
+- [ ] **I04** Optimaliser skuggar og lys etter kvalitet; hysterese for adaptive steg. Godkjenningsport: Ingen kvalitetspumping; stabile frame times.
+- [ ] **I05** Reduser DOM-oppdateringar og layoutmåling når data ikkje endrar seg. Godkjenningsport: HUD profilerast før/etter; ingen tap av navigasjon.
+- [ ] **I06** Avgrens kartteikning, rutesøk og NPC-animasjon til nyttig frekvens. Godkjenningsport: Rute reagerer raskt; stillstand gir mindre arbeid.
+- [ ] **I07** Set realistisk mobilkvalitet som startprofil, med manuell overstyring. Godkjenningsport: Lagra val; ingen automatisk oppgradering mot brukarval.
+- [ ] **I08** Test minne og ressursfrigjering ved gjentekne modusbyte. Godkjenningsport: Ingen ukontrollert vekst etter 20 overgangar.
+- [ ] **I09** Sikre state, lyd og input etter tab-suspend og nettutfall. Godkjenningsport: Trygg gjenopptaking utan akselerasjon eller tapt tur.
+- [ ] **I10** Mål fysisk mobil-FPS og frametime på S24 eller tilsvarande. Godkjenningsport: Mål: stabilt 30 FPS ved balansert kvalitet; rapporter reelt resultat, ikkje CI som mobil-FPS.
+
+## J – Integrasjon, test og publiseringsport
+Prioritet P0. Avhengnader: J01 tidleg; J02–J10 etter A–I. Relevante filer: GitHub Actions, living-browser-34.mjs, testartefaktar.
+
+- [ ] **J01** Opprett reproduserbar testmatrise med seed, SHA og viewport. Godkjenningsport: Alle testresultat sporbare til kandidat.
+- [ ] **J02** Køyr eksisterande unit- og integrasjonstestar utan å svekkje assertar. Godkjenningsport: Alle kritiske testar grøne.
+- [ ] **J03** Køyr oppstart med ekte nettverksavhengnader og blokkert primær-CDN. Godkjenningsport: Fallback og feilmelding verifisert utan mock av feilpunktet.
+- [ ] **J04** Ta faktiske gameplay-skjermbilete i alle åtte viewportar. Godkjenningsport: Start, fri køyring, navigasjon, NPC, BIR, revers og BTAU dokumentert.
+- [ ] **J05** Køyr programmatisk overlapp- og hit-target-test for alle HUD-tilstandar. Godkjenningsport: Ingen kritiske overlapp, clipping eller utilgjengelege handlingar.
+- [ ] **J06** Køyr 20 min deterministisk fri tur og minst tre komplette oppdrag. Godkjenningsport: Ingen ukontrollert stopp, datatap eller lås.
+- [ ] **J07** Køyr Plug & Pray, BTAU og Load Master tur-retur med manuell touch. Godkjenningsport: Presisjons- og lastkontraktar grøne.
+- [ ] **J08** Samanlikn baseline mot kandidat med objektive tal og faktiske skjermbilete. Godkjenningsport: Rapport med før/etter, ikkje oppdikta prosenttal.
+- [ ] **J09** Gjennomfør fysisk mobilprøve og manuell visuell vurdering av kjøreglede. Godkjenningsport: Brukarfeedback eller eksplisitt ikkje verifisert; ikkje simuler bestått.
+- [ ] **J10** Stopp ved publiseringsport; dokumenter SHA, opne avvik og rollback. Godkjenningsport: Ingen merge/deploy før godkjend port og eksplisitt publiseringsordre.
+
+## Checkpoint
+Ingen ordrar utførte enno. Neste: A01 / J01 / I01. Publiseringsport: STENGD.
