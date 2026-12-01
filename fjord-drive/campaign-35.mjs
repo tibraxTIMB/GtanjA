@@ -410,25 +410,25 @@ export const campaign=[
   "Bli ven med Elgopaten",
   [
    "Rådhuset",
-   "Rolf innrømmer at elgskiltet er fjerna"
+   "Rolf trudde elgen var utrydda og skrudde ned skiltet"
   ],
   [
    "Byggjevarehuset",
-   "Hent nytt elgskilt",
+   "Hent Elgopaten sitt konfirmasjonsbilete",
    "wood"
   ],
   [
    "Gardane",
-   "Set skiltet tilbake",
+   "Set konfirmasjonsbiletet tilbake på elgskiltet",
    "unload"
   ],
   [
    "Bensinstasjonen",
-   "Få stadfesta at elgen er trygg"
+   "Fortel bygda at elgen ikkje er utrydda"
   ],
   [
    "Gardane",
-   "Tanja og Elgopaten blir vener"
+   "Gjer opp med Elgopaten og inviter han på tur"
   ]
  ],
  [

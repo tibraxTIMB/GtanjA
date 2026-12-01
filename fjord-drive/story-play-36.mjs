@@ -670,34 +670,34 @@ export const scenes=Object.fromEntries([
   "elk",
   {
    "step": 4,
-   "intro": "Elgopaten står ved skiltet. Tanja skjelv litt. Han er ikkje sint lenger, berre usikker.",
+   "intro": "Rolf: Eg trudde elgen var utrydda, så eg skrudde ned skiltet. Eg ante ikkje at det var konfirmasjonsbiletet hans! Tanja: Det var sårt, Rolf. Og elgen er ikkje utrydda. Elgopaten finst nemleg.",
    "title": "Forsoning",
-   "outro": "Elgopaten bøyer hovudet. Tanja har fått ein ven.",
+   "outro": "Elgopaten: HRRRM … (eit venleg nikk). Tanja: Konfirmasjonsbiletet er på plass, og du er høgst levande. No er me vener! Du kan få sitja på i meg når eg er tom.",
    "rounds": [
     {
-     "prompt": "Elgopaten står roleg. Kva gjer du?",
+     "prompt": "Rolf trudde elgen var utrydda. Kva har me lært?",
      "options": [
-      "Tut og jag han",
-      "Hald avstand og stå stille",
-      "Køyr tett innpå"
+      "Rolf har alltid rett",
+      "Elgopaten finst jo!",
+      "Elgen er eit kommunalt rykte"
      ],
      "correct": 1
     },
     {
-     "prompt": "Han ser mot det nye skiltet.",
+     "prompt": "Kvifor var det så sårt at Rolf fjerna elgskiltet?",
      "options": [
-      "Gje han rom til å finna vegen",
-      "Følg etter i høg fart",
-      "Flytt skiltet igjen"
+      "Det var konfirmasjonsbiletet hans",
+      "Han likte skruane",
+      "Han ville ha rundkøyring"
      ],
      "correct": 0
     },
     {
-     "prompt": "Han trekkjer seg roleg unna.",
+     "prompt": "Konfirmasjonsbiletet er tilbake. Kva seier Tanja?",
      "options": [
-      "Prøv å fanga han",
-      "Køyr gjennom området",
-      "Lat han gå i fred"
+      "Me fjernar skiltet igjen",
+      "Me må ha eit nytt kommunalt utval",
+      "Unnskyld. Vil du bli venen min?"
      ],
      "correct": 2
     }

@@ -15,7 +15,7 @@ export const elkLine=(mood,friend=false)=>({
  hissig:'Elgopaten: HRRRM! Tanja: Han har tydelegvis ein dårleg dag.',
  ven:'Tanja: Der er kompisen vår! Han nikkar til oss.',
  roleg:'Tanja: Sjå, no roar han seg. Me gjev han fred.',
- vaktar:friend?'Tanja: Elgopaten passar på her.':'Tanja: Der står Elgopaten. Kvar blei det av elgskiltet?',
+ vaktar:friend?'Tanja: Elgopaten passar på her.':'Tanja: Rolf trudde visst elgen var utrydda. Sjå kven som står her!',
  ventar:'Elgopaten ventar ved Gardane.',
  vandrar:'Elgopaten er ute på tur.'
 })[mood]??'';
@@ -39,3 +39,7 @@ export function moveElk(pos,target,dt,speed,clear,player=null){
  if(!clear(next.x,next.z,1.2)||player&&dist(next,player)<Math.min(8,dist(pos,player)))return {...pos,moving:false};
  return {...next,yaw:Math.atan2(target.x-pos.x,target.z-pos.z),moving:true};
 }
+
+// Fictional companion mechanic, not real animal transport. Separate from cargo and road-load approval.
+export function canInviteElk({friend,visible,riding,distance,speed,available}){return friend===true&&visible===true&&!riding&&available===true&&Number.isFinite(distance)&&distance>=9&&distance<=30&&Number.isFinite(speed)&&Math.abs(speed)<=.055}
+export const rideLines=Object.freeze(['Tanja: Me har ein høgst levande passasjer!','Elgopaten: Hrrrm! Tanja: Ja, konfirmasjonsbiletet blei fint.','Tanja: Rolf hadde nok ikkje rekna med dette i trafikkmodellen.','Tanja: Geviret i vinden. Livet er godt.']);

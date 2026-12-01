@@ -81,6 +81,7 @@ assert(await page.locator('#birBrand').isVisible());assert(await page.locator('#
 await visibleScene('bir-world-entry');await setTestViewport({width:393,height:852});await visibleScene('bir-world-portrait');
 await gatePose(-40,-45);gate=await gatePose(-34,-39.5);assert.equal(gate.active,true);gate=await gatePose(-29,-34);assert.equal(gate.active,false);assert.equal(gate.exits,1);
 assert.equal(await page.locator('#mapOpen').getAttribute('aria-label'),'Opne bykart');console.log('BIR WORLD ACTUAL HUD GATE PASS (synthetic pose setup)');
+const rideBefore=await diagnostics();assert(await page.evaluate(()=>window.qaElkRideFixture()));await page.locator('#elkRideAction').click();await page.waitForFunction(()=>window.lightningDiagnostics().elk.riding);const riding=await diagnostics();assert(riding.elk.attached);assert.equal(riding.load.mass,rideBefore.load.mass);assert.equal(riding.cityProgress.credits,rideBefore.cityProgress.credits);await visibleScene('elgopaten-passasjer');await page.locator('#elkRideAction').click();await page.waitForFunction(()=>!window.lightningDiagnostics().elk.riding);assert(!(await diagnostics()).elk.attached);console.log('ELGOPATEN 311 ACTUAL COMPANION UI PASS (friend fixture)');
 await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?qa=culture');
 await page.waitForFunction(()=>typeof window.inspectCulture==='function'&&document.getElementById('loading').hidden,{},{timeout:90000});
 const cultural=(await diagnostics()).worldStats.cultureSites;
