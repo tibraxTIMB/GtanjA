@@ -26,6 +26,7 @@ jobs:
           node fjord-drive/bir-delivery-test-304.mjs
           node fjord-drive/bir-recheck-test-305.mjs
           node fjord-drive/bir-travel-policy-test-305b.mjs
+          node fjord-drive/bir-cashier-test-306.mjs
           node fjord-drive/city-session-test-86.mjs
           node fjord-drive/master-drive-302-test.mjs
           node fjord-drive/master-drive-identity-test-301.mjs

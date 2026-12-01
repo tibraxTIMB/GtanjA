@@ -7,7 +7,8 @@ export const staff=[
  {id:'roger',name:'Roger',role:'Farleg avfall og EE',route:[[-428,-119],[-435,-119],[-441,-119]],lines:['Batteri, måling og kjemikaliar skal sorterast her.','Elektrisk utstyr har eige mottak.']},
  {id:'peder',name:'Papp-Peder',role:'Plast og papir',route:[[-455,-119],[-462,-119],[-469,-119]],lines:['Rein plastemballasje for seg.','Papp og papir skal ikkje i restavfallet.']},
  {id:'arne',name:'Container-Arne',role:'Sorteringskontroll',route:[[-477,-63],[-470,-63],[-463,-63]],lines:['Stein i steincontaineren, trevirke for seg.','Impregnert trevirke har eigen container.']},
- {id:'sissel',name:'Sorterings-Sissel',role:'Restavfall og hageavfall',route:[[-432,-63],[-423,-63],[-412,-63]],lines:['Store gjenstandar har eige mottak.','Hageavfall til slutt – så er du klar for porten.']}
+ {id:'sissel',name:'Sorterings-Sissel',role:'Restavfall og hageavfall',route:[[-432,-63],[-423,-63],[-412,-63]],lines:['Store gjenstandar har eige mottak.','Hageavfall til slutt – så er du klar for porten.']},
+ {id:'bir-cashier',name:'Hundrelapp-Håkon',role:'Betalingsansvarleg ved porten',route:[[-370,-44],[-370,-46],[-370,-44]],lines:['Heisann! Du og Tanja, ja! Korleis går det med folk heime?','Hundre kroner. Men du, før du betaler: har du høyrt om han med den grøne hengaren?','Berre eit lite lass? Hm. Me får sjå kva me kan få til.']}
 ];
 export const townsfolk=[
 {id:'child',name:'Fantasi-Frida',role:'Oppfinnar og undrar',kind:'civilian',anchor:[155,0],color:[.85,.62,.12],goal:null,lines:['Kva om Tanja kunne flyga?']},
