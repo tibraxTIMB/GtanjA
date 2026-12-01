@@ -27,6 +27,9 @@ export function buildParkingYard(pc,app){
  for(const [x,z,w,d] of [[-38,0,.4,56],[38,0,.4,56],[0,28,76,.4],[0,-28,76,.4]]){box('Yard wall',x,.5,z,w,1,d,concrete);obstacles.push({x,z,hx:w/2,hz:d/2})}
  for(const x of [-24,-14,14,24]){box('Storage container',x,1.3,21,7,2.6,8,x<0?red:dark);obstacles.push({x,z:21,hx:3.5,hz:4});for(let i=0;i<8;i++)box('Container ribs',x-3+i*.85,1.3,16.96,.07,2.35,.06,metal)}
  for(let x=-32;x<=32;x+=8){box('Bay marking',x,.016,18,.12,.026,12,white);box('Bay end',x+4,.016,24,8,.026,.12,white)}
+ // Technical training yard: realistic details remain outside the vehicle envelope.
+ for(const x of [-32,-16,0,16,32]){box('Perimeter post',x,1.8,27.8,.12,3.6,.12,metal);box('Yard lamp housing',x,3.62,27.6,.48,.16,.35,dark);box('Lamp lens',x,3.53,27.6,.39,.025,.28,white)}
+ for(const x of [-24,-14,14,24]){for(const side of [-1,1]){box('Container corner casting',x+side*3.43,2.49,17.06,.16,.16,.12,metal);box('Container locking rod',x+side*1.45,1.29,16.91,.075,2.31,.065,metal);box('Latch handle',x+side*1.45,1.18,16.85,.30,.065,.08,metal)}}
  const goal=new pc.Entity('Target bay');root.addChild(goal);const stripes=[box('Left marking',0,.024,0,.13,.03,1,paint,goal),box('Right marking',0,.024,0,.13,.03,1,paint,goal),box('End marking',0,.024,0,1,.03,.13,yellow,goal),box('Entry marking',0,.024,0,1,.03,.13,white,goal)];
  const posts=[-1,1].map(s=>box('Target bollard',s*2,.40,2.6,.22,.8,.22,yellow,goal));const fixedCount=obstacles.length,cones=new pc.Entity('Course obstacles');root.addChild(cones);
  let hazard=null,animal=null,animalLegs=[],animalWalk=0;
