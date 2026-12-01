@@ -18,7 +18,7 @@ export function streetLife({pc,app,net,box,add,mat,at,clear,occupy,stats,buildin
  const ids=[['home',4],['fuel',7],['cafe',8],['garden',9],['hall',10],['reuse',11],['post',12],['camp',13],['repair',14]];
  const positions=[];
  for(const [id,index] of ids){const f=facilities.find(v=>v.id===id);if(!f)continue;let q=null;
- for(const side of [-1,1])for(const offset of [8,12,17,22]){if(q)break;const x=f.ax+f.fz*side*offset+f.fx*3,z=f.az-f.fx*side*offset+f.fz*3;if(clear(x,z,1.7))q={x,z}}
+ for(const side of [-1,1])for(const offset of [12,20,28,36,44])for(const depth of [8,13,19,-8,-13]){if(q)break;const x=f.ax+f.fz*side*offset-f.fx*depth,z=f.az-f.fx*side*offset-f.fz*depth;if(clear(x,z,1.7))q={x,z}}
  if(!q)continue;const {x,z}=q,y=at(x,z),yaw=Math.atan2(f.fx,f.fz),dx=Math.cos(yaw)*.95,dz=-Math.sin(yaw)*.95;
  for(const s of [-1,1])box(x+s*dx*.72,y+.88,z+s*dz*.72,.085,1.76,.085,zinc);
  const u=(index%4)/4,v=Math.floor(index/4)/4;
