@@ -28,5 +28,9 @@ export function streetLife({pc,app,net,box,add,mat,at,clear,occupy,stats,buildin
  // A few small, credible street objects, placed only on tested free plots.
  for(const [cx,cz] of [[155,-70],[325,-95],[-310,80],[155,95],[-120,-165],[-570,115]]){
  for(const [ox,oz] of [[8,8],[-8,8],[8,-8],[-8,-8],[16,8],[-16,8]]){const x=cx+ox,z=cz+oz;if(!clear(x,z,1.3))continue;const y=at(x,z);box(x,y+.43,z,.55,.86,.55,M.green);box(x,y+.91,z,.63,.10,.63,zinc);box(x,y+.82,z-.285,.31,.16,.025,M.dark);box(x+.67,y+.50,z,.10,1,.10,zinc);box(x+.67,y+1.02,z,.19,.08,.19,zinc);occupy(x,z,1.5,.75);street++;break}}
- stats.streetIdentity={facades,signs,street,positions};
+ // Distinct shop canopies and small meeting pockets; avoid any change to road/lot geometry.
+ let shopfronts=0,pockets=0;const awning=[mat('Canopy red canvas',[.42,.13,.11]),mat('Canopy green canvas',[.19,.36,.27]),mat('Canopy slate canvas',[.20,.29,.38])];
+ for(const b of buildings.filter(b=>b.kind==='shop').slice(0,16)){const {x,z,w,d,y,H}=b;if(w<5||H<2.9)continue;const width=Math.min(3.8,w*.55);box(x,y+2.65,z-d/2-.19,width,.14,.30,awning[shopfronts%3]);box(x,y+2.49,z-d/2-.34,width,.18,.045,awning[shopfronts%3]);for(const s of [-1,1])box(x+s*(width/2-.12),y+2.50,z-d/2-.17,.06,.27,.30,zinc);shopfronts++}
+ for(const f of facilities.filter(f=>['cafe','hall','camp','garden'].includes(f.id))){let spot=null;for(const side of [-1,1])for(const offset of [18,24,31,39])for(const depth of [9,15,22]){if(spot)break;const x=f.ax+f.fz*side*offset-f.fx*depth,z=f.az-f.fx*side*offset-f.fz*depth;if(clear(x,z,2.4))spot={x,z}}if(!spot)continue;const {x,z}=spot,y=at(x,z);for(const dx of [-.65,.65]){box(x+dx,y+.25,z,.12,.50,.52,zinc);box(x+dx,y+.73,z-.24,.08,.58,.08,zinc)}for(const dz of [-.16,0,.16])box(x,y+.51,z+dz,1.75,.085,.13,timber);for(const dy of [.72,.88])box(x,y+dy,z-.24,1.75,.11,.08,timber);box(x+1.15,y+.42,z,.45,.84,.45,M.green);occupy(x,z,2.8,.8);pockets++}
+ stats.streetIdentity={facades,signs,street,positions,shopfronts,pockets};
 }
