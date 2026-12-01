@@ -51,6 +51,7 @@ export function longReport(s){const p=projectedBalance(s);return {...p,holdOK:p.
 
 const item=(id,name,kg,w,l,h,kind,secure='strap')=>({id,name,kg,w,l,h,kind,secure});
 const originalMissions=[
+{id:'ombruk',name:'BIR-Berit · Ombrukslasset',brief:'Hent stolen og dei to kassane. Pakk og sikre før turen til BIR.',items:[item('ombruk-chair','Lenestol',35,.72,.78,.83,'chair'),item('ombruk-a','Ombrukskasse A',18,.38,.42,.35,'box'),item('ombruk-b','Ombrukskasse B',22,.38,.42,.35,'box')]},
 {id:'garden',name:'Hagearbeid på høggir',brief:'Kvist-Kari har klipt hekken. Sorter og sikre alle sekkane.',items:[item('soil','Jordsekk',40,.40,.55,.24,'soil'),item('twig','Kvistbunt',25,.48,.65,.65,'branches','net'),item('leaves','Lauvsekk',18,.45,.56,.45,'leaves','net'),item('soil2','Jordsekk 2',40,.40,.55,.24,'soil')]},
 {id:'move',name:'Sofa på avvegar',brief:'Sladre-Sissel har ein stol, ei kommode og flyttekassar.',items:[item('chair','Lenestol',35,.72,.78,.83,'chair'),item('dresser','Kommode',65,.54,.76,.67,'dresser'),item('box1','Flyttekasse',18,.38,.42,.35,'box'),item('box2','Flyttekasse 2',22,.38,.42,.35,'box')]},
 {id:'stone',name:'Stein, saks, last',brief:'Container-Arne har tung last. Vekta er viktigare enn volumet.',items:[item('stone1','Steinkasse A',180,.48,.62,.40,'stone'),item('stone2','Steinkasse B',180,.48,.62,.40,'stone'),item('stone3','Steinkasse C',120,.48,.62,.35,'stone'),item('sand','Sandsekk',75,.43,.53,.25,'soil')]},
@@ -71,7 +72,7 @@ export const miniModes=[
 {id:'langlastduell',name:'Langlastduell',brief:'To lange kolli. Utnytt heile planet og merk overhenget.',seconds:240,mini:true,maxExtraOver:.02,items:['board300','board400'].map(pick)}
 ];
 
-export const missions=[{id:'free',name:'Fri lasting · Bossbibliotek',brief:'Vel fritt frå biblioteket. Ingen tidsfrist.',free:true,items:[]},...miniModes,...originalMissions.map((m,i)=>({...m,seconds:[100,115,125,115,100,135][i]})),...challengeDefs.map(([id,name,brief,seconds,ids])=>({id,name,brief,seconds,items:ids.map((id,i)=>({...library.find(o=>o.id===id),id:id+'-'+i}))}))];
+export const missions=[{id:'free',name:'Fri lasting · Bossbibliotek',brief:'Vel fritt frå biblioteket. Ingen tidsfrist.',free:true,items:[]},...miniModes,...originalMissions.map((m,i)=>({...m,seconds:[120,100,115,125,115,100,135][i]})),...challengeDefs.map(([id,name,brief,seconds,ids])=>({id,name,brief,seconds,items:ids.map((id,i)=>({...library.find(o=>o.id===id),id:id+'-'+i}))}))];
 export const catalog=library;
 const instance=o=>({...o,x:0,z:0,rot:0,loaded:false,secured:false,long:false,y:0,support:null,supports:[],supportShares:[],compression:0});
 export function makeGame(id='free',playMode='timed',rng=Math.random){const pool=missions.filter(m=>!m.free);const mission=id==='random'?pool[Math.min(pool.length-1,Math.floor(Math.max(0,rng())*pool.length))]:missions.find(m=>m.id===id)??missions[0];return {mission,playMode:mission.free?'free':playMode==='practice'?'practice':'timed',items:mission.items.map(instance),net:false,marked:false,gate:{position:'closed',left:true,right:true},extensions:newExtensions(),done:false,attempts:0,selected:null,elapsed:0,started:false,expired:false,serial:0,message:mission.free?'Opne bossbiblioteket og vel last.':'Trykk Start når du er klar.'}}

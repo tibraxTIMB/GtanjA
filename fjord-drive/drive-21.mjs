@@ -24,7 +24,7 @@ const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
 if(precision){const target=g*gas*(g<0?1.35:2.2);this.speed=move(this.speed,brake>0||i.handbrake?0:target,dt*(i.handbrake?3.8:brake>0?.65+3.15*brake:gas>.01?1.25:1.7))}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
 else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(3,(speed-limit)*1.6)*dt)}
-else {const torque=(g<0?2.8:power)*gas*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
+else {const loadFactor=1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
 if(Math.abs(this.speed)<.025&&gas<.01)this.speed=0;
 const yr=this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
 this.slip=move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8),-1.6,1.6),dt*9);
