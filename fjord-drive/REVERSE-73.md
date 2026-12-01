@@ -1,0 +1,2 @@
+# RYGG 73
+Manual academy and uncoupled coupling profiles; arcade coupled driving with optional articulation assistance. No automatic alignment, propulsion or proximity stopping in precision. Physical collision guard retained. Coupling gap <=8 cm, angle <=0.18 rad, stationary <.055 m/s. Rear axle ideal no-slip geometry, analog braking. Tanja contextual friendly text, not speech synthesis. Browser manual control and optical mirror tests still pending, not a calibrated real car. Candidate only.

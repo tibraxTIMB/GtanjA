@@ -1,3 +1,4 @@
+import {hitchStatus} from './hitch-guide-72.mjs';
 // Pure campaign rules shared by the UI and regression tests.
 import {facilities,onLot} from './city-sites-27.mjs';
 export const home=facilities.find(f=>f.id==='home');
@@ -9,7 +10,7 @@ export const roadReady=h=>!!(h.coupled&&h.wire&&h.plug&&h.jack);
 export function hitchGap(p){return Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw))}
 export function hitchAction(h,p,busy=false){
  if(busy||Math.abs(p.speed)>.15||!onHome(p.x,p.z)||!onHome(p.tx,p.tz))return 'stop';
- if(!h.coupled){if(hitchGap(p)>.35||Math.abs(wrap(p.yaw-p.tyaw))>.35)return 'align';h.coupled=true;return 'coupled'}
+ if(!h.coupled){if(!hitchStatus(p).ready)return 'align';h.coupled=true;return 'coupled'}
  if(!h.wire){h.wire=true;return 'wire'}
  if(!h.plug){h.plug=true;return 'plug'}
  if(!h.jack){h.jack=true;return 'ready'}
