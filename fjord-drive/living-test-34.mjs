@@ -47,3 +47,5 @@ await import('./pilot-load-test-75.mjs');
 await import('./academy-optics-test-77.mjs');
 
 await import('./academy-reference-test-81.mjs');
+
+await import('./academy-rig-test-82.mjs');

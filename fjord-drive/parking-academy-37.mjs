@@ -1,9 +1,10 @@
+import {precisionRig} from './precision-rig-82.mjs';
 // Low-speed no-slip articulated kinematics, matched to the procedural game rig.
 // Game dimensions, not a calibrated real vehicle or driving qualification.
 import {rectangle,rotateWheel,absoluteSteer} from './parking-03.mjs';
 export {rectangle,rotateWheel,absoluteSteer};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),toward=(v,t,d)=>v+clamp(t-v,-d,d);
-export const geometry=Object.freeze({wheelbase:2.85,rear:1.425,hitch:2.48,trailer:2.6,maxSteer:.61,carHalfW:1.08,carHalfL:2.345,trailerHalfW:1.15,trailerHalfL:1.52});
+export const geometry=precisionRig;
 const G=geometry;
 export function ackermann(angle,x){const k=Math.tan(angle)/G.wheelbase;return Math.atan2(G.wheelbase*k,1-x*k)}
 export function poseAt(x,z,yaw,tyaw=yaw){return {x,z,yaw:wrap(yaw),tyaw:wrap(tyaw),tx:x-G.hitch*Math.sin(yaw)-G.trailer*Math.sin(tyaw),tz:z-G.hitch*Math.cos(yaw)-G.trailer*Math.cos(tyaw)}}
