@@ -7,6 +7,15 @@ export const onHome=(x,z)=>onLot(home,x,z,-2.3);
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const freshHome=()=>({coupled:false,wire:false,plug:false,jack:false});
 export const roadReady=h=>!!(h.coupled&&h.wire&&h.plug&&h.jack);
+ // Explicit Explorer shortcut; never an Academy result or an automatic manoeuvre on the road.
+ export function quickCoupling(p,h,busy=false){
+  if(busy||roadReady(h)||!p||!Number.isFinite(p.x+p.z+p.tx+p.tz+p.tyaw+p.speed)||Math.abs(p.speed)>=.055||!onHome(p.x,p.z)||!onHome(p.tx,p.tz))return null;
+  const yaw=p.tyaw,x=p.tx+4.8*Math.sin(yaw),z=p.tz+4.8*Math.cos(yaw);
+  for(const [cx,cz,w,l] of [[x,z,1.08,2.09],[p.tx,p.tz,1.15,1.52]])for(const a of [-1,1])for(const d of [-1,1])if(!onHome(cx+a*w*Math.cos(yaw)+d*l*Math.sin(yaw),cz-a*w*Math.sin(yaw)+d*l*Math.cos(yaw)))return null;
+  const pose={x,z,yaw,tx:p.tx,tz:p.tz,tyaw:yaw,speed:0,articulation:0};
+  if(!hitchStatus(pose).ready)return null;
+  return {pose,home:{coupled:true,wire:true,plug:true,jack:true}};
+ }
 export function hitchGap(p){return Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw))}
 export function hitchAction(h,p,busy=false){
  if(busy||Math.abs(p.speed)>.15||!onHome(p.x,p.z)||!onHome(p.tx,p.tz))return 'stop';
