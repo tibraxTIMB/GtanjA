@@ -35,6 +35,14 @@ d=await diagnostics();assert(d.homeState.coupled&&d.homeState.wire&&d.homeState.
 await page.locator('#facilityAction').click();assert.equal((await diagnostics()).homeState.coupled,false);
 await page.locator('#mapOpen').click();assert(await page.locator('#mapDestination option').filter({hasText:'StropShop'}).count());assert(await page.locator('#mapDestination option').filter({hasText:'PimpMyTrailer'}).count());await page.locator('#mapClose').click();
 await page.setViewportSize({width:390,height:844});await visibleScene('living-portrait');await page.setViewportSize({width:693,height:320});await visibleScene('living-small-landscape');// P01: exercise the new cockpit through the actual public controls, not a mocked camera.
+// Dedicated real-engine landscape views at roadside height.
+await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?qa=culture');
+await page.waitForFunction(()=>typeof window.inspectCulture==='function'&&document.getElementById('loading').hidden,{},{timeout:90000});
+const cultural=(await diagnostics()).worldStats.cultureSites;
+const selected=[];for(const kind of ['fountain','orchard','ruin','boathouses','terraces','lookout']){const s=cultural.find(t=>t.kind===kind);if(s)selected.push(s)}
+assert(selected.length>=4,'Missing cultural scene types');
+for(const s of selected){assert(await page.evaluate(id=>window.inspectCulture(id),s.id));await page.waitForFunction(id=>window.lightningDiagnostics().frames>1,id);await visibleScene('culture-'+s.id)}
+console.log('CULTURE SCENES '+JSON.stringify(selected.map(s=>s.label)));
 await page.goto('http://127.0.0.1:8173/fjord-drive/weltbau.html?mode=parking');
 await page.waitForFunction(()=>window.lightningDiagnostics?.().bzCockpit?.active===true,{},{timeout:60000});
 assert.equal((await diagnostics()).bzCockpit.mirrors.filter(m=>m.enabled).length,2);
