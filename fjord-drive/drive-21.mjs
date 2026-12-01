@@ -16,7 +16,7 @@ this.steer=move(this.steer,command,dt*rateSteer);
 const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const guide=g===1&&i.laneSupport?w.laneGuidance?.(this,i.steer):null;if(guide){a=assistMix(i.steer||0,a,guide,i.laneStrength??1);desiredAngle=a;}else if(g!==1||!i.laneSupport)this.laneRoute=null;const alpha=wrap(this.yaw-this.tyaw);
 if(g<0&&i.assist){const target=-this.steer*.54;a=clamp(Math.atan(2.65*(Math.sin(alpha)/2.6+(alpha-target)*.9)),-.7,.7);desiredAngle=a}
 this.manualAngle=targetSteering.angle;this.assistAngle=a-this.manualAngle;this.assistKind=guide?.kind??null;this.wheelAngle=move(this.wheelAngle,a,dt*(g<0?7:Math.max(6,13-vAbs*.23)));
-const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(g<0?2.5:Math.min(max,w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(grip/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
+const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=advice?.cap??null;const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(advice?.cap??Infinity,g<0?2.5:Math.min(max,w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(grip/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
 this.limit=limit;this.driveDemand=brake>0||i.handbrake||g===0||Math.abs(this.speed)>=limit?0:gas;
 const h=w.height??(()=>0),dx=Math.sin(this.yaw),dz=Math.cos(this.yaw),slope=clamp((h(this.x+dx,this.z+dz)-h(this.x-dx,this.z-dz))/2,-.6,.6);
 const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;

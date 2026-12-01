@@ -12,7 +12,9 @@ function naturalGround(x,z){const d=waterInfo(x,z);if(d<0)return Math.max(-12,d*
 // Graded industrial platform: gentle drainage slope, blended into surrounding hills.
 export function ground(x,z){const raw=naturalGround(x,z);if(waterInfo(x,z)<0)return raw;const edge=Math.max(-510-x,x+355,-156-z,z+34),t=clamp(edge/42,0,1),blend=1-t*t*(3-2*t),platform=naturalGround(-370,0)+.012*(-z-34)+.004*(x+370);return raw+(platform-raw)*blend}
 export function samplePath(points){const out=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)],n=Math.max(1,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/3));for(let j=0;j<n;j++){const t=j/n;out.push([0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t)))}}out.push(points.at(-1));return out}
-export function makeNetwork(){
+export function verticalMetrics(p,y=p.elevations){let grade=0,crest=0,sag=0;const g=y.slice(1).map((v,i)=>(v-y[i])/(p.chain[i+1]-p.chain[i]));for(let i=0;i<g.length;i++){grade=Math.max(grade,Math.abs(g[i]));if(i){const k=(g[i]-g[i-1])/((p.chain[i+1]-p.chain[i-1])/2);crest=Math.max(crest,-k);sag=Math.max(sag,k)}}return {grade,crest,sag,k:Math.max(crest,sag)}}
+export function smoothVertical(p,y){const before=verticalMetrics(p,y);let best={y,metrics:before,shift:0};if(before.k<.01||['bir','private','ring'].includes(p.type))return best;for(const passes of [4,12,30,60]){let q=y.slice();for(let j=0;j<passes;j++){const prev=q.slice();for(let i=1;i<q.length-1;i++){const a=p.chain[i]-p.chain[i-1],b=p.chain[i+1]-p.chain[i],mid=(prev[i-1]*b+prev[i+1]*a)/(a+b);q[i]=clamp(prev[i]*.5+mid*.5,y[i]-.25,y[i]+.25)}for(let i=1;i<q.length-1;i++){const d=.095*(p.chain[i]-p.chain[i-1]);q[i]=clamp(q[i],q[i-1]-d,q[i-1]+d)}for(let i=q.length-2;i>0;i--){const d=.095*(p.chain[i+1]-p.chain[i]);q[i]=clamp(q[i],q[i+1]-d,q[i+1]+d)}}const m=verticalMetrics(p,q),shift=Math.max(...q.map((v,i)=>Math.abs(v-y[i])));if(shift<=.250001&&m.grade<=before.grade+1e-8&&m.k<best.metrics.k)best={y:q,metrics:m,shift}}return best}
+export function makeNetwork({engineering=false}={}){
  const paths=links.map(([a,b,via,w,type])=>({a,b,w:type==='private'?4.8:type==='bridge'||type==='tunnel'?10:w>=9?9.2:6.8,type,points:samplePath([nodes[a],...via,nodes[b]])}));
  paths.push({a:'rW',b:'rE',w:9,type:'ring',points:Array.from({length:97},(_,i)=>[24*Math.cos(i*Math.PI/48),24*Math.sin(i*Math.PI/48)])});
  // Shared node elevations and grade-limited road engineering.
@@ -26,8 +28,8 @@ export function makeNetwork(){
  for(let pass=0;pass<12;pass++){const old=y.slice();for(let i=1;i<y.length-1;i++)y[i]=.5*old[i]+.25*(old[i-1]+old[i+1]);} y[0]=y0;y[y.length-1]=y1;
  for(let i=1;i<y.length;i++){const d=(p.chain[i]-p.chain[i-1])*grade;y[i]=clamp(y[i],y[i-1]-d,y[i-1]+d)}
  y[y.length-1]=y1;for(let i=y.length-2;i>=0;i--){const d=(p.chain[i+1]-p.chain[i])*grade;y[i]=clamp(y[i],y[i+1]-d,y[i+1]+d)}
- p.elevations=y;
- for(let i=1;i<p.points.length;i++)segments.push({a:p.points[i-1],b:p.points[i],ya:y[i-1],yb:y[i],w:p.w,width:p.w,s:'asphalt',type:p.type});}
+ const original=verticalMetrics(p,y),refined=engineering?smoothVertical(p,y):{y,metrics:original,shift:0};p.elevations=refined.y;p.verticalReview={before:original,after:refined.metrics,shift:refined.shift};
+ for(let i=1;i<p.points.length;i++)segments.push({a:p.points[i-1],b:p.points[i],ya:p.elevations[i-1],yb:p.elevations[i],w:p.w,width:p.w,s:'asphalt',type:p.type,edge:p.a+':'+p.b,station:p.chain[i-1],index:i-1});}
  const bins=new Map(),cell=40,key=(a,b)=>a+','+b;
  for(const s of segments)for(let i=Math.floor((Math.min(s.a[0],s.b[0])-35)/cell);i<=Math.floor((Math.max(s.a[0],s.b[0])+35)/cell);i++)for(let j=Math.floor((Math.min(s.a[1],s.b[1])-35)/cell);j<=Math.floor((Math.max(s.a[1],s.b[1])+35)/cell);j++){const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
  function nearest(x,z,type=null){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){if(type!==null&&s.type!==type)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d<best.d-1e-8||Math.abs(d-best.d)<1e-8&&s.w>best.s.w)best={s,d,x:a,z:b,y:s.ya+(s.yb-s.ya)*t}}return best}
