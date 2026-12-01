@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {birTravelPolicy,BIR_TRANSFER_LIMIT} from './bir-travel-policy-305b.mjs';
-const inside={x:-410,z:-126,tx:-405,z:-126},outside={x:-379,z:-30,tx:-379,z:-35};
+const inside={x:-410,z:-126,tx:-405,tz:-126},outside={x:-379,z:-30,tx:-379,z:-35};
 const base={pose:inside,phase:'inside',roadReady:true,unloading:false,gateClosed:true,remaining:3,roadRechecked:false};
 console.log('BIR transfer fixture',JSON.stringify(base));
 assert.deepEqual(birTravelPolicy({...base,gateClosed:true}),{allowed:true,mode:'bir-transfer',speedLimit:15/3.6});

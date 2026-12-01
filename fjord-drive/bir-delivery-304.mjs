@@ -31,13 +31,14 @@ export function remainingCargo(profile,state){const removed=new Set(state.delive
 export function deliverySummary(state){const total=state.manifest.reduce((n,o)=>n+o.kg,0),kg=state.delivered.reduce((n,o)=>n+o.kg,0),faults=state.faults.length;return {total,kg,remainingKg:total-kg,remaining:state.manifest.length-state.delivered.length,correct:state.delivered.length,errors:faults,kjeft:Math.min(5,faults),score:Math.max(0,state.delivered.length*100-faults*35),complete:state.complete,accuracy:state.delivered.length+faults?Math.round(100*state.delivered.length/(state.delivered.length+faults)):null}}
 const failure=(state,reason)=>({ok:false,state,reason});
 export function deliveryAction(profile,state,action,context){
- if(!state||state.complete)return failure(state,'Leveringa er avslutta.');
+ if(!state||state.complete&&action.type!=='close-gate')return failure(state,'Leveringa er avslutta.');
  const station=stations.find(s=>s.id===context?.station),p=context?.player;
  if(!station||!p||![p.x,p.z,p.tx,p.tz,p.speed].every(Number.isFinite)||context.phase!=='inside'||context.roadReady!==true||!isPublic(p.x,p.z)||!isPublic(p.tx,p.tz)||Math.abs(p.speed)>.055||!atStation(p,station))return failure(state,'Parker heile ekvipasjen ved eit mottak.');
  if(state.events.length>=500)return failure(state,'Leveringsloggen er full.');
  const next=clone(state),left=remainingCargo(profile,state),obj=left.find(o=>o.id===action.id);
  const log=(kind,id=null)=>next.events.push({kind,id,station:station.id});
  if(action.type==='open-gate'){if(state.gateOpen)return failure(state,'Karmen er allereie open.');if(profile.equipment.extensions?.rear?.mounted)return failure(state,'Bakre karmforhøging må takast av i Load Master.');if(!state.netReleased)return failure(state,'Løys nettet før bakluka blir opna.');next.gateOpen=true;log('open-gate')}
+ else if(action.type==='close-gate'){if(!state.gateOpen||profile.equipment.gate.position==='removed')return failure(state,'Bakluka er i transportstilling.');next.gateOpen=false;log('close-gate')}
  else if(action.type==='release-net'){if(state.netReleased)return failure(state,'Nettet er allereie løyst.');next.netReleased=true;log('release-net')}
  else if(action.type==='release-group'){if(state.groupReleased)return failure(state,'Fellesstroppane er allereie løyste.');next.groupReleased=true;log('release-group')}
  else if(action.type==='release-item'){if(!obj||state.released.includes(obj.id))return failure(state,'Ingen stropp å løysa.');next.released.push(obj.id);log('release-item',obj.id)}
@@ -77,4 +78,37 @@ export function restoreDelivery(profile,token,events){
   state=r.state;
  }
  return state;
+}
+
+export function availableCargo(profile,state){
+ const left=remainingCargo(profile,state);return left.filter(o=>!left.some(q=>(q.supports??[]).includes(o.id)));
+}
+export function nextDeliveryStation(profile,state){
+ const ids=new Set(availableCargo(profile,state).map(o=>stationFor(profile,o)));return stations.find(s=>ids.has(s.id))??null;
+}
+// One deliberate delivery click. All intermediate steps remain replayable.
+// Wrong station does not release/lose cargo; actual faults remain in the ledger.
+export function quickDeliver(profile,state,id,context){
+ if(!state||state.complete)return failure(state,'Leveringa er avslutta.');
+ const o=remainingCargo(profile,state).find(q=>q.id===id);
+ if(!o||!availableCargo(profile,state).includes(o))return failure(state,'Ta av det som ligg oppå først.');
+ let next=state;
+ const apply=type=>{const r=deliveryAction(profile,next,{type,id},context);if(r.ok)next=r.state;return r};
+ for(const [needed,type] of [[!next.netReleased,'release-net'],[!next.groupReleased,'release-group'],[!next.gateOpen,'open-gate'],[!next.released.includes(id),'release-item']]){
+  if(needed){const r=apply(type);if(!r.ok)return failure(state,r.reason)}
+ }
+ const r=deliveryAction(profile,next,{type:'deliver',id},context);
+ if(r.state===next)return failure(state,r.reason);
+ next=r.state;
+ if(next.gateOpen&&profile.equipment.gate.position!=='removed'){const closed=apply('close-gate');if(!closed.ok)return failure(state,closed.reason)}
+ return {ok:r.ok,state:next,reason:r.reason};
+}
+export function deliveryVisualProfile(profile,state){
+ const cargo=remainingCargo(profile,state).map(o=>state.released.includes(o.id)?{...o,secured:false,long:false,routes:[]}:o);
+ return {...profile,approved:false,cargo,equipment:{...profile.equipment,net:!state.netReleased&&profile.equipment.net,groupRig:state.groupReleased?[]:profile.equipment.groupRig,gate:{...profile.equipment.gate,position:profile.equipment.gate.position==='removed'?'removed':state.gateOpen?'open':'closed'},markers:[]}};
+}
+export function completedAtStation(profile,state,job,p){
+ if(!state?.complete||state.token!==job?.runId||job.steps[job.i]?.kind!=='unload'||job.steps[job.i]?.target?.label!=='BIR')return false;
+ const replay=restoreDelivery(profile,state.token,state.events),last=replay?.delivered.at(-1),station=stations.find(s=>s.id===last?.station);
+ return !!(replay?.complete&&station&&isPublic(p.x,p.z)&&isPublic(p.tx,p.tz)&&Math.abs(p.speed)<.45&&atStation(p,station));
 }
