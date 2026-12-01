@@ -1,3 +1,4 @@
+import {dockingGuide} from './hitch-guide-72.mjs';
 import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steering-09.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),move=(x,t,n)=>x+clamp(t-x,-n,n);
 export class Lightning{
@@ -13,14 +14,14 @@ const [max,grip,power]=({asphalt:[30.56,8.5,4.6],gravel:[18,5.2,4.8],grass:[11,3
 const command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
 const centering=command===0,rateSteer=centering?16:Math.max(9,18-vAbs*.22);
 this.steer=move(this.steer,command,dt*rateSteer);
-const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const guide=g===1&&i.laneSupport?w.laneGuidance?.(this,i.steer):null;if(guide){a=assistMix(i.steer||0,a,guide,i.laneStrength??1);desiredAngle=a;}else if(g!==1||!i.laneSupport)this.laneRoute=null;const alpha=wrap(this.yaw-this.tyaw);
+const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const guide=g===1&&i.laneSupport?w.laneGuidance?.(this,i.steer):null;if(guide){a=assistMix(i.steer||0,a,guide,i.laneStrength??1);desiredAngle=a;}else if(g!==1||!i.laneSupport)this.laneRoute=null;const alpha=wrap(this.yaw-this.tyaw),dock=g<0&&i.coupled===false&&i.hitchAssist?dockingGuide(this,i.steer||0):null;if(dock?.steer!=null){a=dock.steer;desiredAngle=a}
 if(g<0&&i.assist){const target=-this.steer*.54;a=clamp(Math.atan(2.65*(Math.sin(alpha)/2.6+(alpha-target)*.9)),-.7,.7);desiredAngle=a}
 this.manualAngle=targetSteering.angle;this.assistAngle=a-this.manualAngle;this.assistKind=guide?.kind??null;this.wheelAngle=move(this.wheelAngle,a,dt*(g<0?7:Math.max(6,13-vAbs*.23)));
-const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=advice?.cap??null;const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(advice?.cap??Infinity,g<0?2.5:Math.min(max,w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(grip/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
+const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=advice?.cap??null;const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(dock?.cap??Infinity,advice?.cap??Infinity,g<0?2.5:Math.min(max,w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(grip/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
 this.limit=limit;this.driveDemand=brake>0||i.handbrake||g===0||Math.abs(this.speed)>=limit?0:gas;
 const h=w.height??(()=>0),dx=Math.sin(this.yaw),dz=Math.cos(this.yaw),slope=clamp((h(this.x+dx,this.z+dz)-h(this.x-dx,this.z-dz))/2,-.6,.6);
 const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
-if(brake>0||i.handbrake){this.speed=move(this.speed,0,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*dt)}
+if(dock?.stop){this.speed=0;this.slip=0}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
 else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(3,(speed-limit)*1.6)*dt)}
 else {const torque=(g<0?2.8:power)*gas*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
