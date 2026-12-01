@@ -51,3 +51,5 @@ await import('./academy-reference-test-81.mjs');
 await import('./academy-rig-test-82.mjs');
 
 await import('./auto-gear-test-84.mjs');
+
+await import('./cargo-transfer-test-85.mjs');
