@@ -1,0 +1,4 @@
+# MASTER BUILD checkpoint
+Baseline SHA 11e0b16aefe94cc183a40f2e5ecfc29070a24b72. 84B PASS (diagnosis): candidate 46629590274 geometry passed, manual approach 2.49 cm, optical markers absent. Legacy 46630711179 terrain/ammo/excellence/arcade pass; world failed "Cannot read properties of undefined (reading 'slice')" entering historic parking stage. Earlier 46629582889 failed forward speed. Load browser timeout remains unresolved. Latest 84a candidate 46630722119 geometry passed, actual render still running at inspection.
+84C IN PROGRESS: explicit mirror quad with known UV coordinates and separate render-target diagnostic (if supported by WebGL backend). Physical optics and screenshot orientation not yet verified; no change to pass thresholds.
+84E IN PROGRESS: historic parking stages no longer passed to new segment-derived cone/wall builders; old obstacle design remains. Forward speed still unverified. No tests disabled. Next 84D then independent 85.
