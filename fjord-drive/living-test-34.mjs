@@ -33,3 +33,5 @@ await import('./culture-life-test-64.mjs');
 await import('./road-review-test-65.mjs');
 
 await import('./road-geometry-test-66.mjs');
+
+await import('./road-traffic-test-71.mjs');

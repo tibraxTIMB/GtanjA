@@ -1,4 +1,4 @@
-import {regradeJunctions,crossfallProfile,surfaceOffset} from './road-geometry-66.mjs';
+import {regradeJunctions,crossfallProfile,surfaceOffset,ditchDepth} from './road-geometry-66.mjs';
 // Fictional fjord town. Metres, not a real place reconstruction.
 export const nodes={west:[-570,0],factory:[-310,0],works:[-120,0],rW:[-24,0],rE:[24,0],rS:[0,-24],rN:[0,24],town:[155,0],quay:[325,0],south:[155,-180],harbour:[325,-180],homes:[-120,-180],hill:[-310,-180],view:[-520,-220],north:[155,135],shore:[325,135],cross:[155,340],high:[300,340],ridge:[300,540],upper:[90,590],lakeEast:[-95,340],lakeSouth:[-95,135],lakeNorth:[-95,535],farm:[-360,590],westLake:[-590,340],westBank:[-570,135],yard:[-310,135],yardEast:[-180,135],park:[-180,65],birGate:[-379,-42],birIn:[-397,-133],birBack:[-489,-119],birOut:[-474,-73],birReturn:[-397,-73],eastSouth:[665,-150],eastNorth:[665,125],driveway:[-95,-215],fallsView:[-95,460],civicNorth:[72,0],civicSouth:[72,-180],birJ:[-379,0]};
 export const links=[
@@ -38,7 +38,7 @@ export function makeNetwork({engineering=false,junctionEngineering=false}={}){
  function nearest(x,z,type=null){let best=null;for(const s of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]){if(type!==null&&s.type!==type)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),a=s.a[0]+t*dx,b=s.a[1]+t*dz,d=Math.hypot(x-a,z-b);if(!best||d<best.d-1e-8||Math.abs(d-best.d)<1e-8&&s.w>best.s.w)best={s,d,x:a,z:b,y:s.ya+(s.yb-s.ya)*t,lateral:((x-a)*(-dz)+(z-b)*dx)/(Math.hypot(dx,dz)||1),bank:s.bankA.bank+(s.bankB.bank-s.bankA.bank)*t,taper:s.bankA.taper+(s.bankB.taper-s.bankA.taper)*t}}return best}
  function bankHeight(n){return n.y+surfaceOffset(n.lateral,n.s.w,n.bank,n.taper)}
  function roadHeight(x,z,type){const n=nearest(x,z,type??null);return n?bankHeight(n):ground(x,z)}
- function terrain(x,z){const g=ground(x,z),n=nearest(x,z);if(!n||n.s.type==='bridge'&&waterInfo(x,z)<1)return g;const edge=n.d-n.s.w/2,reach=clamp(12+Math.abs(n.y-g)*1.8,14,33),t=clamp((edge-1.2)/reach,0,1),blend=1-t*t*(3-2*t);return g+(bankHeight(n)-g)*blend}
+ function terrain(x,z){const g=ground(x,z),n=nearest(x,z);if(!n||n.s.type==='bridge'&&waterInfo(x,z)<1)return g;const edge=n.d-n.s.w/2,reach=clamp(12+Math.abs(n.y-g)*1.8,14,33),t=clamp((edge-1.2)/reach,0,1),blend=1-t*t*(3-2*t);return g+(bankHeight(n)-g)*blend-(junctionEngineering&&waterInfo(x,z)>4?ditchDepth(n):0)}
  function tunnelAt(x,z){const n=nearest(x,z,'tunnel');return !!n&&n.d<n.s.w/2+1}
  function speedLimit(x,z){const n=nearest(x,z);if(x>-515&&x<-355&&z>-160&&z<-35)return 15/3.6;if(!n||n.d>n.s.w/2+.3)return 10;return (n.s.type==='ring'?30:n.s.type==='private'?20:n.s.w>=9?60:40)/3.6}
  function height(x,z){const n=nearest(x,z);return n&&n.d<n.s.w/2+1?bankHeight(n):terrain(x,z)}
