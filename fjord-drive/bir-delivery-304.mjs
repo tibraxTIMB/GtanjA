@@ -33,11 +33,11 @@ const failure=(state,reason)=>({ok:false,state,reason});
 export function deliveryAction(profile,state,action,context){
  if(!state||state.complete)return failure(state,'Leveringa er avslutta.');
  const station=stations.find(s=>s.id===context?.station),p=context?.player;
- if(!station||!p||context.phase!=='inside'||context.roadReady!==true||!isPublic(p.x,p.z)||!isPublic(p.tx,p.tz)||Math.abs(p.speed)>.055||!atStation(p,station))return failure(state,'Parker heile ekvipasjen ved eit mottak.');
+ if(!station||!p||![p.x,p.z,p.tx,p.tz,p.speed].every(Number.isFinite)||context.phase!=='inside'||context.roadReady!==true||!isPublic(p.x,p.z)||!isPublic(p.tx,p.tz)||Math.abs(p.speed)>.055||!atStation(p,station))return failure(state,'Parker heile ekvipasjen ved eit mottak.');
  if(state.events.length>=500)return failure(state,'Leveringsloggen er full.');
  const next=clone(state),left=remainingCargo(profile,state),obj=left.find(o=>o.id===action.id);
  const log=(kind,id=null)=>next.events.push({kind,id,station:station.id});
- if(action.type==='open-gate'){if(state.gateOpen)return failure(state,'Karmen er allereie open.');next.gateOpen=true;log('open-gate')}
+ if(action.type==='open-gate'){if(state.gateOpen)return failure(state,'Karmen er allereie open.');if(profile.equipment.extensions?.rear?.mounted)return failure(state,'Bakre karmforhøging må takast av i Load Master.');if(!state.netReleased)return failure(state,'Løys nettet før bakluka blir opna.');next.gateOpen=true;log('open-gate')}
  else if(action.type==='release-net'){if(state.netReleased)return failure(state,'Nettet er allereie løyst.');next.netReleased=true;log('release-net')}
  else if(action.type==='release-group'){if(state.groupReleased)return failure(state,'Fellesstroppane er allereie løyste.');next.groupReleased=true;log('release-group')}
  else if(action.type==='release-item'){if(!obj||state.released.includes(obj.id))return failure(state,'Ingen stropp å løysa.');next.released.push(obj.id);log('release-item',obj.id)}
@@ -56,7 +56,7 @@ export function deliveryAction(profile,state,action,context){
  return {ok:true,state:next,reason:null}
 }
 // For inspection only: partial mass properties are recalculated from the exact chassis model.
-// Never label a partial/uns secured cargo as approved or pass it to the road engine before re-safety validation.
+// Never label a partial or unsecured cargo as approved or pass it to the road engine before re-safety validation.
 export function remainingPhysics(profile,state){
  const equipment=profile.equipment,gate={...equipment.gate,position:state.gateOpen&&equipment.gate.position!=='removed'?'open':equipment.gate.position};
  const base=trailerMassParts({gate,extensions:equipment.extensions??{},items:[]},[]);
