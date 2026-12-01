@@ -16,3 +16,6 @@ Reverse arrival now positions the trailer reference on the goal, not the car ref
 
 ## RC1C perfection pass
 RC1B test failed at `Group garden`. The already-passing pilot fixture attempts optional group restraint and validates the completed load through the same real approval function. Campaign audit now uses that identical rule: approval and all cargo/ledger/route assertions remain mandatory. HUD compact landscape polish and extra primary-control collision assertions added. Build label is visible as RC1C. Exact new candidate tests pending. Do not merge with a red gate.
+
+## RC1D whole game review
+See PERFEKSJONIST-316.md for scope and concrete fixes. Standalone Plug & Pray and Load Master PR QA are now required in addition to 7 existing jobs. Ledger write fails closed; destructive city reset and cancellation confirm. Physical device and exact candidate results remain open. No publish.

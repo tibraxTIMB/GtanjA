@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {makeGame,start,place,toggleGroup,toggleNet,finish,drivingProfile} from './load-engine-22.mjs';
-import {createDelivery,deliveryAction,deliverySummary} from './bir-delivery-304.mjs';import {recheckRemaining} from './bir-recheck-305.mjs';import {snapshot,restoreActive} from './city-session-86.mjs';import {validateProfile} from './load-dynamics-17.mjs';import {stations} from './bir-20.mjs';
+import {createDelivery,deliveryAction,deliverySummary} from './bir-delivery-304.mjs';import {recheckRemaining} from './bir-recheck-305.mjs';import {snapshot,restoreActive,writeSession,readSession} from './city-session-86.mjs';import {validateProfile} from './load-dynamics-17.mjs';import {stations} from './bir-20.mjs';
 const s=makeGame('ombruk','practice');assert(start(s));for(let i=0;i<3;i++)assert(place(s,s.items[i].id,[-.5,0,.5][i],.325,0));assert(toggleGroup(s));assert(toggleNet(s));assert(finish(s));const profile=drivingProfile(s);const original=JSON.stringify(profile);
 let state=createDelivery(profile,'bir-test-305');assert(state);const station=stations.find(s=>s.id==='reuse');const player={x:station.x,z:station.z,yaw:0,tx:station.x,tz:station.z+4.8,tyaw:0,speed:0};const ctx={station:'reuse',phase:'inside',roadReady:true,player};
 const step=(type,id)=>{const r=deliveryAction(profile,state,{type,id},ctx);assert(r.ok,r.reason);state=r.state};
@@ -11,7 +11,7 @@ const def={id:'story:berit',steps:[['Shop','Pickup','boxes'],['BIR','Deliver','u
 const job={...create(def),i:1,runId:state.token,cargo:'boxes'},home={coupled:true,wire:true,plug:true,jack:true};
 const env={defs:[def],create,validate:validateProfile,missionFor:j=>j.i===0?'ombruk':null,expectedFor:()=>s.mission.items};
 const snap=snapshot({job,player,home,profile,delivery:state,progress:{credits:10},npcXP:2});
-assert.equal(snap.active.profile.cargo.length,3);assert.equal(snap.active.delivery.events.length,state.events.length);
+const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null};assert(writeSession(storage,snap));const badSnap=snapshot({job,player,home,profile,delivery:{...state,token:'wrong'},progress:{credits:10},npcXP:2});assert.equal(badSnap,null);assert(!writeSession(storage,badSnap));assert.deepEqual(readSession(storage),snap);assert.equal(snap.active.profile.cargo.length,3);assert.equal(snap.active.delivery.events.length,state.events.length);
 const restored=restoreActive(JSON.parse(JSON.stringify(snap)),env);assert.deepEqual(restored.delivery,state);assert.equal(deliverySummary(restored.delivery).remaining,2);
 assert.equal(restoreActive({...snap,active:{...snap.active,delivery:{...snap.active.delivery,token:'wrong'}}},env),null);
 assert.equal(restoreActive({...snap,active:{...snap.active,delivery:{...snap.active.delivery,events:[{kind:'deliver',id:'ombruk-a',station:'reuse'}]}}},env),null);

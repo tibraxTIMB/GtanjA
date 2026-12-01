@@ -1,6 +1,10 @@
 name: LOAD MASTER RC5 QA
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'fjord-drive/**'
+      - '.github/workflows/load-master-qa.yml'
   push:
     paths:
       - 'fjord-drive/load*'
