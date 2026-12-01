@@ -45,19 +45,19 @@ export function makeLanes(net,nodes){
  function near(x,z){return bins.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]}
  function nearestTurn(x,z){let best=Infinity;for(const s of near(x,z)){if(s.r.kind==='road'||s.r.kind==='ring')continue;const t=clamp(((x-s.a[0])*s.d[0]+(z-s.a[1])*s.d[1])/s.L,0,1);best=Math.min(best,Math.hypot(x-s.a[0]-s.d[0]*t*s.L,z-s.a[1]-s.d[1]*t*s.L))}return best}
  function target(r,d){if(r.kind==='ring'){const L=r.lengths.at(-1);d=(d%L+L)%L}d=clamp(d,0,r.lengths.at(-1));let lo=0,hi=r.lengths.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(r.lengths[m]<d)lo=m;else hi=m}const t=(d-r.lengths[lo])/(r.lengths[hi]-r.lengths[lo]||1);return r.pts[lo].map((v,k)=>v+(r.pts[hi][k]-v)*t)}
- function guidance(p,manual=0){
+ function guidance(p,manual=0,driverAssist=false){
  if(p.gear!==1||p.speed<.4)return null;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);let best=null;
  for(const s of near(p.x,p.z)){const alignment=fx*s.d[0]+fz*s.d[1];if(alignment<.48)continue;const t=clamp(((p.x-s.a[0])*s.d[0]+(p.z-s.a[1])*s.d[1])/s.L,0,1),d=Math.hypot(p.x-s.a[0]-s.d[0]*t*s.L,p.z-s.a[1]-s.d[1]*t*s.L);if(d>5)continue;
- const r=s.r,along=r.lengths[s.i-1]+t*s.L,remaining=r.lengths.at(-1)-along;
+ const r=s.r,along=r.lengths[s.i-1]+t*s.L,remaining=r.lengths.at(-1)-along;if(driverAssist&&(r.kind==='turn'||r.kind==='exit')&&p.laneRoute!==r.id&&(Math.abs(manual)<.12||Math.sign(manual)!==r.sign))continue;
  let score=d+3.4*(1-alignment);if(r.kind==='turn'||r.kind==='exit'){if(Math.abs(manual)>.18&&Math.sign(manual)===r.sign)score-=1.7;else if(p.laneRoute!==r.id)score+=2.2}
  if(r.kind==='entry')score-=1.0;if(r.kind==='road'&&remaining<9&&/^r[WESN]$/.test(r.to))score+=3.8;
  if(p.laneRoute===r.id&&remaining>3)score-=1.1;
  if(!best||score<best.score)best={s,r,along,d,score}
  }
  if(!best){p.laneRoute=null;return null}p.laneRoute=best.r.id;
- const look=clamp(p.speed*.75+3,5,12),q=target(best.r,best.along+look),dx=q[0]-p.x,dz=q[1]-p.z,L=Math.hypot(dx,dz);if(L<1.4)return null;
- const error=wrap(Math.atan2(dx,dz)-p.yaw),angle=Math.atan(2*2.65*Math.sin(error)/L);
- return {angle:clamp(angle,-.48,.48),kind:best.r.kind,route:best.r.id,distance:best.d};
+ const look=driverAssist?clamp(p.speed*.55+3.5,5,13):clamp(p.speed*.75+3,5,12),q=target(best.r,best.along+look),dx=q[0]-p.x,dz=q[1]-p.z,L=Math.hypot(dx,dz);if(L<1.4)return null;
+ const error=wrap(Math.atan2(dx,dz)-p.yaw),angle0=Math.atan(2*2.65*Math.sin(error)/L),far=driverAssist?target(best.r,best.along+look+Math.min(5,p.speed*.25)):q,fx2=far[0]-p.x,fz2=far[1]-p.z,L2=Math.hypot(fx2,fz2),angle=driverAssist&&L2>1.4?.88*angle0+.12*Math.atan(2*2.65*Math.sin(wrap(Math.atan2(fx2,fz2)-p.yaw))/L2):angle0;
+ return {angle:clamp(angle,-.48,.48),kind:best.r.kind,route:best.r.id,distance:best.d,along:best.along,driverAssist};
  }
  return {lanes,turns,rejected,nearestTurn,guidance,target};
 }

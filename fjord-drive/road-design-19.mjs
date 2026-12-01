@@ -1,7 +1,7 @@
 // Road graphics and physical pavement use the same signed distance field.
 // Fictional roads: gameplay dimensions, not certified road engineering.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function roadDesign(net,lanes,nodes){
+export function roadDesign(net,lanes,nodes,review=null){
  const junctions=Object.entries(nodes).filter(([n])=>!/^r[WESN]$/.test(n)).map(([name,[x,z]])=>{const edges=net.paths.filter(p=>p.type!=='ring'&&(p.a===name||p.b===name));return {name,x,z,r:Math.max(...edges.map(p=>p.w/2),2.4)+(edges.length===1?2.6:edges.length>2?.75:.15),degree:edges.length}});
  const cells=new Map(),size=24,key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
  for(const n of junctions){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(n.x+a*size,n.z+b*size);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}}
@@ -9,8 +9,9 @@ export function roadDesign(net,lanes,nodes){
  function patchDistance(x,z){return Math.min(100,lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
  function pavementDistance(x,z){const n=net.nearest(x,z);return Math.min(n?n.d-n.s.w/2:Infinity,patchDistance(x,z))}
  function nearJunction(x,z){return Math.hypot(x,z)<37||(cells.get(key(x,z))??[]).some(n=>Math.hypot(x-n.x,z-n.z)<15)||lanes.nearestTurn(x,z)<2.5}
- function speedLimit(x,z){return Math.min(net.speedLimit(x,z),lanes.nearestTurn(x,z)<8?8.9:Infinity)}
- return {junctions,patchDistance,pavementDistance,nearJunction,speedLimit};
+ function postedLimit(x,z){return review?review.postedLimit(x,z):net.speedLimit(x,z)}
+ function speedLimit(x,z){return Math.min(postedLimit(x,z),lanes.nearestTurn(x,z)<8?8.9:Infinity)}
+ return {junctions,patchDistance,pavementDistance,nearJunction,speedLimit,postedLimit};
 }
 export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials,stats,waterInfo,clear,occupy,pc,app}){
  const {road,white,yellow,pave,concrete,metal,dark,red,cream}=materials;
@@ -51,9 +52,9 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  for(let offset=-p.w/2+.75;offset<p.w/2-.4;offset+=1.15)strip(p,18,20.6,offset,.55,white,.273);stats.crossings++}
  // Clear, readable signs on the right verge. Single atlas, no external assets.
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=640;const ctx=canvas.getContext('2d');
- const labels=['60','40','25','20','30','BIR','SENTRUM','HAMN','TUNNEL','FOSSEN','BRU','VIK','VIK','↻','!',''];
+ const labels=['60','40','50','20','30','BIR','SENTRUM','HAMN','TUNNEL','FOSSEN','BRU','VIK','VIK','↻','!','70'];
  if(ctx.fillRect&&ctx.fillText){for(let i=0;i<labels.length;i++){const x=(i%4)*128,y=Math.floor(i/4)*160;ctx.save();ctx.translate(x+64,y+80);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineCap='round';
- if(i<5){ctx.beginPath();ctx.arc(0,0,52,0,Math.PI*2);ctx.fillStyle='#faf9f2';ctx.fill();ctx.strokeStyle='#bd292d';ctx.lineWidth=10;ctx.stroke();ctx.fillStyle='#161819';ctx.font='bold 60px sans-serif';ctx.fillText(labels[i],0,3)}
+ if(i<5||i===15){ctx.beginPath();ctx.arc(0,0,52,0,Math.PI*2);ctx.fillStyle='#faf9f2';ctx.fill();ctx.strokeStyle='#bd292d';ctx.lineWidth=10;ctx.stroke();ctx.fillStyle='#161819';ctx.font='bold 60px sans-serif';ctx.fillText(labels[i],0,3)}
  else if(i===13){ctx.beginPath();ctx.arc(0,0,52,0,Math.PI*2);ctx.fillStyle='#145ba0';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();for(let j=0;j<3;j++){const a=j*Math.PI*2/3;ctx.save();ctx.rotate(a);ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,29,-1.35,.45);ctx.stroke();ctx.translate(29*Math.cos(.45),29*Math.sin(.45));ctx.rotate(.45+Math.PI/2);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-10);ctx.lineTo(-7,10);ctx.closePath();ctx.fill();ctx.restore()}}
  else if(i===12){ctx.fillStyle='#fff8ee';ctx.strokeStyle='#bd292d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-52,-37);ctx.lineTo(52,-37);ctx.lineTo(0,51);ctx.closePath();ctx.fill();ctx.stroke()}
  else if(i===8||i===10){ctx.fillStyle='#155b9a';ctx.fillRect(-54,-54,108,108);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(-51,-51,102,102);ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.beginPath();if(i===8){ctx.moveTo(-32,24);ctx.lineTo(-32,-4);ctx.bezierCurveTo(-32,-48,32,-48,32,-4);ctx.lineTo(32,24);ctx.moveTo(0,8);ctx.lineTo(0,35)}else{ctx.moveTo(-40,-5);ctx.lineTo(40,-5);ctx.moveTo(-30,30);ctx.lineTo(-30,5);ctx.moveTo(30,30);ctx.lineTo(30,5);ctx.moveTo(-40,-20);ctx.lineTo(40,-20)}ctx.stroke()}
@@ -62,7 +63,7 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  const tex=new pc.Texture(app.graphicsDevice,{width:512,height:640,format:pc.PIXELFORMAT_RGBA8,mipmaps:true});tex.setSource(canvas);const signMat=mat('Road sign atlas',[1,1,1]);signMat.diffuseMap=tex;signMat.opacityMap=tex;signMat.opacityMapChannel='a';signMat.alphaTest=.45;signMat.update();
  stats.roadSigns=0;stats.safetyRailM=0;
  function sign(path,d,reverse,index){const q=sample(path,d),dir=reverse?-1:1,nx=-q.nx*dir,nz=-q.nz*dir;let x=q.x+nx*(path.w/2+2.2),z=q.z+nz*(path.w/2+2.2);if(!clear(x,z,.55))return;const y=at(x,z),w=index<5||index>=12?.95:1.35,hh=w*1.25,dx=-q.nx*dir*w/2,dz=-q.nz*dir*w/2;box(x,y+1.1,z,.10,2.2,.10,metal);const u=(index%4)*.25,v=Math.floor(index/4)*160/640;add(signMat,[x-dx,y+1.75,z-dz,x+dx,y+1.75,z+dz,x+dx,y+1.75+hh,z+dz,x-dx,y+1.75+hh,z-dz],[0,1,2,0,2,3],[u+.006,v+.244,u+.244,v+.244,u+.244,v+.006,u+.006,v+.006]);occupy(x,z,.12,.12);stats.roadSigns++}
- for(const path of net.paths){const length=path.chain.at(-1);if(length<65||path.type==='ring'||path.type==='private'||path.type==='bir')continue;const limitIndex=d=>{const q=sample(path,d),v=net.speedLimit(q.x,q.z)*3.6;return v<=22?3:v<=32?4:v<=45?1:0};sign(path,22,false,limitIndex(22));sign(path,length-22,true,limitIndex(length-22));if(path.type==='tunnel'){sign(path,8,false,8);sign(path,length-8,true,8)}if(path.type==='bridge'){sign(path,8,false,10);sign(path,length-8,true,10)}if(/^r[WESN]$/.test(path.b)){sign(path,length-23,false,13);sign(path,length-12,false,12)}if(/^r[WESN]$/.test(path.a)){sign(path,23,true,13);sign(path,12,true,12)}
+ for(const path of net.paths){const length=path.chain.at(-1);if(length<65||path.type==='ring'||path.type==='private'||path.type==='bir')continue;const limitIndex=d=>{const q=sample(path,d),v=design.postedLimit(q.x,q.z)*3.6;return v<=22?3:v<=32?4:v<=45?1:v<=55?2:v<=65?0:15};sign(path,22,false,limitIndex(22));sign(path,length-22,true,limitIndex(length-22));if(path.type==='tunnel'){sign(path,8,false,8);sign(path,length-8,true,8)}if(path.type==='bridge'){sign(path,8,false,10);sign(path,length-8,true,10)}if(/^r[WESN]$/.test(path.b)){sign(path,length-23,false,13);sign(path,length-12,false,12)}if(/^r[WESN]$/.test(path.a)){sign(path,23,true,13);sign(path,12,true,12)}
  // Short verge guardrail on elevated hills, never across junctions.
  if(path.type==='tunnel'||path.type==='bridge')continue;
  for(let d=25;d<length-25;d+=5){const q=sample(path,d+2.5);if(design.nearJunction(q.x,q.z)||waterInfo(q.x,q.z)<5)continue;for(const side of [-1,1]){const x=q.x+q.nx*side*(path.w/2+1.15),z=q.z+q.nz*side*(path.w/2+1.15),y=h(q.x,q.z);const outer=at(x+q.nx*side*7,z+q.nz*side*7);if(y-outer<2.5||!clear(x,z,.35))continue;const a=sample(path,d),b=sample(path,d+5);const ax=a.x+a.nx*side*(path.w/2+1.15),az=a.z+a.nz*side*(path.w/2+1.15),bx=b.x+b.nx*side*(path.w/2+1.15),bz=b.z+b.nz*side*(path.w/2+1.15);const ay=at(ax,az)+.68,by=at(bx,bz)+.68;add(metal,[ax,ay-.12,az,bx,by-.12,bz,bx,by+.12,bz,ax,ay+.12,az],[0,1,2,0,2,3,0,2,1,0,3,2]);box(x,at(x,z)+.37,z,.13,.74,.13,metal);occupy(x,z,.12,.12);stats.safetyRailM+=5}}

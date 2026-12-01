@@ -1,8 +1,8 @@
 import {facilities,world,onLot,onAccess,facilityRoad} from './city-sites-27.mjs';
-export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occupy,clear,stats,buildings,waterInfo,materials:M}){
+export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occupy,clear,stats,buildings,waterInfo,parking,materials:M}){
  const {road,pave,concrete,white,yellow,wood,roof,glass,metal,dark,red,blue,cream,grey,green,orange,leaf,brick,rock}=M;
  const apron=mat('Facility paving',[.36,.38,.39]),sidewalk=mat('City paving',[.62,.62,.59]),asphalt=mat('City asphalt access',[.20,.22,.24]),lawn=mat('Camp meadow',[.36,.47,.25]),signMaterial=mat('City signs 27',[1,1,1]),palette=[cream,brick,grey,green,red];
- const titles=[...facilities.map(s=>s.label.toUpperCase()),'MATBUTIKK','BAKERI','APOTEK','HOTELL','KAFÉ','KONTOR','SENTRUM','TORGET','P','INN','UT'];
+ const titles=[...facilities.map(s=>s.id==='fuel'?'BENZEN':s.id==='home'?'SAFEHOUSE':s.label.toUpperCase()),'MATBUTIKK','BAKERI','APOTEK','HOTELL','KAFÉ','KONTOR','SENTRUM','TORGET','P','INN','UT','STROPSHOP','PIMPMYTRAILER'];
  const c=document.createElement('canvas');c.width=2048;c.height=1024;const ctx=c.getContext('2d');
  titles.forEach((t,i)=>{const x=i%4*512,y=Math.floor(i/4)*128;ctx.fillStyle=i<facilities.length?(i===8?'#224d79':i===9?'#ae3126':i===1?'#b04e23':'#244d43'):'#283c50';ctx.fillRect(x+4,y+4,504,120);ctx.strokeStyle='#e9e8df';ctx.lineWidth=3;ctx.strokeRect(x+8,y+8,496,112);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';let size=62;do{ctx.font='900 '+size+'px sans-serif';if(ctx.measureText(t).width<470)break;size-=2}while(size>29);ctx.fillText(t,x+256,y+64,470)});
  const tex=new pc.Texture(app.graphicsDevice,{width:2048,height:1024,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,anisotropy:8});tex.setSource(c);signMaterial.diffuseMap=tex;signMaterial.useLighting=false;signMaterial.update();
@@ -14,7 +14,7 @@ export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occ
  function structure(s,u,v,w,d,H,m,index,doors=0){piece(s,u,v,H/2,w,H,d,m,true);piece(s,u,v,H+.16,w+.4,.32,d+.4,roof);const front=v+d/2;piece(s,u,front+.06,H*.83,w-.8,.8,.13,dark);panel(s,u,front+.14,H*.83,w-.9,.78,index);
  for(let i=0;i<Math.max(2,doors);i++){const U=u-w/2+(i+.5)*w/Math.max(2,doors),W=w/Math.max(2,doors)-.7;piece(s,U,front+.045,doors?1.65:1.45,W,doors?3.3:1.95,.09,doors?dark:glass);if(doors)for(let j=1;j<5;j++)piece(s,U,front+.10,j*.57,W,.035,.03,metal)}}
  function parkedTrailer(s,u,v,col){piece(s,u,v,.56,1.65,.16,2.6,wood);for(const x of [-.88,.88]){piece(s,u+x,v,.38,.24,.65,.65,dark);piece(s,u+x,v,.84,.08,.44,2.6,col)}for(const z of [-1.3,1.3])piece(s,u,v+z,.84,1.75,.44,.08,col);piece(s,u,v+1.8,.40,.12,.12,1.2,metal);const [x,z]=world(s,u,v);occupy(x,z,2.1,3.8)}
- function lamp(s,u,v){piece(s,u,v,2.9,.15,5.8,.15,metal,true);piece(s,u,v,5.8,.9,.14,.35,cream)}
+ function lamp(s,u,v){const p=world(s,u,v);if(parking?.intersects(...p,.65)){v-=7;const q=world(s,u,v);if(parking.intersects(...q,.65))return}piece(s,u,v,2.9,.15,5.8,.15,metal,true);piece(s,u,v,5.8,.9,.14,.35,cream)}
  function line(s,u,v,w,d,m=white){localPad(s,u,v,w,d,m,.17)}
  for(const [i,s] of facilities.entries()){
  const back=-s.d/2,front=s.d/2;
@@ -24,11 +24,11 @@ export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occ
  line(s,-5.5,front-3,.12,6);line(s,5.5,front-3,.12,6);
  for(const side of [-1,1]){lamp(s,side*(s.w/2-2),front-3);for(let j=0;j<3;j++){const u=side*(s.w/2-4-j*3.1);if(Math.abs(u)<7)continue;line(s,u,front-6,.11,5.3)}}
  // Entrance sign is outside the 11.6m clear throat.
- piece(s,-s.w/2+3,front-2,1.5,.13,3,.13,metal,true);panel(s,-s.w/2+3,front-2,3,6.2,1.1,i);
+ {const u=-s.w/2+3,v=front-2,q=world(s,u,v),V=parking?.intersects(...q,.6)?front-9:v;const p=world(s,u,V);if(!parking?.intersects(...p,.6)){piece(s,u,V,1.5,.13,3,.13,metal,true);panel(s,u,V,3,6.2,1.1,i)}}
  if(s.kind==='fuel'){structure(s,0,back+7,s.w-6,12,4.7,cream,i);for(const side of [-1,1]){piece(s,side*8,-1,2.35,.36,4.7,.36,metal,true);piece(s,side*8,-1,.85,1.1,1.7,.7,red,true);piece(s,side*8,.38,.88,.6,.65,.08,dark)}piece(s,0,-1,4.85,24,.50,13,red);piece(s,0,-1,5.16,24.4,.12,13.4,cream);panel(s,0,5.6,4.85,16,1,i)}
  else if(s.kind==='wash'){for(const side of [-1,1]){const u=side*7;piece(s,u-3.4,-5,1.7,.25,3.4,14,concrete,true);piece(s,u+3.4,-5,1.7,.25,3.4,14,concrete,true);piece(s,u,-5,3.7,7,.3,14,blue);piece(s,u,-10,1.6,6.7,3.2,.22,grey,true);piece(s,u+2.7,-4,1.2,.45,2.4,.65,metal);line(s,u,-4,5.5,11,asphalt)}panel(s,0,2.1,3.85,18,1.1,i)}
- else if(s.kind==='trailer'){structure(s,0,back+7,s.w-8,12,5.0,grey,i,3);for(const u of [-19,-12,-6,6,12,19])for(const v of [-3,4])parkedTrailer(s,u,v,metal)}
- else if(s.kind==='heim'){structure(s,-10,back+9,15,15,5.5,cream,i);structure(s,11,back+8,12,13,3.6,grey,i,1);parkedTrailer(s,13,1,metal);localPad(s,-12,5,14,10,lawn);for(const u of [-17,-13,-9])piece(s,u,7,.25,2.8,.5,1.4,wood,true)}
+ else if(s.kind==='trailer'){structure(s,-14,back+7,25,12,5.0,grey,titles.indexOf('STROPSHOP'),2);structure(s,14,back+7,25,12,5.0,blue,titles.indexOf('PIMPMYTRAILER'),2);for(const u of [-23,0,23]){const q=world(s,u,-2);if(!parking?.intersects(...q,2.4))parkedTrailer(s,u,-2,metal)}}
+ else if(s.kind==='heim'){structure(s,-10,back+9,15,15,5.5,cream,i);structure(s,11,back+8,12,13,3.6,grey,i,1);line(s,0,2,.15,8,yellow);line(s,-2,2,.15,8);line(s,2,2,.15,8);localPad(s,-12,5,14,10,lawn);for(const u of [-17,-13,-9])piece(s,u,7,.25,2.8,.5,1.4,wood,true)}
  else if(['repair','fire','police','lager','contract','saw'].includes(s.kind)){structure(s,0,back+8,s.w-7,14,s.kind==='fire'?6.1:5.8,s.kind==='fire'?red:s.kind==='police'?blue:grey,i,s.kind==='police'?2:3);if(['lager','contract','saw'].includes(s.kind)){for(const u of [-s.w/2+5,s.w/2-5])for(const v of [-1,5]){piece(s,u,v,.5,4,1,4,wood,true);for(let j=0;j<3;j++)piece(s,u,v,1.15+j*.26,3.7,.23,3.4,s.kind==='contract'?rock:wood)}}}
  else if(s.kind==='garden'){structure(s,-9,back+9,20,14,4.5,green,i);for(const u of [7,16])for(const v of [-7,0,6]){piece(s,u,v,.4,5,.8,3,wood,true);for(let a=-1;a<=1;a++){const [x,z]=world(s,u+a*1.3,v);cone(x,at(x,z)+.75,z,.65,1.7,leaf)}}}
  else if(s.kind==='bus'){piece(s,0,back+4,2.5,s.w-8,.28,5,metal);for(const u of [-21,-7,7,21]){piece(s,u,back+4,1.25,.22,2.5,.22,metal,true);piece(s,u,back+4.9,1.25,5,1.9,.10,glass);piece(s,u,back+3.4,.5,3,.13,.48,wood);line(s,u,back+12,.16,10,yellow)}panel(s,0,back+6.5,3.1,18,1.0,i)}
