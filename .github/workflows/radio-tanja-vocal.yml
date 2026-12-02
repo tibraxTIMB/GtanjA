@@ -1,0 +1,46 @@
+name: Radio Tanja - zero-cost vocal pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/radio-tanja-vocal.yml'
+      - 'fjord-drive/radio-factory-321.py'
+      - 'fjord-drive/radio_factory_adapter_322.py'
+      - 'fjord-drive/radio_factory_test_322.py'
+      - 'fjord-drive/radio_factory_legacy_323.py'
+      - 'fjord-drive/radio_factory_legacy_test_323.py'
+      - 'fjord-drive/radio-factory-order.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radio-tanja-vocal-pilot
+  cancel-in-progress: false
+jobs:
+  vocal-pilot:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'radio-tanja-studio-320'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install 'gradio-client>=1.10,<3'
+      - name: Adapter safety regression
+        run: |
+          python fjord-drive/radio_factory_test_322.py
+          python fjord-drive/radio_factory_legacy_test_323.py
+      - name: Discover public free API and attempt one full vocal take
+        run: |
+          mkdir -p radio-factory-output
+          node --input-type=module -e "import {lyrics,stations,prompt} from './fjord-drive/radio-core-320.mjs'; console.log(JSON.stringify({lyrics,stations:stations.map(s=>({...s,caption:prompt(s.id,true)}))}));" > radio-factory-output/brief.json
+          python -u fjord-drive/radio-factory-321.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tanja-vocal-pilot
+          path: radio-factory-output/
+          if-no-files-found: warn

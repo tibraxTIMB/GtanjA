@@ -1,3 +1,4 @@
+import {installRadio} from './radio-ui-320.mjs';
 import {odometerStep,meterText} from './drive-instruments-318.mjs';
 import {handbook,handbookUnlocked} from './tanja-spa-312.mjs';
 import {elkLine,canInviteElk,rideLines} from './elgopaten-310.mjs';
@@ -431,3 +432,6 @@ if(false /* Ammo terrain backend not yet adapted to the larger world */){
  catch(e){console.error(e);backend='Arcade';$('backend').textContent=backend;notice('Ammo ikkje tilgjengeleg – arkademotor aktiv')}
  finally{paused=false;$('loading').hidden=true}
 }
+
+// Radio uses existing journey menu; no new permanent HUD box.
+let radioPreviousPause=false;const radioTanja=installRadio({canOpen:()=>world===hardanger&&!challenge&&!hitchOpen&&!loadTicket&&!dialogue&&!paused,onOpen:()=>{radioPreviousPause=paused;paused=true;clear();$('cameraChoices').hidden=true},onClose:()=>{paused=radioPreviousPause;clear()}});$('journeyRadio').onclick=()=>{closeJourney();radioTanja.open()};
