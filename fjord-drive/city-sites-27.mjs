@@ -18,7 +18,8 @@ const specs=[
  ['saw','Sagbruket',-247,168,54,48,-247,135,'saw','Køyr trevirke','BIR'],
  ['furniture','Møbelbutikken',220,38,35,34,220,0,'shop','Møbellevering','Tanja sin heimebase'],
  ['reuse','Ombruksbutikken',270,-35,34,42,270,0,'shop','Lever til ombruk','BIR'],
- ['post','Postterminalen',-410,104,44,44,-410,135,'lager','Køyr post','Sentrum']
+ ['post','Postterminalen',-410,104,44,44,-410,135,'lager','Køyr post','Sentrum'],
+ ['golf','Golfklubben',665,169,44,36,665,125,'golf','Lever golfutstyr','Byggjevarehuset']
 ];
 export const facilities=specs.map(([id,label,x,z,w,d,ax,az,kind,action,goal])=>{const L=Math.hypot(ax-x,az-z),fx=(ax-x)/L,fz=(az-z)/L;return {id,label,x,z,w,d,ax,az,fx,fz,L,kind,action,goal,worldW:Math.abs(fz)*w+Math.abs(fx)*d,worldD:Math.abs(fx)*w+Math.abs(fz)*d,stop:{x:x+fx*(d/2-7),z:z+fz*(d/2-7)}}});
 export function local(s,x,z){return [(x-s.x)*s.fz-(z-s.z)*s.fx,(x-s.x)*s.fx+(z-s.z)*s.fz]}
