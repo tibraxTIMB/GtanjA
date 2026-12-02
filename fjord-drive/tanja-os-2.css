@@ -151,3 +151,17 @@ body.phoneModalOpen #elkRidePanel,body.titleHeroLive #elkRidePanel{display:none!
 body.playerFirst #pfParkingCheck:not([hidden]){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 7px;font-size:10px;color:#f0d0a0}
 #pfParkingCheck span[data-ok=true]{color:#a8ecc0}
 body.playerFirst #activityHud[data-parking=true] #activityProgress{display:none}
+
+/* Direct access to practice and the narrated visual lesson. */
+#titleMainActions #titleBtauDirect{background:#293e50;border-color:#84a9c6}
+#titleMainActions #titleBtauDirect strong{color:#e0f0ff}
+#academyExplain{min-height:40px!important;font-size:12px!important;background:#284d60;border-color:#90c1dc;color:#fff;font-weight:750}
+body.parking:not(.bzCockpit) #academyExplain{width:100%;padding:5px 8px!important;margin-top:3px}
+#academyFilm:not([hidden]){z-index:250;inset:3% max(8px,10vw);max-height:94dvh;overflow:auto;touch-action:pan-y}
+#academyFilmText{min-height:auto;color:#edf3f6;font-size:clamp(13px,2.1vw,17px);line-height:1.35}
+#academyFilmText strong{color:#f0c17f}
+#academyFilmText p{margin:4px 0}
+#academyFilm canvas{min-height:88px}
+#academyFilm button{min-height:40px;font-weight:650}
+#academyFilmNext{background:#285a47;border-color:#9ac6ac}
+@media(orientation:landscape) and (max-height:460px){#titleMainActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#titleMainActions #titleContinue{grid-column:1/-1}#titleMainActions button{min-height:41px;padding:4px 7px}#academyFilmText{font-size:13px}#academyFilm footer{flex-wrap:wrap}}
