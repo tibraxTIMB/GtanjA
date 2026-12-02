@@ -23,9 +23,9 @@ for(const def of raceRoutes){
  let elapsed=0;
  while(elapsed<180){t.step(.1,spectator,[],720);elapsed+=.1;const result=t.raceStatus(spectator);if(result.entries.filter(e=>e.id!=='player').every(e=>e.finished!==null))break}
  const result=t.raceStatus(spectator),times=result.entries.filter(e=>e.id!=='player').map(e=>({name:e.name,seconds:e.finished}));
- console.log('RIVAL SPRINT',def.id,JSON.stringify({metres:course.distance,times}));
+ console.log('RIVAL SPRINT',def.id,JSON.stringify({metres:course.distance,times,diagnostics:t.raceDiagnostics()}));
  assert(times.every(e=>Number.isFinite(e.seconds)),'Unfinished rivals: '+def.id);
  t.stopRace();for(let k=0;k<10;k++)t.step(.1,spectator,[],720);
- assert.equal(t.raceStatus(spectator),null);assert(t.rivals.every((c,i)=>c.route===oldRoutes[i]),'Normal routes not restored');
+ assert.equal(t.raceStatus(spectator),null);assert(t.rivals.every((c,i)=>c.route===oldRoutes[i]),'Normal routes not restored');assert.equal(t.raceDiagnostics().closed,0,'Ambient traffic not restored');
 }
 console.log('OW03 real traffic sprint integration PASS');
