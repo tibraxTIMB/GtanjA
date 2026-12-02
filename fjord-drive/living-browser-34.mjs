@@ -27,7 +27,7 @@ await page.waitForFunction(()=>document.getElementById('loading').hidden||docume
 await page.locator('#phoneOpen').waitFor({state:'visible'});
 await page.locator('#phoneOpen').click();
 assert(await page.locator('#tanjaPhone').isVisible());
-assert.equal(await page.locator('.phoneApps button').count(),8);
+assert.equal(await page.locator('.phoneApps button').count(),9);assert(await page.locator('[data-phone="radio"]').isVisible());
 await page.screenshot({path:'weltbau-qa/tanjaos-home-landscape.png'});
 await setTestViewport({width:393,height:852});
 assert(await page.locator('[data-phone="racing"]').isVisible());
