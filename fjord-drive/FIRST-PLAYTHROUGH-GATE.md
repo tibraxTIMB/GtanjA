@@ -19,3 +19,6 @@ RC1B test failed at `Group garden`. The already-passing pilot fixture attempts o
 
 ## RC1D whole game review
 See PERFEKSJONIST-316.md for scope and concrete fixes. Standalone Plug & Pray and Load Master PR QA are now required in addition to 7 existing jobs. Ledger write fails closed; destructive city reset and cancellation confirm. Physical device and exact candidate results remain open. No publish.
+
+## RC1E drive feel
+RC1D verified green: 46762527005 Plug & Pray; 46762527185 WELTBAU (all 3); 46762527179 standalone Load Master; 46762519816 Fjord Drive (all 4). Actual rendered-world audit: 20 chapters, 74 steps, 101 routes, 39412 m, 81 restores, 7 items, 21 story tasks, 60 stars, handbook true, missingRoutes []. Synthetic arrival and approved fixtures, not a continuous driven journey. RC1E changes ordinary forward chase framing and stylized EV sound only. Existing precision geometry and physics untouched. New composition and sound assertions in existing road-feel suite. Exact RC1E QA and physical device review pending; RC1D remains known green fallback. No publish.

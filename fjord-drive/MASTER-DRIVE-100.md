@@ -282,3 +282,7 @@ Checkpoint 01 — implementering, ikkje godkjent sluttstatus.
 
 ### Checkpoint 13D — whole game perfection review
 - Whole game source and QA coverage review: PERFEKSJONIST-316.md. Add standalone Plug & Pray and Load Master workflows on candidate PR. Correct silent ledger-drop risk, preserve prior valid snapshot on failure; confirm intentional destructive reset/cancel; guard passenger ejection on rejected hitch/load requests. Actual browser confirmation regression. No physics changes. Exact candidate evidence pending; do not publish.
+
+### Checkpoint 13E — bilspelfantasten / DRIVE FEEL
+- RC1D all nine required jobs passed; full campaign actual target audit 101 routes / 39412 m / 81 restores / 60 stars. See FIRST-PLAYTHROUGH-GATE.md.
+- Ordinary coupled forward chase only: reduced lateral camera offset as pace rises, symmetric bounded turn-look offset from actual wheel angle and speed, shorter look in curves, compact central BIR composition, respects reduced-motion for extra FOV and turn lead. Existing camera modes, tunnel, reverse, Academy and Plug & Pray remain unchanged. Stylised EV audio uses achieved driveDemand, speed and load, not raw pedal effort at speed cap. Existing road/wind/BIR audio, mute and pause preserved. No physics or speed changes, no new game features. Unit bounds and symmetry tests added to actual workflow. Device feel not yet assessed; retain green RC1D as fallback. No publish.
