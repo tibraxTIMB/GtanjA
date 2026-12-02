@@ -51,6 +51,7 @@ jobs:
           node fjord-drive/folk-life-test-245.mjs
           node fjord-drive/location-jobs-test.mjs
           node fjord-drive/open-world-test-ow12.mjs
+          node fjord-drive/golf-test-we.mjs
           node fjord-drive/tanja-theme-test-ow11.mjs
           node fjord-drive/trailer-race-traffic-test-ow03.mjs
           for f in fjord-drive/*.mjs; do node --check "$f"; done
