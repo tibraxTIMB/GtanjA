@@ -217,3 +217,6 @@ body.phoneModalOpen #localOffer,body.titleHeroLive #localOffer,body:has(#elkRide
 .studioLegacy summary{cursor:pointer;font-size:12px;color:#bcd0d7;padding:6px}
 .studioLegacy[open]>*:not(summary){margin-top:7px}
 #profileHelp{color:#c3d8d0}
+
+/* Keep engineering controls inside the scrollable tools surface. */
+body.parking #academyTools #academyEngineering{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;gap:4px}body.parking #academyTools #academyEngineering button{min-width:0;padding:4px;font-size:11px!important}body.parking #academyTools #academyToolsClose{grid-column:1/-1;background:#284d60}body.parking #academyTools:not([hidden]){box-sizing:border-box;max-height:calc(100dvh - 65px)!important}body.parking:has(#academyTools:not([hidden])) #parkingPanel{z-index:14}body.parking #academyTools #academyBrief{overflow-wrap:anywhere}body.parking #academyTools:has(#academyEngineering) #academyEngineering{order:0}body.parking #academyTools #academyToolsClose{order:-1}
