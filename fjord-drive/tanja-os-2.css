@@ -165,3 +165,17 @@ body.parking:not(.bzCockpit) #academyExplain{width:100%;padding:5px 8px!importan
 #academyFilm button{min-height:40px;font-weight:650}
 #academyFilmNext{background:#285a47;border-color:#9ac6ac}
 @media(orientation:landscape) and (max-height:460px){#titleMainActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#titleMainActions #titleContinue{grid-column:1/-1}#titleMainActions button{min-height:41px;padding:4px 7px}#academyFilmText{font-size:13px}#academyFilm footer{flex-wrap:wrap}}
+
+/* Illustrated Tanja comic. No narration or timed progression. */
+#academyFilm:not([hidden]){background:#142b34;border:1px solid #bdc8ba;border-radius:14px;inset:3% max(8px,8vw);padding:10px;gap:8px}
+#academyFilm .tanjaComic{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:center;flex:1;min-height:0}
+#academyFilm .tanjaComic canvas{width:100%;height:auto;max-height:100%;min-height:0;border:2px solid #425957;border-radius:9px;object-fit:contain;background:#d6d5c9}
+#academyFilmText{background:#f8f1de;color:#203840;border:2px solid #90a79b;border-radius:16px;padding:12px;position:relative;line-height:1.4;font-size:clamp(13px,2.1vw,19px)}
+#academyFilmText strong{display:block;color:#245c4a;font-size:1.12em}
+#academyFilmText p{margin:6px 0}
+#academyFilmText small{display:block;border-top:1px solid #b9c4b3;padding-top:6px;font-size:.8em;color:#355a50;font-weight:700}
+#academyFilmText:before{content:'';position:absolute;left:-9px;top:32%;width:13px;height:13px;background:#f8f1de;border-left:2px solid #90a79b;border-bottom:2px solid #90a79b;transform:rotate(45deg)}
+#academyFilm footer button{min-height:42px;min-width:88px}
+#academyFilmNext{background:#2c6c50;border-color:#9dc9aa}
+@media(orientation:portrait){#academyFilm:not([hidden]){inset:5% 8px;max-height:90dvh}#academyFilm .tanjaComic{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}#academyFilm .tanjaComic canvas{max-height:45dvh;flex:none}#academyFilmText{font-size:15px}#academyFilmText:before{left:35%;top:-9px;transform:rotate(135deg)}}
+@media(orientation:landscape) and (max-height:360px){#academyFilm:not([hidden]){padding:6px;gap:4px;inset:3% 8px}#academyFilmText{padding:8px;font-size:12px}#academyFilm footer button{min-height:36px}}
