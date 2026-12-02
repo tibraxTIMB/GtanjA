@@ -2,6 +2,9 @@ import {raceRoutes,projectRace} from './trailer-race-ow03.mjs';
 import {completedAtStation} from './bir-delivery-304.mjs';
 import {taskPassed} from './story-play-36.mjs';
 export const jobs=[
+['golf-flags','Flagga på ville vegar',160,[['Byggjevarehuset','Hent nye flaggstenger','wood'],['Golfklubben','Parker ved klubbhuset og lever flaggstengene','unload']]],
+['golf-bunker','Sand i maskineriet',180,[['Entreprenørfirmaet','Hent sekkar med bunkersand','boxes'],['Golfklubben','Lever sanden til greenkeeperen','unload']]],
+['golf-waffle','Bogey og vaflar',140,[['Vaffelstova','Hent vaffelkassane til klubbturneringa','boxes'],['Golfklubben','Lever på klubbhusplassen','unload']]],
 ['grill','Per sitt grillbord',180,[['Bensinstasjonen','Hent Per sitt samanleggbare grillbord','boxes'],['Ombruksbutikken','Hent reservedelar'],['Bensinstasjonen','Lever grillbordet','unload']]],
 ['detour','Den permanente mellombelse omkøyringa',220,[['Rådhuset','Hent dei mellombelse skilta','wood'],['Entreprenørfirmaet','Finn rett omkøyring'],['Politistasjonen','Lever skiltplanen','unload']]],
 ['campbreak','Campingplassen sitt store madrassmysterium',210,[['Campingplassen','Hent feil madrass','boxes'],['PimpMyTrailer','Byt madrassen'],['Campingplassen','Lever riktig madrass','unload']]],
