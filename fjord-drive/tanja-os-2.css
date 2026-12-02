@@ -193,3 +193,8 @@ body.parking #academyTools button,body.parking #academyTools select,body.parking
 .comicPageNav{text-align:center;display:grid;gap:2px}
 #academyFilmProgress{font-size:11px;color:#c2d7ce}
 @media(max-width:380px){#academyFilm footer #academyFilmDots button{min-width:24px;padding:2px 3px}#academyFilm footer>button{min-width:60px!important}}
+
+/* Motion cues live at the outer screen edges, behind touch UI; no blur or shake. */
+#speedFX{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(90deg,#cbe5fa66,transparent 9%,transparent 91%,#cbe5fa66);mask-image:repeating-linear-gradient(167deg,transparent 0 27px,#000 28px 30px,transparent 31px 49px)}
+@media(prefers-reduced-motion:reduce){#speedFX{display:none!important}}
+body.parking #speedFX,body.phoneModalOpen #speedFX,body.titleHeroLive #speedFX{display:none!important}
