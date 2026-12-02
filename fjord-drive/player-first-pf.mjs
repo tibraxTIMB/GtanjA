@@ -29,3 +29,20 @@ export function routeChevrons(route,spacing=8,max=6){
  return out;
 }
 export function phaseSound(previous,next){return next==='ready'&&previous!=='ready'?'ready':next==='park'&&previous!=='park'&&previous!=='ready'?'arrival':null}
+
+export function nextPlayerAction({ready=false,atHome=false,busy=false,accepted=false,local=false,stopped=false}={}){
+ if(busy)return {label:'Hald fram med oppdraget',action:'drive'};
+ if(!ready)return atHome?{label:'Klargjer Tanja',action:'hitch'}:{label:'Finn SafeHouse',action:'home'};
+ if(accepted)return local&&stopped?{label:'Start valt oppdrag',action:'accepted'}:{label:'Følg ruta til oppdraget',action:'route'};
+ return {label:'Finn eit oppdrag',action:'jobs'};
+}
+export const featureGuide=Object.freeze([
+ ['Oppdrag','Finn hovudoppdrag, sideoppdrag og kappløp. Vel ei jobb og følg ruta.','jobs'],
+ ['Kart og parkering','Trykk på minikartet for å velja reisemål. P viser parkeringssona.','map'],
+ ['Ryggjeøving (BTAU)','Øv på rygging utan å mista aktivt oppdrag eller last.','btau'],
+ ['Load Master','Øv på å lasta og sikra Tanja. Oppdragslast blir handtert i sjølve oppdraget.','load'],
+ ['Garasje og tilkopling','Kopla til og frå på SafeHouse. Bruk TanjaPhone for oppgraderingar.','home'],
+ ['Kamera','Vel høgt oversyn, nærbilete eller førarplass.','camera'],
+ ['Radio','Vel radiokanal eller legg inn din eigen temasong.','radio'],
+ ['Køyring','Fram og bakover fungerer som pedalar; brems før du skiftar retning.','controls']
+]);

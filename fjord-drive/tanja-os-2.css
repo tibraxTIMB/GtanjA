@@ -116,3 +116,17 @@ body.playerFirst #activityHud:not([hidden]) #activityNext{font-size:clamp(12px,1
 body.playerFirst #activityHud:not([hidden]) #activityAction{min-height:44px}
 body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){display:block!important;position:fixed;top:0;right:calc(100% + 8px);min-width:44px;min-height:40px!important;background:#203a49}
 body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyReturn:not([hidden]){position:static}
+
+/* PF3: discoverability without permanent tutorials. */
+#acceptedStart{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(300px,42vw);background:#215e40;border:1px solid #a4e0b7;border-radius:9px;font-weight:750;font-size:13px;padding:9px 12px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acceptedStart[hidden],body.phoneModalOpen #acceptedStart,body.titleHeroLive #acceptedStart{display:none!important}
+body:has(#acceptedStart:not([hidden])) #parkingNow{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+#phoneBody .phoneGuide{min-height:44px;background:#314944;text-align:center;border:1px solid #8faca4}
+#phoneBody .phoneHero .phonePrimary{width:100%;margin-top:6px;min-height:42px}
+#phoneBody .phoneFeature{border:1px solid #526b65;background:#203433;padding:10px;border-radius:12px}
+#phoneBody .phoneFeature strong{font-size:14px}
+#phoneBody .phoneFeature button{background:#8fceb0;color:#102d20;margin-top:6px;text-align:center;width:100%}
+body.playerFirst:not(.gameplayMoving) nav button[title]:not(#reset)::after{content:attr(title);position:absolute;top:100%;left:50%;transform:translateX(-50%);color:#fff;font-size:8px;white-space:nowrap;text-shadow:0 1px 3px #000,0 1px 4px #000;pointer-events:none}
+body.playerFirst nav button{position:relative}
+body.playerFirst:not(.gameplayMoving) nav{gap:8px}
+@media(orientation:portrait){#acceptedStart{top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}
