@@ -65,3 +65,44 @@ body.parking:not(.bzCockpit) #parkingPanel button{font-size:10px!important;min-h
 #worldGoalCue.arrived{border-color:#74db8b}
 #worldGoalCue.arrived span{background:#267a49}
 @media(max-height:380px){#worldGoalCue{font-size:10px;padding:3px 5px;max-width:145px}#worldGoalCue span{height:16px;width:16px}}
+
+/* PLAYER FIRST — independent short mission strip, navigation left, instruments right. */
+#pfDetails{display:none}
+body.playerFirst #activityHud:not([hidden]){position:fixed!important;top:max(9px,env(safe-area-inset-top))!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:min(320px,42vw)!important;max-height:42dvh;overflow:auto;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:3px 6px;padding:7px 8px!important;border-radius:9px;background:#14232def;box-shadow:0 3px 10px #0004;text-align:left;color:#fff}
+body.playerFirst #activityHud[hidden]{display:none!important}
+body.playerFirst #activityTitle{grid-column:1;font-size:10px!important;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.playerFirst #activityNext{grid-column:1;font-size:13px!important;font-weight:700;line-height:1.2;color:#f5faff}
+body.playerFirst #activityProgress{grid-column:1;order:3}
+body.playerFirst #activityDetail{grid-column:1/-1;display:none;margin:0;font-size:12px!important;line-height:1.4}
+body.playerFirst #pfDetails{display:grid;place-items:center;grid-column:2;grid-row:1/3;padding:0;font-size:21px;min-height:36px;background:#334956;border-radius:8px}
+body.playerFirst #activityHud>div:last-of-type{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+body.playerFirst #activityHud button:not(#pfDetails){min-height:40px;padding:7px 10px;font-size:12px;flex:1}
+body.playerFirst #activityHud button[hidden],body.playerFirst #activityHud:not(.pfExpanded) #activityCancel,body.playerFirst #activityHud:not(.pfExpanded) button:disabled{display:none!important}
+body.playerFirst #activityHud.pfExpanded #activityDetail{display:block}
+body.playerFirst #activityHud[data-action=false]:not(.pfExpanded)>div:last-of-type{display:none}
+body.playerFirst #activityHud[data-phase=ready] #activityNext{color:#a8ecc0}
+body.playerFirst #activityHud #activityAction:not(:disabled){background:#2d7046;border-color:#8cdbab;color:white;font-weight:700}
+body.playerFirst #activityHud[data-phase=park] #activityNext{color:#a8d7ff}
+body.playerFirst #driveMeters{display:none!important}
+body.playerFirst #mission{display:none}
+body.playerFirst #townClock{font-size:9px;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.playerFirst #navMini{background:#142d40!important;border-color:#7fb7ed;box-shadow:none}
+body.playerFirst #navMiniInstruction{font-size:12px!important}
+body.playerFirst #gameplayContext{pointer-events:none!important}
+body.playerFirst #gameplayContext>section,body.playerFirst #gameplayContext>aside,body.playerFirst #gameplayContext button{pointer-events:auto}
+body.playerFirst:has(#activityHud:not([hidden])) #parkingNow{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;max-width:28vw;font-size:10px!important}
+body:has(#tanjaPhone:not([hidden])) #left,body:has(#tanjaPhone:not([hidden])) #right,body:has(#tanjaPhone:not([hidden])) #activityHud,body:has(#tanjaPhone:not([hidden])) #mapWrap,body:has(#tanjaPhone:not([hidden])) #parkingNow,body:has(#tanjaPhone:not([hidden])) nav,body:has(#tanjaPhone:not([hidden])) #gameplayContext{visibility:hidden!important;pointer-events:none!important}
+#tanjaPhone:not([hidden]){z-index:2000!important}
+body.titleHeroLive #activityHud,body.npcConversation #activityHud{visibility:hidden!important}
+@media(orientation:landscape){
+ body.playerFirst #mapWrap{left:var(--hud-edge)!important;right:auto!important}
+ body.playerFirst #hud{left:auto!important;right:var(--hud-right)!important}
+ body.playerFirst #navMini{left:var(--hud-edge)!important;right:auto!important;top:calc(var(--hud-top) + var(--map-width) + 49px)!important;transform:none!important;max-width:clamp(100px,19vw,165px)!important;margin:0!important}
+ body.playerFirst #navMiniTarget{display:none}
+ body.playerFirst #gameplayContext{left:calc(var(--hud-edge) + var(--map-width) + 10px)!important;right:calc(var(--hud-right) + 108px)!important;top:calc(var(--hud-top) + 86px)!important;max-height:calc(100dvh - 86px - var(--controls-reserve,120px))!important}
+}
+@media(orientation:portrait){
+ body.playerFirst #activityHud:not([hidden]){width:calc(100vw - 24px)!important;top:var(--portrait-nav-top,230px)!important;max-height:32dvh}
+ body.playerFirst:has(#activityHud:not([hidden])) #navMini{top:calc(var(--portrait-nav-top,230px) + 90px)!important}
+ body.playerFirst:has(#activityHud:not([hidden])) #gameplayContext{top:calc(var(--portrait-context-top,350px) + 90px)!important;max-height:calc(100dvh - var(--portrait-context-top,350px) - 90px - var(--portrait-reserve,190px))!important}
+}

@@ -12,10 +12,10 @@ export function createWorldCue(pc,root,cam,canvas,mat,node,part,height){
  function update(q,p,show,ready=false){if(!show||!q||!Number.isFinite(q.x)||!Number.isFinite(q.z)){el.hidden=true;base.enabled=false;return}
  const d=Math.hypot(p.x-q.x,p.z-q.z),bay=q.parking,w=bay?.width??5,l=bay?.length??5,yaw=bay?.yaw??0,c=Math.cos(yaw),s=Math.sin(yaw),Y=height(q.x,q.z),k=[q.x,q.z,w,l,yaw].join(':');
  if(k!==key){key=k;base.setPosition(q.x,Y,q.z);base.setEulerAngles(0,yaw*180/Math.PI,0);for(let i=0;i<4;i++){const along=i<2,u=along?(i===0?-w/2:w/2):0,z=along?0:(i===2?-l/2:l/2),e=pieces[i];e.setLocalPosition(u,height(q.x+c*u+s*z,q.z-s*u+c*z)-Y+.15,z);e.setLocalScale(along?.13:w,.055,along?l:.13)}post.setLocalPosition(w/2+.5,height(q.x+c*(w/2+.5),q.z-s*(w/2+.5))-Y,0)}
- base.enabled=d<180;if(lastReady!==ready){lastReady=ready;for(const e of pieces)e.render.material=ready?ok:m}
+ base.enabled=!!bay&&d<180;if(lastReady!==ready){lastReady=ready;for(const e of pieces)e.render.material=ready?ok:m}
  if(d>500||d<2){el.hidden=true;return}
  const rect=canvas.getBoundingClientRect(),W=rect.width,H=rect.height;
- v.set(q.x,Y+3.25,q.z);const screen=cam.camera.worldToScreen(v),front=screen.z>0;
+ v.set(q.x,Y+3.25,q.z);const screen=cam.camera.worldToScreen(v),eye=cam.getPosition(),forward=cam.forward,front=(v.x-eye.x)*forward.x+(v.y-eye.y)*forward.y+(v.z-eye.z)*forward.z>0;
  const gw=canvas.width||W,gh=canvas.height||H;
  let x=screen.x*W/gw,y=screen.y*H/gh;
  const inside=front&&x>W*.24&&x<W*.76&&y>H*.18&&y<H*.67;
