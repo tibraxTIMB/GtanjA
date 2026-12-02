@@ -106,3 +106,13 @@ body.titleHeroLive #activityHud,body.npcConversation #activityHud{visibility:hid
  body.playerFirst:has(#activityHud:not([hidden])) #navMini{top:calc(var(--portrait-nav-top,230px) + 90px)!important}
  body.playerFirst:has(#activityHud:not([hidden])) #gameplayContext{top:calc(var(--portrait-context-top,350px) + 90px)!important;max-height:calc(100dvh - var(--portrait-context-top,350px) - 90px - var(--portrait-reserve,190px))!important}
 }
+
+/* PF2: input isolation enforced in JS and CSS; keep the phone above every drive control. */
+body.phoneModalOpen #left,body.phoneModalOpen #left *,body.phoneModalOpen #right,body.phoneModalOpen #right *,body.phoneModalOpen #activityHud,body.phoneModalOpen #activityHud *,body.phoneModalOpen #gameplayContext,body.phoneModalOpen #gameplayContext *,body.phoneModalOpen #mapWrap,body.phoneModalOpen #mapWrap *,body.phoneModalOpen nav,body.phoneModalOpen nav *,body.phoneModalOpen #parkingNow,body.phoneModalOpen #hud{visibility:hidden!important;pointer-events:none!important}
+body.phoneModalOpen #tanjaPhone{z-index:100000!important;pointer-events:auto!important}
+body.playerFirst #activityHud[data-phase=drive]:not(.pfExpanded) #activityProgress{display:none}
+body.playerFirst #activityHud:not([hidden]) #pfDetails{min-width:40px;min-height:40px}
+body.playerFirst #activityHud:not([hidden]) #activityNext{font-size:clamp(12px,1.9vw,15px)!important}
+body.playerFirst #activityHud:not([hidden]) #activityAction{min-height:44px}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){display:block!important;position:fixed;top:0;right:calc(100% + 8px);min-width:44px;min-height:40px!important;background:#203a49}
+body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyReturn:not([hidden]){position:static}
