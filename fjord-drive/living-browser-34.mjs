@@ -27,10 +27,18 @@ await page.waitForFunction(()=>document.getElementById('loading').hidden||docume
 await page.locator('#phoneOpen').waitFor({state:'visible'});
 await page.locator('#phoneOpen').click();
 assert(await page.locator('#tanjaPhone').isVisible());
+assert.equal(await page.locator('.phoneApps button').count(),8);
+await page.screenshot({path:'weltbau-qa/tanjaos-home-landscape.png'});
+await setTestViewport({width:393,height:852});
+assert(await page.locator('[data-phone="racing"]').isVisible());
+await page.screenshot({path:'weltbau-qa/tanjaos-home-portrait.png'});
+await setTestViewport({width:693,height:320});
+await page.locator('[data-phone="inbox"]').click();
 assert(await page.locator('[data-offer-id="story:berit"]').isVisible());
 assert.equal(await page.locator('[data-offer-id="story:kvist"]').count(),0,'Locked story must not be offered');
 await page.locator('[data-offer-id="story:berit"]').click();
 assert((await page.locator('#phoneBody').textContent()).includes('Sorteringsdebut'));
+assert(await page.locator('.phoneBubble').isVisible());await page.screenshot({path:'weltbau-qa/tanjaos-conversation.png'});
 await page.locator('#phoneBody button').filter({hasText:'Ta oppdraget og vis ruta'}).click();
 assert(await page.locator('#tanjaPhone').isHidden());
 assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.phone.v1')).accepted),'story:berit');
@@ -38,7 +46,7 @@ await page.locator('#mapClose').click();
 await page.locator('#phoneOpen').click();
 await page.locator('[data-phone="career"]').click();
 assert((await page.locator('#phoneBody').textContent()).includes('kampanjestjerner'));
-await page.locator('#phoneClose').click();
+await page.locator('#phoneHome').click();await page.locator('[data-phone="racing"]').click();assert.equal(await page.locator('[data-kind="activity"][data-offer-id]').count(),3);await page.locator('#phoneBack').click();assert(await page.locator('.phoneApps').isVisible());await page.locator('#phoneClose').click();await setTestViewport({width:924,height:428});
 console.log('OW02 TANJAPHONE actual UI and canonical mission routing PASS');
 await page.locator('#reset').click();await page.waitForFunction(()=>!window.lightningDiagnostics().homeState.coupled);console.log('BC207 MANUAL HITCH REGRESSION START');
 // Reject empty sky-only renders, even when the HUD runs.
