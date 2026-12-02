@@ -43,3 +43,15 @@ body.gameplayHUD:not(.bzCockpit) #gameplayContext #notice{padding:4px 7px!import
 nav #phoneOpen{z-index:12}
 #tanjaPhone #phoneBody input[type=range]{width:100%;accent-color:#9bdcb4}
 @media(orientation:landscape) and (max-height:500px){body.gameplayHUD:not(.bzCockpit) #gameplayContext{max-width:215px!important}#phoneBody .phoneApps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* BTAU: compact upper telemetry, expanded tools only on demand. */
+body.parking:not(.bzCockpit) #parkingPanel{position:fixed!important;top:52px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(330px,55vw)!important;padding:4px 7px!important;background:#15262fd6;border-radius:8px;box-shadow:none;z-index:14;font-size:10px!important}
+body.parking:not(.bzCockpit) #parkingPanel #parkStatus,body.parking:not(.bzCockpit) #parkingPanel #parkStats,body.parking:not(.bzCockpit) #parkingPanel #academyPrecision{font-size:10px!important;line-height:1.25!important;margin:1px 0!important}
+body.parking:not(.bzCockpit) #parkingPanel #angleBar{height:3px!important;margin:2px 0!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyEngineering,body.parking:not(.bzCockpit) #parkingPanel #academyQuality,body.parking:not(.bzCockpit) #parkingPanel #academyCoach,body.parking:not(.bzCockpit) #parkingPanel #academyHub,body.parking:not(.bzCockpit) #parkingPanel #academyReturn{display:none!important}
+body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyEngineering{display:flex!important;gap:3px}
+body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyQuality,body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyCoach,body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyHub:not([hidden]),body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyReturn:not([hidden]){display:block!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyMenu{width:100%;min-height:26px!important;padding:3px 5px!important;font-size:10px!important;background:#223d47}
+body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])){max-height:70dvh;overflow:auto;width:min(320px,75vw)!important;max-width:none!important;background:#14252ff5}
+body.parking:not(.bzCockpit) #parkingPanel button{font-size:10px!important;min-height:28px!important;padding:3px 6px!important}
+@media(orientation:portrait){body.parking:not(.bzCockpit) #parkingPanel{top:92px!important;max-width:85vw!important}}
