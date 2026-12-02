@@ -145,3 +145,9 @@ body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){position:fixed;z-in
 #elkRidePanel button{min-height:44px;background:#6e5729;color:white;font-weight:700;pointer-events:auto}
 body.phoneModalOpen #elkRidePanel,body.titleHeroLive #elkRidePanel{display:none!important}
 @media(orientation:portrait){body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}
+
+/* BARN2: compact parking checklist, shared with actual mission validation. */
+#pfParkingCheck[hidden]{display:none!important}
+body.playerFirst #pfParkingCheck:not([hidden]){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 7px;font-size:10px;color:#f0d0a0}
+#pfParkingCheck span[data-ok=true]{color:#a8ecc0}
+body.playerFirst #activityHud[data-parking=true] #activityProgress{display:none}

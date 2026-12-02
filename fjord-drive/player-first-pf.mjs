@@ -6,14 +6,22 @@ export function playerPhase({active=true,hasJob=false,distance=Infinity,speed=0,
  if(distance<24)return parking?'park':'arrive';
  return 'drive';
 }
+// The display and mission completion share exactly the same parking geometry.
+export function parkingCheck(p,q){
+ const b=q?.parking;if(!b)return {ok:false,car:false,trailer:false,angle:false,stopped:false};
+ const c=Math.cos(b.yaw),s=Math.sin(b.yaw),inside=(x,z)=>{const dx=x-q.x,dz=z-q.z;return Math.abs(c*dx-s*dz)<=b.width/2-1.1&&Math.abs(s*dx+c*dz)<=b.length/2-2.3};
+ const car=inside(p.x,p.z),trailer=inside(p.tx,p.tz),angle=Math.abs(Math.sin(p.yaw-b.yaw))<.35&&Math.abs(Math.sin(p.tyaw-b.yaw))<.35,stopped=Math.abs(p.speed)<=.45;
+ return {car,trailer,angle,stopped,ok:car&&trailer&&angle&&stopped};
+}
 export function parkingInstruction(p,q,ready){
  if(ready)return '✓ Korrekt parkert';
  if(!q?.parking)return 'Stopp ved målet';
- if(Math.abs(p.speed)>.45)return 'Brems og stopp i feltet';
- const b=q.parking,c=Math.cos(b.yaw),s=Math.sin(b.yaw),inside=(x,z)=>{const dx=x-q.x,dz=z-q.z;return Math.abs(c*dx-s*dz)<=b.width/2-1.1&&Math.abs(s*dx+c*dz)<=b.length/2-2.3};
- if(!inside(p.x,p.z))return 'Plasser bilen i feltet';
- if(!inside(p.tx,p.tz))return 'Få Tanja inn i feltet';
- return 'Rett opp bil og Tanja';
+ const v=parkingCheck(p,q);
+ if(!v.stopped)return 'Brems og stopp i feltet';
+ if(!v.car)return 'Plasser bilen i feltet';
+ if(!v.trailer)return 'Få Tanja inn i feltet';
+ if(!v.angle)return 'Rett opp bil og Tanja';
+ return '✓ Innanfor parkeringsfeltet';
 }
 
 export function arrivalFraming(distance,speed,eligible=true){
