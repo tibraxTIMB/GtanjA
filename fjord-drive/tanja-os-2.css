@@ -55,3 +55,13 @@ body.parking:not(.bzCockpit) #parkingPanel #academyMenu{width:100%;min-height:26
 body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])){max-height:70dvh;overflow:auto;width:min(320px,75vw)!important;max-width:none!important;background:#14252ff5}
 body.parking:not(.bzCockpit) #parkingPanel button{font-size:10px!important;min-height:28px!important;padding:3px 6px!important}
 @media(orientation:portrait){body.parking:not(.bzCockpit) #parkingPanel{top:92px!important;max-width:85vw!important}}
+
+/* Compact projected navigation cue: non-interactive, never blocks steering. */
+#worldGoalCue{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;max-width:180px;white-space:nowrap;padding:4px 7px;border-radius:7px;color:#fff;background:#132634e8;border:1px solid #6fbaff;font:600 11px system-ui;box-shadow:0 2px 6px #0005}
+#worldGoalCue[hidden]{display:none}
+#worldGoalCue span{display:grid;place-items:center;width:19px;height:19px;border-radius:4px;background:#246a9f;font-weight:800}
+#worldGoalCue strong{overflow:hidden;text-overflow:ellipsis}
+#worldGoalCue small{font-size:10px;color:#c3deef}
+#worldGoalCue.arrived{border-color:#74db8b}
+#worldGoalCue.arrived span{background:#267a49}
+@media(max-height:380px){#worldGoalCue{font-size:10px;padding:3px 5px;max-width:145px}#worldGoalCue span{height:16px;width:16px}}
