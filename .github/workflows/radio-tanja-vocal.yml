@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/radio-tanja-vocal.yml'
       - 'fjord-drive/radio-factory-321.py'
+      - 'fjord-drive/radio_factory_adapter_322.py'
+      - 'fjord-drive/radio_factory_test_322.py'
       - 'fjord-drive/radio-factory-order.json'
   workflow_dispatch:
 permissions:
@@ -25,6 +27,8 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install 'gradio-client>=1.10,<3'
+      - name: Adapter safety regression
+        run: python fjord-drive/radio_factory_test_322.py
       - name: Discover public free API and attempt one full vocal take
         run: |
           mkdir -p radio-factory-output

@@ -5,6 +5,8 @@ No secrets, paid API, repeated quota retries, or auto-publication.
 import json
 import pathlib
 import shutil
+import subprocess
+import hashlib
 import sys
 from gradio_client import Client
 
@@ -23,64 +25,38 @@ try:
     client = Client(space, verbose=False, download_files=str(OUT / "downloads"))
     api = client.view_api(return_format="dict", print_info=False)
     (OUT / "api.json").write_text(json.dumps(api, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    candidates=[]
-    for name, endpoint in api.get("named_endpoints", {}).items():
-        ps = endpoint.get("parameters", [])
-        ns = {names(p) for p in ps}
-        if not ns.intersection({"lyrics", "lyric", "lyrics_text"}) or not ns.intersection({"caption", "captions", "prompt", "music_caption", "description"}):
-            continue
-        returns = endpoint.get("returns", [])
-        if not any("audio" in str(r.get("component", "")).lower() or "audio" in str(r.get("label", "")).lower() for r in returns):
-            continue
-        candidates.append((name, ps))
-    result["candidates"] = [n for n,_ in candidates]
-    save()
-    if len(candidates) != 1:
-        raise RuntimeError("No uniquely identified public caption+lyrics+audio endpoint; inspect API artifact.")
-    name, ps = candidates[0]
-    result["endpoint"] = name
-    overrides = {}
-    for p in ps:
-        key = names(p)
-        if key in {"lyrics", "lyric", "lyrics_text"}: value = brief["lyrics"]
-        elif key in {"caption", "captions", "prompt", "music_caption", "description"}: value = station["caption"].replace("Norwegian folk instrumental", "Norwegian folk song")
-        elif key in {"duration", "audio_duration", "duration_seconds"}: value = 150
-        elif key in {"bpm", "tempo"}: value = station["bpm"]
-        elif key in {"batch_size", "batch_size_input", "num_samples"}: value = 1
-        elif key in {"instrumental", "is_instrumental"}: value = False
-        elif key in {"use_cot_lyrics", "rewrite_lyrics", "auto_lyrics"}: value = False
-        elif key in {"use_cot_caption", "rewrite_caption"}: value = False
-        elif key == "task_type": value = "text2music"
-        elif key in {"audio_format", "output_format"}: value = "mp3"
-        elif key in {"vocal_language", "language"}:
-            # Use explicit Norwegian enum only if exposed. Otherwise preserve model default/auto.
-            enum = p.get("type", {}).get("enum", [])
-            choices = [v for v in ("nn", "no", "nb", "auto", "unknown") if v in enum]
-            if choices: value = choices[0]
-            elif p.get("parameter_has_default"): continue
-            else: raise RuntimeError("Unrecognized required language selector")
-        elif p.get("parameter_has_default"): continue
-        else: raise RuntimeError("Required API parameter needs review: "+key)
-        overrides[p["parameter_name"]] = value
+    from radio_factory_adapter_322 import build_request
+    name, overrides = build_request(api, brief, station, order)
+    result.update(endpoint=name,model=overrides["selected_model"],vocal_language=overrides["param_9"],duration_requested=overrides["param_15"],batch_size=overrides["param_16"])
+    (OUT / "request.json").write_text(json.dumps(overrides,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("VOCAL PILOT: verified public generation endpoint",name, "model",overrides["selected_model"], "language",overrides["param_9"],flush=True)
     result["status"] = "submitted"
     save()
     output = client.predict(api_name=name, **overrides)
+    (OUT / 'response-summary.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+    print('VOCAL PILOT: provider returned response',flush=True)
     def files(x):
-        if isinstance(x, str):
+        if isinstance(x, str) and len(x)<1024:
             p = pathlib.Path(x)
-            if len(x)<4096 and p.suffix.lower() in {".mp3",".wav",".flac",".ogg",".m4a"} and p.is_file():
+            if len(x)<1024 and p.suffix.lower() in {".mp3",".wav",".flac",".ogg",".m4a"} and p.is_file():
                 yield p
         elif isinstance(x, dict):
             for v in x.values(): yield from files(v)
         elif isinstance(x, (list,tuple)):
             for v in x: yield from files(v)
     found = list(dict.fromkeys(files(output)))
-    if not found: raise RuntimeError("Provider returned no downloaded audio file")
+    if not found: raise RuntimeError('Provider returned no downloaded audio file; inspect response-summary.json')
     src = found[0]
     if src.stat().st_size < 16000: raise RuntimeError("Audio file unexpectedly short")
     dest = OUT / ("tanja-"+station["id"]+"-candidate"+src.suffix.lower())
     shutil.copyfile(src, dest)
-    result.update(status="audio_returned_review_required",file=dest.name,bytes=dest.stat().st_size)
+    probe = subprocess.run(["ffprobe","-v","error","-show_format","-show_streams","-of","json",str(dest)],capture_output=True,text=True,check=True,timeout=30)
+    media = json.loads(probe.stdout)
+    duration = float(media.get("format",{}).get("duration",0))
+    if not any(s.get("codec_type")=="audio" for s in media.get("streams",[])) or duration<90:
+        raise RuntimeError("Returned file is not a full-length audio candidate")
+    result.update(status="audio_returned_review_required",file=dest.name,bytes=dest.stat().st_size,duration_seconds=duration,sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),lyrics_verified=False,vocals_verified=False,rights_verified=False)
+    (OUT/"audio-probe.json").write_text(probe.stdout,encoding="utf-8")
     save()
     print("VOCAL PILOT: AUDIO RETURNED. Listen and verify lyrics, vocal and usage rights before release.")
 except Exception as exc:
