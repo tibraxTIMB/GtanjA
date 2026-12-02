@@ -83,7 +83,7 @@ body.playerFirst #activityHud[data-action=false]:not(.pfExpanded)>div:last-of-ty
 body.playerFirst #activityHud[data-phase=ready] #activityNext{color:#a8ecc0}
 body.playerFirst #activityHud #activityAction:not(:disabled){background:#2d7046;border-color:#8cdbab;color:white;font-weight:700}
 body.playerFirst #activityHud[data-phase=park] #activityNext{color:#a8d7ff}
-body.playerFirst #driveMeters{display:none!important}
+body.playerFirst.gameplayMoving #driveMeters{display:none!important}
 body.playerFirst #mission{display:none}
 body.playerFirst #townClock{font-size:9px;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.playerFirst #navMini{background:#142d40!important;border-color:#7fb7ed;box-shadow:none}
@@ -130,3 +130,9 @@ body.playerFirst:not(.gameplayMoving) nav button[title]:not(#reset)::after{conte
 body.playerFirst nav button{position:relative}
 body.playerFirst:not(.gameplayMoving) nav{gap:8px}
 @media(orientation:portrait){#acceptedStart{top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}
+
+/* PF4: reveal instruments at rest; maintain access to the Academy toolbox. */
+body.playerFirst:not(.gameplayMoving) #driveMeters{display:grid!important}
+body.parking:not(.bzCockpit) #academyMenu{min-height:40px!important;font-weight:700}
+body.parking:not(.bzCockpit) #academyEngineering button{min-height:40px!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){max-width:125px;white-space:normal}
