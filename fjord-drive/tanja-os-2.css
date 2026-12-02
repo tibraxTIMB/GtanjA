@@ -49,10 +49,10 @@ body.parking:not(.bzCockpit) #parkingPanel{position:fixed!important;top:52px!imp
 body.parking:not(.bzCockpit) #parkingPanel #parkStatus,body.parking:not(.bzCockpit) #parkingPanel #parkStats,body.parking:not(.bzCockpit) #parkingPanel #academyPrecision{font-size:10px!important;line-height:1.25!important;margin:1px 0!important}
 body.parking:not(.bzCockpit) #parkingPanel #angleBar{height:3px!important;margin:2px 0!important}
 body.parking:not(.bzCockpit) #parkingPanel #academyEngineering,body.parking:not(.bzCockpit) #parkingPanel #academyQuality,body.parking:not(.bzCockpit) #parkingPanel #academyCoach,body.parking:not(.bzCockpit) #parkingPanel #academyHub,body.parking:not(.bzCockpit) #parkingPanel #academyReturn{display:none!important}
-body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyEngineering{display:flex!important;gap:3px}
-body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyQuality,body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyCoach,body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyHub:not([hidden]),body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyReturn:not([hidden]){display:block!important}
+body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyEngineering{display:flex!important;gap:3px}
+body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyQuality,body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyCoach,body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyHub:not([hidden]),body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyReturn:not([hidden]){display:block!important}
 body.parking:not(.bzCockpit) #parkingPanel #academyMenu{width:100%;min-height:26px!important;padding:3px 5px!important;font-size:10px!important;background:#223d47}
-body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])){max-height:70dvh;overflow:auto;width:min(320px,75vw)!important;max-width:none!important;background:#14252ff5}
+
 body.parking:not(.bzCockpit) #parkingPanel button{font-size:10px!important;min-height:28px!important;padding:3px 6px!important}
 @media(orientation:portrait){body.parking:not(.bzCockpit) #parkingPanel{top:92px!important;max-width:85vw!important}}
 
@@ -115,7 +115,7 @@ body.playerFirst #activityHud:not([hidden]) #pfDetails{min-width:40px;min-height
 body.playerFirst #activityHud:not([hidden]) #activityNext{font-size:clamp(12px,1.9vw,15px)!important}
 body.playerFirst #activityHud:not([hidden]) #activityAction{min-height:44px}
 body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){display:block!important;position:fixed;top:0;right:calc(100% + 8px);min-width:44px;min-height:40px!important;background:#203a49}
-body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyReturn:not([hidden]){position:static}
+
 
 /* PF3: discoverability without permanent tutorials. */
 #acceptedStart{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(300px,42vw);background:#215e40;border:1px solid #a4e0b7;border-radius:9px;font-weight:750;font-size:13px;padding:9px 12px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -179,3 +179,17 @@ body.parking:not(.bzCockpit) #academyExplain{width:100%;padding:5px 8px!importan
 #academyFilmNext{background:#2c6c50;border-color:#9dc9aa}
 @media(orientation:portrait){#academyFilm:not([hidden]){inset:5% 8px;max-height:90dvh}#academyFilm .tanjaComic{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}#academyFilm .tanjaComic canvas{max-height:45dvh;flex:none}#academyFilmText{font-size:15px}#academyFilmText:before{left:35%;top:-9px;transform:rotate(135deg)}}
 @media(orientation:landscape) and (max-height:360px){#academyFilm:not([hidden]){padding:6px;gap:4px;inset:3% 8px}#academyFilmText{padding:8px;font-size:12px}#academyFilm footer button{min-height:36px}}
+
+/* The Academy tools are now a viewport-fixed sibling, not an absolutely
+   positioned child of a transformed dashboard. Keep all controls scrollable. */
+body.parking #academyTools:not([hidden]){position:fixed!important;inset:50px 10px auto auto!important;transform:none!important;width:min(310px,43vw)!important;max-height:calc(100dvh - 65px)!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;z-index:40;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;background:#142b34fa;border:1px solid #8caaa9;border-radius:10px}
+body:not(.parking) #academyTools{display:none!important}
+body.parking #academyTools #academyBrief,body.parking #academyTools select{grid-column:1/-1}
+body.parking #academyTools button,body.parking #academyTools select,body.parking #academyTools label{min-height:40px!important;font-size:12px!important}
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:85px 10px auto 10px!important;width:auto!important;max-height:calc(100dvh - 240px)!important}}
+#academyFilmDots{display:flex;gap:4px;align-items:center;justify-content:center}
+#academyFilm footer #academyFilmDots button{min-width:30px;min-height:34px;padding:3px 5px;font-size:12px;background:#243e49;border-color:#647e83}
+#academyFilm footer #academyFilmDots button.current{background:#e9cf9b;color:#17352f;border-color:#e9cf9b}
+.comicPageNav{text-align:center;display:grid;gap:2px}
+#academyFilmProgress{font-size:11px;color:#c2d7ce}
+@media(max-width:380px){#academyFilm footer #academyFilmDots button{min-width:24px;padding:2px 3px}#academyFilm footer>button{min-width:60px!important}}
