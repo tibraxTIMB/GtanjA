@@ -163,13 +163,16 @@ export const anchorById=id=>anchors.find(a=>a.id===id);
 export function surfaceMu(o){return ['washer','dryer','dishwasher','fridge','freezer','stove','microwave','appliance','metal','barrel','window','toilet','sink','pipe','slab','gutter','ladder'].includes(o.kind)?.18:['soil','leaves','bag','twig','branches','tyre'].includes(o.kind)?.45:['boards','treated','wood','pallet','log','logpile'].includes(o.kind)?.32:.28}
 export function contactBounds(o){const [w,l]=dims(o);return {left:o.x-w/2,right:o.x+w/2,front:Math.max(0,o.z-l/2),rear:Math.min(spec.l,o.z+l/2),y:(o.y??0)+effectiveHeight(o)+.015}}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Clip the anchor-to-anchor line against the actual cargo footprint.
+export function strapContact(a,b,c){let lo=0,hi=1;for(const [key,min,max] of [['x',c.left,c.right],['z',c.front,c.rear]]){const d=b[key]-a[key];if(Math.abs(d)<1e-8){if(a[key]<min||a[key]>max)return null;continue}const u=(min-a[key])/d,v=(max-a[key])/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));if(hi-lo<.015)return null}return [lo,hi].map(t=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:c.y}))}
 export function routeFor(o,type,idA,idB){
  const a=anchorById(idA),b=anchorById(idB);if(!a||!b||a===b||!o?.loaded)return null;
  const c=contactBounds(o);if(c.rear-c.front<.05)return null;
+ if(type==='diagonal'){if(a.side===b.side||a.z===b.z)return null;const contacts=strapContact(a,b,c);return contacts?{type,a:a.id,b:b.id,points:[a,...contacts,b],limit:rigSpec.crossPreload}:null}
  if(type==='cross'){
   if(a.side===b.side)return null;
-  const z=(a.z+b.z)/2;if(a.z===b.z&&(z<c.front-.035||z>c.rear+.035))return null;
-  const zz=clamp(z,c.front,c.rear),p={x:a.side<0?c.left:c.right,z:zz,y:c.y},q={x:b.side<0?c.left:c.right,z:zz,y:c.y};return {type,a:a.id,b:b.id,points:[a,p,q,b],limit:rigSpec.crossPreload};
+  const contacts=strapContact(a,b,c);if(contacts)return {type,a:a.id,b:b.id,points:[a,...contacts,b],limit:rigSpec.crossPreload};
+  return null;
  }
  if(type==='direct'){
   if(a.side!==b.side)return null;
@@ -207,14 +210,14 @@ export function anchorLoads(s){const loads=Object.fromEntries(anchors.map(a=>[a.
 export function forceFromRoutes(o){
  let down=0,forward=0,back=0,left=0,right=0;const routes=routesFor(o),angles=[];
  for(const r of routes){const a=r.points[0],b=r.points.at(-1),p=r.points[1],q=r.points.at(-2);
-  for(const [anchor,contact] of [[a,p],[b,q]]){const dx=anchor.x-contact.x,dz=anchor.z-contact.z,dy=contact.y-anchor.y,n=Math.hypot(dx,dz,dy);if(n<1e-6)continue;angles.push(Math.atan2(Math.max(0,dy),Math.hypot(dx,dz))*180/Math.PI);if(r.type==='cross')down+=r.limit*Math.max(0,dy)/n;else{forward+=r.limit*Math.max(0,dz)/n;back+=r.limit*Math.max(0,-dz)/n;left+=r.limit*Math.max(0,dx)/n;right+=r.limit*Math.max(0,-dx)/n}}
+  for(const [anchor,contact] of [[a,p],[b,q]]){const dx=anchor.x-contact.x,dz=anchor.z-contact.z,dy=contact.y-anchor.y,n=Math.hypot(dx,dz,dy);if(n<1e-6)continue;angles.push(Math.atan2(Math.max(0,dy),Math.hypot(dx,dz))*180/Math.PI);if(r.type==='cross'||r.type==='diagonal')down+=r.limit*Math.max(0,dy)/n;else{forward+=r.limit*Math.max(0,dz)/n;back+=r.limit*Math.max(0,-dz)/n;left+=r.limit*Math.max(0,dx)/n;right+=r.limit*Math.max(0,-dx)/n}}
  }
  return {down,forward,back,left,right,angles,routes}
 }
 export function setRig(s,id,type,a,b){
  const o=s.items.find(q=>q.id===id);if(!active(s)||!o?.loaded)return false;const r=routeFor(o,type,a,b);if(!r){s.message='Fest stroppen slik at han går over vald last og held i rett retning.';return false}
- s.groupRig=null;const flag=type==='cross'?'secured':'long',field=type==='cross'?'crossRoutes':'directRoutes',old=o[flag]?(o[field]??autoRoutes(o,type)):[],key=routeKey(r),present=old.some(q=>routeKey(q)===key);
- const next=present?old.filter(q=>routeKey(q)!==key):[...old,r];if(next.length>4){s.message='Maks fire stroppar av same type på ein gjenstand.';return false}
+ s.groupRig=null;const down=type==='cross'||type==='diagonal',flag=down?'secured':'long',field=down?'crossRoutes':'directRoutes',old=o[flag]?(o[field]??autoRoutes(o,down?'cross':'direct')):[],key=routeKey(r),present=old.some(q=>routeKey(q)===key&&q.type===type);
+ const next=present?old.filter(q=>routeKey(q)!==key):[...old.filter(q=>routeKey(q)!==key),r];if(next.length>4){s.message='Maks fire stroppar av same type på ein gjenstand.';return false}
  o[field]=next;o[flag]=next.length>0;s.message=present?'Stropp løyst.':'Stropp festa mellom '+a+' og '+b+'.';return true
 }
 function toggleRig(s,id,type){const o=s.items.find(q=>q.id===id);if(!active(s)||!o?.loaded)return false;s.groupRig=null;const flag=type==='cross'?'secured':'long',field=type==='cross'?'crossRoutes':'directRoutes';if(o[flag]){o[flag]=false;o[field]=[];s.message='Stroppane er løyste.';return true}const r=autoRoutes(o,type);if(!r.length){s.message='Ingen eigna festepunkt. Flytt lasta eller vel sikring i 3D.';return false}o[field]=r;o[flag]=true;s.message='Stroppar festa på '+o.name+'.';return true}
@@ -249,7 +252,7 @@ export function restraint(s,o){
  const stackHigh=y+effectiveHeight(o)>wallHeight(s)+.001;const stacked=(y>0||loadAbove>0)&&!(o.secured&&o.long||s.net&&closed&&soft&&!stackHigh&&groupMass<=45);
  const settle=settling(s),minor=settle.ok&&settle.items.some(v=>v.id===o.id);
  const groupOK=loadAbove===0||(forward>=groupMass&&back>=groupMass*.5&&lateral>=groupMass*.5);const lg=longGeometry(o),extended=lg.over>1e-7,extensionOK=!extended||(o.secured&&o.long&&lg.anchorOK&&lg.holdN<=f.down*9.81+1e-7&&lg.holdN<=longLimits.maxHoldN+1e-7&&projectedBalance(s).holdN<=longLimits.totalHoldN+1e-7);const ok=extensionOK&&netOK&&!tipping&&!stacked&&groupOK&&(forward>=o.kg||minor)&&back>=o.kg*.5&&lateral>=o.kg*.5;
- return {ok,minor,forward,back,lateral,left,right,mu,down:f.down,angles:f.angles,routeCount:f.routes.length,rearSupport,need:[o.kg,o.kg*.5,o.kg*.5],reason:!extensionOK?'Sikra lang last i begge retningar, og reduser baktungt overheng.':!netOK?'Dekk laus last med nett.':tipping?'Kan velta – bruk både tverr- og langsgåande sikring.':stacked?'Sikra den stabla lasta.':!groupOK?'Stroppane må halda heile stabelen.':minor&&ok?'Lita, avgrensa setjing mot framkarmen (spelmargin).':forward<o.kg?'Kan gli framover. Flytt inntil karm (lett last), eller sikre.':back<o.kg*.5?'Kan gli bakover.':lateral<o.kg*.5?'Kan gli sidevegs.':'Lasten ligg trygt i spelmodellen.'}
+ return {ok,minor,forward,back,lateral,left,right,tipping,stacked,mu,down:f.down,angles:f.angles,routeCount:f.routes.length,rearSupport,need:[o.kg,o.kg*.5,o.kg*.5],reason:!extensionOK?'Sikra lang last i begge retningar, og reduser baktungt overheng.':!netOK?'Dekk laus last med nett.':tipping?'Kan velta – bruk både tverr- og langsgåande sikring.':stacked?'Sikra den stabla lasta.':!groupOK?'Stroppane må halda heile stabelen.':minor&&ok?'Lita, avgrensa setjing mot framkarmen (spelmargin).':forward<o.kg?'Kan gli framover. Flytt inntil karm (lett last), eller sikre.':back<o.kg*.5?'Kan gli bakover.':lateral<o.kg*.5?'Kan gli sidevegs.':'Lasten ligg trygt i spelmodellen.'}
 }
 export function trial(s){return s.items.filter(o=>o.loaded).map(o=>{const r=restraint(s,o);return {id:o.id,name:o.name,ok:r.ok,reason:r.reason,dx:r.lateral<r.need[2]?.14:0,dz:r.minor?-(settling(s).items.find(v=>v.id===o.id)?.distance??0):r.forward<r.need[0]?-.20:r.back<r.need[1]?.20:0,tip:r.reason.includes('velta')?12:0}})}
 export function longitudinal(s,id){return toggleRig(s,id,'direct')}
