@@ -1,6 +1,7 @@
 import {completedAtStation} from './bir-delivery-304.mjs';
 import {taskPassed} from './story-play-36.mjs';
 export const jobs=[
+['kvist-garden','Kvist-Kari · Hageoppdraget',200,[['Hagesenteret','Last og sikre kvist og hageavfall','wood'],['BIR','Sorter og lever all last','unload']]],
 ['grill','Pratesjuke Per si grillrist',180,[['Bensinstasjonen','Per har mista grillrista. Hent eske til jakta','boxes'],['Ombruksbutikken','Finn grillrista'],['Bensinstasjonen','Lever grillrista','unload']]],
 ['detour','Den permanente mellombelse omkøyringa',220,[['Rådhuset','Hent dei mellombelse skilta','wood'],['Entreprenørfirmaet','Finn rett omkøyring'],['Politistasjonen','Lever skiltplanen','unload']]],
 ['campbreak','Campingplassen sitt store madrassmysterium',210,[['Campingplassen','Hent feil madrass','boxes'],['PimpMyTrailer','Byt madrassen'],['Campingplassen','Lever riktig madrass','unload']]],
