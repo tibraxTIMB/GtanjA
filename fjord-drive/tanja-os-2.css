@@ -198,3 +198,22 @@ body.parking #academyTools button,body.parking #academyTools select,body.parking
 #speedFX{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(90deg,#cbe5fa66,transparent 9%,transparent 91%,#cbe5fa66);mask-image:repeating-linear-gradient(167deg,transparent 0 27px,#000 28px 30px,transparent 31px 49px)}
 @media(prefers-reduced-motion:reduce){#speedFX{display:none!important}}
 body.parking #speedFX,body.phoneModalOpen #speedFX,body.titleHeroLive #speedFX{display:none!important}
+
+/* Seamless local opportunities, only while stopped. */
+#localOffer[hidden]{display:none!important}
+#localOffer{position:fixed;z-index:23;left:50%;top:56px;transform:translateX(-50%);width:min(300px,44vw);display:grid;gap:3px;padding:8px 10px;border:1px solid #d9ba7d;border-radius:12px;background:#172f35f5;color:#f4f0df;box-shadow:0 5px 20px #0006}
+#localOffer small{font-size:9px;letter-spacing:.12em;color:#e6c783}#localOffer strong{font-size:14px}#localOfferInfo{font-size:11px;color:#c3d5cd}#localOffer>div{display:flex;gap:5px}#localOfferStart{flex:1;background:#2e6d51;border-color:#a8cda9;min-height:40px}#localOfferLater{min-height:40px;background:#253a41}
+body.phoneModalOpen #localOffer,body.titleHeroLive #localOffer,body:has(#elkRidePanel:not([hidden])) #localOffer{display:none!important}
+@media(orientation:portrait){#localOffer{top:var(--portrait-nav-top,230px);width:min(320px,calc(100vw - 24px))}}
+#mapQuery{width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#203b46;border:1px solid #adbec6;border-radius:6px;padding:7px}
+#navSearch label:has(#mapQuery){display:grid;gap:3px}
+#mapMatches{display:flex;gap:4px;flex-wrap:wrap}
+#mapMatches button{min-height:34px}
+#cityMap #navGo{min-height:44px;background:#236c4f;color:#fff;border-color:#185c42;font-size:15px;font-weight:750;width:100%}
+#cityMap #navGo:disabled{opacity:.5}
+#cityMap #rivalMapList{display:none}
+#cityMap footer{max-height:40dvh}
+.studioLegacy{padding:7px;border:1px solid #54717c;border-radius:7px;margin:4px 0}
+.studioLegacy summary{cursor:pointer;font-size:12px;color:#bcd0d7;padding:6px}
+.studioLegacy[open]>*:not(summary){margin-top:7px}
+#profileHelp{color:#c3d8d0}
