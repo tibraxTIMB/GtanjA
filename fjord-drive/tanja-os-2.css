@@ -136,3 +136,12 @@ body.playerFirst:not(.gameplayMoving) #driveMeters{display:grid!important}
 body.parking:not(.bzCockpit) #academyMenu{min-height:40px!important;font-weight:700}
 body.parking:not(.bzCockpit) #academyEngineering button{min-height:40px!important}
 body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){max-width:125px;white-space:normal}
+
+/* BARN01: local discovery cues never intercept driving. */
+#worldGoalCue.discovery{border-color:#e2c57a;background:#302a1cea}
+#worldGoalCue.discovery span{background:#806627;color:#fff}
+#titleFirstRide{border-color:#95cfa7;background:#245e3f}
+body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){position:fixed;z-index:24;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;left:50%;right:auto;top:max(55px,calc(env(safe-area-inset-top) + 46px));bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(300px,45vw);padding:7px;background:#302c22f5;border:1px solid #e2c47a;border-radius:9px;color:#fff2d6;pointer-events:auto}
+#elkRidePanel button{min-height:44px;background:#6e5729;color:white;font-weight:700;pointer-events:auto}
+body.phoneModalOpen #elkRidePanel,body.titleHeroLive #elkRidePanel{display:none!important}
+@media(orientation:portrait){body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}

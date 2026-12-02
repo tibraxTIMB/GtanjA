@@ -13,7 +13,7 @@ export function createWorldCue(pc,root,cam,canvas,mat,node,part,height){
  let routeKey=null,routeTick=0;function update(q,p,show,ready=false,route=null,isRoad=()=>false){routeRoot.enabled=!!(show&&route&&q&&Math.hypot(p.x-q.x,p.z-q.z)>24);if(routeRoot.enabled&&(route!==routeKey||++routeTick>=30)){routeKey=route;routeTick=0;const points=routeChevrons(route);for(const [i,e] of routeMarks.entries()){const r=points[i];e.enabled=!!r&&isRoad(r.x,r.z)&&Math.hypot(p.x-r.x,p.z-r.z)>4;if(e.enabled){e.setPosition(r.x,height(r.x,r.z)+.19,r.z);e.setEulerAngles(0,r.yaw*180/Math.PI,0)}}}if(!show||!q||!Number.isFinite(q.x)||!Number.isFinite(q.z)){el.hidden=true;base.enabled=false;return}
  const d=Math.hypot(p.x-q.x,p.z-q.z),bay=q.parking,w=bay?.width??5,l=bay?.length??5,yaw=bay?.yaw??0,c=Math.cos(yaw),s=Math.sin(yaw),Y=height(q.x,q.z),k=[q.x,q.z,w,l,yaw].join(':');
  if(k!==key){key=k;base.setPosition(q.x,Y,q.z);base.setEulerAngles(0,yaw*180/Math.PI,0);for(let i=0;i<4;i++){const along=i<2,u=along?(i===0?-w/2:w/2):0,z=along?0:(i===2?-l/2:l/2),e=pieces[i];e.setLocalPosition(u,height(q.x+c*u+s*z,q.z-s*u+c*z)-Y+.15,z);e.setLocalScale(along?.13:w,.055,along?l:.13)}post.setLocalPosition(w/2+.5,height(q.x+c*(w/2+.5),q.z-s*(w/2+.5))-Y,0)}
- base.enabled=!!bay&&d<180;if(lastReady!==ready){lastReady=ready;for(const e of pieces)e.render.material=ready?ok:m}
+ base.enabled=!!bay&&!q.discover&&d<180;if(lastReady!==ready){lastReady=ready;for(const e of pieces)e.render.material=ready?ok:m}
  if(d>500||d<2){el.hidden=true;return}
  const rect=canvas.getBoundingClientRect(),W=rect.width,H=rect.height;
  v.set(q.x,Y+3.25,q.z);const screen=cam.camera.worldToScreen(v),eye=cam.getPosition(),forward=cam.forward,front=(v.x-eye.x)*forward.x+(v.y-eye.y)*forward.y+(v.z-eye.z)*forward.z>0;
@@ -21,7 +21,7 @@ export function createWorldCue(pc,root,cam,canvas,mat,node,part,height){
  let x=screen.x*W/gw,y=screen.y*H/gh;
  const inside=front&&x>W*.24&&x<W*.76&&y>H*.18&&y<H*.67;
  if(!inside){el.hidden=true;return}
- el.hidden=false;el.style.left=(rect.left+x)+'px';el.style.top=(rect.top+y)+'px';icon.textContent=ready?'✓':bay?'P':'◆';label.textContent=q.label??'Oppdragsmål';distance.textContent=Math.round(d)+' m';el.classList.toggle('arrived',ready);
+ el.hidden=false;el.style.left=(rect.left+x)+'px';el.style.top=(rect.top+y)+'px';icon.textContent=ready?'✓':q.discover?'?':bay?'P':'◆';label.textContent=q.label??'Oppdragsmål';distance.textContent=Math.round(d)+' m';el.classList.toggle('arrived',ready);el.classList.toggle('discovery',!!q.discover);
  }
  return {update};
 }

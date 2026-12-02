@@ -46,3 +46,17 @@ export const featureGuide=Object.freeze([
  ['Radio','Vel radiokanal eller legg inn din eigen temasong.','radio'],
  ['Køyring','Fram og bakover fungerer som pedalar; brems før du skiftar retning.','controls']
 ]);
+
+export function firstDriveHint({distance=0,goalDistance=Infinity,atGoal=false,stuckSeconds=0}={}){
+ if(atGoal)return 'Stopp heilt. Trykk Start når knappen kjem fram.';
+ if(goalDistance<24)return 'Tanja: Slepp gassen og stopp ved målet.';
+ if(stuckSeconds>18)return 'Tanja: Trykk på minikartet om du har køyrt deg vill.';
+ if(distance<6)return 'Hald inne FRAM og bruk rattet.';
+ if(distance<30)return 'Følg dei blå pilene. BAKOVER bremsar når du køyrer fram.';
+ return 'Følg ruta til den første jobben.';
+}
+export function nearestDiscovery(targets,player,radius=55){
+ let best=null,dist=radius;
+ for(const t of targets){if(!t||!t.facilityId||t.facilityId==='home'||t.landmark)continue;const d=Math.hypot(player.x-t.x,player.z-t.z);if(d<dist){dist=d;best=t}}
+ return best;
+}
