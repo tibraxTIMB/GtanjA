@@ -1,36 +1,42 @@
-// Authored local dialogue graph; questions and answers are paired by topic and branch.
+// Authored local dialogue graph; paired replies and alternative reactions.
 export const conversations={
   "berit": [
     {
       "id": "Runden",
-      "opening": "Alle vil køyra mot straumen. Kvifor trur du det?",
+      "opening": "Jasså, Tanja er på farten igjen? Håpar du har sortert skikkeleg denne gongen. Har du eit lass til oss?",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kvifor har de berre éi køyreretning?",
-          "a": "Ei fast køyreretning gir færre konfliktpunkt.",
-          "follow": "Kvar skal eg stoppa når eg sorterer?",
-          "reply": "I den merkte stoppsona ved rett mottak, utan å sperra passasjen."
+          "q": "Ja, og eg har sortert alt før eg kom.",
+          "a": "Flott! Då går det mykje fortare. Følg køyreretninga rundt hallen, så kjem du til mottaka.",
+          "follow": "Kvar skal eg stoppa når eg lossar?",
+          "reply": "I den merkte stoppsona ved rett mottak. Då kjem dei andre forbi.",
+          "alternate": "Eg lovar å ikkje laga kork.",
+          "alternateReply": "Det er musikk i øyra mine. God flyt, god dag!"
         },
         {
           "kind": "challenge",
-          "q": "Kan eg ta ein snarveg mot køyreretninga?",
-          "a": "Det er ikkje snarveg dersom alle må rygga for deg.",
-          "follow": "Kva om eg alt har køyrt forbi mottaket?",
-          "reply": "Følg skiltinga og spør oss kvar du kan snu trygt."
+          "q": "Eg er litt usikker på kvar eg skal lossa. Kan du hjelpa?",
+          "a": "Sjølvsagt. Kva du har med avgjer mottaket. Bruk anleggskartet eller spør oss ved stasjonen.",
+          "follow": "Kva gjer eg om eg køyrer forbi mottaket?",
+          "reply": "Følg runden og skiltinga vidare. Ikkje køyr mot straumen.",
+          "alternate": "Då følgjer eg kartet rundt hallen.",
+          "alternateReply": "Flott. Stopp ved mottaket før du lossar."
         },
         {
           "kind": "joke",
-          "q": "Har de vurdert rundkøyring for handlekorger?",
-          "a": "Me vurderte rundkøyring for handlekorger òg.",
-          "follow": "Kven har forkøyrsrett i ei slik rundkøyring?",
-          "reply": "Den som ikkje har ei korg full av porselen. Det er heldigvis berre ein spøk."
+          "q": "Berre ein tom Tanja på luftetur i dag!",
+          "a": "Ein tom Tanja! Då får ho nyta utsikta og la dei med lass sleppa fram.",
+          "follow": "Har du nokon gong hatt ein heilt tom dag her?",
+          "reply": "Nei, men me har hatt ein heil time utan at nokon leverte ein sofa.",
+          "alternate": "Ho skal ikkje vera til bry.",
+          "alternateReply": "Då er me vener. God tur, begge to!"
         }
       ]
     },
     {
       "id": "Ombruk",
-      "opening": "Kva er det beste bosset du har levert?",
+      "opening": "Ein kunde ville kasta ein fin stol i restavfallet. Eg fekk han over til ombruk. Har du noko som fortener eit nytt liv?",
       "branches": [
         {
           "kind": "learn",
@@ -57,7 +63,7 @@ export const conversations={
     },
     {
       "id": "Tid",
-      "opening": "Du ser ut som du har det travelt.",
+      "opening": "Du ser ut som du har det travelt. Folk blir ofte seine fordi dei må leita etter rett bos oppi hengaren.",
       "branches": [
         {
           "kind": "learn",
@@ -86,14 +92,16 @@ export const conversations={
   "kari": [
     {
       "id": "Stolen",
-      "opening": "Denne stolen har vore innom tre familiar.",
+      "opening": "Sjå på denne stolen! Han har vore innom tre familiar og er framleis god å sitja på.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kvifor er det lurt å ta vare på gamle stolar?",
-          "a": "Reparasjon og ombruk sparer materialressursar.",
-          "follow": "Kva kan eg gjera med ein laus skrue?",
-          "reply": "Kontroller festet og reparer stolen forsvarleg før du gir han vidare."
+          "q": "Han fortener vel ein fjerde familie?",
+          "a": "Det synest eg òg. Litt omsorg er betre enn å kasta ein god stol.",
+          "follow": "Kva ville du sjekka før du gav han vidare?",
+          "reply": "At beina, setet og festet er stabile.",
+          "alternate": "Eg kjenner nokon som kunne likt han.",
+          "alternateReply": "Det var akkurat det eg håpa på!"
         },
         {
           "kind": "challenge",
@@ -169,14 +177,16 @@ export const conversations={
   "roger": [
     {
       "id": "Batteri",
-      "opening": "Kvar ville du lagt eit gammalt batteri?",
+      "opening": "Eg fann eit gammalt batteri mellom restavfallet i dag. Det er ikkje der det høyrer heime.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Eg ville levert det til batterimottaket. Rett?",
-          "a": "Batteri skal leverast separat; skadde batteri krev særleg varsam handtering.",
-          "follow": "Kva gjer eg med eit skadd batteri?",
-          "reply": "Sei frå til personalet og følg deira instruksar."
+          "q": "Det må vel leverast separat hos deg?",
+          "a": "Ja. Batteri skal til eige mottak.",
+          "follow": "Kva om batteriet er skadd?",
+          "reply": "Sei frå til personalet og følg rettleiinga deira.",
+          "alternate": "Eg skal halda batteria for seg sjølve.",
+          "alternateReply": "Takk! Då har du gjort jobben min enklare."
         },
         {
           "kind": "challenge",
@@ -252,14 +262,16 @@ export const conversations={
   "peder": [
     {
       "id": "Papp",
-      "opening": "Papp tek mykje plass. Har du eit triks?",
+      "opening": "Pappesker med luft i fyller Tanja overraskande fort.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Eg kan bretta pappen flat. Hjelper det?",
-          "a": "Flatpakking gjer transport og lagring meir effektiv.",
-          "follow": "Kva om eska er full av plast?",
-          "reply": "Ta ut plasten og sorter han etter lokal rettleiing."
+          "q": "Eg kan bretta eskene flate først?",
+          "a": "Akkurat! Då fraktar du papp i staden for luft.",
+          "follow": "Kva med plasten inni eskene?",
+          "reply": "Ta han ut og sorter separat.",
+          "alternate": "Då sparer eg vel ein ekstra tur?",
+          "alternateReply": "Det kan du. Luft er dårleg nyttelast."
         },
         {
           "kind": "challenge",
@@ -335,14 +347,16 @@ export const conversations={
   "arne": [
     {
       "id": "Trevirke",
-      "opening": "Ser du skilnaden på vanleg og impregnert tre?",
+      "opening": "Den planken er impregnert, den andre er vanleg tre. Dei skal ikkje i same container.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kor skal impregnert tre leverast?",
-          "a": "Impregnert tre skal haldast separat; spør ved tvil.",
-          "follow": "Kva gjer eg dersom eg er usikker?",
-          "reply": "Hald det skilt frå anna trevirke og spør personalet."
+          "q": "Då held eg dei frå kvarandre. Kvar skal den impregnerte?",
+          "a": "Til mottaket for impregnert tre.",
+          "follow": "Kva om eg ikkje kjenner att behandlinga?",
+          "reply": "Hald det skilt og spør oss.",
+          "alternate": "Då spør eg før eg kastar.",
+          "alternateReply": "Det er nett slik eg likar at folk leverer."
         },
         {
           "kind": "challenge",
@@ -418,14 +432,16 @@ export const conversations={
   "sissel": [
     {
       "id": "Hage",
-      "opening": "Kvist-Kari er venta med tredje lass.",
+      "opening": "Kvist-Kari kjem med tredje hagelasset sitt. Ho har visst ei heil skogstripe bak huset.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva kan hageavfallet bli brukt til?",
-          "a": "Hageavfall kan nyttast som råstoff til kompost.",
-          "follow": "Kva bør eg halda utanfor hageavfallet?",
-          "reply": "Fjern avfall som plast og anna materiale som ikkje høyrer til."
+          "q": "Kva gjer de med all kvisten hennar?",
+          "a": "Hageavfall kan nyttast som råstoff til kompost og jordprodukt.",
+          "follow": "Kva med pottene som følgjer med?",
+          "reply": "Dei må sorterast separat.",
+          "alternate": "Kari burde snart få fast plass i køen.",
+          "alternateReply": "Ho er blitt svært godt kjend med mottaket."
         },
         {
           "kind": "challenge",
@@ -501,14 +517,16 @@ export const conversations={
   "mayor": [
     {
       "id": "Strategi",
-      "opening": "Me skal lansera ein tilhengjarstrategi.",
+      "opening": "Me skal lansera ein tilhengjarstrategi. Førebels har me tittelen og tre møteinnkallingar.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva skal strategien faktisk oppnå?",
-          "a": "Eit mål bør følgjast av konkrete tiltak og evaluering.",
-          "follow": "Korleis veit me om han verkar?",
-          "reply": "Me må velja mål som kan målast og følgja opp tiltaka."
+          "q": "Kva skal strategien løysa for oss med hengar?",
+          "a": "Betre tilkomst og tenester, håpar eg. Me må byrja med brukarane.",
+          "follow": "Kven skal ha ansvaret?",
+          "reply": "Det må avklarast før vedtaket.",
+          "alternate": "Eg vil heller ha ein god vaskeplass enn eit fint dokument.",
+          "alternateReply": "Eit praktisk innspel! Eg skal prøva å halda det under éi side."
         },
         {
           "kind": "challenge",
@@ -584,14 +602,16 @@ export const conversations={
   "knut": [
     {
       "id": "Vedlegg",
-      "opening": "Vedlegg nummer 4 manglar vedlegget.",
+      "opening": "Vedlegg nummer fire manglar vedlegget sitt. Eg har skrive eit notat om det.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis held de oversikt over alle vedlegga?",
-          "a": "God dokumentstruktur gjer informasjon lettare å finna.",
-          "follow": "Kva bør de kalla filene?",
-          "reply": "Bruk tydelege namn, versjonar og datoar så folk finn gjeldande dokument."
+          "q": "Kan du ikkje berre finna vedlegget?",
+          "a": "Jo. Eg må halda oversikt over kva versjon som høyrer til saka.",
+          "follow": "Kva skjer om feil versjon kjem til møtet?",
+          "reply": "Då må me avklara dokumentgrunnlaget før avgjerda.",
+          "alternate": "Då droppar me vel notatet om notatet?",
+          "alternateReply": "Eg skal vurdera å ikkje skriva det."
         },
         {
           "kind": "challenge",
@@ -667,14 +687,16 @@ export const conversations={
   "camilla": [
     {
       "id": "Grill",
-      "opening": "Grillen har fått kønummer.",
+      "opening": "Grillen har fått kønummer. Gjesten på plass sju meiner han var først.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis fordeler de grilltida?",
-          "a": "Felles reglar kan redusera konflikt på campingplassen.",
-          "follow": "Kva om fleire vil grilla samtidig?",
-          "reply": "Avtal tidsrom eller del kapasiteten så alle kjem til."
+          "q": "Har de ei ordning for å dela grilltida?",
+          "a": "Me brukar ei enkel turordning.",
+          "follow": "Kva om nokon treng lang tid?",
+          "reply": "Då avtalar me det før neste gjest skal bruka han.",
+          "alternate": "Eg vil helst sleppa grillkø på ferie.",
+          "alternateReply": "Det er nettopp difor me prøver å gjera ordninga enkel."
         },
         {
           "kind": "challenge",
@@ -750,14 +772,16 @@ export const conversations={
   "frode": [
     {
       "id": "Fangst",
-      "opening": "Fisken var større enn Tanja.",
+      "opening": "Eg fekk ein fisk som var større enn Tanja. Nesten. I alle fall etter mi eiga måling.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis målte du fisken?",
-          "a": "Måling bør skje med same metode kvar gong.",
-          "follow": "Kva med å ta bilete ved sida av eit måleband?",
-          "reply": "Det ville vore meir truverdig enn armspennet mitt."
+          "q": "Kva målte du med, Frode?",
+          "a": "Med måleband, sjølvsagt. Men historia har vakse litt sidan i går.",
+          "follow": "Kor stor var han eigentleg?",
+          "reply": "Eg burde ha teke eit bilete ved sida av målebandet.",
+          "alternate": "Tanja krev kontrollmåling.",
+          "alternateReply": "Ho får stå stille. Fisk er verre."
         },
         {
           "kind": "challenge",
@@ -833,14 +857,16 @@ export const conversations={
   "svein": [
     {
       "id": "Felt",
-      "opening": "Korleis kan me dela vegen betre?",
+      "opening": "Ein bil med hengar venta med å køyra forbi meg i bakken til det var god plass.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis kan bilistar og syklistar visa omsyn?",
-          "a": "God avstand og føreseieleg åtferd hjelper alle trafikantar.",
-          "follow": "Kva gjer eg når det ikkje er plass til å passera trygt?",
-          "reply": "Vent til du har oversikt og tilstrekkeleg avstand."
+          "q": "Det var fint gjort. Korleis deler me vegen best?",
+          "a": "God avstand, roleg fart og tolmod.",
+          "follow": "Kva om det ikkje er plass til å passera?",
+          "reply": "Då ventar ein til det er trygt.",
+          "alternate": "Eg har ikkje så dårleg tid at eg må pressa meg forbi.",
+          "alternateReply": "Det set me på to hjul pris på."
         },
         {
           "kind": "challenge",
@@ -916,14 +942,16 @@ export const conversations={
   "post": [
     {
       "id": "Adresse",
-      "opening": "Pakken er adressert til Fjordbyen.",
+      "opening": "Pakken er adressert til «Fjordbyen». Det er heile adressa.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva treng du for å levera pakken?",
-          "a": "Presise adresser gjer levering meir effektiv.",
-          "follow": "Kva om avsendaren berre skriv eit stadnamn?",
-          "reply": "Be om full adresse og korrekt mottakar før ny levering."
+          "q": "Då manglar du vel både gate og husnummer?",
+          "a": "Ja. Eg treng ei adresse eller ein stad eg kan identifisera sikkert.",
+          "follow": "Kan avsendaren stadfesta kvar han skal?",
+          "reply": "Det er betre å spørja enn å levera feil.",
+          "alternate": "Tanja kan ikkje køyra rundt til alle husa heller.",
+          "alternateReply": "Nei, då hadde me fått ein svært lang dag."
         },
         {
           "kind": "challenge",
@@ -999,14 +1027,16 @@ export const conversations={
   "clown": [
     {
       "id": "Sirkus",
-      "opening": "Eg har eit sirkus, men inga scene.",
+      "opening": "Eg har eit sirkus, men inga scene. Kassa med kostyma ventar på transport.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis planlegg du transporten av sirkuset?",
-          "a": "God planlegging krev oversikt over utstyr og transport.",
-          "follow": "Kva bør du lasta først?",
-          "reply": "Lag ei liste, fordel lasta forsvarleg og sikra kvar del."
+          "q": "Kva treng du hjelp til å flytta?",
+          "a": "Utstyret må sorterast og fraktast med eigna transport.",
+          "follow": "Kva ville du lasta først?",
+          "reply": "Eg ville byrja med vekt og form, ikkje fargen.",
+          "alternate": "Tanja er kanskje litt for lita til heile sirkuset.",
+          "alternateReply": "Ho kunne ha teke ein klovnenase eller to."
         },
         {
           "kind": "challenge",
@@ -1082,14 +1112,16 @@ export const conversations={
   "satire": [
     {
       "id": "Utval",
-      "opening": "Utvalet skal vurdera om me treng utval.",
+      "opening": "Utvalet skal vurdera om me treng eit utval. Ingen veit kva dei skal koma fram til.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva bør mandatet til eit utval innehalda?",
-          "a": "Klare mandat gjer offentleg arbeid meir målretta.",
-          "follow": "Korleis veit me om utvalet er nyttig?",
-          "reply": "Sjå om arbeidet fører til konkrete, relevante avgjerder."
+          "q": "Har nokon skrive eit klart mandat?",
+          "a": "Eit godt mandat seier kva som skal løysast, av kven og innan når.",
+          "follow": "Kva om dei berre opprettar endå ei gruppe?",
+          "reply": "Då bør me spørja om dei nærmar seg ei løysing.",
+          "alternate": "Det er nesten for godt til å vera satire.",
+          "alternateReply": "Verkelegheita skriv fortare enn eg gjer."
         },
         {
           "kind": "challenge",
@@ -1165,14 +1197,16 @@ export const conversations={
   "gunnar": [
     {
       "id": "Gaupen",
-      "opening": "Gaupen er best. Ferdig diskutert.",
+      "opening": "Jasså, Tanja. Gaupen er best. Eg ser ingen grunn til vidare diskusjon.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva oppgåver passar Gaupen best til?",
-          "a": "Eigna tilhengjar avheng av bruksbehov og lovlege grenser.",
-          "follow": "Kva med å samanlikna konkret nyttelast?",
-          "reply": "Det er faktisk meir nyttig enn å samanlikna logoane."
+          "q": "Best til kva, Gunnar? Eg skal jo berre på BIR.",
+          "a": "Heh. Det kjem vel an på lasset. Men Gaupen har sjølvtillit.",
+          "follow": "Skal me samanlikna faktisk nyttelast?",
+          "reply": "Jau, det er meir nyttig enn å samanlikna logoane.",
+          "alternate": "Tanja treng ikkje skryta for å få jobben gjort.",
+          "alternateReply": "Au. Den skal eg hugsa neste gong."
         },
         {
           "kind": "challenge",
@@ -1248,14 +1282,16 @@ export const conversations={
   "tommy": [
     {
       "id": "Tysse",
-      "opening": "Eg har system for alt i hengaren.",
+      "opening": "Stroppane mine ligg i fast rekkjefølgje. Eg slepp å leita når eg skal lasta.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis organiserer du stroppane?",
-          "a": "Faste plassar for utstyr gjer kontroll enklare.",
-          "follow": "Kvifor har dei faste plassar?",
-          "reply": "Då merkar eg raskt om noko manglar før avreise."
+          "q": "Korleis organiserer du dei?",
+          "a": "Eg skil type og lengd og kontrollerer utstyret før avreise.",
+          "follow": "Kva gjer du om ei stropp er skadd?",
+          "reply": "Tek henne ut av bruk og finn eigna sikring.",
+          "alternate": "Eg burde rydda Tanja sitt utstyr òg.",
+          "alternateReply": "Ein enkel rutine held lenge."
         },
         {
           "kind": "challenge",
@@ -1331,14 +1367,16 @@ export const conversations={
   "trine": [
     {
       "id": "Tredal",
-      "opening": "Ein hengar må passa oppgåva.",
+      "opening": "Ein hengar skal passa oppgåva. Eg tek ikkje ein større berre for å visa han fram.",
       "branches": [
         {
           "kind": "learn",
           "q": "Kva ser du etter når du vel hengar?",
-          "a": "Sjekk nyttelast, mål og tilstand før du vel.",
-          "follow": "Kva med innvendige mål?",
-          "reply": "Dei må passa lasta, i tillegg til vektgrenser og tilstand."
+          "a": "Mål, nyttelast og kva som skal fraktast.",
+          "follow": "Kva om den vesle er stor nok?",
+          "reply": "Då er han eit godt val innanfor grensene.",
+          "alternate": "Så Tanja kan vera heilt rett til lasset?",
+          "alternateReply": "Absolutt. Me vurderer oppgåva, ikkje namnet."
         },
         {
           "kind": "challenge",
@@ -1414,14 +1452,16 @@ export const conversations={
   "per": [
     {
       "id": "Komfyren",
-      "opening": "Har eg fortalt om svogeren og komfyren i 1998?",
+      "opening": "Du! Har eg fortalt om svogeren og komfyren i 1998? Det byrja med at han skulle låna ein hengar.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Ja, fortel. Kvifor trong han ein hengar?",
-          "a": "Mål og vekt før transport sparer mykje bry.",
-          "follow": "Kva skjedde då han skulle få komfyren heim?",
-          "reply": "Han hadde gløymt å måla døra. Komfyren kom til gards, men ikkje inn på kjøkenet."
+          "q": "Nei, kvifor trong han hengaren?",
+          "a": "Han hadde kjøpt ein komfyr som ikkje gjekk inn i bilen. Han hadde målt ingenting.",
+          "follow": "Kom han heim med komfyren?",
+          "reply": "Til gards, ja. Men ikkje gjennom kjøkkendøra. Då byrja historia verkeleg.",
+          "alternate": "Per, har du ei kort utgåve?",
+          "alternateReply": "Jau! Komfyren var for stor. Vent, eg må berre fortelja kvifor."
         },
         {
           "kind": "challenge",
@@ -1497,14 +1537,16 @@ export const conversations={
   "kvist": [
     {
       "id": "Hekken",
-      "opening": "Hekken har fått eige postnummer.",
+      "opening": "Hekken har fått eige postnummer. Eg har snart fylt Tanja før eg har byrja å klippa.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis held du hekken i sjakk?",
-          "a": "Jamn skjøtsel kan gjera hageavfall meir handterbart.",
-          "follow": "Kva gjer du med greinene?",
-          "reply": "Eg sorterer dei som hageavfall og køyrer dei til rett mottak."
+          "q": "Korleis held du ein så stor hekk i sjakk?",
+          "a": "Jamn skjøtsel gjer det lettare å handtera greinene.",
+          "follow": "Kvar gjer du av kvisten?",
+          "reply": "Eg sorterer han som hageavfall og køyrer til mottaket.",
+          "alternate": "Då blir det vel fleire turar med Tanja?",
+          "alternateReply": "Ho skal ikkje måtta bera heile hagen på éin tur."
         },
         {
           "kind": "challenge",
@@ -1580,14 +1622,16 @@ export const conversations={
   "bjarte": [
     {
       "id": "Ekspert",
-      "opening": "Eg ville rygga annleis.",
+      "opening": "Eg såg ein bil rygga med hengar i går. Eg ville gjort det heilt annleis.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva ville du gjort annleis under rygginga?",
-          "a": "Øving og små korrigeringar er nyttige ved rygging.",
-          "follow": "Korleis øver ein på dette?",
-          "reply": "På eit eigna område, med låg fart og små korrigeringar."
+          "q": "Kva ville du ha gjort annleis?",
+          "a": "Stoppa tidleg og gjort små korrigeringar. I teorien, altså.",
+          "follow": "Har du prøvd det sjølv?",
+          "reply": "Ja, men eg brukte fleire forsøk enn eg hadde rekna med.",
+          "alternate": "Det er lettare å vera ekspert frå vegkanten.",
+          "alternateReply": "Det har du dessverre eit godt poeng i."
         },
         {
           "kind": "challenge",
@@ -1663,14 +1707,16 @@ export const conversations={
   "sladre": [
     {
       "id": "Rykte",
-      "opening": "Eg skal ikkje seia kven som har kjøpt ny hengar.",
+      "opening": "Eg skal ikkje seia kven som har kjøpt ny hengar. Eg har berre høyrt det frå tre personar.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis veit du at opplysninga stemmer?",
-          "a": "Det er lurt å skilja mellom rykte og stadfesta opplysningar.",
-          "follow": "Kva gjer du om du ikkje har ei sikker kjelde?",
-          "reply": "Eg bør la vera å spreia henne vidare som fakta."
+          "q": "Veit du om det faktisk stemmer?",
+          "a": "Nei, eg har ikkje sett hengaren sjølv. Det er eit rykte.",
+          "follow": "Då får me vel venta med å fortelja det vidare?",
+          "reply": "Det er nok klokast. Eg øver meg.",
+          "alternate": "Me kan heller snakka om kva hengaren skal brukast til.",
+          "alternateReply": "God idé. Det er meir interessant enn eigaren."
         },
         {
           "kind": "challenge",
@@ -1746,14 +1792,16 @@ export const conversations={
   "tor": [
     {
       "id": "Sau",
-      "opening": "Sauene har meldt seg ut av gjerdet.",
+      "opening": "Sauene har meldt seg ut av gjerdet. Eg trudde porten var att.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis hindrar du sauene i å koma ut?",
-          "a": "Godt vedlikehald av gjerde reduserer rømming.",
-          "follow": "Kva sjekkar du langs gjerdet?",
-          "reply": "Hol, lause delar og at portane er forsvarleg lukka."
+          "q": "Kva må til for å få dei inn att?",
+          "a": "Eg må få oversikt og sjekka porten og gjerdet.",
+          "follow": "Kva om dei står ved vegen?",
+          "reply": "Hald avstand, køyr roleg og la bonden ordna det.",
+          "alternate": "Eg køyrer forsiktig forbi garden.",
+          "alternateReply": "Takk. Dei har ikkje lese trafikkreglane."
         },
         {
           "kind": "challenge",
@@ -1829,14 +1877,16 @@ export const conversations={
   "vigdis": [
     {
       "id": "Vaffel",
-      "opening": "Kvifor blir vaffelen sprø?",
+      "opening": "Vaffelen er sprø akkurat når han kjem ut av jernet. Etter ei stund i stabelen blir han mjuk.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kvifor blir vaffelen sprø under steiking?",
-          "a": "Varme og fordamping påverkar steiking og konsistens.",
-          "follow": "Kva skjer om eg legg varme vaflar i ein tett stabel?",
-          "reply": "Dampen kan gjera dei mjukare. Ei rist lèt dampen sleppa unna."
+          "q": "Kvifor blir han mjuk i stabelen?",
+          "a": "Dampen kjem ikkje unna. Ei rist held vaflane sprøare.",
+          "follow": "Då bør du ikkje stable dei varme?",
+          "reply": "Ikkje om du vil halda på sprøheita.",
+          "alternate": "Eg tek heller ein fersk vaffel.",
+          "alternateReply": "Då har du kome til rett stad."
         },
         {
           "kind": "challenge",
@@ -1912,14 +1962,16 @@ export const conversations={
   "rolf": [
     {
       "id": "Fortau",
-      "opening": "Kva er eit godt fortau?",
+      "opening": "Eg har teikna eit fortau fram til torget. Det sluttar litt før den siste svingen, ser eg.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva er viktigast i ei god fortausløysing?",
-          "a": "Samanheng, breidd, tryggleik og tilgjenge betyr mykje.",
-          "follow": "Kva med overgangane mellom strekningane?",
-          "reply": "Dei må vera samanhengande og tilgjengelege, med trygg kryssing."
+          "q": "Men korleis kjem folk seg vidare frå enden?",
+          "a": "Det må vera eit samanhengande samband. Eg må sjå på siste biten òg.",
+          "follow": "Kva med kryssinga ved torget?",
+          "reply": "Ho må vera trygg og tilgjengeleg.",
+          "alternate": "Då må du ut og sjå på staden, Rolf.",
+          "alternateReply": "Ja. Kartet kan ikkje gå den turen for meg."
         },
         {
           "kind": "challenge",
@@ -1995,14 +2047,16 @@ export const conversations={
   "child": [
     {
       "id": "Fantasi",
-      "opening": "Kva om Tanja kunne flyga?",
+      "opening": "Kva om Tanja kunne flyga? Eg har teikna henne med venger!",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis flyg ting eigentleg?",
-          "a": "Ei flygande maskin treng løft som motverkar tyngda.",
-          "follow": "Kva får eit fly til å halda seg oppe?",
-          "reply": "Vengjene og luftstraumen kan skapa løft som motverkar tyngda."
+          "q": "Korleis skulle vengene få henne opp i lufta?",
+          "a": "Eg trur ho må vera lettare og ha ei form som kan skapa løft.",
+          "follow": "Kva med bilen som dreg henne?",
+          "reply": "Å! Den gløymde eg. Det må eg teikna inn.",
+          "alternate": "Eg likar teikninga, sjølv om Tanja held seg på bakken.",
+          "alternateReply": "Då kan ho få venger på papiret!"
         },
         {
           "kind": "challenge",
@@ -2078,14 +2132,16 @@ export const conversations={
   "professor": [
     {
       "id": "Kuletrykk",
-      "opening": "Kva skjer med balansen når lasta flyttar seg?",
+      "opening": "Om du flyttar lasta framover på Tanja, endrar krafta på kula seg. Kva trur du skjer?",
       "branches": [
         {
           "kind": "learn",
-          "q": "Korleis påverkar lastplasseringa krafta på kula?",
-          "a": "Plassering av last påverkar krafta på kula og stabiliteten. Følg grensene for bil og hengar.",
-          "follow": "Kva bør eg sjekka når eg lastar?",
-          "reply": "Hald deg innanfor grensene for bil, krok og hengar, og kontroller lastfordelinga."
+          "q": "Kuletrykket aukar vel?",
+          "a": "Nettopp. Plasseringa i høve til akslingen betyr mykje.",
+          "follow": "Kan eg bruka éin prosentregel for alle hengarar?",
+          "reply": "Nei. Ta omsyn til dei faktiske grensene og måla.",
+          "alternate": "Då må eg måla i staden for å gjetta.",
+          "alternateReply": "Det er vitskap i praksis."
         },
         {
           "kind": "challenge",
@@ -2161,14 +2217,16 @@ export const conversations={
   "writer": [
     {
       "id": "Manus",
-      "opening": "Kva er ei god historie om Tanja?",
+      "opening": "Tanja treng ei god historie. Ikkje berre ein lang tur frå A til B.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva treng ei god Tanja-historie?",
-          "a": "Eit tydeleg mål, ei hindring og eit val kan skapa ei historie.",
-          "follow": "Kva kunne vera ei god hindring?",
-          "reply": "Ein tidsfrist på BIR og ein NPC som ikkje klarer å avslutta samtalen."
+          "q": "Kva meiner du gjer historia god?",
+          "a": "Eit mål som betyr noko, utfordringar og karakterar ein bryr seg om.",
+          "follow": "Korleis bør ho enda?",
+          "reply": "Med noko som kjennest opptent, utan at verda sluttar å leva.",
+          "alternate": "Tanja skal kunna køyra vidare etter siste kapittel.",
+          "alternateReply": "Ei avslutning, ikkje ein ende."
         },
         {
           "kind": "challenge",
@@ -2244,14 +2302,16 @@ export const conversations={
   "philosopher": [
     {
       "id": "Føremål",
-      "opening": "Har ein tom tilhengjar eit føremål?",
+      "opening": "Tanja er tom. Tyder det at turen hennar er utan føremål?",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kan Tanja ha ein funksjon sjølv når ho er tom?",
-          "a": "Ein ting kan ha funksjon sjølv når han ikkje er i bruk.",
-          "follow": "Er ho nyttig berre når ho er i bruk?",
-          "reply": "Nei, ho kan vera nyttig fordi ho er tilgjengeleg når behovet kjem."
+          "q": "Nei, ho kan jo vera på veg for å henta noko.",
+          "a": "Nettopp. Føremålet kan liggja i det ein er på veg mot.",
+          "follow": "Er det reisa eller lasset som betyr mest?",
+          "reply": "Det kjem an på kva du vil oppnå.",
+          "alternate": "Eg køyrer gjerne berre ein tur òg.",
+          "alternateReply": "Då er turen sjølv kanskje føremålet."
         },
         {
           "kind": "challenge",
@@ -2327,14 +2387,16 @@ export const conversations={
   "fool": [
     {
       "id": "Nasehjul",
-      "opening": "Eg monterte nasehjulet opp ned.",
+      "opening": "Eg monterte nasehjulet opp ned. No ser Tanja ut som ho har antenne.",
       "branches": [
         {
           "kind": "learn",
-          "q": "Kva burde du ha gjort før monteringa?",
-          "a": "Kontroller monteringsrettleiing og funksjon før bruk.",
-          "follow": "Korleis sjekkar du at nasehjulet er rett montert?",
-          "reply": "Eg følgjer rettleiinga og kontrollerer at hjulet og låsen verkar som dei skal."
+          "q": "Kva stod det i bruksrettleiinga?",
+          "a": "At eg skulle montera det rett veg. Eg las henne litt seint.",
+          "follow": "Kva gjer du når delane ikkje passar?",
+          "reply": "Stoppar, sjekkar rettleiinga og byrjar på nytt.",
+          "alternate": "Tanja fortener eit nasehjul, ikkje ei antenne.",
+          "alternateReply": "Eg har avlyst radiosendinga."
         },
         {
           "kind": "challenge",

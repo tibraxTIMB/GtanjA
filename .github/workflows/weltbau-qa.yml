@@ -48,6 +48,7 @@ jobs:
           node fjord-drive/cockpit-test-09.mjs
           node fjord-drive/parking-test-03.mjs
           node fjord-drive/living-test-34.mjs
+          node fjord-drive/folk-life-test-245.mjs
           node fjord-drive/location-jobs-test.mjs
           for f in fjord-drive/*.mjs; do node --check "$f"; done
       - run: |

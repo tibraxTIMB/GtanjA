@@ -25,3 +25,6 @@ RC1D verified green: 46762527005 Plug & Pray; 46762527185 WELTBAU (all 3); 46762
 
 ## RC1F CLEAR DRIVE
 RC1E: eight jobs green, geometry suite failed strict equality on negative zero from chaseComposition. Normalized numerical zero without weakening test. RC1F adds actual accepted city-displacement odometer (persistent) and session trip, excludes teleports/academy, saves on pagehide and visibility; HUD readouts, compact conversation with only latest reply by default and history toggle, current camera selection and outside dismissal. Actual browser assertions for odometer, dialogue history and three dialogue sizes, original eight driving layouts retained. Physical mobile trial and exact SHA results pending. No deployment.
+
+## RC1G CONVERSATION
+RC1F eight jobs green; actual driving HUD test failed steer/hud overlap at 844x390 (7 px). Short-landscape wheel cap extended to 440 px; exact browser matrix retained. Reworked 29 primary character opening exchanges and three Berit first-topic branches; alternate responses, explicit continuation, optional topic picker, context-specific follow and story-gated Rolf replies. All 87 original topics and 261 branch identities preserved. Added existing all-profile regression to candidate workflow and new alternate/context gates. New exact SHA QA pending. No publish.
