@@ -14,7 +14,7 @@ export function chaseComposition(pace,speed,wheelAngle,zone=0,reducedMotion=fals
  const v=clamp(Number.isFinite(pace)?pace:0,0,1),s=clamp(Math.abs(Number(speed)||0),0,31),turn=clamp((Number(wheelAngle)||0)*s/7,-1,1),b=clamp(Number(zone)||0,0,1);
  const motion=reducedMotion?0:1, curve=Math.abs(turn);
  return {side:(3.4-1.45*v-.75*curve*motion)*(1-b)+1.5*b,
-  lateral:turn*1.35*v*motion*(1-b),
+  lateral:turn*1.35*v*motion*(1-b)||0,
   lookScale:1-.22*curve*motion,
   fovScale:reducedMotion?.38:1};
 }
