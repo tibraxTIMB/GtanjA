@@ -29,6 +29,6 @@ export function onAccess(s,x,z,r=0){const [u,v]=local(s,x,z);return Math.abs(u)<
 export const reserved=(x,z,r=0)=>facilities.some(s=>onLot(s,x,z,r+1)||onAccess(s,x,z,r+1));
 export const facilityRoad=(x,z)=>facilities.some(s=>onLot(s,x,z)||onAccess(s,x,z));
 export const shopSites=[{id:'strap',label:'StropShop',kind:'strap',action:'Sjå stropper',stop:{x:-455,z:16}},{id:'pimp',label:'PimpMyTrailer',kind:'pimp',action:'Bygg om Tanja',stop:{x:-425,z:16}}];
-export const facilityTargets=[...facilities,...shopSites].map(s=>({...s.stop,label:s.label,facilityId:s.id}));
+export const facilityTargets=[...facilities,...shopSites].map(s=>({...s.stop,label:s.label,facilityId:s.id,...(s.id==='golf'?{z:159,parking:{width:6,length:14,yaw:0}}:{})}));
 export function makeFacilityGrade(net){const rows=facilities.map(s=>({...s,y:net.height(s.ax,s.az)}));return (x,z,y)=>{for(const s of rows){if(Math.abs(x-s.x)>s.worldW/2+24||Math.abs(z-s.z)>s.worldD/2+24)continue;const [u,v]=local(s,x,z),e=Math.max(Math.abs(u)-s.w/2,Math.abs(v)-s.d/2);if(onAccess(s,x,z,1))return s.y;if(e>8)continue;const t=Math.max(0,Math.min(1,e/8)),a=1-t*t*(3-2*t);y+=(s.y-y)*a}return y}}
 export function nearestFacility(x,z){let best=null,d=9;for(const s of [...facilities,...shopSites]){const q=Math.hypot(x-s.stop.x,z-s.stop.z);if(q<d){best=s;d=q}}return best}
