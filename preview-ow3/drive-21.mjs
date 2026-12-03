@@ -1,3 +1,4 @@
+import {climbDrive,collisionWorsens} from './offroad-rescue-or1.mjs';
 import {laneAuthority,laneBlend,laneSpeed} from './lane-assist-la1.mjs';
 import {arcadeCaps} from './flow-world-rx5.mjs';
 import {shoreBlocked} from './shore-guard-rx3.mjs';
@@ -17,7 +18,7 @@ if(requested===0)this.gear=0;else if(requested!==this.gear&&Math.abs(this.speed)
 const gas=clamp(Number(i.gas)||0,0,1),brake=clamp(Number(i.brake)||0,0,1),g=this.gear;
 this.surface=w.surface?.(this.x,this.z)??(w.isRoad(this.x,this.z)?'asphalt':'grass');
 const [max,grip,power]=({asphalt:[30.56,8.5,4.6],gravel:[18,5.2,4.8],grass:[11,3.5,3.5],ice:[17,1.65,3.1],packed_snow:[15,3.1,3.3]})[this.surface]??[11,3.5,3.5];
-const winter=!precision&&(this.surface==='ice'||this.surface==='packed_snow'),command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
+const terrainAssist=!!i.offroadAssist&&!precision&&['grass','gravel'].includes(this.surface);const winter=!precision&&(this.surface==='ice'||this.surface==='packed_snow'),command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
 const centering=command===0,rateSteer=centering?16:Math.max(9,18-vAbs*.22);
 this.steer=move(this.steer,command,dt*rateSteer);
 const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const laneMode=!!i.laneCenter&&g===1&&!precision&&!winter&&i.laneSupport;const assistWeight=laneMode?laneAuthority(i.steer,this.surface,i.handbrake):winter?0:i.freeDriveBoost?freedom(i.steer,this.surface,i.handbrake):1;const guide=g===1&&i.laneSupport&&assistWeight>0?w.laneGuidance?.(this,i.steer,laneMode):null;if(guide){a=laneMode?laneBlend(i.steer||0,a,guide,assistWeight,i.laneStrength??1):assistMix(i.steer||0,a,guide,(i.laneStrength??1)*assistWeight);desiredAngle=a;}else if(g!==1||!i.laneSupport||assistWeight===0)this.laneRoute=null;this.laneAssistActive=!!(laneMode&&guide&&assistWeight>.02);this.laneOverride=!!(laneMode&&assistWeight===0&&Math.abs(i.steer||0)>=.65);const alpha=wrap(this.yaw-this.tyaw),arcade=g<0&&i.reverseProfile==='arcade'&&i.coupled!==false?arcadeReverse(clamp(i.steer||0,-1,1),alpha,i.assist!==false):null;if(precision){a=clamp(i.steer||0,-1,1)*.61;desiredAngle=a}else if(arcade){a=arcade.angle;desiredAngle=a}
@@ -30,7 +31,7 @@ const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
 if(precision){const target=g*gas*(g<0?1.35:2.2);this.speed=move(this.speed,brake>0||i.handbrake?0:target,dt*(i.handbrake?3.8:brake>0?.65+3.15*brake:gas>.01?1.25:1.7))}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(load?Math.max(.4,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*load.brakeFactor+9.81*slope*direction):(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake)))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
 else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(winter?.7:free?1.4:3,(speed-limit)*(winter?.55:free?.85:1.6))*dt)}
-else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power*boost)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
+else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power*boost)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=climbDrive(torque,slope,g,speed,gas,terrainAssist);this.speed=move(this.speed,g*limit,drive*dt)}
 if(Math.abs(this.speed)<.025&&gas<.01)this.speed=0;
 const glide=winter?iceMotion({speed:this.speed,curvature,steer:this.steer,slip:this.slip,handbrake:i.handbrake,surface:this.surface,dt}):null;const yr=glide?.yawRate??this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
 this.slip=glide?glide.slip:move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8)*(this.laneAssistActive?1-.70*assistWeight:1),-1.6,1.6),dt*9);if(Math.abs(this.speed)<.04)this.slip=0;
@@ -58,7 +59,7 @@ const gateHit=typeof i.allowPosition==='function'&&!i.allowPosition(this.x,this.
 const worsens=(after,x,z,yaw,len,r)=>{
  if(!after.size)return false;
  const before=overlaps(x,z,yaw,len,r);
- return [...after].some(([key,depth])=>!before.has(key)||depth>before.get(key)+1e-7);
+ return collisionWorsens(before,after,terrainAssist);
 };
 const shore=shoreBlocked(w.shoreWet,old,this,i.coupled!==false);this.shoreBlocked=shore;
 const next=wrap(this.yaw-this.tyaw);this.impact=Math.max(0,this.impact-dt*2);

@@ -1,5 +1,6 @@
 // Road graphics and physical pavement use the same signed distance field.
 // Fictional roads: gameplay dimensions, not certified road engineering.
+import {railAllowed} from './offroad-rescue-or1.mjs';
 import {smoothMin} from './flow-world-rx5.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function roadDesign(net,lanes,nodes,review=null){
@@ -59,7 +60,7 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  for(const path of net.paths){const length=path.chain.at(-1);if(length<65||path.type==='ring'||path.type==='private'||path.type==='bir')continue;const limitIndex=d=>{const q=sample(path,d),v=design.postedLimit(q.x,q.z)*3.6;return v<=22?3:v<=32?4:v<=45?1:v<=55?2:v<=65?0:15};sign(path,22,false,limitIndex(22));sign(path,length-22,true,limitIndex(length-22));if(path.type==='tunnel'){sign(path,8,false,8);sign(path,length-8,true,8)}if(path.type==='bridge'){sign(path,8,false,10);sign(path,length-8,true,10)}if(/^r[WESN]$/.test(path.b)){sign(path,length-23,false,13);sign(path,length-12,false,12)}if(/^r[WESN]$/.test(path.a)){sign(path,23,true,13);sign(path,12,true,12)}
  // Short verge guardrail on elevated hills, never across junctions.
  if(path.type==='tunnel'||path.type==='bridge')continue;
- for(let d=25;d<length-25;d+=5){const q=sample(path,d+2.5);if(design.nearJunction(q.x,q.z)||waterInfo(q.x,q.z)<5)continue;for(const side of [-1,1]){const x=q.x+q.nx*side*(path.w/2+1.15),z=q.z+q.nz*side*(path.w/2+1.15),y=h(q.x,q.z);const outer=at(x+q.nx*side*7,z+q.nz*side*7);if(y-outer<2.5||!clear(x,z,.35))continue;const a=sample(path,d),b=sample(path,d+5);const ax=a.x+a.nx*side*(path.w/2+1.15),az=a.z+a.nz*side*(path.w/2+1.15),bx=b.x+b.nx*side*(path.w/2+1.15),bz=b.z+b.nz*side*(path.w/2+1.15);const ay=at(ax,az)+.68,by=at(bx,bz)+.68;add(metal,[ax,ay-.12,az,bx,by-.12,bz,bx,by+.12,bz,ax,ay+.12,az],[0,1,2,0,2,3,0,2,1,0,3,2]);box(x,at(x,z)+.37,z,.13,.74,.13,metal);occupy(x,z,.12,.12);stats.safetyRailM+=5}}
+ for(let d=25;d<length-25;d+=5){const q=sample(path,d+2.5);if(design.nearJunction(q.x,q.z)||waterInfo(q.x,q.z)<5)continue;for(const side of [-1,1]){const x=q.x+q.nx*side*(path.w/2+1.15),z=q.z+q.nz*side*(path.w/2+1.15),y=h(q.x,q.z);const outer=at(x+q.nx*side*7,z+q.nz*side*7);if(!railAllowed(d,y-outer)||!clear(x,z,.35))continue;const a=sample(path,d),b=sample(path,d+5);const ax=a.x+a.nx*side*(path.w/2+1.15),az=a.z+a.nz*side*(path.w/2+1.15),bx=b.x+b.nx*side*(path.w/2+1.15),bz=b.z+b.nz*side*(path.w/2+1.15);const ay=at(ax,az)+.68,by=at(bx,bz)+.68;add(metal,[ax,ay-.12,az,bx,by-.12,bz,bx,by+.12,bz,ax,ay+.12,az],[0,1,2,0,2,3,0,2,1,0,3,2]);box(x,at(x,z)+.37,z,.13,.74,.13,metal);occupy(x,z,.12,.12);stats.safetyRailM+=5}}
  }
 
 }
