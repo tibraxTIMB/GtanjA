@@ -1,0 +1,7 @@
+import {inBounds,softObject} from './explorer-flow-ex1.mjs';
+export function birZone(s){if(!s||!Number.isFinite(s.x+s.z)||!s.id)return null;return {x:s.x,z:s.z<-100?-129:-71,shape:'rect',width:13.8,length:20,yaw:0}}
+export function stationApproach(s){const z=birZone(s);return z?{...s,x:z.x,z:z.z,station:s.id}:s}
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+export function releasePose(world,p,wet,allowed=()=>true,soft=true){const b=world.bounds,obs=(x,z)=>world.nearObstacles?.(x,z)??world.obstacles??[],safe=(q)=>{if(!inBounds(q,b,true,1.5)||!allowed(q)||wet(q))return false;for(const [x,z,yaw,len] of [[q.x,q.z,q.yaw,1.2],[q.tx,q.tz,q.tyaw,.8]])for(const t of [-len,0,len]){const X=x+Math.sin(yaw)*t,Z=z+Math.cos(yaw)*t;for(const o of obs(X,Z)){if(softObject(o,soft))continue;if(Math.hypot(Math.max(0,Math.abs(X-o.x)-o.hx),Math.max(0,Math.abs(Z-o.z)-o.hz))<1.10)return false}}return true};
+ let best=null;for(const d of [0,1.5,3,4.5,6,9,12]){for(let j=0;j<(d?16:1);j++){const a=p.yaw+j*Math.PI/8,x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;for(const k of [0,1,-1,2,-2,3,-3,4]){const yaw=wrap(p.yaw+k*Math.PI/4),q={x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw};if(!safe(q))continue;const score=d+Math.abs(k)*.9+Math.hypot(q.tx-p.tx,q.tz-p.tz)*.2;if(!best||score<best.score)best={q,score}}}if(best&&d>best.score+2)break}return best?.q??null}
+export function stuckSeconds(value,dt,gas,distance,speed){return gas>.22&&distance<.008&&Math.abs(speed)<.35?Math.min(8,value+dt):Math.max(0,value-dt*3)}
