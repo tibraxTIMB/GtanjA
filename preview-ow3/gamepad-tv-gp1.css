@@ -1,0 +1,9 @@
+/* TV presentation: touch-free driving; focused menu controls. */
+#padStatus{display:none;pointer-events:none}
+body.gamepadMode #padStatus{display:block;position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;font-weight:700;letter-spacing:.08em;color:#b4ddc5;text-shadow:0 1px 4px #000;z-index:6}
+body.gamepadMode #left,body.gamepadMode #right{visibility:hidden!important;pointer-events:none!important}
+body.gamepadMode .padFocus{outline:3px solid #c6f4d8!important;outline-offset:2px;box-shadow:0 0 0 5px #2b8b6455!important}
+body.gamepadMode #settings button,body.gamepadMode #tanjaPhone button,body.gamepadMode #activityBoard button{min-height:44px}
+body.gamepadMode #padStatus::after{content:'  ·  OPTIONS: PAUSE';color:#e9efed;font-weight:500}
+body.gamepadMode:has(#titleScreen:not([hidden])) #padStatus,body.gamepadMode.phoneModalOpen #padStatus{display:none}
+@media(min-width:1200px){body.gamepadMode #settings{width:min(520px,42vw)}body.gamepadMode .studioTabs button{font-size:14px}body.gamepadMode #settings label{font-size:15px}body.gamepadMode #phoneBody .phoneOffer strong{font-size:15px}}
