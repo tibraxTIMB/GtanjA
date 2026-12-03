@@ -295,3 +295,6 @@ body.playerFirst:not(.hudDetailed) #navMiniTarget{display:none}
 @media(orientation:portrait){body.playerFirst:not(.hudDetailed) #parkingNow{left:var(--hud-edge,8px)!important;top:calc(var(--hud-top,8px) + 36px)!important;transform:none!important}body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{width:min(155px,42vw)!important;max-width:42vw!important;top:var(--portrait-context-top,260px)!important}}
 /* Full-screen overlay panels own their close button; keep the original toggle reachable. */
 @media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
+
+/* Explorer: no permanent additional overlay; recovery only when stuck. */
+#explorerRescue[hidden]{display:none!important}#explorerRescue{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:27;min-height:42px;background:#365a40;border:1px solid #c3cf94;border-radius:10px;padding:8px 12px;color:#f9f4db;font-weight:750;box-shadow:0 2px 10px #0005}body.titleHeroLive #explorerRescue,body.phoneModalOpen #explorerRescue,body.parking #explorerRescue{display:none!important}

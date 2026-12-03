@@ -42,6 +42,7 @@ jobs:
           node fjord-drive/road-feel-test-231.mjs
           node fjord-drive/fjord-fun-test-01.mjs
           node fjord-drive/seamless-play-test-01.mjs
+          node fjord-drive/explorer-offroad-test-01.mjs
           node fjord-drive/drive-instruments-test-318.mjs
           node fjord-drive/gameplay-view-test-250.mjs
           node fjord-drive/navigation-test-111.mjs
