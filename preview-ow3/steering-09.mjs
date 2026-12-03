@@ -12,7 +12,7 @@ export function assistMix(raw,manual,guide,level=1){
  if(!guide)return manual;
  const m=Math.abs(raw),turn=guide.kind!=='road',opposed=Math.abs(raw)>.12&&Math.sign(raw)!==Math.sign(guide.angle);
  // Strong deliberate override wins; selected turn stays smooth for moderate intent.
- const base=turn?.74:.66,fade=clamp(1-Math.max(0,m-.35)/.38,0,1);
+ const base=turn?.80:.66,fade=clamp(1-Math.max(0,m-.35)/.38,0,1);
  const mix=guide.driverAssist?(opposed?0:(turn?.78:.72)*clamp(1-Math.max(0,m-.15)/.43,0,1)*clamp(level,0,1)):base*fade*clamp(level,0,1);return manual*(1-mix)+guide.angle*mix;
 }
 export function predictCorridor(p,reverse=false,count=18){
