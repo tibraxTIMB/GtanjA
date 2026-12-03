@@ -45,19 +45,21 @@ export function makeLanes(net,nodes){
  function near(x,z){return bins.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]}
  function nearestTurn(x,z){let best=Infinity;for(const s of near(x,z)){if(s.r.kind==='road'||s.r.kind==='ring')continue;const t=clamp(((x-s.a[0])*s.d[0]+(z-s.a[1])*s.d[1])/s.L,0,1);best=Math.min(best,Math.hypot(x-s.a[0]-s.d[0]*t*s.L,z-s.a[1]-s.d[1]*t*s.L))}return best}
  function target(r,d){if(r.kind==='ring'){const L=r.lengths.at(-1);d=(d%L+L)%L}d=clamp(d,0,r.lengths.at(-1));let lo=0,hi=r.lengths.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(r.lengths[m]<d)lo=m;else hi=m}const t=(d-r.lengths[lo])/(r.lengths[hi]-r.lengths[lo]||1);return r.pts[lo].map((v,k)=>v+(r.pts[hi][k]-v)*t)}
- function guidance(p,manual=0,driverAssist=false){
+ // Extend lookahead through a straight-through successor rather than chasing a lane endpoint.
+ function ahead(r,d){const length=r.lengths.at(-1);if(r.kind==='ring'||d<=length)return target(r,d);const end=r.pts.at(-1),dir=unit(r.pts.at(-2),end);if(r.kind==='road'){let best=null;for(const n of lanes){if(n.kind!=='road'||n.from!==r.to||n.to===r.from)continue;const v=unit(n.pts[0],n.pts[1]),dot=v[0]*dir[0]+v[1]*dir[1],gap=dist(end,n.pts[0]);if(dot<.92||gap>4)continue;if(!best||dot-gap*.015>best.score)best={r:n,score:dot-gap*.015}}if(best)return target(best.r,Math.min(best.r.lengths.at(-1),d-length));}return [end[0]+dir[0]*Math.min(18,d-length),end[1]+dir[1]*Math.min(18,d-length)]}
+ function guidance(p,manual=0,driverAssist=false,laneCenter=false){
  if(p.gear!==1||p.speed<.4)return null;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);let best=null;
  for(const s of near(p.x,p.z)){const alignment=fx*s.d[0]+fz*s.d[1];if(alignment<.48)continue;const t=clamp(((p.x-s.a[0])*s.d[0]+(p.z-s.a[1])*s.d[1])/s.L,0,1),d=Math.hypot(p.x-s.a[0]-s.d[0]*t*s.L,p.z-s.a[1]-s.d[1]*t*s.L);if(d>5)continue;
  const r=s.r,along=r.lengths[s.i-1]+t*s.L,remaining=r.lengths.at(-1)-along;if(driverAssist&&(r.kind==='turn'||r.kind==='exit')&&p.laneRoute!==r.id&&(Math.abs(manual)<.12||Math.sign(manual)!==r.sign))continue;
  let score=d+3.4*(1-alignment);if(r.kind==='turn'||r.kind==='exit'){if(Math.abs(manual)>.18&&Math.sign(manual)===r.sign)score-=1.7;else if(p.laneRoute!==r.id)score+=2.2}
  if(r.kind==='entry')score-=1.0;if(r.kind==='road'&&remaining<9&&/^r[WESN]$/.test(r.to))score+=3.8;
- if(p.laneRoute===r.id&&remaining>3)score-=1.1;
+ if(p.laneRoute===r.id&&remaining>3)score-=laneCenter?2.0:1.1;if(laneCenter&&r.kind==='road'&&remaining<2)score+=1.4;
  if(!best||score<best.score)best={s,r,along,d,score}
  }
  if(!best){p.laneRoute=null;return null}p.laneRoute=best.r.id;
- const look=driverAssist?clamp(p.speed*.55+3.5,5,13):clamp(p.speed*.75+3,5,12),q=target(best.r,best.along+look),dx=q[0]-p.x,dz=q[1]-p.z,L=Math.hypot(dx,dz);if(L<1.4)return null;
+ const look=laneCenter?clamp(p.speed*.48+3.3,5.5,13.5):driverAssist?clamp(p.speed*.55+3.5,5,13):clamp(p.speed*.75+3,5,12),q=(laneCenter?ahead:target)(best.r,best.along+look),dx=q[0]-p.x,dz=q[1]-p.z,L=Math.hypot(dx,dz);if(L<1.4)return null;
  const error=wrap(Math.atan2(dx,dz)-p.yaw),angle0=Math.atan(2*2.65*Math.sin(error)/L),far=driverAssist?target(best.r,best.along+look+Math.min(5,p.speed*.25)):q,fx2=far[0]-p.x,fz2=far[1]-p.z,L2=Math.hypot(fx2,fz2),angle=driverAssist&&L2>1.4?.88*angle0+.12*Math.atan(2*2.65*Math.sin(wrap(Math.atan2(fx2,fz2)-p.yaw))/L2):angle0;
- return {angle:clamp(angle,-.48,.48),kind:best.r.kind,route:best.r.id,distance:best.d,along:best.along,driverAssist};
+ if(laneCenter){const r=best.r,at=d=>ahead(r,best.along+d),radii=[];for(const d of [0,5,10,15]){const k=minimumRadius([at(d),at(d+4),at(d+8)]);if(Number.isFinite(k))radii.push(Math.sqrt(Math.max(0,9.2*k+2*3.2*d)))}const curveCap=Math.min(Infinity,...radii);return {angle:clamp(angle0,-.48,.48),kind:r.kind,route:r.id,distance:best.d,along:best.along,driverAssist,curveCap}}return {angle:clamp(angle,-.48,.48),kind:best.r.kind,route:best.r.id,distance:best.d,along:best.along,driverAssist};
  }
  return {lanes,turns,rejected,nearestTurn,guidance,target};
 }

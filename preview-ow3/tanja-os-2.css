@@ -240,3 +240,6 @@ body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityNext{f
 
 /* GR12: keep optional offers and conversation controls compact. */
 body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityDetail{display:none}body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityProgress{display:none}body.playerFirst #dialogueLeave{white-space:normal;line-height:1.25}body.playerFirst #activityHud[data-phase=ready] #activityAction{min-height:44px}
+
+/* Small status only, not an additional driving panel. */
+body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;color:#9edfc5!important;font-size:9px!important;letter-spacing:.04em}
