@@ -1,3 +1,4 @@
+import {rivalReply} from './world-play-gr2.mjs';
 import {farewell} from './gameplay-revival-gr1.mjs';
 import {profiles,contextChoices,contextualReply,greeting} from './folk-life-238.mjs';
 import {conversations} from './dialogue-data-33.mjs';
@@ -15,7 +16,7 @@ export function begin(n,previous,context={}){
 }
 const topicOf=s=>s.topics[s.topic];
 const used=s=>s.used[topicOf(s).id]??[];
-function available(s){return topicOf(s).branches.map((b,i)=>({b,i})).filter(({i})=>!used(s).includes(i))}
+function available(s){const t=topicOf(s);return t.branches.map((b,i)=>({b,i})).filter(({i})=>!used(s).includes(i)).sort((a,b)=>(s.memory.branches[t.id+':'+a.i+':'+a.b.kind]||0)-(s.memory.branches[t.id+':'+b.i+':'+b.b.kind]||0))}
 function option(id,label){return {id,label}}
 export function choices(s){
  if(s.ended)return [];
@@ -33,7 +34,7 @@ export function choices(s){
 }
 
 function storyContextChoices(s){
- const c=s.context??{},out=[];
+ const c=s.context??{},out=[];if(c.rival&&!s.usedContext.rival)out.push(option('story:rival','Korleis ligg me an i rivaliseringa?'));
  if(s.id==='rolf'&&c.elkMet&&!s.usedContext.elk)out.push(option('story:elk',c.elkFriend?'Korleis går det med konfirmasjonsbiletet?':'Kvifor fjerna du elgskiltet?'));
  if(s.id==='rolf'&&c.spa&&!s.usedContext.spa)out.push(option('story:spa','Kva inneber spa-handboka for Benzen?'));
  if(s.id==='berit'&&c.delivery&&c.station&&!s.usedContext.delivery)out.push(option('story:delivery','Kva skal eg gjera med resten av lasset?'));
@@ -41,12 +42,14 @@ function storyContextChoices(s){
 }
 function storyContextReply(s,id){
  const c=s.context??{};
+ if(id==='story:rival')return rivalReply(s.id,c.rival);
  if(id==='story:elk')return c.elkFriend?'Konfirmasjonsbiletet er på plass igjen. Elgopaten finst, og eg har korrigert den kommunale teorien.':'Eg trudde elgen var utrydda, så eg skrudde ned skiltet. Eg visste ikkje at det var konfirmasjonsbiletet hans.';
  if(id==='story:spa')return 'Handboka er vedteken. Benzen skal greia ut vaskehjelp med ekstra mjuke kostar og såper med ekstra mykje skum.';
  if(id==='story:delivery')return 'Du har '+c.delivery.remaining+' kolli att. Neste mottak er '+c.station+'. Stopp der før du lossar.';
  return null;
 }
 const contextLines={
+ 'story:rival':['Me tek ein ny runde ein dag.','Avtale! Me møtest ved startstreken.'],
  'story:spa':['Er spa-tenesta allereie open?','Nei, Benzen har fått eit utgreiingspålegg. Tenesta er ikkje etablert.'],
  'story:delivery':['Då følgjer eg ruta til mottaket.','Flott. Følg køyreretninga og stopp ved rett mottak.'],
  station:['Då følgjer eg ruta til mottaket.','Flott. Følg køyreretninga og stopp ved rett mottak.'],

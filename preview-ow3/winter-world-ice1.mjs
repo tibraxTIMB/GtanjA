@@ -42,8 +42,10 @@ export function buildWinter({winter,add,box,mat,at,occupy,stats}){
    for(const dx of [-36,36])for(const dz of [-23,23]){prop(s.x+dx,s.z+dz,.22,7,.22,dark);prop(s.x+dx,s.z+dz,1.6,.25,.65,light,7,false)}
    prop(s.x+12,s.z+32,14,2.8,4,wood);prop(s.x+12,s.z+32,15,.28,4.8,roof,2.8,false);
   }else{
-   for(const dz of [-27,27])for(let dx=-39;dx<=39;dx+=13){prop(s.x+dx,s.z+dz,.18,.9,.18,wood);prop(s.x+dx,s.z+dz,.25,.18,.25,line,.9,false)}
+   for(const dz of [-27,27])for(let dx=-39;dx<=39;dx+=13){if(dz===-27&&Math.abs(dx)<1)continue;prop(s.x+dx,s.z+dz,.18,.9,.18,wood);prop(s.x+dx,s.z+dz,.25,.18,.25,line,.9,false)}
    for(const dx of [-39,39])for(let dz=-18;dz<=18;dz+=12){prop(s.x+dx,s.z+dz,.18,.9,.18,wood);prop(s.x+dx,s.z+dz,.25,.18,.25,line,.9,false)}
+   // Hidden, non-colliding props outside the winter area. Entrance gap stays clear.
+   prop(218,647,.52,.32,.42,wood,0,false);prop(218,647,.18,.18,.18,line,.32,false);prop(240,685,.45,.55,.4,dark,0,false);prop(240,685,.34,.34,.3,wood,.55,false);
    // Timber shelter and viewing bench, off the drift area.
    prop(s.x+15,s.z+35,9,2.5,4.5,wood);prop(s.x+15,s.z+35,10,.3,5.2,roof,2.5,false);prop(s.x-12,s.z+34,3,.45,.65,wood);
    for(let j=0;j<7;j++){const x=s.x-30+j*10,z=s.z-24+2*Math.sin(j);stripe(x,z,1.1,.18,blue)}

@@ -234,3 +234,6 @@ body.playerFirst #gameplayContext #notice:not(:empty){font-size:12px!important;l
 
 /* RX5: compact phone remains visible; expansion is stopped-only. */
 body.gameplayHUD nav #phoneOpen.driveLocked{opacity:.78;position:relative}body.gameplayHUD nav #phoneOpen.driveLocked::before{content:'';position:absolute;right:3px;bottom:3px;width:5px;height:5px;border-radius:50%;background:#e7b961}body.gameplayHUD nav #phoneOpen:not(.driveLocked){opacity:1}
+
+/* Compact activity feedback remains the existing mission HUD. */
+body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityNext{font-variant-numeric:tabular-nums}body.playerFirst #activityHud[data-kind=activity] #activityDetail{line-height:1.25}
