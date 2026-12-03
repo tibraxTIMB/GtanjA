@@ -30,7 +30,7 @@ body.mf2Mission #npcJobComplete{min-height:40px!important}
  body.gameplayHUD.mf2Mission #gameplayContext #birGame{padding:5px 7px!important;gap:3px!important}
  body.gameplayHUD.mf2Mission #birGame #birProgress{flex:1 1 100%;font-size:12px!important}
  body.gameplayHUD.mf2Mission #birGame #birDeliveryPanel{padding:3px!important}
- body.gameplayHUD.mf2Mission #gameplayContext #notice:not(:empty){display:none!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #notice:not(:empty):not([data-priority=critical]):not([data-priority=maneuver]){display:none!important} body.gameplayHUD.mf2Mission #gameplayContext #notice[data-priority=critical]:not(:empty){order:-1;color:#ffe5c0!important;border-left-color:#f4a66d!important}
 }
 #storyPanel[data-phase=complete]{background:radial-gradient(ellipse at 50% 0%,#405b37 0%,#182b30 52%,#102127 100%)!important;border:2px solid #d8c17d!important;box-shadow:0 0 0 1px #ceb46d44,0 18px 70px #0009!important;text-align:center}
 #storyPanel[data-phase=complete] #storySpeaker{font-size:clamp(13px,2.2vw,21px);color:#f6dda0!important;letter-spacing:.13em}
@@ -43,3 +43,5 @@ body.mf2Mission #npcJobComplete{min-height:40px!important}
 @keyframes mf2Medal{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes mf2Reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mf2Ribbon,#storyPanel[data-phase=complete] .missionResultMark,#storyPanel[data-phase=complete] .missionResultStats{animation:none!important}}
+
+#storyPanel[data-phase=complete] .missionResultCard[data-stars=true] .missionResultMark{font-size:clamp(15px,2.5vw,29px)}
