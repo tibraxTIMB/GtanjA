@@ -78,3 +78,12 @@ body.gameplayHUD.mf2Mission #npcJobCancel{opacity:.75}
 #storyPanel[data-phase=complete] #storyChoices button:last-child{background:#c8e2bb;color:#183322;font-weight:850;border-color:#e4ebcd}
 #storyPanel[data-phase=complete] .missionResultCard{animation:mf2Reveal .35s both}
 @media(prefers-reduced-motion:reduce){#storyPanel[data-phase=complete] .missionResultCard{animation:none}}
+
+/* Q20: action emphasis, readable progress, no competing red/green decorations. */
+body.mf2Mission #activityHud #activityAction:disabled{display:none!important}
+body.mf2Mission #npcJobPanel #npcJobComplete:not([hidden]),body.mf2Mission #activityHud #activityAction:not(:disabled){font-weight:800;letter-spacing:.015em}
+body.mf2Mission #birDeliveryItems button[data-correct=true]:not(:disabled){background:#b9e4c0!important;color:#163721!important;border-color:#d0eed4!important}
+body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){background:#263a3b!important;color:#e1cda2!important}
+@media(orientation:landscape){body.gameplayHUD.mf2Mission #activityHud #activityNext{overflow-wrap:anywhere}body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button{min-height:40px!important}body.gameplayHUD.mf2Mission #activityHud[data-phase=ready]{border-color:#8fcf9f!important}}
+#storyPanel[data-phase=complete] .missionResultStats small{line-height:1.25}
+#storyPanel[data-phase=complete] #storyPrompt{line-height:1.45}
