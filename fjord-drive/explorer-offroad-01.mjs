@@ -22,3 +22,9 @@ export function explorerStep(s,dt,p,{enabled=false,offroad=false,demand=0,brake=
  if(s.terrainTime>1.2&&!s.offroad){s.offroad=true;return {kind:'enter'}}if(s.terrainTime===0)s.offroad=false;
  if(s.offroad&&s.travel>12&&Math.abs(p.speed)<.8&&s.cool===0){const v=sites.find(v=>!found[v.id]&&hypot(v,p)<5.5);if(v){s.cool=4;return {kind:'found',site:v}}}return null}
 export function rescuePose(s,p,w){return [...s.poses].reverse().find(v=>hypot(v,p)>=4&&hypot(v,p)<=90&&poseSafe(v,w))??null}
+
+// Exploration medals are based on distinct terrain cells, not repeated loops.
+export const explorerMedals=[{id:'first',title:'Ut av allfarveg',cells:3},{id:'wander',title:'Bygda på kryss og tvers',cells:12},{id:'wild',title:'Tanja Pathfinder',cells:30}];
+export function explorerCell(p){return Math.floor(p.x/40)+':'+Math.floor(p.z/40)}
+export function explorerVisit(j,p,{active=false,safe=false,travel=0}={}){if(!active||!safe||travel<12||Math.abs(p.speed)<.3)return null;const k=explorerCell(p);if(j.cells.includes(k)||j.cells.length>=1500)return null;j.cells.push(k);const medal=explorerMedals.find(m=>j.cells.length>=m.cells&&!j.medals.includes(m.id));if(medal)j.medals.push(medal.id);return {medal:medal??null}}
+export function readExplorerJournal(storage){try{const v=JSON.parse(storage.getItem('gtanja.explorer.journal.v1')||'{}');return {cells:Array.isArray(v.cells)?[...new Set(v.cells.filter(k=>typeof k==='string'&&/^-?\\d+:-?\\d+$/.test(k)))].slice(0,1500):[],medals:Array.isArray(v.medals)?v.medals.filter(id=>explorerMedals.some(m=>m.id===id)):[]}}catch{return {cells:[],medals:[]}}}
