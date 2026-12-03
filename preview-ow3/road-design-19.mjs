@@ -1,5 +1,6 @@
 // Road graphics and physical pavement use the same signed distance field.
 // Fictional roads: gameplay dimensions, not certified road engineering.
+import {smoothMin} from './flow-world-rx5.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function roadDesign(net,lanes,nodes,review=null){
  const junctions=Object.entries(nodes).filter(([n])=>!/^r[WESN]$/.test(n)).map(([name,[x,z]])=>{const edges=net.paths.filter(p=>p.type!=='ring'&&(p.a===name||p.b===name));return {name,x,z,r:Math.max(...edges.map(p=>p.w/2),2.4)+(edges.length===1?2.6:edges.length>2?.75:.15),degree:edges.length}});
@@ -7,10 +8,10 @@ export function roadDesign(net,lanes,nodes,review=null){
  for(const n of junctions){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(n.x+a*size,n.z+b*size);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}}
  function junctionDistance(x,z){let d=Infinity;for(const n of cells.get(key(x,z))??[])d=Math.min(d,Math.hypot(x-n.x,z-n.z)-n.r);return d}
  function patchDistance(x,z){return Math.min(100,lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
- function pavementDistance(x,z){let d=Infinity;for(const s of net.nearSegments(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1);d=Math.min(d,Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)-s.w/2)}return Math.min(d,patchDistance(x,z))}
+ function pavementDistance(x,z){let d=Infinity,other=Infinity,edge=null;for(const s of net.nearSegments(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),v=Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)-s.w/2;if(s.edge===edge){d=Math.min(d,v)}else if(v<d){other=d;d=v;edge=s.edge}else other=Math.min(other,v)}const near=(cells.get(key(x,z))??[]).some(n=>n.degree>=2&&Math.hypot(x-n.x,z-n.z)<13);return Math.min(near?smoothMin(d,other,.95):d,patchDistance(x,z))}
  function nearJunction(x,z){return Math.hypot(x,z)<37||(cells.get(key(x,z))??[]).some(n=>Math.hypot(x-n.x,z-n.z)<15)||lanes.nearestTurn(x,z)<2.5}
  function postedLimit(x,z){return review?review.postedLimit(x,z):net.speedLimit(x,z)}
- function speedLimit(x,z){return Math.min(postedLimit(x,z),lanes.nearestTurn(x,z)<8?8.9:Infinity)}
+ function speedLimit(x,z){return Math.min(postedLimit(x,z),lanes.nearestTurn(x,z)<4?13.2:Infinity)}
  return {junctions,patchDistance,pavementDistance,nearJunction,speedLimit,postedLimit};
 }
 export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials,stats,waterInfo,clear,occupy,pc,app}){

@@ -1,3 +1,4 @@
+import {clip} from './road-surface-rx1.mjs?v=rx5';
 // BIR Miljøpark: fictional dimensions, layout based on approved traffic plan.
 // World X increases east/right; Z increases down in the north-up map.
 export const stations=[
@@ -22,7 +23,7 @@ export const atStation=(p,s)=>Math.abs(p.speed)<.45&&Number.isFinite(stationDist
 export function nearestStation(p,preferred=null){if(Math.abs(p.speed)>=.45)return null;const hits=stations.filter(s=>atStation(p,s));return hits.find(s=>s.id===preferred?.id)??hits.sort((a,b)=>stationDistance(p,a)-stationDistance(p,b))[0]??null}
 export function stationHint(p,s){if(!s)return 'Følg pila ut';if(atStation(p,s))return 'Klar til levering';if(stationZone(s,p.x,p.z)||stationZone(s,p.tx,p.tz))return 'Stopp heilt ved mottaket';return 'Køyr langs mottaket · '+s.label}
 
-export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M}){
+export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,design,materials:M}){
  const {road,white,yellow,concrete,metal,dark,grey,green,roof,glass,wood,red,orange,cream,rock,leaf}=M;
  const panel=mat('BIR corrugated steel',[.25,.31,.33]),bin=mat('BIR container green',[.12,.32,.24]),fence=mat('BIR fence',[.47,.53,.54]),drift=mat('BIR restricted apron',[.42,.43,.40]),apron=mat('BIR unloading concrete',[.52,.53,.49]);
  // Deterministic, seamless material variation; no added physical obstacles.
@@ -37,7 +38,7 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  function sign(x,y,z,w,ht,index,face=-1){const dx=face*w/2,u=(index%4)/4,v=Math.floor(index/4)/4;add(signs,[x-dx,y-ht/2,z,x+dx,y-ht/2,z,x+dx,y+ht/2,z,x-dx,y+ht/2,z],[0,1,2,0,2,3],[u+.004,v+.240,u+.246,v+.240,u+.246,v+.010,u+.004,v+.010])}
  function solid(x,z,w,d,height,m){box(x,at(x,z)+height/2,z,w,height,d,m);occupy(x,z,w,d)}
  // Flush apron, excluding the road ribbons so two coplanar surfaces never fight.
- for(let x=-504;x<-366;x+=2)for(let z=-149;z<-39;z+=2){const pts=[[x,z],[x+2,z],[x,z+2],[x+2,z+2]];if(pts.some(([a,b])=>net.nearest(a,b)&&net.nearest(a,b).d<net.nearest(a,b).s.w/2+1.3))continue;add(z>-49&&x<-392?drift:apron,pts.flatMap(([a,b])=>[a,at(a,b)+.12,b]),[0,2,1,1,2,3])}
+ let apronTris=0;const step=1.6;for(let ix=Math.floor(-504/step);ix<Math.ceil(-366/step);ix++)for(let iz=Math.floor(-149/step);iz<Math.ceil(-39/step);iz++){const v=(a,b)=>{const x=a*step,z=b*step;return {x,z,d:design?design.pavementDistance(x,z):((net.nearest(x,z)?.d??100)-(net.nearest(x,z)?.s.w??0)/2)}};const a=v(ix,iz),b=v(ix+1,iz),c=v(ix,iz+1),d=v(ix+1,iz+1);for(const tri of [[a,c,b],[b,c,d]]){const poly=clip(tri,1.4,false);if(poly.length<3)continue;const p=poly.flatMap(q=>[q.x,at(q.x,q.z)+.06,q.z]),indices=[];for(let j=1;j<poly.length-1;j++)indices.push(0,j,j+1);if(indices.length){add(a.z>-49&&a.x<-392?drift:apron,p,indices);apronTris+=indices.length/3}}}stats.birApronTriangles=apronTris;
  // Central hall: delivery facade on upper (negative Z) side only.
  const X=-440,Z=-102,Y=at(X,Z),W=76,D=27,H=6.4;
  solid(X,Z+3,W,D-6,H,panel);

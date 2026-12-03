@@ -26,4 +26,4 @@ export function buildRoadSurface({net,lanes,design,h,add,road,shoulder,stats}){
 export function drivingCamera(pace,framing=0,reduced=false){
  const p=clamp(pace,0,1),m=reduced?0:p;return {distance:17-5.3*m+framing*2,height:13-7.4*m+framing*3,fov:61+8*m,look:1.2+5.5*m};
 }
-export function arcadeClock(dt,wall,expressive){const base=Math.min(.25,Math.max(0,Number(dt)||0,Number(wall)||0));return expressive?Math.min(.32,base*1.28):base}
+export function arcadeClock(dt,wall,expressive,factor=1.28){const base=Math.min(.25,Math.max(0,Number(dt)||0,Number(wall)||0));return expressive?Math.min(.40,base*factor):base}
