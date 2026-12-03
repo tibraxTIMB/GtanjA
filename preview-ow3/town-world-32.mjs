@@ -1,3 +1,4 @@
+import {buildRoadSurface} from './road-surface-rx1.mjs';
 import {createWinter,buildWinter} from './winter-world-ice1.mjs';
 import {buildGolf,golfReserved} from './golf-world-we.mjs';
 import {streetLife} from './street-life-117.mjs';
@@ -43,14 +44,14 @@ export function buildFjord(pc,app){
  materialLift({pc,app,materials:{road,wood,roof,redRoof,concrete,brick,rock,grass,forest,water,glass,fallWater},stats});
 
  // 2.5m terrain grid. Shared sample positions at every tile boundary.
- for(let tx=-750;tx<800;tx+=100)for(let tz=-350;tz<750;tz+=100){const p=[],ix=[],n=41;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx+i*2.5,z=tz+j*2.5;p.push(x,at(x,z)-.06,z)}for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const k=j*n+i;ix.push(k,k+n,k+1,k+1,k+n,k+n+1)}const center=at(tx+50,tz+50);mesh(center>42?forest:grass,p,ix)}
+ for(let tx=-750;tx<800;tx+=100)for(let tz=-350;tz<750;tz+=100){const p=[],ix=[],n=41;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx+i*2.5,z=tz+j*2.5;p.push(x,at(x,z)-.06-(design.pavementDistance(x,z)<1.8?.16:0),z)}for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const k=j*n+i;ix.push(k,k+n,k+1,k+1,k+n,k+n+1)}const center=at(tx+50,tz+50);mesh(center>42?forest:grass,p,ix)}
  mesh(water,[-800,-.10,-400,1100,-.10,-400,-800,-.10,850,1100,-.10,850],[0,2,1,1,2,3]);
  // Distant mountain ridges: irregular connected triangles, not isolated cones.
  for(const [x0,z0,dx,dz,cols,rows,seed] of [[-1050,840,30,28,65,13,1],[820,-450,27,35,16,45,2],[-1150,-420,24,30,17,43,3]]){const p=[],r=[],s=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=i/(cols-1),b=j/(rows-1),t=Math.sin(Math.PI*a)*Math.sin(Math.PI*b),height=Math.pow(Math.max(0,t),.5)*(130+95*Math.sin(i*.37+seed)**2+44*Math.sin(j*.92+i*.15)**2);p.push(x0+i*dx,height-3,z0+j*dz)}for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){let k=j*cols+i;for(const tri of [[k,k+cols,k+1],[k+1,k+cols,k+cols+1]])(tri.reduce((sum,v)=>sum+p[v*3+1],0)/3>157?s:r).push(...tri)}mesh(rock,p,r);if(s.length)mesh(snow,p,s)}
  function normal(pts,i){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [dz/l,-dx/l]}
  function strip(pts,w,m,offset,type,lateral=0){for(let i=1;i<pts.length;i++){const p=[];for(const j of [i-1,i]){const [nx,nz]=normal(pts,j);for(const k of [-1,1]){const x=pts[j][0]+nx*(lateral+k*w/2),z=pts[j][1]+nz*(lateral+k*w/2);p.push(x,net.roadHeight(x,z,type)+offset,z)}}add(m,p,[0,2,1,1,2,3])}}
  // One continuous terrain surface. No coplanar verge overlays or opposite-winding triangles.
- for(const path of net.paths){const {points:pts,w,type}=path;if(type==='bridge')stats.bridges++;if(type!=='bir')strip(pts,w+2.4,shoulder,.12,type);strip(pts,w,road,.19,type);
+ for(const path of net.paths){const {points:pts,w,type}=path;if(type==='bridge')stats.bridges++;// Surface generated once as a union after all structural spans.
  
  
  if(type==='bridge'){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,y=net.roadHeight(x,z,type);if(waterInfo(x,z)<0){box(x,y-.35,z,w+1.2,.95,l+.25,concrete,Math.atan2(dx,dz));if(i%8===0)box(x,(y+at(x,z))/2-.6,z,2.2,Math.max(1,y-at(x,z)-.8),2.8,concrete)}if(waterInfo(x,z)<2&&i>4&&i<pts.length-4)for(const sign of [-1,1]){const px=x+sign*dz/l*(w/2+.55),pz=z-sign*dx/l*(w/2+.55);box(px,y+.78,pz,.18,.28,l+.12,metal,Math.atan2(dx,dz));if(i%4===0){box(px,y+.44,pz,.18,.88,.18,metal);obstacles.push({x:px,z:pz,hx:.13,hz:.13})}}}}
@@ -81,6 +82,7 @@ export function buildFjord(pc,app){
  const birPlot=(x,z,r=0)=>x>-506-r&&x<-364+r&&z>-151-r&&z<-39+r;
  let culture=null,scenic=[];function clear(x,z,r){if(winter.reserved(x,z,r)||golfReserved(x,z,r)||scenic.some(s=>s.has(x,z,r))||culture?.reserved(x,z,r)||parking.intersects(x,z,r)||reserved(x,z,r)||civicPlot(x,z,r)||birPlot(x,z,r)||design.pavementDistance(x,z)<r+.35||Math.hypot(x,z)<19+r||waterInfo(x,z)<r+1||net.nearest(x,z)&&net.nearest(x,z).d<net.nearest(x,z).s.w/2+r)return false;return !obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)}
  function occupy(x,z,w,d){obstacles.push({x,z,hx:w/2,hz:d/2})}
+ buildRoadSurface({net,lanes,design,h,add,road,shoulder,stats});
  buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materials:{road,white,yellow,pave,concrete,metal,dark,red,cream},stats,waterInfo,clear,occupy,pc,app});
  function building(x,z,w,d,floors,m,kind){if(!clear(x,z,Math.hypot(w,d)/2+1))return false;const y=at(x,z),H=floors*2.75+0.4;box(x,y-.45,z,w+.5,1.1,d+.5,concrete);box(x,y+H/2,z,w,H,d,m);occupy(x,z,w,d);buildings.push({x,z,w,d,y,H,kind});
  if(kind==='industrial'||kind==='shop'){box(x,y+H+.16,z,w+.5,.32,d+.5,roof);box(x,y+H+.45,z,w+.55,.36,.18,metal);if(kind==='industrial'){for(let a=-w/2+3;a<w/2-1;a+=6){box(x+a,y+1.8,z-d/2-.04,3.9,3.5,.10,dark);for(let j=0;j<5;j++)box(x+a,y+.4+j*.65,z-d/2-.11,3.8,.035,.03,metal)}box(x,y+H+.7,z,2.1,1.1,2.1,metal)}else{box(x,y+.2,z-d/2-2,w,.18,4,pave);box(x,y+2.6,z-d/2-.65,w,.16,1.5,red);for(let a=-w/2+2;a<w/2-1;a+=3.5){box(x+a,y+1.5,z-d/2-.045,2.7,2.2,.09,glass);box(x+a,y+2.7,z-d/2-.10,2.8,.18,.13,cream)}}}

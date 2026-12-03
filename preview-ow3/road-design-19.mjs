@@ -18,18 +18,10 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  const curb=mat('Kerb stone',[.66,.68,.66]),paint=mat('Road marking',[.93,.94,.88]);
  const sample=(path,d)=>{const L=path.chain;d=clamp(d,0,L.at(-1));let a=0,b=L.length-1;while(b-a>1){const m=(a+b)>>1;if(L[m]<d)a=m;else b=m}const t=(d-L[a])/(L[b]-L[a]||1),p=path.points[a],q=path.points[b],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1;return {x:p[0]+dx*t,z:p[1]+dz*t,nx:dz/l,nz:-dx/l,dx:dx/l,dz:dz/l}};
  function strip(path,start,end,offset,width,m,raise=.255){
- const pts=[];for(let d=start;d<end;d+=1.5)pts.push(sample(path,d));pts.push(sample(path,end));for(let i=1;i<pts.length;i++){const p=[];for(const q of [pts[i-1],pts[i]])for(const side of [-1,1]){const x=q.x+q.nx*(offset+side*width/2),z=q.z+q.nz*(offset+side*width/2);p.push(x,net.roadHeight(x,z,path.type)+raise,z)}add(m,p,[0,2,1,1,2,3])}
+ const pts=[];for(let d=start;d<end;d+=1.5)pts.push(sample(path,d));pts.push(sample(path,end));for(let i=1;i<pts.length;i++){const p=[];for(const q of [pts[i-1],pts[i]])for(const side of [-1,1]){const x=q.x+q.nx*(offset+side*width/2),z=q.z+q.nz*(offset+side*width/2);p.push(x,h(x,z)+raise,z)}add(m,p,[0,2,1,1,2,3])}
  }
- // One non-overlapping tiled junction surface, clipped at the pavement boundary.
- // Marching triangles make curved edges without a carpet of crossing strips.
- const tiles=new Set(),tile=12,step=1;
- const reserve=(x,z,r)=>{for(let a=Math.floor((x-r)/tile);a<=Math.floor((x+r)/tile);a++)for(let b=Math.floor((z-r)/tile);b<=Math.floor((z+r)/tile);b++)tiles.add(a+','+b)};
- for(const t of lanes.turns)for(const [x,z] of t.pts)reserve(x,z,4);
- for(const n of design.junctions)reserve(n.x,n.z,n.r+2);
- let patchTriangles=0,edgeMetres=0;
- function clipped(tri,p,ix){const poly=[];for(let i=0;i<3;i++){const a=tri[i],b=tri[(i+1)%3];if(a.d<=0)poly.push(a);if((a.d<0)!==(b.d<0)){const f=a.d/(a.d-b.d);poly.push({x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f})}}if(poly.length<3)return;const edge=poly.filter(v=>v.d===undefined);if(edge.length===2){const [a,b]=edge,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,n=net.nearest(mx,mz);if(n&&n.d>n.s.w/2+.45&&Math.hypot(mx,mz)>30&&waterInfo(mx,mz)>1){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L>.03){const k=.15/L,pts=[a.x-dz*k,h(a.x,a.z)+.25,a.z+dx*k,b.x-dz*k,h(b.x,b.z)+.25,b.z+dx*k,a.x+dz*k,h(a.x,a.z)+.25,a.z-dx*k,b.x+dz*k,h(b.x,b.z)+.25,b.z-dx*k];add(curb,pts,[0,1,2,1,3,2,0,2,1,1,2,3]);edgeMetres+=L}}}const base=p.length/3;for(const v of poly)p.push(v.x,h(v.x,v.z)+.217,v.z);for(let j=1;j<poly.length-1;j++){ix.push(base,base+j,base+j+1);patchTriangles++}}
- for(const k of tiles){const [a,b]=k.split(',').map(Number),p=[],ix=[],g=[],n=tile/step;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=a*tile+i*step,z=b*tile+j*step;g.push({x,z,d:design.patchDistance(x,z)})}for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=j*(n+1)+i;clipped([g[u],g[u+n+1],g[u+1]],p,ix);clipped([g[u+1],g[u+n+1],g[u+n+2]],p,ix)}if(ix.length)add(road,p,ix)}
- stats.junctionTriangles=patchTriangles;stats.junctionKerbM=edgeMetres;stats.markingRuns=0;stats.crossings=0;stats.yieldLines=0;stats.roundaboutArrows=0;stats.kerbMetres=0;
+ // Junctions and shoulders are generated together by road-surface-rx1; no overlaid asphalt.
+ stats.markingRuns=0;stats.crossings=0;stats.yieldLines=0;stats.roundaboutArrows=0;stats.kerbMetres=0;
  // Arc-length road markings. Keep the middle of intersections clear.
  for(const path of net.paths){const length=path.chain.at(-1);if(path.type==='private'||path.type==='bir')continue;
  for(let d=0;d<length-1;d+=3){const q=sample(path,d+1.5);if(path.type!=='ring'&&design.nearJunction(q.x,q.z))continue;for(const side of [-1,1]){const offset=side*(path.w/2-.38);if(path.type==='ring'&&lanes.nearestTurn(q.x+q.nx*offset,q.z+q.nz*offset)<3.1)continue;strip(path,d,Math.min(length,d+3),offset,.13,white);stats.markingRuns++}}
