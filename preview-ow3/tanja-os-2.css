@@ -220,3 +220,14 @@ body.phoneModalOpen #localOffer,body.titleHeroLive #localOffer,body:has(#elkRide
 
 /* Keep engineering controls inside the scrollable tools surface. */
 body.parking #academyTools #academyEngineering{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;gap:4px}body.parking #academyTools #academyEngineering button{min-width:0;padding:4px;font-size:11px!important}body.parking #academyTools #academyToolsClose{grid-column:1/-1;background:#284d60}body.parking #academyTools:not([hidden]){box-sizing:border-box;max-height:calc(100dvh - 65px)!important}body.parking:has(#academyTools:not([hidden])) #parkingPanel{z-index:14}body.parking #academyTools #academyBrief{overflow-wrap:anywhere}body.parking #academyTools:has(#academyEngineering) #academyEngineering{order:0}body.parking #academyTools #academyToolsClose{order:-1}
+
+/* RX4: the road is the primary screen. Keep essential controls; defer optional actions. */
+body.playerFirst.gameplayMoving #parkingNow,body.playerFirst.gameplayMoving #localOffer,body.playerFirst.gameplayMoving #acceptedStart,body.playerFirst.gameplayMoving #staffPanel,body.playerFirst.gameplayMoving #elkRidePanel,body.playerFirst.gameplayMoving nav #activityOpen,body.playerFirst.gameplayMoving nav #reset,body.playerFirst.gameplayMoving nav #phoneOpen{display:none!important}
+body.playerFirst.gameplayMoving #townClock,body.playerFirst.gameplayMoving #dashTrailer,body.playerFirst.gameplayMoving #dashAssist{display:none!important}
+body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded)[data-phase=drive]{padding:5px 7px!important;max-height:72px;overflow:hidden;box-shadow:none}
+body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded)[data-phase=drive] #activityTitle{display:none}
+body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded)[data-phase=drive] #pfDetails{grid-row:1}
+body.playerFirst.scenicLooking #localOffer,body.playerFirst.scenicLooking #acceptedStart,body.playerFirst.scenicLooking #gameplayContext #facilityPanel,body.playerFirst.scenicLooking #gameplayContext #staffPanel,body.playerFirst.scenicLooking #townClock{display:none!important}
+body.playerFirst #radioQuick{min-width:38px;min-height:38px}
+body.playerFirst #gameplayContext #notice:not(:empty){font-size:12px!important;line-height:1.3;max-width:210px}
+@media(orientation:portrait){body.playerFirst.gameplayMoving #activityHud:not([hidden]):not(.pfExpanded)[data-phase=drive]{top:max(54px,env(safe-area-inset-top))!important;width:min(44vw,210px)!important;left:50%!important;max-height:64px}body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded)[data-phase=drive] #activityNext{font-size:11px!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}

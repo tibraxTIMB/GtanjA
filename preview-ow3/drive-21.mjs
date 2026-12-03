@@ -1,6 +1,6 @@
 import {shoreBlocked} from './shore-guard-rx3.mjs';
 import {iceMotion} from './winter-world-ice1.mjs';
-import {freedom} from './living-world-gx1.mjs';
+import {arcadeFreedom as freedom} from './play-quality-rx4.mjs';
 import {towForces} from './tow-load-88.mjs';
 import {precisionCar,arcadeReverse} from './reverse-profile-73.mjs';
 import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steering-09.mjs';
