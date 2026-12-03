@@ -45,7 +45,7 @@ export function nextPlayerAction({ready=false,atHome=false,busy=false,accepted=f
  return {label:'Finn eit oppdrag',action:'jobs'};
 }
 export const featureGuide=Object.freeze([
- ['Oppdrag','Finn hovudoppdrag, sideoppdrag og kappløp. Vel ei jobb og følg ruta.','jobs'],
+ ['Oppdrag','Vel ei jobb, følg ruta og stopp i det gule feltet. Du kan òg køyra fritt utan oppdrag.','jobs'],
  ['Kart og parkering','Trykk på minikartet for å velja reisemål. P viser parkeringssona.','map'],
  ['Ryggjeøving (BTAU)','Øv på rygging utan å mista aktivt oppdrag eller last.','btau'],
  ['Load Master','Øv på å lasta og sikra Tanja. Oppdragslast blir handtert i sjølve oppdraget.','load'],

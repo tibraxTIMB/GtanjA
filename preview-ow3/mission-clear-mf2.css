@@ -87,3 +87,15 @@ body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){back
 @media(orientation:landscape){body.gameplayHUD.mf2Mission #activityHud #activityNext{overflow-wrap:anywhere}body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button{min-height:40px!important}body.gameplayHUD.mf2Mission #activityHud[data-phase=ready]{border-color:#8fcf9f!important}}
 #storyPanel[data-phase=complete] .missionResultStats small{line-height:1.25}
 #storyPanel[data-phase=complete] #storyPrompt{line-height:1.45}
+
+/* Q22–Q31: understand, see, play. Maintain sightline and explicit interaction. */
+@media(orientation:landscape){
+ body.playerFirst.mf2Mission #activityHud:not([hidden]){max-height:min(124px,35dvh)!important;overflow-y:auto}
+ body.playerFirst.mf2Mission #activityHud #activityProgress{display:flex!important;min-height:3px;max-height:4px;margin:0}
+ body.playerFirst.mf2Mission #activityHud[data-phase=ready] #activityAction:not(:disabled){min-height:40px!important;background:#b7e7bf!important;color:#17311e!important}
+ body.playerFirst.mf2Mission #activityHud.pfExpanded #activityTitle{display:block!important;font-size:11px!important}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobHint{color:#fff!important}
+ body.gameplayHUD:not(.mf2Mission).gameplayMoving #gameplayContext #notice[data-priority=social]{font-size:11px;max-width:32vw;line-height:1.2}
+}
+#storyPanel[data-phase=complete] #storyChoices button:last-child{min-height:44px}
+#storyPanel[data-phase=complete] .mf2Ribbon{letter-spacing:.14em}
