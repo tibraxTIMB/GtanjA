@@ -269,3 +269,29 @@ body.titleHeroLive .titleArt{background:linear-gradient(180deg,#07151e9f 0%,tran
 @media(orientation:portrait){#titleScreen{grid-template-rows:minmax(0,42%) minmax(0,1fr)}#titleScreen .titleContent{padding:12px}#titleMainActions button:not(#titleContinue){min-height:72px}#titleScreen .titleBrand strong{font-size:46px}}
 /* Avoid a toolbox covering its own toggle in portrait. */
 @media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
+
+/* CLEANHUD 01 — phone pull-down, compact driving controls and optional telemetry. */
+#phoneOpen{touch-action:none!important;position:relative}
+.phonePullMark{position:absolute;bottom:3px;left:50%;width:16px;height:2px;transform:translateX(-50%);border-radius:2px;background:#b3d6c9;pointer-events:none}
+#tanjaPhone .phoneStatus{touch-action:none}
+#tanjaPhone .phoneShell{animation:phoneDrop .18s ease-out}
+@keyframes phoneDrop{from{transform:translateY(-22px);opacity:.65}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#tanjaPhone .phoneShell{animation:none}}
+body.playerFirst:not(.hudDetailed) nav button::after{display:none!important}
+body.playerFirst:not(.hudDetailed) #brand #build{display:none}
+body.playerFirst:not(.hudDetailed) #driveMeters,body.playerFirst:not(.hudDetailed) #dashTrailer,body.playerFirst:not(.hudDetailed) #dashAssist,body.playerFirst:not(.hudDetailed) .controlInfo{display:none!important}
+body.parking:not(.hudDetailed) .controlInfo,body.parking:not(.hudDetailed) #dashTrailer,body.parking:not(.hudDetailed) #dashAssist{display:none!important}
+body.playerFirst:not(.hudDetailed) #parkingNow{position:fixed!important;top:var(--hud-top,8px)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:30px!important;width:auto!important;max-width:84px!important;padding:4px 10px!important;font-size:11px!important;background:#152b35c7!important}
+body.playerFirst:not(.hudDetailed).gameplayMoving #parkingNow{opacity:.60}
+body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{font-size:10px!important;background:#152b35ba!important;border:0!important;padding:3px 5px!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseProfile{font-size:0!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseProfile::after{content:'Rygging';font-size:10px}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseCabin{font-size:0!important;min-width:32px!important;min-height:30px!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseCabin::after{content:'◉';font-size:15px}
+body.playerFirst:not(.hudDetailed) #reverseHUD>div{display:none!important}
+body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{position:fixed!important;left:var(--hud-edge,8px)!important;right:auto!important;top:var(--context-top,110px)!important;transform:none!important;width:min(146px,22vw)!important;max-width:22vw!important}
+body.playerFirst:not(.hudDetailed) #gameplayContext #notice{font-size:10px;max-width:190px!important;padding:4px 6px;pointer-events:none}
+body.playerFirst:not(.hudDetailed) #navMiniTarget{display:none}
+@media(orientation:portrait){body.playerFirst:not(.hudDetailed) #parkingNow{left:var(--hud-edge,8px)!important;top:calc(var(--hud-top,8px) + 36px)!important;transform:none!important}body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{width:min(155px,42vw)!important;max-width:42vw!important;top:var(--portrait-context-top,260px)!important}}
+/* Full-screen overlay panels own their close button; keep the original toggle reachable. */
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
