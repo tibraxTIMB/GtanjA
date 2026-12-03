@@ -1,4 +1,4 @@
-import {playState} from './world-play-gr2.mjs';
+import {playState} from './world-play-gr2.mjs?v=gr5';
 import {sideSnapshot,validSorted} from './gameplay-revival-gr1.mjs';
 import {normalizeExitReport} from './bir-portal-flow-309.mjs';
 import {restoreGateFee} from './bir-cashier-306.mjs';

@@ -1,4 +1,4 @@
-import {rivalReply} from './world-play-gr2.mjs';
+import {rivalReply} from './world-play-gr2.mjs?v=gr5';
 import {farewell} from './gameplay-revival-gr1.mjs';
 import {profiles,contextChoices,contextualReply,greeting} from './folk-life-238.mjs';
 import {conversations} from './dialogue-data-33.mjs';
