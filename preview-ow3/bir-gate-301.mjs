@@ -1,6 +1,8 @@
 import {site,isPublic} from './bir-20.mjs';
 export const newGateState=()=>({phase:'outside',previous:null,entryPending:false,exitPending:false,entryCrossed:[false,false],exitCrossed:[false,false],entries:0,exits:0});
 const inside=q=>isPublic(q.x,q.z);
+// Resume a straddling rig without losing which axle has crossed the gate.
+export function restoreGateState(saved,car,trailer,coupled=true){const points=[car,coupled?trailer:car],s=newGateState();if(points.some(q=>!q||![q.x,q.z].every(Number.isFinite)))return s;s.previous=points.map(q=>({x:q.x,z:q.z}));const flags=points.map(inside),outside=points.map(q=>q.z>=site.gateZ);if(flags.every(Boolean)){s.phase='inside';return s}if(outside.every(Boolean))return s;const near=points.every(q=>Math.abs(q.x-site.gateX)<site.gateWidth&&Math.abs(q.z-site.gateZ)<18);if(!near||!flags.some(Boolean)||!outside.some(Boolean))return s;const exiting=saved==='exit'||saved==='inside'||(!saved&&car.z>trailer.z);s.phase=exiting?'exit':'approach';s.entryCrossed=exiting?[false,false]:flags;s.exitCrossed=exiting?outside:[false,false];s.entryPending=s.entryCrossed.some(Boolean);s.exitPending=s.exitCrossed.some(Boolean);return s}
 function crosses(a,b,inward){
  if(!a||!b)return false;const dz=b.z-a.z;if(inward?!(a.z>=site.gateZ&&b.z<site.gateZ):!(a.z<site.gateZ&&b.z>=site.gateZ))return false;
  const x=a.x+(b.x-a.x)*(site.gateZ-a.z)/dz;return Math.abs(x-site.gateX)<site.gateWidth/2;

@@ -237,3 +237,6 @@ body.gameplayHUD nav #phoneOpen.driveLocked{opacity:.78;position:relative}body.g
 
 /* Compact activity feedback remains the existing mission HUD. */
 body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityNext{font-variant-numeric:tabular-nums}body.playerFirst #activityHud[data-kind=activity] #activityDetail{line-height:1.25}
+
+/* GR12: keep optional offers and conversation controls compact. */
+body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityDetail{display:none}body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityProgress{display:none}body.playerFirst #dialogueLeave{white-space:normal;line-height:1.25}body.playerFirst #activityHud[data-phase=ready] #activityAction{min-height:44px}
