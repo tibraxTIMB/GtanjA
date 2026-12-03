@@ -45,3 +45,20 @@ body.mf2Mission #npcJobComplete{min-height:40px!important}
 @media(prefers-reduced-motion:reduce){.mf2Ribbon,#storyPanel[data-phase=complete] .missionResultMark,#storyPanel[data-phase=complete] .missionResultStats{animation:none!important}}
 
 #storyPanel[data-phase=complete] .missionResultCard[data-stars=true] .missionResultMark{font-size:clamp(15px,2.5vw,29px)}
+
+/* Q1: only one action panel in the driving HUD; keep BIR gate interaction available. */
+@media(orientation:landscape){
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext #birGame,body.gameplayHUD[data-mission-focus=npc] #gameplayContext #birGame{display:none!important}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext #npcJobPanel{display:none!important}
+ body.gameplayHUD[data-mission-focus=fee] #activityHud,body.gameplayHUD[data-mission-focus=bir] #activityHud,body.gameplayHUD[data-mission-focus=fee] #npcJobPanel,body.gameplayHUD[data-mission-focus=bir] #npcJobPanel{display:none!important}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice[data-priority=critical]:not(:empty)),body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice[data-priority=maneuver]:not(:empty)){top:auto!important;bottom:6px!important;left:30vw!important;right:30vw!important;max-height:38px!important;z-index:11;pointer-events:none}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice:not(:empty)) #notice:not([data-priority=critical]):not([data-priority=maneuver]){display:none!important}
+ body.gameplayHUD.mf2Mission #birGame #birCancel{position:absolute;right:5px;top:4px}
+ body.gameplayHUD.mf2Mission #birGame:has(#birCancel:not([hidden])) #birProgress{padding-right:32px}
+ body.gameplayHUD.mf2Mission #birGame{position:relative}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobGoal{color:#f2d99b}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobHint{font-weight:650}
+ body.gameplayHUD.mf2Mission #activityHud #activityNext{font-size:clamp(11px,1.8vw,15px)!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #birPortalToast:not([hidden]),body.gameplayHUD.mf2Mission #gameplayContext #birReportPanel:not([hidden]){order:3;font-size:10px!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryScore{font-size:10px!important;line-height:1.2}
+}
