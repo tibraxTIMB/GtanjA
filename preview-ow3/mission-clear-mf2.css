@@ -99,3 +99,18 @@ body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){back
 }
 #storyPanel[data-phase=complete] #storyChoices button:last-child{min-height:44px}
 #storyPanel[data-phase=complete] .mf2Ribbon{letter-spacing:.14em}
+
+/* Q39–Q40: activity and navigation readability at phone and TV sizes. */
+@media(orientation:landscape){
+ body.playerFirst #activityHud[data-kind=activity]:not([hidden]) #activityNext{font-size:clamp(12px,2vw,18px)!important;font-weight:850}
+ body.playerFirst #activityHud[data-kind=activity] #activityProgress i{height:4px}
+ body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded) #activityDetail{display:none!important}
+ body.playerFirst #activityHud #activityProgress i.done{background:#9be4ad}
+ body.playerFirst #activityHud #activityProgress i.current{background:#ffce71}
+}
+@media(min-width:1000px) and (orientation:landscape){
+ body.playerFirst.mf2Mission #activityHud:not([hidden]) #activityNext{font-size:clamp(16px,1.6vw,24px)!important}
+ body.playerFirst.mf2Mission #activityHud #activityProgress{max-height:6px}
+ body.playerFirst.mf2Mission #activityHud #activityProgress i{height:5px}
+ body.playerFirst.mf2Mission #activityHud #activityAction:not(:disabled){font-size:clamp(15px,1.3vw,20px)}
+}
