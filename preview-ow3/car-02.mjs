@@ -9,7 +9,7 @@ export function buildCarShell(pc,app,body){
  loft('Sculpted body', [[-2.08,.79,.49,1.03],[-1.87,.92,.39,1.12],[-.9,.94,.37,1.11],[.55,.92,.37,1.10],[1.5,.9,.40,1.04],[2.05,.77,.50,.93]],paint);
  loft('Glazed cabin', [[-1.72,.70,1.04,1.19],[-1.37,.76,1.06,1.53],[-.95,.76,1.07,1.64],[.25,.74,1.08,1.61],[.69,.68,1.06,1.45],[.98,.57,1.05,1.16]],glass);
  loft('Roof crown',[[-1.40,.69,1.52,1.56],[-.95,.72,1.60,1.67],[.25,.70,1.57,1.64],[.55,.65,1.48,1.53]],paint);
- for(const x of [-.72,.72]){part('Roof rail',[x*.83,1.68,-.36],[.055,.07,1.55],silver);part('Door mirror',[x*1.35,1.17,.63],[.19,.115,.23],trim);part('Lower sill',[x*1.24,.44,0],[.09,.17,2.2],trim)}
+ for(const x of [-.72,.72]){part('Roof rail',[x*.83,1.68,-.36],[.055,.07,1.55],silver);part('Door mirror',[x*1.35,1.17,.63],[.19,.115,.23],trim);part('Lower sill',[x*1.24,.44,0],[.09,.17,2.2],trim);for(const z of [-.65,.45])part('Door handle',[Math.sign(x)*.925,1.02,z],[.045,.04,.19],silver);part('Window pillar',[Math.sign(x)*.735,1.39,-.25],[.035,.39,.065],trim)}
  part('Tailgate trim',[0,.66,-2.085],[1.25,.10,.065],trim);part('Rear wiper',[.20,1.19,-1.755],[.38,.035,.045],trim);part('License plate',[0,.83,-2.09],[.39,.105,.04],silver);
  return {paint,glass,trim};
 }

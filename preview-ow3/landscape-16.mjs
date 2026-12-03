@@ -6,15 +6,15 @@ export function materialLift({pc,app,materials,stats}){
  for(let y=0;y<512;y++)for(let x=0;x<512;x++){seed=Math.imul(seed,1664525)+1013904223|0;const noise=((seed>>>0)/4294967296-.5),v=pattern(x,y,noise),i=(y*512+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,base[k]+v));im.data[i+3]=255}ctx.putImageData(im,0,0);
  const t=new pc.Texture(app.graphicsDevice,{width:512,height:512,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT,anisotropy:8});t.setSource(c);m.diffuseMap=t;m.diffuse.set(1,1,1);m.diffuseMapTiling.set(1/period,1/period);m.update();return t
  }
- texture(road,[54,57,59],5,(x,y,n)=>n*25+2*Math.sin(x*.22+y*.11));
+ texture(road,[57,60,62],4,(x,y,n)=>n*39+5*Math.sin(x*.22+y*.11)+3*Math.sin(x*.51-y*.37)+2*Math.cos(x*.09+y*.17));
  texture(wood,[124,86,50],2,(x,y,n)=>n*15+15*Math.sin(x*.24+3*Math.sin(y*.035))-(x%64<3?35:0));
  texture(roof,[49,54,58],2,(x,y,n)=>n*12-(y%32<3?19:0)-(x%64<2?10:0));
  texture(redRoof,[142,70,44],2,(x,y,n)=>n*16+9*Math.sin(x*Math.PI/16)-(y%32<3?33:0));
  texture(concrete,[149,151,145],3,(x,y,n)=>n*19+8*Math.sin(x*.036+y*.08)-(x%128<2?25:0));
  texture(brick,[133,72,51],2,(x,y,n)=>n*17+(y%32<3||(x+(Math.floor(y/32)%2)*32)%64<3?45:0));
- texture(rock,[110,114,110],5,(x,y,n)=>n*29+21*Math.sin(x*.051+y*.09)+13*Math.sin(x*.22-y*.07));
- texture(grass,[91,116,62],17,(x,y,n)=>n*19+4*Math.sin(x*.09+y*.03)+3*Math.cos(y*.19-x*.06));
- texture(forest,[54,80,42],21,(x,y,n)=>n*22+5*Math.sin(x*.14+y*.08));
+ texture(rock,[113,117,115],5,(x,y,n)=>n*36+24*Math.sin(x*.051+y*.09)+16*Math.sin(x*.22-y*.07)-8*Math.pow(Math.abs(Math.sin(x*.048+y*.095)),14));
+ texture(grass,[86,120,65],12,(x,y,n)=>n*27+9*Math.sin(x*.037+y*.025)+5*Math.cos(y*.19-x*.06)+4*Math.sin(x*.64+y*.7));
+ texture(forest,[58,84,45],13,(x,y,n)=>n*31+8*Math.sin(x*.14+y*.08)+6*Math.cos(x*.037-y*.041));
  texture(water,[36,95,119],12,(x,y,n)=>n*4+9*Math.sin(x*Math.PI/32+y*Math.PI/16)+6*Math.cos(y*Math.PI/8-x*Math.PI/64));
  texture(fallWater,[170,216,224],1.5,(x,y,n)=>n*23+26*Math.sin(x*.32+Math.sin(y*.05)));
  // Tileable wave normal map: direct sunlight produces moving specular highlights, not a fake reflection capture.
