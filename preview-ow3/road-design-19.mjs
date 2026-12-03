@@ -7,7 +7,7 @@ export function roadDesign(net,lanes,nodes,review=null){
  for(const n of junctions){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(n.x+a*size,n.z+b*size);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}}
  function junctionDistance(x,z){let d=Infinity;for(const n of cells.get(key(x,z))??[])d=Math.min(d,Math.hypot(x-n.x,z-n.z)-n.r);return d}
  function patchDistance(x,z){return Math.min(100,lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
- function pavementDistance(x,z){const n=net.nearest(x,z);return Math.min(n?n.d-n.s.w/2:Infinity,patchDistance(x,z))}
+ function pavementDistance(x,z){let d=Infinity;for(const s of net.nearSegments(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1);d=Math.min(d,Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)-s.w/2)}return Math.min(d,patchDistance(x,z))}
  function nearJunction(x,z){return Math.hypot(x,z)<37||(cells.get(key(x,z))??[]).some(n=>Math.hypot(x-n.x,z-n.z)<15)||lanes.nearestTurn(x,z)<2.5}
  function postedLimit(x,z){return review?review.postedLimit(x,z):net.speedLimit(x,z)}
  function speedLimit(x,z){return Math.min(postedLimit(x,z),lanes.nearestTurn(x,z)<8?8.9:Infinity)}
