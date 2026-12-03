@@ -4,7 +4,7 @@ import {parkingCorridors} from './traffic-corridor-45.mjs';
 import {auditParking} from './traffic-parking-audit-44.mjs';
 import {profiles,timeProfile,zoneList,reserveJunctions,signalFor,dwellFor} from './traffic-control-42.mjs';
 import {nodes,links} from './town-plan-19.mjs';
-import {boxes,playerBoxes,safeTransition,desiredSpeed,trailerState,ringPriority,givesWay,penetration} from './traffic-flow-41.mjs';
+import {boxes,playerBoxes,safeTransition,desiredSpeed,trailerState,ringPriority,givesWay,penetration} from './traffic-flow-41.mjs?v=g1';
 import {addVisits} from './rival-visits-35.mjs';
 import {types,rivals,makeVehicleFactory,trailerPose} from './traffic-models-30.mjs';
 import {makeRivalRoute,advanceStop} from './rival-routes-25.mjs';

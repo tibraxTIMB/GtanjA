@@ -1,7 +1,8 @@
 // Fictional arcade game recovery, not road-safety advice.
+import {climbAssist} from './fjord-gigafix-g1.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function railAllowed(d,drop){return drop>=5.5&&((Math.floor(d/5)%9+9)%9)<5}
-export function climbDrive(torque,slope,g,speed,gas,assist){const gravity=9.81*slope*g,drag=.12+.0018*speed*speed;if(!assist)return Math.max(.08,torque-gravity-drag);const uphill=Math.max(0,gravity);return Math.max(.08,gas*(uphill>1.4?.85:.08),torque-gravity+.74*uphill-drag)}
+export function climbDrive(torque,slope,g,speed,gas,assist){const gravity=9.81*slope*g,drag=.12+.0018*speed*speed;if(!assist)return Math.max(.08,torque-gravity-drag);const uphill=Math.max(0,gravity);return Math.max(.08,gas*(uphill>1.4?.85:.08),climbAssist(torque,gravity,gas,speed)-gravity-drag)}
 export function trailerPitch(ballY,axleY,roll=0){const y=.43*Math.cos(roll),z=2.60;return clamp(Math.atan2(y,z)-Math.asin(clamp((ballY-axleY)/Math.hypot(y,z),-.95,.95)),-.95,.95)}
 export function collisionWorsens(before,after,assist){if(!after.size)return false;if([...after.keys()].some(k=>!before.has(k)))return true;if(!assist)return [...after].some(([k,v])=>v>before.get(k)+1e-7);const sum=m=>[...m.values()].reduce((a,b)=>a+b,0);return sum(after)>sum(before)+1e-7}
 export function findRescue(world,p,shoreCount,allowed=()=>true,maxDistance=85){

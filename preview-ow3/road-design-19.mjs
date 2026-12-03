@@ -1,5 +1,6 @@
 // Road graphics and physical pavement use the same signed distance field.
 // Fictional roads: gameplay dimensions, not certified road engineering.
+import {edgePair,roadsideSites} from './fjord-gigafix-g1.mjs';
 import {railAllowed} from './offroad-rescue-or1.mjs';
 import {smoothMin} from './flow-world-rx5.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -9,7 +10,7 @@ export function roadDesign(net,lanes,nodes,review=null){
  for(const n of junctions){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(n.x+a*size,n.z+b*size);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}}
  function junctionDistance(x,z){let d=Infinity;for(const n of cells.get(key(x,z))??[])d=Math.min(d,Math.hypot(x-n.x,z-n.z)-n.r);return d}
  function patchDistance(x,z){return Math.min(100,lanes.nearestTurn(x,z)-2.65,junctionDistance(x,z))}
- function pavementDistance(x,z){let d=Infinity,other=Infinity,edge=null;for(const s of net.nearSegments(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1),0,1),v=Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)-s.w/2;if(s.edge===edge){d=Math.min(d,v)}else if(v<d){other=d;d=v;edge=s.edge}else other=Math.min(other,v)}const near=(cells.get(key(x,z))??[]).some(n=>n.degree>=2&&Math.hypot(x-n.x,z-n.z)<13);return Math.min(near?smoothMin(d,other,.95):d,patchDistance(x,z))}
+ function pavementDistance(x,z){const {d,other}=edgePair(net.nearSegments(x,z),x,z);const near=(cells.get(key(x,z))??[]).some(n=>n.degree>=2&&Math.hypot(x-n.x,z-n.z)<13);return Math.min(near?smoothMin(d,other,.95):d,patchDistance(x,z))}
  function nearJunction(x,z){return Math.hypot(x,z)<37||(cells.get(key(x,z))??[]).some(n=>Math.hypot(x-n.x,z-n.z)<15)||lanes.nearestTurn(x,z)<2.5}
  function postedLimit(x,z){return review?review.postedLimit(x,z):net.speedLimit(x,z)}
  function speedLimit(x,z){return Math.min(postedLimit(x,z),lanes.nearestTurn(x,z)<4?13.2:Infinity)}
@@ -29,6 +30,8 @@ export function buildRoadDetails({net,lanes,nodes,design,add,box,mat,h,at,materi
  for(let d=0;d<length-1;d+=3){const q=sample(path,d+1.5);if(path.type!=='ring'&&design.nearJunction(q.x,q.z))continue;for(const side of [-1,1]){const offset=side*(path.w/2-.38);if(path.type==='ring'&&lanes.nearestTurn(q.x+q.nx*offset,q.z+q.nz*offset)<3.1)continue;strip(path,d,Math.min(length,d+3),offset,.13,white);stats.markingRuns++}}
  if(path.type!=='ring'&&path.w>=6.8)for(let d=0;d+3<length;d+=9){const q=sample(path,d+1.5);if(design.nearJunction(q.x,q.z))continue;const a=sample(path,Math.max(0,d-12)),b=sample(path,Math.min(length,d+15)),grade=Math.abs(net.roadHeight(b.x,b.z,path.type)-net.roadHeight(a.x,a.z,path.type))/27,curve=Math.abs(a.dx*b.dz-a.dz*b.dx);strip(path,d,Math.min(length,d+(grade>.065||curve>.18||path.type==='tunnel'?9:3)),0,.16,yellow);stats.markingRuns++}
  }
+ const reflector=mat('Delineator reflector',[.90,.88,.68]);reflector.emissive?.set(.17,.16,.11);reflector.update?.();stats.delineators=0;
+ for(const q of roadsideSites(net.paths,clear,waterInfo,design.nearJunction,{posts:true})){const y=at(q.x,q.z);box(q.x,y+.43,q.z,.12,.86,.12,white,q.yaw);box(q.x,y+.68,q.z,.14,.18,.14,dark,q.yaw);box(q.x,y+.70,q.z,.15,.075,.15,reflector,q.yaw);stats.delineators++}
  // Distinct raised kerb ring: low enough that a deliberate shortcut remains possible.
  const ring=net.paths.find(p=>p.type==='ring'),L=ring.chain.at(-1);
  for(let d=0;d<L;d+=2){strip(ring,d,Math.min(d+2,L),-5.25,.32,curb,.285);stats.kerbMetres+=Math.min(2,L-d)}

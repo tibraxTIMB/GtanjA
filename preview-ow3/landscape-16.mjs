@@ -1,4 +1,5 @@
 // Procedural material and landscape art; all geometry stays in the world tile batcher.
+import {roadsideSites} from './fjord-gigafix-g1.mjs';
 export function materialLift({pc,app,materials,stats}){
  const {road,wood,roof,redRoof,concrete,brick,rock,grass,forest,water,glass,fallWater}=materials;
  function texture(m,base,period,pattern,normal=false){
@@ -65,6 +66,8 @@ export function landscapeLift({net,design,box,cone,add,mat,at,h,clear,occupy,sta
  for(let j=1;j<path.points.length-1;j++){const [x,z]=path.points[j],p=path.points[j-1],q=path.points[j+1];if((waterInfo(...p)<0)===(waterInfo(x,z)<0))continue;const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L,y=path.elevations[j],base=at(x,z),H=Math.max(.8,y-base);
  box(x,y-H/2-.1,z,path.w+1.8,H,2.2,concrete,Math.atan2(dx,dz));for(const side of [-1,1])box(x+nx*side*(path.w/2+.95),y+.35,z+nz*side*(path.w/2+.95),.55,.9,2.2,concrete,Math.atan2(dx,dz));stats.bridgeAbutments++}
  }}
+ const heather=mat('Hardanger heather',[.38,.26,.38]),meadow=mat('Roadside meadow',[.34,.43,.20]);stats.meadowClusters=0;
+ for(const q of roadsideSites(net.paths,clear,waterInfo,design.nearJunction)){for(const j of [-1,0,1]){const x=q.x+j*.36*Math.cos(q.yaw),z=q.z-j*.36*Math.sin(q.yaw);cone(x,at(x,z)-.015,z,.23,.20+.08*Math.abs(j),q.kind==='heather'?heather:meadow,5)}stats.meadowClusters++}
  // Pool foam around existing cascade; layered bands animated by shared waterfall texture.
  for(let i=0;i<18;i++){const x=-165-i*.45,z=431+i*.66,y=Math.max(.03,at(x,z)+.04);if(waterInfo(x,z)<2)box(x,y,z,2+rnd()*2,.025,.25+rnd()*.35,foam)}
 }
