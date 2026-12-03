@@ -1,3 +1,4 @@
+import {boundaryDepth,softObject,slideRig} from './explorer-flow-ex1.mjs';
 import {climbDrive,collisionWorsens} from './offroad-rescue-or1.mjs';
 import {laneAuthority,laneBlend,laneSpeed} from './lane-assist-la1.mjs';
 import {arcadeCaps} from './flow-world-rx5.mjs';
@@ -10,7 +11,7 @@ import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steerin
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),move=(x,t,n)=>x+clamp(t-x,-n,n);
 export class Lightning{
 constructor(){this.reset()}
-reset(x=0,z=-80,yaw=Math.PI/2){Object.assign(this,{x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw,speed:0,steer:0,wheelAngle:0,pitch:0,roll:0,heave:0,slip:0,gear:1,impact:0,articulation:0,surface:'asphalt',distance:0,laneRoute:null,manualAngle:0,assistAngle:0,assistKind:null,laneAssistActive:false,laneOverride:false,limit:0,driveDemand:0,loadDynamics:null,loadStress:0,shoreBlocked:false})}
+reset(x=0,z=-80,yaw=Math.PI/2){Object.assign(this,{x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw,speed:0,steer:0,wheelAngle:0,pitch:0,roll:0,heave:0,slip:0,gear:1,impact:0,articulation:0,surface:'asphalt',distance:0,laneRoute:null,manualAngle:0,assistAngle:0,assistKind:null,laneAssistActive:false,laneOverride:false,limit:0,driveDemand:0,loadDynamics:null,loadStress:0,shoreBlocked:false,boundaryBlocked:false,softContact:false,sliding:false})}
 step(dt,i,w){
 dt=clamp(dt,0,1/30);if(!dt)return;
 const precision=i.reverseProfile==='coupling'&&i.coupled===false,load=!precision&&i.coupled!==false?i.towLoad??null:null;const old={x:this.x,z:this.z,yaw:this.yaw,tx:this.tx,tz:this.tz,tyaw:this.tyaw},previous=this.speed,requested=Math.sign(i.gear??1);
@@ -18,7 +19,7 @@ if(requested===0)this.gear=0;else if(requested!==this.gear&&Math.abs(this.speed)
 const gas=clamp(Number(i.gas)||0,0,1),brake=clamp(Number(i.brake)||0,0,1),g=this.gear;
 this.surface=w.surface?.(this.x,this.z)??(w.isRoad(this.x,this.z)?'asphalt':'grass');
 const [max,grip,power]=({asphalt:[30.56,8.5,4.6],gravel:[18,5.2,4.8],grass:[11,3.5,3.5],ice:[17,1.65,3.1],packed_snow:[15,3.1,3.3]})[this.surface]??[11,3.5,3.5];
-const terrainAssist=!!i.offroadAssist&&!precision&&['grass','gravel'].includes(this.surface);const winter=!precision&&(this.surface==='ice'||this.surface==='packed_snow'),command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
+const explorer=!!i.explorer&&!precision,terrainAssist=!!i.offroadAssist&&!precision&&['grass','gravel'].includes(this.surface);const winter=!precision&&(this.surface==='ice'||this.surface==='packed_snow'),command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
 const centering=command===0,rateSteer=centering?16:Math.max(9,18-vAbs*.22);
 this.steer=move(this.steer,command,dt*rateSteer);
 const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const laneMode=!!i.laneCenter&&g===1&&!precision&&!winter&&i.laneSupport;const assistWeight=laneMode?laneAuthority(i.steer,this.surface,i.handbrake):winter?0:i.freeDriveBoost?freedom(i.steer,this.surface,i.handbrake):1;const guide=g===1&&i.laneSupport&&assistWeight>0?w.laneGuidance?.(this,i.steer,laneMode):null;if(guide){a=laneMode?laneBlend(i.steer||0,a,guide,assistWeight,i.laneStrength??1):assistMix(i.steer||0,a,guide,(i.laneStrength??1)*assistWeight);desiredAngle=a;}else if(g!==1||!i.laneSupport||assistWeight===0)this.laneRoute=null;this.laneAssistActive=!!(laneMode&&guide&&assistWeight>.02);this.laneOverride=!!(laneMode&&assistWeight===0&&Math.abs(i.steer||0)>=.65);const alpha=wrap(this.yaw-this.tyaw),arcade=g<0&&i.reverseProfile==='arcade'&&i.coupled!==false?arcadeReverse(clamp(i.steer||0,-1,1),alpha,i.assist!==false):null;if(precision){a=clamp(i.steer||0,-1,1)*.61;desiredAngle=a}else if(arcade){a=arcade.angle;desiredAngle=a}
@@ -38,11 +39,11 @@ this.slip=glide?glide.slip:move(this.slip,clamp(-yr*this.speed*.045*(this.surfac
 this.x+=(Math.sin(this.yaw)*this.speed+Math.cos(this.yaw)*this.slip)*dt;this.z+=(Math.cos(this.yaw)*this.speed-Math.sin(this.yaw)*this.slip)*dt;if(precision){Object.assign(this,precisionCar(old,this.speed*dt,this.wheelAngle));this.slip=0}
 if(i.coupled!==false){const hx=this.x-2.2*Math.sin(this.yaw),hz=this.z-2.2*Math.cos(this.yaw);this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-2.6*Math.sin(this.tyaw);this.tz=hz-2.6*Math.cos(this.tyaw);}
 // Moving traffic may overlap an already stationary rig. Allow escape, not deeper penetration.
-const overlaps=(x,z,yaw,len,r)=>{
+const overlaps=(x,z,yaw,len,r,soft=false)=>{
  const hits=new Map();
- if(Math.abs(x)>980||z< -350||z>980)hits.set('boundary',1+Math.max(0,Math.abs(x)-980,-350-z,z-980));
+ const edge=boundaryDepth(x,z,w.bounds);if(!soft&&edge>0)hits.set('boundary',edge);
  for(const o of w.nearObstacles?.(x,z)??w.obstacles??[]){
-  let depth=0;
+  if(softObject(o,explorer)!==soft)continue;let depth=0;
   for(const t of [-len/2,0,len/2]){
    const dx=Math.abs(x+Math.sin(yaw)*t-o.x)-o.hx,dz=Math.abs(z+Math.cos(yaw)*t-o.z)-o.hz;
    const d=Math.hypot(Math.max(0,dx),Math.max(0,dz))+Math.min(0,Math.max(dx,dz));
@@ -52,18 +53,15 @@ const overlaps=(x,z,yaw,len,r)=>{
  }
  return hits;
 };
-const carAfter=overlaps(this.x,this.z,this.yaw,2.4,1.02),trailerAfter=i.coupled===false?new Map():overlaps(this.tx,this.tz,this.tyaw,1.6,1.02);
+const coupled=i.coupled!==false,carBefore=overlaps(old.x,old.z,old.yaw,2.4,1.02),trailerBefore=coupled?overlaps(old.tx,old.tz,old.tyaw,1.6,1.02):new Map();
 const parkedDepth=(x,z,yaw)=>[-1.2,0,1.2].reduce((d,t)=>{const dx=x+Math.sin(yaw)*t-this.tx,dz=z+Math.cos(yaw)*t-this.tz,u=dx*Math.cos(this.tyaw)-dz*Math.sin(this.tyaw),v=dx*Math.sin(this.tyaw)+dz*Math.cos(this.tyaw);return d+Math.max(0,1.02-Math.hypot(Math.max(0,Math.abs(u)-.85),Math.max(0,Math.abs(v)-1.45)))},0);
-const parkedHit=i.coupled===false&&parkedDepth(this.x,this.z,this.yaw)>parkedDepth(old.x,old.z,old.yaw)+1e-7;
-const gateHit=typeof i.allowPosition==='function'&&!i.allowPosition(this.x,this.z,this.tx,this.tz);this.gateBlocked=gateHit;
-const worsens=(after,x,z,yaw,len,r)=>{
- if(!after.size)return false;
- const before=overlaps(x,z,yaw,len,r);
- return collisionWorsens(before,after,terrainAssist);
-};
-const shore=shoreBlocked(w.shoreWet,old,this,i.coupled!==false);this.shoreBlocked=shore;
-const next=wrap(this.yaw-this.tyaw);this.impact=Math.max(0,this.impact-dt*2);
-if(shore||gateHit||parkedHit||worsens(carAfter,old.x,old.z,old.yaw,2.4,1.02)||worsens(trailerAfter,old.tx,old.tz,old.tyaw,1.6,1.02)||(i.coupled!==false&&g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=shore?0:Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
+const parkedHit=!coupled&&parkedDepth(this.x,this.z,this.yaw)>parkedDepth(old.x,old.z,old.yaw)+1e-7;
+const gate=q=>typeof i.allowPosition==='function'&&!i.allowPosition(q.x,q.z,q.tx,q.tz),jack=q=>coupled&&g<0&&Math.abs(wrap(q.yaw-q.tyaw))>1.35&&Math.abs(wrap(q.yaw-q.tyaw))>Math.abs(alpha);
+const blocked=q=>{const c=overlaps(q.x,q.z,q.yaw,2.4,1.02),t=coupled?overlaps(q.tx,q.tz,q.tyaw,1.6,1.02):new Map();return collisionWorsens(carBefore,c,explorer||terrainAssist)||collisionWorsens(trailerBefore,t,explorer||terrainAssist)};
+const shore=shoreBlocked(w.shoreWet,old,this,coupled),gateHit=gate(this);this.gateBlocked=gateHit;this.shoreBlocked=shore;this.boundaryBlocked=boundaryDepth(this.x,this.z,w.bounds)>0||coupled&&boundaryDepth(this.tx,this.tz,w.bounds)>0;this.sliding=false;this.softContact=false;this.impact=Math.max(0,this.impact-dt*2);
+const solid=blocked(this),fold=jack(this);
+if(shore||gateHit||parkedHit||solid||fold){const slide=explorer&&coupled&&!gateHit&&!parkedHit&&!fold&&!i.handbrake?slideRig(old,this,q=>!blocked(q)&&!gate(q)&&!jack(q)&&!shoreBlocked(w.shoreWet,old,q,coupled),coupled,i.steer||0):null;if(slide){Object.assign(this,slide.pose);this.speed*=Math.max(.12,slide.factor);this.slip=0;this.sliding=true;this.impact=shore||this.boundaryBlocked?0:Math.min(.09,Math.abs(previous)/50)}else{this.impact=shore||this.boundaryBlocked?0:Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}}
+if(explorer){const soft=overlaps(this.x,this.z,this.yaw,2.4,.85,true),softTrailer=coupled?overlaps(this.tx,this.tz,this.tyaw,1.6,.85,true):new Map(),prior=overlaps(old.x,old.z,old.yaw,2.4,.85,true),priorTrailer=coupled?overlaps(old.tx,old.tz,old.tyaw,1.6,.85,true):new Map();this.softContact=soft.size+softTrailer.size>0;if([...soft.keys()].some(k=>!prior.has(k))||[...softTrailer.keys()].some(k=>!priorTrailer.has(k)))this.speed*=.90}
 this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*curvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
 this.articulation=i.coupled===false?0:wrap(this.yaw-this.tyaw);this.distance+=Math.hypot(this.x-old.x,this.z-old.z);
 this.pitch=move(this.pitch,-clamp((this.speed-previous)/dt,-12,8)*.45,dt*18);this.roll=move(this.roll,clamp(-yr*this.speed*.8,-7,7),dt*24);

@@ -19,7 +19,7 @@ import {createBirStaff} from './town-npc-32.mjs';
 import {buildBIR} from './bir-20.mjs?v=rx5';
 import {buildCivic} from './civic-11.mjs';
 import {landscapeLift,materialLift} from './landscape-16.mjs';
-import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=or1';
+import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=ex1';
 import {createTraffic} from './traffic-30.mjs';
 import {makeLanes} from './junctions-10.mjs?v=la1';
 import {addTownDetails} from './district-details-19.mjs';
@@ -82,7 +82,7 @@ export function buildFjord(pc,app){
  const civicPlot=(x,z,r=0)=>parcels.some(p=>Math.abs(x-p.x)<p.w/2+r+5&&Math.abs(z-p.z)<p.d/2+r+5)||parcels.some(p=>Math.abs(z-p.z)<6+r&&x>Math.min(p.x,72)-r&&x<Math.max(p.x,72)+r);
  const birPlot=(x,z,r=0)=>x>-506-r&&x<-364+r&&z>-151-r&&z<-39+r;
  let culture=null,scenic=[];function clear(x,z,r){if(winter.reserved(x,z,r)||golfReserved(x,z,r)||scenic.some(s=>s.has(x,z,r))||culture?.reserved(x,z,r)||parking.intersects(x,z,r)||reserved(x,z,r)||civicPlot(x,z,r)||birPlot(x,z,r)||design.pavementDistance(x,z)<r+.35||Math.hypot(x,z)<19+r||waterInfo(x,z)<r+1||net.nearest(x,z)&&net.nearest(x,z).d<net.nearest(x,z).s.w/2+r)return false;return !obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)}
- function occupy(x,z,w,d){obstacles.push({x,z,hx:w/2,hz:d/2})}
+ function occupy(x,z,w,d,kind='solid'){obstacles.push({x,z,hx:w/2,hz:d/2,kind})}
  buildRoadSurface({net,lanes,design,h,add,road,shoulder,stats});
  const vergePost=mat('Verge reflector body',[.82,.85,.82]),vergeLens=mat('Verge reflector lens',[.76,.19,.08],.6);let delineators=0;
  for(const path of net.paths){if(['bir','ring','private','bridge','tunnel'].includes(path.type)||path.chain.at(-1)<65)continue;for(let i=7;i<path.points.length-7;i+=5){const [x,z]=path.points[i];if(z<170&&x>-500&&x<350)continue;const [nx,nz]=normal(path.points,i);for(const side of [-1,1]){const X=x+nx*side*(path.w/2+1.7),Z=z+nz*side*(path.w/2+1.7);if(winter.reserved(X,Z,1)||design.nearJunction(X,Z)||!clear(X,Z,.28)||waterInfo(X,Z)<2)continue;const y=at(X,Z);box(X,y+.40,Z,.11,.8,.11,vergePost);box(X,y+.72,Z,.13,.15,.13,vergeLens);delineators++}}}stats.vergeDelineators=delineators;
@@ -131,7 +131,7 @@ export function buildFjord(pc,app){
  addTownDetails({pc,app,net,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,buildings,materials:{road,white,yellow,concrete,pave,wood,roof,glass,metal,dark,leaf,red,blue,cream,grey,green,orange,foam,rock},freeOfObstacles:(x,z,r)=>!winter.reserved(x,z,r)&&!golfReserved(x,z,r)&&!scenic.some(s=>s.has(x,z,r))&&!culture.reserved(x,z,r)&&!parking.intersects(x,z,r)&&!obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)});
  landscapeLift({pc,app,net,design,box,cone,add,mat,at,h,clear,occupy,stats,waterInfo,materials:{wood,rock,grass,forest,leaf,pine,concrete,metal,road,pave,white,foam,water,dark,green,red,cream},buildings,rnd});
  // Scattered vegetation, varied height; avoid roads and building footprints.
- stats.detailedTrees=0;for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);if(stats.detailedTrees<240&&net.nearest(x,z)?.d<38){crown(x,y+H*.19,z,r,H*.70,pine,x*.13+z*.17);crown(x+.07,y+H*.44,z,r*.67,H*.56,leaf,x*.19-z*.13);stats.detailedTrees++}else{cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf)}stats.trees++;occupy(x,z,.30,.30)}
+ stats.detailedTrees=0;for(let i=0;i<1700;i++){const x=-700+rnd()*1090,z=-310+rnd()*995;if(!clear(x,z,2.7)||x>140&&x<360&&z>-185&&z<145)continue;const y=at(x,z),H=3+rnd()*8,r=H*.23;box(x,y+H*.23,z,.20,H*.46,.20,wood);if(stats.detailedTrees<240&&net.nearest(x,z)?.d<38){crown(x,y+H*.19,z,r,H*.70,pine,x*.13+z*.17);crown(x+.07,y+H*.44,z,r*.67,H*.56,leaf,x*.19-z*.13);stats.detailedTrees++}else{cone(x,y+H*.22,z,r,H*.68,pine);cone(x,y+H*.45,z,r*.73,H*.55,leaf)}stats.trees++;occupy(x,z,.30,.30,'tree')}
  for(let i=0;i<180;i++){const x=-690+rnd()*1060,z=-300+rnd()*980;if(!clear(x,z,1.2))continue;const r=.35+rnd()*1.25;cone(x,at(x,z)-.12,z,r,r*.7,rock,5)}
  // GX1: batched verge details; no collision boxes or road overlays.
  const grassTip=mat('GX1 meadow tufts',[.40,.53,.23]),flowerTip=mat('GX1 wild flowers',[.85,.76,.35]);
