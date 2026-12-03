@@ -1,3 +1,4 @@
+import {farewell} from './gameplay-revival-gr1.mjs';
 import {profiles,contextChoices,contextualReply,greeting} from './folk-life-238.mjs';
 import {conversations} from './dialogue-data-33.mjs';
 export const EXIT='Eg må stikka, BIR stenger om 10 minutt.';
@@ -9,7 +10,7 @@ export function begin(n,previous,context={}){
  const topics=conversations[n.id]??conversations.per;const order=topics.map((t,i)=>({i,count:memory.topics[t.id]||0})).sort((a,b)=>a.count-b.count||a.i-b.i);
  const topic=order[0].i;memory.visits++;
  const s={id:n.id,name:n.name,topics,topic,phase:'opening',turns:0,branch:null,memory,ended:false,context,seen:[],used:{},newsRead:false,stationRead:false,serial:0,usedContext:{},profile:profiles[n.id]?.style??'Bygdefolk'};
- s.line=(memory.visits>1&&memory.last?'Godt å sjå deg att. Sist snakka me om '+memory.last.toLowerCase()+'. ':'')+topics[topic].opening;
+ s.line=greeting(s,topics[topic].opening);
  return s;
 }
 const topicOf=s=>s.topics[s.topic];
@@ -25,10 +26,10 @@ export function choices(s){
  else if(s.phase==='context'){a.push(...contextFollow(s));if(available(s).length)a.push(option('resume','Tilbake til '+t.id.toLowerCase()+'.'))}
  if(s.phase!=='answer'){
    for(const [i,v] of s.topics.entries())if(i!==s.topic&&(s.used[v.id]?.length??0)<v.branches.length)a.push(option('topic:'+i,'Byt emne: '+v.id.toLowerCase()));
-   if(s.context.news&&!s.newsRead)a.push(option('news','Kva skjer i Fjordbyen akkurat no?'));
+   if(s.context.news&&!s.newsRead&&!s.usedContext.rumour)a.push(option('news','Kva skjer i Fjordbyen akkurat no?'));
    if(s.context.station&&!s.stationRead)a.push(option('station','Kvar skal eg levera neste lass?'));
  }
- return [...a,...(s.phase==='answer'?[]:[...contextChoices(s),...storyContextChoices(s)]),option('exit',EXIT)];
+ return [...a,...(s.phase==='answer'?[]:[...contextChoices(s).filter(c=>c.id!=='context:rumour'||!s.newsRead),...storyContextChoices(s)]),option('exit',farewell(s))];
 }
 
 function storyContextChoices(s){
@@ -64,10 +65,10 @@ export function conversationView(s){
  return {primary,more:all.filter(c=>c.id!=='exit'&&!primary.some(v=>v.id===c.id)),exit:all.find(c=>c.id==='exit')??null};
 }
 
-function mark(s,b){const t=topicOf(s);const k=t.id+':'+b.kind;if(!s.memory.branches[k]){s.memory.branches[k]=1;if(b.kind==='learn')s.memory.knowledge++;if(b.kind==='joke')s.memory.humour++;s.memory.bond=limit(s.memory.bond+(b.kind==='joke'?2:1),-10,100)}else s.memory.branches[k]++;s.memory.last=t.id;}
+function mark(s,b){const t=topicOf(s);const k=t.id+':'+s.branch+':'+b.kind;if(!s.memory.branches[k]){s.memory.branches[k]=1;if(b.kind==='learn')s.memory.knowledge++;if(b.kind==='joke')s.memory.humour++;s.memory.bond=limit(s.memory.bond+(b.kind==='joke'?2:1),-10,100)}else s.memory.branches[k]++;s.memory.last=t.id;}
 export function choose(s,id){
  if(s.ended||!choices(s).some(c=>c.id===id))return false;
- s.serial++;if(id==='exit'){s.ended=true;s.memory.exits++;s.line=endings[s.id]??'Greitt! Me tek resten neste gong. God tur til BIR!';return true}
+ s.serial++;if(id==='exit'){s.ended=true;s.memory.exits++;s.line=endings[s.id]??'Greitt! Me tek resten neste gong. Hils Tanja!';return true}
  s.turns++;const t=topicOf(s);if(id.startsWith('context:')){const reply=contextualReply(s,id);if(!reply)return false;s.usedContext[id.slice(8)]=true;s.line=reply;s.contextFocus=id;s.phase='context';return true}
  if(id.startsWith('branch:')){const i=Number(id.slice(7)),b=t.branches[i];s.branch=i;s.line=b.a;s.phase='answer';mark(s,b);return true}
  if(id==='follow'||id==='alternate'||id==='settle'){const b=t.branches[s.branch];s.line=id==='follow'?b.reply:id==='alternate'?b.alternateReply:'Fint. Då let me det liggja der.';(s.used[t.id]??=[]).push(s.branch);s.memory.topics[t.id]=(s.memory.topics[t.id]||0)+1;s.memory.last=t.id;s.phase='followed';return true}
