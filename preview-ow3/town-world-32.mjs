@@ -18,7 +18,7 @@ import {facilities,facilityTargets,reserved,makeFacilityGrade,facilityRoad} from
 import {createBirStaff} from './town-npc-32.mjs';
 import {buildBIR} from './bir-20.mjs?v=rx5';
 import {buildCivic} from './civic-11.mjs';
-import {landscapeLift,materialLift} from './landscape-16.mjs';
+import {landscapeLift,materialLift} from './landscape-16.mjs?v=ex1b';
 import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=ex1';
 import {createTraffic} from './traffic-30.mjs';
 import {makeLanes} from './junctions-10.mjs?v=la1';

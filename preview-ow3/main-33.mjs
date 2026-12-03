@@ -61,7 +61,7 @@ import {thumbGrip,thumbCommand,holdPedal,appliedPedals} from './touch-drive-td1.
 import {createFeedback} from './adaptive-feedback-09.mjs?v=la1';
 import {stick,roadSupport} from '../ignition/lightning/controls-205.mjs';
 import {buildArena} from '../ignition/lightning/park-205.mjs';
-import {buildFjord} from './town-world-32.mjs?v=ex1';
+import {buildFjord} from './town-world-32.mjs?v=ex1b';
 import {buildTanja} from './tanja-03.mjs';
 import {buildCarShell} from './car-02.mjs';
 import {ParkingDrive,stages,parkingStatus,rotateWheel,absoluteSteer,parkingStars,cameraNames,ackermann,footprints,minimumClearance,predictParking} from './parking-academy-37.mjs';

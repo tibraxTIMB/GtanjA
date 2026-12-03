@@ -38,7 +38,7 @@ export function landscapeLift({net,design,box,cone,add,mat,at,h,clear,occupy,sta
  function pad(x,z,w,d,m){const p=[x-w/2,at(x-w/2,z-d/2)+.095,z-d/2,x+w/2,at(x+w/2,z-d/2)+.095,z-d/2,x-w/2,at(x-w/2,z+d/2)+.095,z+d/2,x+w/2,at(x+w/2,z+d/2)+.095,z+d/2];add(m,p,[0,2,1,1,2,3])}
  // Gardens and small private arrival areas around detached houses.
  for(const b of buildings.filter(b=>b.kind==='house')){
- const x=b.x,z=b.z+b.d/2+3;if(!clear(x,z,2.4))continue;pad(x,z,4.5,4,gravel);for(const side of [-1,1]){const xx=x+side*2.7;if(clear(xx,z,.65)){box(xx,at(xx,z)+.48,z,.75,.96,3.6,hedge);occupy(xx,z,.75,3.6)}}if(clear(x,z+2.8,.8)){box(x,at(x,z+2.8)+.22,z+2.8,1.5,.44,1.0,soil);for(let j=0;j<5;j++)cone(x-.6+j*.3,at(x,z+2.8)+.44,z+2.8,.23,.38,blossom,5)}stats.gardens++;
+ const x=b.x,z=b.z+b.d/2+3;if(!clear(x,z,2.4))continue;pad(x,z,4.5,4,gravel);for(const side of [-1,1]){const xx=x+side*2.7;if(clear(xx,z,.65)){box(xx,at(xx,z)+.48,z,.75,.96,3.6,hedge);occupy(xx,z,.75,3.6,'shrub')}}if(clear(x,z+2.8,.8)){box(x,at(x,z+2.8)+.22,z+2.8,1.5,.44,1.0,soil);for(let j=0;j<5;j++)cone(x-.6+j*.3,at(x,z+2.8)+.44,z+2.8,.23,.38,blossom,5)}stats.gardens++;
  }
  // Retaining edges only where the verge and surrounding ground differ substantially.
  for(const path of net.paths){const pts=path.points;if(path.type==='ring')continue;for(let i=5;i<pts.length-5;i+=3){const a=pts[i-1],b=pts[i+1],x=pts[i][0],z=pts[i][1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=dz/l,nz=-dx/l,y=h(x,z);
@@ -51,7 +51,7 @@ export function landscapeLift({net,design,box,cone,add,mat,at,h,clear,occupy,sta
  }}
  // Irregular shoreline rock groups and small deciduous groves.
  for(let i=0;i<260;i++){const x=-560+rnd()*1160,z=-260+rnd()*880,d=waterInfo(x,z);if(d<1||d>8||!clear(x,z,.9))continue;const y=at(x,z),r=.45+rnd()*1.25;cone(x,y-.16,z,r,.55+rnd()*.8,rock,5);stats.shoreDetails++}
- for(let i=0;i<100;i++){const x=-300+rnd()*620,z=-175+rnd()*300;if(!clear(x,z,2))continue;const y=at(x,z),H=3+rnd()*3;box(x,y+H*.43,z,.19,H*.86,.19,birch);cone(x,y+H*.38,z,1.6,H*.8,leaf,9);cone(x+.6,y+H*.6,z-.3,1.25,H*.55,green,9);occupy(x,z,.25,.25);stats.extraTrees++}
+ for(let i=0;i<100;i++){const x=-300+rnd()*620,z=-175+rnd()*300;if(!clear(x,z,2))continue;const y=at(x,z),H=3+rnd()*3;box(x,y+H*.43,z,.19,H*.86,.19,birch);cone(x,y+H*.38,z,1.6,H*.8,leaf,9);cone(x+.6,y+H*.6,z-.3,1.25,H*.55,green,9);occupy(x,z,.25,.25,'tree');stats.extraTrees++}
  // Landmark tunnel mouths: continuous arch voussoirs and wing walls, outside the running envelope.
  stats.portalDetails=0;stats.bridgeAbutments=0;
  for(const path of net.paths){
