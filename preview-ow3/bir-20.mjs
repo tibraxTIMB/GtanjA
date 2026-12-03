@@ -15,7 +15,13 @@ export const stations=[
 ];
 export const site={minX:-506,maxX:-364,minZ:-151,maxZ:-39,gateX:-379,gateZ:-39,gateWidth:12};
 export const isPublic=(x,z)=>x>-504&&x<-366&&z>-149&&z<-39&&!(z>-49&&x<-392);
-export const atStation=(p,s)=>Math.abs(p.speed)<.45&&Math.min(Math.hypot(p.x-s.x,p.z-s.z),Math.hypot(p.tx-s.x,p.tz-s.z))<6;
+// Unloading pockets include the actual public travel lane, not the container wall.
+export function stationZone(s,x,z){if(!s||!isPublic(x,z))return false;const dx=Math.abs(x-s.x);return dx<6.9&&(s.z<-100?z>=-139&&z<=-119:z>=-81&&z<=-61)}
+export function stationDistance(p,s){return Math.min(...[[p.x,p.z],[p.tx,p.tz]].filter(([x,z])=>stationZone(s,x,z)).map(([x,z])=>Math.abs(x-s.x)+.15*Math.abs(z-s.z)),Infinity)}
+export const atStation=(p,s)=>Math.abs(p.speed)<.45&&Number.isFinite(stationDistance(p,s));
+export function nearestStation(p,preferred=null){if(Math.abs(p.speed)>=.45)return null;const hits=stations.filter(s=>atStation(p,s));return hits.find(s=>s.id===preferred?.id)??hits.sort((a,b)=>stationDistance(p,a)-stationDistance(p,b))[0]??null}
+export function stationHint(p,s){if(!s)return 'Følg pila ut';if(atStation(p,s))return 'Klar til levering';if(stationZone(s,p.x,p.z)||stationZone(s,p.tx,p.tz))return 'Stopp heilt ved mottaket';return 'Køyr langs mottaket · '+s.label}
+
 export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M}){
  const {road,white,yellow,concrete,metal,dark,grey,green,roof,glass,wood,red,orange,cream,rock,leaf}=M;
  const panel=mat('BIR corrugated steel',[.25,.31,.33]),bin=mat('BIR container green',[.12,.32,.24]),fence=mat('BIR fence',[.47,.53,.54]),drift=mat('BIR restricted apron',[.42,.43,.40]),apron=mat('BIR unloading concrete',[.52,.53,.49]);
@@ -60,7 +66,7 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  function marking(path,offset,width,m){for(let i=1;i<path.points.length;i++){const v=[];for(const j of [i-1,i]){const q=path.points[j],a=path.points[Math.max(0,j-1)],b=path.points[Math.min(path.points.length-1,j+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;for(const side of [-1,1]){const x=q[0]+nx*(offset+side*width/2),z=q[1]+nz*(offset+side*width/2);v.push(x,net.roadHeight(x,z,path.type)+.27,z)}}add(m,v,[0,2,1,1,2,3])}}
  for(const path of net.paths.filter(p=>p.type==='bir')){marking(path,path.w/2-.32,.16,white);marking(path,-path.w/2+.32,.16,white)}
  // Mark individual unloading pockets, never across the travel lane.
- for(const s of stations){const z=s.free?-121.8:-62.5;for(const side of [-1,1]){const x=s.x+side*5.5;box(x,at(x,z)+.19,z,.13,.035,4.2,yellow)}}
+ for(const s of stations){const z=s.z<-100?-121.8:-62.5;for(const side of [-1,1]){const x=s.x+side*5.5;box(x,at(x,z)+.19,z,.13,.035,4.2,yellow)}}
  // One-way arrows on the actual road centerline, and two opposing portal arrows.
  function arrow(x,z,dx,dz){const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const nx=dz,nz=-dx,pt=(f,n)=>{const a=x+dx*f+nx*n,b=z+dz*f+nz*n;return [a,h(a,b)+.31,b]};const v=[...pt(-2,-.20),...pt(-2,.20),...pt(.5,-.20),...pt(.5,.20),...pt(.4,-.85),...pt(.4,.85),...pt(2,0)];add(white,v,[0,2,1,1,2,3,4,6,5])}
  for(const path of net.paths.filter(p=>p.type==='bir')){for(let i=5;i<path.points.length-4;i+=5){const a=path.points[i-1],b=path.points[i+1],q=path.points[i];if(q[1]>-63&&q[0]>-389)continue;arrow(q[0],q[1],b[0]-a[0],b[1]-a[1])}}
@@ -71,5 +77,5 @@ export function buildBIR({pc,app,box,add,mat,at,h,occupy,stats,net,materials:M})
  solid(-395,-55,7,7,3.4,grey);box(-395,at(-395,-55)+3.5,-55,7.5,.35,7.5,roof);
  for(const z of [-110,-104,-98,-92]){box(-393,at(-393,z)+.16,z,5,.025,.10,white)}box(-390.5,at(-390.5,-101)+.16,-101,.10,.025,18,white);
  stats.birPublicSignage=6;stats.birLoadingDetails=11;stats.birBuildings=2;stats.birAreaM2=142*112;stats.birStations=stations.length;stats.birContainers=6;
- return {stations,site,isPublic,atStation};
+ return {stations,site,isPublic,atStation,nearestStation,stationZone,stationHint};
 }

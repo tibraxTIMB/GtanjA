@@ -1,6 +1,6 @@
 // BOS DELIVERY — deterministic transactional foundation. Game sorting, not real BIR advice.
 // Original approved Load Master manifest remains authoritative; this module does not award city credits or mutate a live job.
-import {stations,isPublic,atStation} from './bir-20.mjs';
+import {stations,isPublic,atStation} from './bir-20.mjs?v=birfix1';
 import {validateProfile,massProperties,evaluateEnvelope} from './load-dynamics-17.mjs';
 import {trailerMassParts,spec} from './load-engine-22.mjs';
 const stationIds=new Set(stations.map(s=>s.id));

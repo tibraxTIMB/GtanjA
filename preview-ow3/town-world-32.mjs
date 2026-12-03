@@ -15,7 +15,7 @@ import {createWildlife} from './wildlife-30.mjs';
 import {buildCityFacilities} from './city-build-28.mjs';
 import {facilities,facilityTargets,reserved,makeFacilityGrade,facilityRoad} from './city-sites-27.mjs';
 import {createBirStaff} from './town-npc-32.mjs';
-import {buildBIR} from './bir-20.mjs';
+import {buildBIR} from './bir-20.mjs?v=birfix1';
 import {buildCivic} from './civic-11.mjs';
 import {landscapeLift,materialLift} from './landscape-16.mjs';
 import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=rx2';
