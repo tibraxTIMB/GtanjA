@@ -239,3 +239,33 @@ body.parking #academyTools #parkStats,body.parking #academyTools #academyPrecisi
 body.parking #academyTools [hidden]{display:none!important}
 @media(orientation:portrait){body.parking:not(.bzCockpit) #challenge:not([hidden]){max-width:58vw}body.parking:not(.bzCockpit) #parkingPanel{top:48px!important;width:min(156px,43vw)!important;max-width:43vw!important}body.parking:not(.bzCockpit) #notice:not(:empty){top:115px!important;left:8px!important;transform:none!important;max-width:43vw!important}}
 @media(orientation:landscape) and (max-width:700px){body.parking:not(.bzCockpit) #parkingPanel{grid-template-columns:minmax(0,1fr) 28px 28px}body.parking:not(.bzCockpit) #parkingPanel #academyExplain,body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){width:28px!important;min-height:34px!important}}
+
+/* FRONTDOOR 01 — one primary destination, three direct training modules. */
+#titleScreen .titleContent{background:linear-gradient(145deg,#142f3a,#0b1c28 85%)!important;gap:8px;padding:clamp(10px,2vw,26px);overflow:auto;overscroll-behavior:contain}
+#titleScreen .titleBrand strong{font-size:clamp(35px,5.8vw,76px);letter-spacing:-.065em;font-style:italic;line-height:.94;text-shadow:0 3px 0 #08131a}
+#titleScreen .titleBrand>span{font-size:clamp(10px,1.5vw,16px);letter-spacing:.19em;color:#e6c78c;line-height:1.4}
+#titleScreen .titleBrand em{font-style:normal;color:#9fb7bb;font-size:.65em;letter-spacing:.12em;margin-left:7px}
+#titleContext{margin:2px 0 5px;color:#c7d9d9;font-size:13px}
+#titleMainActions:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#titleMainActions #titleContinue{grid-column:1/-1;position:relative;background:linear-gradient(115deg,#296b50,#204d42)!important;border:1px solid #95c7a2;box-shadow:0 4px 12px #0003;min-height:60px;padding:10px 40px 10px 12px}
+#titleContinue strong{font-size:clamp(19px,2.7vw,30px);letter-spacing:-.025em}
+#titleContinue small{font-size:11px;color:#e0eee1}
+.titlePlayMark{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:19px;color:#d8edcc}
+.titleTrainingLabel{grid-column:1/-1;color:#c6d6d6;font-size:10px;font-weight:750;letter-spacing:.1em;margin:4px 0 0}
+.titleTrainingLabel small{display:inline;color:#8da9ae;font-size:10px;letter-spacing:0;margin-left:6px;font-weight:400}
+#titleMainActions button:not(#titleContinue){position:relative;min-height:67px;background:#24424d!important;border-color:#53747d;align-content:end;padding:7px}
+#titleMainActions button:not(#titleContinue) strong{font-size:clamp(11px,1.65vw,17px);line-height:1.1}
+#titleMainActions button:not(#titleContinue) small{font-size:10px;color:#b8cfd1}
+.titleModuleMark{position:absolute;top:4px;right:8px;font-size:15px;color:#d8bc83}
+#titleUtility{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+#titleUtility button{background:transparent;border:1px solid #55717a;color:#c8dadd;font-size:11px;min-height:33px;padding:4px 8px;border-radius:6px}
+#titleUtility button[hidden],#titleUtility #titleDiploma:disabled{display:none!important}
+#titleLoadChoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#titleLoadChoices button{min-height:44px;background:#24424d;color:#f1f6f5;border:1px solid #6a8990;border-radius:8px;text-align:left;padding:8px}
+body.titleHeroLive .titleQuote{display:block;max-width:88%;bottom:7%;left:6%;font-size:clamp(12px,1.7vw,21px);color:#f9ebca;text-shadow:0 2px 6px #000}
+body.titleHeroLive .titleArt{background:linear-gradient(180deg,#07151e9f 0%,transparent 35%,transparent 65%,#07151ee8 100%)}
+#journeyActions button[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:460px){#titleScreen .titleContent{gap:4px;padding:8px 11px}#titleScreen .titleBrand strong{font-size:clamp(33px,5.2vw,50px)}#titleContext{font-size:11px;margin:1px 0}#titleMainActions #titleContinue{min-height:43px;padding:6px 36px 6px 9px}#titleContinue strong{font-size:19px}#titleMainActions button:not(#titleContinue){min-height:49px;padding:4px 5px;gap:2px}.titleModuleMark{display:none}.titleTrainingLabel{font-size:9px;margin:1px 0}.titleTrainingLabel small{font-size:9px}#titleUtility button{min-height:30px;font-size:10px;padding:3px 5px}#titleUtility{margin-top:1px}}
+@media(orientation:portrait){#titleScreen{grid-template-rows:minmax(0,42%) minmax(0,1fr)}#titleScreen .titleContent{padding:12px}#titleMainActions button:not(#titleContinue){min-height:72px}#titleScreen .titleBrand strong{font-size:46px}}
+/* Avoid a toolbox covering its own toggle in portrait. */
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
