@@ -62,3 +62,19 @@ body.mf2Mission #npcJobComplete{min-height:40px!important}
  body.gameplayHUD.mf2Mission #gameplayContext #birPortalToast:not([hidden]),body.gameplayHUD.mf2Mission #gameplayContext #birReportPanel:not([hidden]){order:3;font-size:10px!important}
  body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryScore{font-size:10px!important;line-height:1.2}
 }
+
+/* Q10: keep the top task band narrow, and show route direction without a second instruction block. */
+@media(orientation:landscape){
+body.gameplayHUD.mf2Mission #gameplayContext,body.gameplayHUD.mf2Mission #activityHud:not([hidden]){max-height:min(100px,31dvh)!important;scrollbar-width:thin}
+body.gameplayHUD.mf2Mission #activityHud #pfDetails{opacity:.8}
+body.gameplayHUD.mf2Mission #activityHud[data-phase=ready] #activityNext{color:#aff2c4!important}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems{max-height:70px;overflow-y:auto;display:flex;gap:4px;flex-wrap:wrap}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button{flex:1 1 42%;font-size:11px!important;white-space:normal}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button:disabled{display:none!important}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems:has(button:not(:disabled)){padding-top:3px}
+body.gameplayHUD.mf2Mission #npcJobCancel{opacity:.75}
+}
+#storyPanel[data-phase=complete] .missionResultStats{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:10px}
+#storyPanel[data-phase=complete] #storyChoices button:last-child{background:#c8e2bb;color:#183322;font-weight:850;border-color:#e4ebcd}
+#storyPanel[data-phase=complete] .missionResultCard{animation:mf2Reveal .35s both}
+@media(prefers-reduced-motion:reduce){#storyPanel[data-phase=complete] .missionResultCard{animation:none}}
