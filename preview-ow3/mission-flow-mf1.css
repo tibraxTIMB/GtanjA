@@ -1,0 +1,27 @@
+#missionArrival[hidden],#npcJobComplete[hidden]{display:none!important}
+#missionArrival{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;padding:5px 10px;border:1px solid #ecc26d;border-radius:6px;background:#19252be8;color:#ffe2a4;font:750 11px system-ui;letter-spacing:.045em;white-space:nowrap}
+#missionArrival[data-ready=true]{border-color:#92e2b1;color:#bcf4cd}
+body.phoneModalOpen #missionArrival,body.titleHeroLive #missionArrival{display:none}
+#npcJobPanel:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;width:min(290px,42vw);background:#14242aee;border:1px solid #dcc382;border-radius:10px;padding:8px 10px;text-align:left}
+#npcJobPanel #npcJobText{font-weight:800;font-size:13px;grid-column:1;line-height:1.15}
+#npcJobPanel #npcJobGoal,#npcJobPanel #npcJobHint{grid-column:1/-1;line-height:1.25;font-size:12px}
+#npcJobPanel #npcJobGoal{color:#dfc88e}
+#npcJobPanel #npcJobComplete{grid-column:1/-1;min-height:44px;background:#a7e3b8;color:#102e20;border:0;font-weight:800}
+#npcJobPanel #npcJobCancel{grid-column:2;grid-row:1;min-width:30px;min-height:30px;padding:0}
+#npcJobPanel[data-phase=ready]{border-color:#a7e3b8}
+body.playerFirst.gameplayMoving #npcJobPanel:not([hidden]){width:min(260px,39vw);gap:3px 6px;padding:6px 8px}
+body.playerFirst.gameplayMoving #npcJobPanel[data-phase=drive] #npcJobText{display:none}
+body.playerFirst #activityHud:not([hidden]) #activityNext{font-weight:750}
+body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded)[data-phase=drive] #activityNext{white-space:normal;line-height:1.25}
+.missionResultCard{display:flex;align-items:center;gap:16px;padding:12px 0;border-block:1px solid #7db78c66;margin:4px 0;animation:mf1Result .35s ease-out}
+.missionResultMark{font:900 clamp(32px,7vw,64px)/1 system-ui;min-width:70px;color:#d9e9a3;text-align:center;white-space:nowrap}
+.missionResultStats{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.missionResultStats>div{display:grid;gap:4px;min-width:0}
+.missionResultStats b{font-size:clamp(15px,2.8vw,25px);color:#fff;white-space:nowrap}
+.missionResultStats small{color:#b4c9bd;font-size:10px}
+#storyPanel[data-phase=complete] #storySpeaker{font-weight:900;letter-spacing:.10em;text-transform:uppercase}
+#storyPanel[data-phase=complete] #storyChoices button{min-height:44px}
+@keyframes mf1Result{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:520px) and (orientation:portrait){.missionResultCard{flex-direction:column;align-items:stretch}.missionResultStats{grid-template-columns:repeat(3,minmax(0,1fr))}#npcJobPanel:not([hidden]){width:min(265px,65vw)}}
+@media(max-height:450px) and (orientation:landscape){.missionResultCard{padding:7px 0;gap:10px}.missionResultMark{font-size:32px}.missionResultStats b{font-size:17px}#missionArrival{top:4px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.missionResultCard{animation:none}}
