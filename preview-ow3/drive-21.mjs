@@ -1,3 +1,4 @@
+import {shoreBlocked} from './shore-guard-rx3.mjs';
 import {iceMotion} from './winter-world-ice1.mjs';
 import {freedom} from './living-world-gx1.mjs';
 import {towForces} from './tow-load-88.mjs';
@@ -6,7 +7,7 @@ import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steerin
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),move=(x,t,n)=>x+clamp(t-x,-n,n);
 export class Lightning{
 constructor(){this.reset()}
-reset(x=0,z=-80,yaw=Math.PI/2){Object.assign(this,{x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw,speed:0,steer:0,wheelAngle:0,pitch:0,roll:0,heave:0,slip:0,gear:1,impact:0,articulation:0,surface:'asphalt',distance:0,laneRoute:null,manualAngle:0,assistAngle:0,assistKind:null,limit:0,driveDemand:0,loadDynamics:null,loadStress:0})}
+reset(x=0,z=-80,yaw=Math.PI/2){Object.assign(this,{x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw,speed:0,steer:0,wheelAngle:0,pitch:0,roll:0,heave:0,slip:0,gear:1,impact:0,articulation:0,surface:'asphalt',distance:0,laneRoute:null,manualAngle:0,assistAngle:0,assistKind:null,limit:0,driveDemand:0,loadDynamics:null,loadStress:0,shoreBlocked:false})}
 step(dt,i,w){
 dt=clamp(dt,0,1/30);if(!dt)return;
 const precision=i.reverseProfile==='coupling'&&i.coupled===false,load=!precision&&i.coupled!==false?i.towLoad??null:null;const old={x:this.x,z:this.z,yaw:this.yaw,tx:this.tx,tz:this.tz,tyaw:this.tyaw},previous=this.speed,requested=Math.sign(i.gear??1);
@@ -57,8 +58,9 @@ const worsens=(after,x,z,yaw,len,r)=>{
  const before=overlaps(x,z,yaw,len,r);
  return [...after].some(([key,depth])=>!before.has(key)||depth>before.get(key)+1e-7);
 };
+const shore=shoreBlocked(w.shoreWet,old,this,i.coupled!==false);this.shoreBlocked=shore;
 const next=wrap(this.yaw-this.tyaw);this.impact=Math.max(0,this.impact-dt*2);
-if(gateHit||parkedHit||worsens(carAfter,old.x,old.z,old.yaw,2.4,1.02)||worsens(trailerAfter,old.tx,old.tz,old.tyaw,1.6,1.02)||(i.coupled!==false&&g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
+if(shore||gateHit||parkedHit||worsens(carAfter,old.x,old.z,old.yaw,2.4,1.02)||worsens(trailerAfter,old.tx,old.tz,old.tyaw,1.6,1.02)||(i.coupled!==false&&g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=shore?0:Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
 this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*curvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
 this.articulation=i.coupled===false?0:wrap(this.yaw-this.tyaw);this.distance+=Math.hypot(this.x-old.x,this.z-old.z);
 this.pitch=move(this.pitch,-clamp((this.speed-previous)/dt,-12,8)*.45,dt*18);this.roll=move(this.roll,clamp(-yr*this.speed*.8,-7,7),dt*24);
