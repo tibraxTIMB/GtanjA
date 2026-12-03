@@ -5,7 +5,7 @@ export function materialLift({pc,app,materials,stats}){
  function texture(m,base,period,pattern,normal=false){
  const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d'),im=ctx.createImageData(512,512);let seed=221;
  for(let y=0;y<512;y++)for(let x=0;x<512;x++){seed=Math.imul(seed,1664525)+1013904223|0;const noise=((seed>>>0)/4294967296-.5),v=pattern(x,y,noise),i=(y*512+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,base[k]+v));im.data[i+3]=255}ctx.putImageData(im,0,0);
- const t=new pc.Texture(app.graphicsDevice,{width:512,height:512,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT,anisotropy:8});t.setSource(c);m.diffuseMap=t;m.diffuse.set(1,1,1);m.diffuseMapTiling.set(1/period,1/period);m.update();return t
+ const t=new pc.Texture(app.graphicsDevice,{width:512,height:512,format:pc.PIXELFORMAT_SRGBA8??pc.PIXELFORMAT_RGBA8,mipmaps:true,addressU:pc.ADDRESS_REPEAT,addressV:pc.ADDRESS_REPEAT,anisotropy:8});t.setSource(c);m.diffuseMap=t;m.diffuse.set(1,1,1);m.diffuseMapTiling.set(1/period,1/period);m.update();return t
  }
  texture(road,[57,60,62],4,(x,y,n)=>n*39+5*Math.sin(x*.22+y*.11)+3*Math.sin(x*.51-y*.37)+2*Math.cos(x*.09+y*.17));
  texture(wood,[124,86,50],2,(x,y,n)=>n*15+15*Math.sin(x*.24+3*Math.sin(y*.035))-(x%64<3?35:0));

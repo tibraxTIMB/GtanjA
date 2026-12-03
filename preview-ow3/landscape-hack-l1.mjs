@@ -7,10 +7,10 @@ export function landscapeField(x,z){
 }
 export function terrainTint(x,z,height,shore){
  const n=landscapeField(x,z),coast=1-smooth(3,24,shore),hill=smooth(18,53,height),grove=smooth(.44,.76,n)*(.45+.55*hill);
- let rgb=mix([133,170,88],[77,115,62],grove);
- rgb=mix(rgb,[146,155,107],coast*.65);
- rgb=mix(rgb,[119,127,110],smooth(49,75,height)*(.32+.38*n));
- if(shore<0)rgb=mix(rgb,[117,129,113],smooth(0,10,-shore));
+ let rgb=mix([78,150,45],[39,95,34],grove);
+ rgb=mix(rgb,[109,139,67],coast*.48);
+ rgb=mix(rgb,[88,108,78],smooth(49,75,height)*(.32+.38*n));
+ if(shore<0)rgb=mix(rgb,[88,106,89],smooth(0,10,-shore));
  return [...rgb.map(v=>Math.round(clamp(v,0,255))),255];
 }
 export function openView(x,z){
