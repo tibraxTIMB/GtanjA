@@ -201,3 +201,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 ### Sluttkontroll: skjermrotasjon og første tur til BIR
 
 - Gjentek mobiltesten med emulert skjermorientering, uavhengig av storleiken på Chromium-vindauget. Ny samanhengande prøve frå vanleg SafeHouse-start fram til første kampanjeoppdrag ved BIR, med eit simulert styresignal men utan å plassere bilen. Begge står til nettlesarverifisering. Inga publisering.
+
+[Alle tre nettlesargruppene bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47438796121) (slutt 23.49.01 norsk tid). Tanja var kopla etter rotasjon og avbroten berøring, og gassen var null etter avbrotet. Kartet heldt seg ope ved rotasjon utan å flytta bilen, og ny berøring gav gass igjen. Dette var emulert nettlesar 393×852 / 852×393. Frå vanleg SafeHouse-start køyrde det simulerte styresignalet 523,64 meter samanhengande fram til første BIR-oppdrag. Bilen stod 6,16 meter frå rutemålet, Tanja heldt seg kopla, og Sorteringsdebut opna frå kampanjekortet. Inga testplassering. Oppstart og oppdragsregresjon bestod igjen.
+
+### Sluttkontroll: TV-hint og framkomst
+
+- Større kontrollhint (16–23 mot 11 CSS-pikslar), mørk bakplate og trygg marg i store 16:9-visingar. Nettlesaren testar 1280×720 og same DualSense-løype. Det er ikkje ei fysisk TV-prøve.
+- Ny negativ test med tre, autovern, vatn og bratt veg, og berging med aktivt oppdrag. Desse har plasserte startposisjonar for å gjera situasjonane reproduserbare.
