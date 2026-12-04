@@ -23,7 +23,14 @@ export async function testPhoneMapPad(page){
   const before=await select.evaluate(e=>({chosen:e.selectedIndex,all:[...e.options].map(o=>o.textContent.trim())}));
   const bir=before.all.indexOf('BIR');
   assert(bir>0,JSON.stringify(before.all));
-  for(let i=before.chosen;i!==bir;i+=i<bir?1:-1)await pad.pulse(i<bir?15:14);
+  for(let i=before.chosen;i!==bir;){
+    const next=i+(i<bir?1:-1);
+    await pad.sampleTap(i<bir?15:14);
+    const got=await select.evaluate(e=>e.selectedIndex);
+    assert.equal(got,next,JSON.stringify({from:before.all[i],expected:before.all[next],actual:before.all[got]}));
+    i=got;
+  }
+  console.log('PHONE MAP selected BIR via one sampled D-pad step at a time',JSON.stringify({from:before.chosen,to:bir}));
   assert.equal(await select.evaluate(e=>e.options[e.selectedIndex].textContent.trim()),'BIR');
   await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR');
   const route=(await diagnostics()).navigation.route;

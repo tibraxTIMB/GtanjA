@@ -9,8 +9,15 @@ export async function setupPad(page,id='Xbox Wireless Controller (Vendor: 045e P
   await page.evaluate(id=>{
     const pad={connected:true,index:0,id,mapping:'standard',
       axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
-    let polls=0;
-    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{polls++;return [pad]}});
+    let polls=0, sample=null;
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
+      polls++;
+      if(sample===null)return [pad];
+      const i=sample;
+      sample=null;
+      return [{...pad,buttons:pad.buttons.map((b,index)=>index===i?{value:1,pressed:true}:b)}];
+    }});
+    window.__testPadSingleSample=i=>{sample=i;return polls};
     window.__testLoadConnection=v=>{pad.connected=v;return polls};
     window.__testLoadPad=(i,v)=>{
       if(i!==undefined){pad.buttons[i].value=v;pad.buttons[i].pressed=!!v}
@@ -67,7 +74,11 @@ export async function setupPad(page,id='Xbox Wireless Controller (Vendor: 045e P
     const frame=await page.evaluate(([i,value])=>window.__testLoadPad(i,value),[i,value]);
     await pollAfter(frame);
   };
-  return {pulse,focusViaPad,pollAfter,setButton};
+  const sampleTap=async i=>{
+    const n=await page.evaluate(index=>window.__testPadSingleSample(index),i);
+    await pollAfter(n+1);
+  };
+  return {pulse,focusViaPad,pollAfter,setButton,sampleTap};
 }
 
 export async function testLoadPad(page){

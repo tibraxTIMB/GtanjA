@@ -186,6 +186,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 [Alle tre nettlesargruppene bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47424419425) (slutt 22.17.15 norsk tid). I «Rett bak» gjekk heile flyten frå tittelen tilbake til tittelen med berre simulert Xbox: 15,80 m rygging frå vanleg øvingsstart, 0 treff, fullt stopp i båsen og inga flytting av bilen. Blindside bestod med 17,60 m rygging, 0 treff, 0,50 cm sideavvik og 0,10° vinkelavvik. Der vart menyen betent med mus og det vart køyrt med ein simulert standardkontrollar frå vanleg prøvestart. Oppstart og oppdrag bestod, med berøring i den eksisterande landskapsprøva.
 
-### Under test: Julekandidat 15
+### Resultat: Julekandidat 15
 
 - Ny nettlesartest med simulert DualSense går frå tittelen via TanjaPhone og bykart til ei BIR-rute, køyrer utan plassert bil, sjekkar at telefonen ikkje opnar seg i fart, og opnar han att etter stopp utan å mista ruta. BTAU og oppstart blir regresjonstesta. Dette er ikkje ei utgjeving.
+
+[To av tre nettlesargrupper bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47429150696) (slutt 22.43.00 norsk tid). DualSense opna TanjaPhone og kart; testen fann «Utsikta» der han venta «BIR», før køyrebeinet. Linja talde planlagde trykk, men sjekka ikkje vald stad etter kvart trykk. Ein ny run testar eitt innlest trykk om gongen og kontrollerer kvart steg. BTAU, oppstart og oppdrag bestod igjen.
+
+### Sluttkontroll: mobil og bykart
+
+- Prøver BIR-rute, køyring og telefonlås på nytt, og legg til rotasjon i emulert mobilnettlesar med kartet ope og deretter under gassberøring. Avbroten berøring skal sleppa gassen. Inga publisering.
