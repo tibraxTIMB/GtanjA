@@ -164,12 +164,18 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 ### Delvis verifisert: Julekandidat 11
 
 - Lastmeister lyttar til same aktive kontrollar som hovudspelet. Retningsknapp går mellom synlege val. X/firkant opnar oversikta med lastkonturar og ein peikar som flyttar seg 5 cm om gongen; skulderknapp vel kolli, øvre knapp snur, stadfest plasserer eller vel festepunkt.
-- Lastmodellen godkjende sju kolli i TanjaTetris utan plasseringshjelp. Den nye nettlesarprøva går frå startmeny via aktivitetstavla, brukar sju reelle plasseringar, felles stropp og godkjenning, og sjekkar retur til uendra posisjon. Dette er ei planlagd nettlesarprøve, ikkje eit resultat enno. Fråkopling medan klokka går inne i eit minispel er ikkje verifisert.
+- Lastmodellen godkjende sju kolli i TanjaTetris utan plasseringshjelp. Den nye nettlesarprøva går frå startmeny via aktivitetstavla, brukar sju reelle plasseringar, felles stropp og godkjenning, og sjekkar retur til uendra posisjon. Sjå resultatet for kandidat 11 nedanfor.
 
 [GitHub Actions-kø 47409342393](https://github.com/tibraxTIMB/GtanjA/actions/runs/47409342393) enda 4. desember kl. 20.51.04 norsk tid. **2 av 3 nettlesargrupper bestod formelt.** Alle sju kolli vart plasserte og sikra med berre simulert Xbox-kontrollar, med 965 poeng i øving. Spelet viste «OPPDRAG FULLFØRT · ØVING». Testen stoppa fordi han venta ei anna kapitalisering, før han rakk å stadfesta returplasseringa. Trygg fråkopling under køyring, oppstart og oppdragsregresjon bestod.
 
-### Under test: Julekandidat 12
+### Verifisert resultat: Julekandidat 12
 
 - Har retest av heile TanjaTetris, inklusive retur til uendra posisjon; testen tek høgd for vising med store bokstavar.
-- Ny pause stansar klokka i ein aktiv tidsrunde ved fråkopling. Klokka held fram først etter eiga stadfesting, ikkje ved attkopling med A inne. Modellen bestod; faktisk nettlesartest står att.
-- Berit sin jobb: tre verkelege ombrukskassar, 75 kg. Workshop med simulert kontrollar, ordinær kampanjeflyt med plasserte stopp, og vidare til BIR. Lastmodellen bestod, men faktisk nettlesartest står att.
+- Ny pause stansar klokka i ein aktiv tidsrunde ved fråkopling. Klokka held fram først etter eiga stadfesting, ikkje ved attkopling med A inne. Modellen og nettlesartesten bestod.
+- Berit sin jobb: tre verkelege ombrukskassar, 75 kg. Workshop med simulert kontrollar, ordinær kampanjeflyt med plasserte stopp, og vidare til BIR. Lastmodellen og nettlesartesten bestod.
+
+[GitHub Actions-kø 47413965747](https://github.com/tibraxTIMB/GtanjA/actions/runs/47413965747) enda 4. desember kl. 21.20.20 norsk tid, **4 av 4 nettlesargrupper bestod.** TanjaTetris gav 965 poeng med berre simulert Xbox-kontrollar og returnerte til same posisjon med Tanja kopla. I tidsmodus stod klokka stille gjennom fråkopling og attkopling med A halde; eit nytt trykk starta klokka igjen. Berit-kapittelet enda med 3 av 3 steg, 2 stjerner, 3 sorterte kolli og éin aktivt køyrd BIR-utgang. Dei tre kassane på 75 kg vart pakka med kontrollar i verkstaden, men bilen vart plassert ved stopp og dei andre vala brukte knappar i grensesnittet. Oppstart og oppdrag bestod igjen.
+
+### Under test: Julekandidat 13
+
+- Når spelaren brukar mus, tastatur eller berøring i verkstaden, ventar kontrollhintet på eit nytt kontrollartrykk. Ein allereie halden retningsknapp skal ikkje ta over igjen ved automatisk repetisjon. Modellen bestod; nettlesaren testar dei fire inputmåtane i den same speløkta og køyrer tidspausen på nytt.

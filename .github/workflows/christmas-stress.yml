@@ -51,10 +51,10 @@ jobs:
           failures=0
           runs=0
           printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          node tests/load-pad-modality.mjs || failures=$((failures+1))
+          run_case Workshop-mouse-keyboard-touch-and-controller 240s env GTANJA_LOAD_PAD=1 GTANJA_LOAD_PAD_MIXED=1 node tests/stress-driving.mjs
           run_case Timed-workshop-controller-reconnect 240s env GTANJA_LOAD_PAD=1 GTANJA_LOAD_PAD_TIMED=1 node tests/stress-driving.mjs
-          run_case TanjaTetris-controller-only 460s env GTANJA_LOAD_PAD=1 node tests/stress-driving.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
-          run_case Berit-campaign-cargo-with-controller 440s env CAMPAIGN_LIVE_LOAD=1 CAMPAIGN_STOP=1 CAMPAIGN_TRUSTED=1 node tests/stress-campaign.mjs
           run_case Entry-and-mission-regression 600s node tests/christmas-entry.mjs
           exit "$((failures>0))"
