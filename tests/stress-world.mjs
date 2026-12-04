@@ -76,7 +76,7 @@ try {
     `});
   });
   await page.goto(origin+'/christmas-preview.html');
-  await page.getByText('Oppstartsfeil · Julekandidat 02',{exact:true}).waitFor({timeout:60000});
+  await page.getByText('Oppstartsfeil · Julekandidat 03',{exact:true}).waitFor({timeout:60000});
   assert(engineRequests.includes(0)&&engineRequests.includes(1));
   mode='fallback';
   await page.getByRole('button',{name:'Prøv på nytt',exact:true}).click();
