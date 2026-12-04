@@ -54,3 +54,12 @@ Ein installert Chromium kan brukast med `CHROMIUM_PATH=/path/to/chromium`. Teste
 - Playwright-nedlastinga fekk HTTP 403 i miljøet. Køyrde Chromium frå npm-pakken `@sparticuz/chromium@143.0.4` som lokalt alternativ, utan endring i spelet sine avhengnader.
 - Chromium-testane passerte både rotlenkja til Fjord Drive og julekandidatlenkja til OW3. Ny OW3-spelar kunne velja fri køyring og køyra av garde med tastatur utan å starta oppdrag.
 - Neste: verifiser oppdragsframhald, Academy-retur og køyring med berøring. Dei er ikkje dekte av den første nettlesartesten.
+
+### 4. desember: sluttspurt for spelbar gåvekandidat i dag
+
+Prioriter den første faktiske spelturen framfor nye funksjonar: inngang, styring, forståeleg oppdrag med parkering og synleg slutt, berging og framhald. Ikkje rekna dei 15 pakkane som ferdige for å møta fristen.
+
+- Julekandidatlenkja har sitt eige spelminne. OW3 og julekandidaten kan no liggja på same domene utan å overstyra kvarandre sine speldata.
+- Chromium (mobil emulert): opna julekandidaten, opna Academy, starta ryggjing, returnerte til hovudmenyen og køyrde fritt med berøringspedalen. Stadfesta at gasspådraget gjekk til null ved slepp.
+- Chromium: same oppdrag vart tilbode og gjenopptatt etter omlasting. Testen sette opp eit aktivt oppdrag med det innebygde testoppsettet; han beviser ikkje at ein ny spelar klarer å finna og gjennomføra heile oppdraget.
+- OR1-bergings-, MF2-ankomst- og Q41-sjekkane passerte. Fysisk mobil og PS5-kontroll er framleis ikkje verifiserte.

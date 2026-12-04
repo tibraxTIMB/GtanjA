@@ -30,6 +30,7 @@ let browser;
 
 async function check(name, entry, expectedPath, options, run) {
   const page = await browser.newPage(options);
+  await page.addInitScript(() => { window.getRawStorageForTest = () => raw; const raw = window.localStorage; });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(cdn + '**', async route => {
@@ -57,25 +58,69 @@ async function check(name, entry, expectedPath, options, run) {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check('Root URL reaches a rendered current title screen', '/', '/fjord-drive/weltbau.html',
+  if (!process.env.CANDIDATE_ONLY) await check('Root URL reaches a rendered current title screen', '/', '/fjord-drive/weltbau.html',
     {viewport:{width:1280,height:720}}, async page => {
       assert.equal(await page.locator('#titleContinue').isVisible(), true);
     });
-  await check('OW3 fresh player can drive without starting a mission', '/christmas-preview.html',
+  if (process.env.CANDIDATE_ONLY !== 'mission') await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
     '/preview-ow3/weltbau.html', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}, async page => {
       assert.equal(await page.locator('#titleContinue strong').textContent(), 'Fri køyring');
+      assert.equal(new URL(page.url()).searchParams.get('release'), 'christmas');
+      const saved = await page.evaluate(() => {
+        const raw = window.getRawStorageForTest();
+        if (!raw) return null;
+        raw.setItem('gtanja.preview.ow3:christmas-test', 'preview');
+        const prior = localStorage.getItem('christmas-test');
+        localStorage.setItem('christmas-test', 'release');
+        return [prior, raw.getItem('gtanja.preview.ow3:christmas-test'),
+          raw.getItem('gtanja.release.christmas:christmas-test')];
+      });
+      assert.deepEqual(saved, [null, 'preview', 'release']);
+      await page.locator('#titleGames').tap();
+      await page.locator('#titleAcademy').waitFor({state:'visible'});
+      await page.locator('#titleBtau').tap();
+      await page.locator('#academyReturn').waitFor({state:'visible'});
+      await page.locator('#academyReturn').tap();
+      await page.locator('#titleScreen').waitFor({state:'visible'});
       await page.locator('#titleContinue').tap();
       await page.locator('#titleScreen').waitFor({state:'hidden'});
       await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
       assert.equal(await page.locator('#freeRoam').isChecked(), true);
       const distance = await page.evaluate(() => window.lightningDiagnostics().position.distance);
-      await page.keyboard.down('ArrowUp');
+      const gas = page.locator('#gas');
+      await gas.waitFor({state:'visible'});
+      const box = await gas.boundingBox();
+      assert(box, 'Berøringspedalen har ingen trefflate');
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',
+        touchPoints:[{x:box.x+box.width*.55,y:box.y+box.height*.20,id:0}]});
       try {
         await page.waitForFunction(start => window.lightningDiagnostics().position.distance >= start + 3,
           distance, {timeout:45000});
       } finally {
-        await page.keyboard.up('ArrowUp');
+        await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
       }
+      await page.waitForFunction(() => document.querySelector('#gasValue').textContent==='0%');
+      await page.reload();
+      await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+      assert.equal(await page.evaluate(() => localStorage.getItem('christmas-test')), 'release');
+    });
+  if (process.env.CANDIDATE_ONLY !== 'entry') await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
+    '/preview-ow3/weltbau.html?release=christmas&entry=menu&qa=manual', '/preview-ow3/weltbau.html',
+    {viewport:{width:844,height:390}}, async page => {
+      await page.locator('#titleContinue').click();
+      await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
+      // Use the built-in fixture solely to seed an active mission. Everything after that
+      // (reload, title decision and resume) is exercised through normal player controls.
+      assert(await page.evaluate(() => window.qaDiscardFixture()), 'could not start fixture');
+      const id = await page.evaluate(() => window.lightningDiagnostics().cityActivity);
+      await page.reload();
+      await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+      assert.equal(await page.locator('#titleContinue strong').textContent(), 'Hald fram med oppdraget');
+      await page.locator('#titleContinue').click();
+      await page.locator('#titleScreen').waitFor({state:'hidden'});
+      assert(id);
+      assert.equal(await page.evaluate(() => window.lightningDiagnostics().cityActivity), id);
     });
 } finally {
   await browser?.close();
