@@ -11,6 +11,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {blindsideFixture} from './academy-blindside-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
@@ -191,10 +192,21 @@ try {
               assert(!(await dbg('status')).academyPassed);
               await click('#activityAction:not(:disabled)');
               await loc('#academyReturn').waitFor({state:'visible'});
-              evidence.staged.push(await dbg('academy'));
+              if(process.env.CAMPAIGN_LIVE_ACADEMY==='1'){
+                assert.equal(chapter.id,'story:tommy');
+                const spawn=await page.evaluate(()=>window.academyRoadState());
+                assert(spawn.exam&&spawn.active&&spawn.index===4&&spawn.distance===0);
+                assert(await page.evaluate(()=>window.beginBlindsideDrive()));
+                await page.waitForFunction(()=>{const s=window.academyRoadState();return s.won||s.contacts>0||s.attemptSettled;},null,{polling:100,timeout:120000});
+                const attempt=await page.evaluate(()=>window.academyRoadState());
+                console.log('CAMPAIGN BLINDSIDE',JSON.stringify(attempt));
+                assert(attempt.won&&attempt.inside&&attempt.contacts===0&&attempt.forward<.01&&attempt.reverse>17);
+              }else evidence.staged.push(await dbg('academy'));
               await page.waitForFunction(()=>document.querySelector('#academyReturn')?.textContent.startsWith('Godkjend'),undefined,{timeout:40000});
               await click('#academyReturn');
-              assert((await dbg('status')).academyPassed);
+              const returned=await dbg('status');
+              assert(returned.academyPassed&&returned.id==='story:tommy');
+              if(process.env.CAMPAIGN_LIVE_ACADEMY==='1')console.log('PASS Tommy continues in the city after the actual exam');
               await click('#activityAction:not(:disabled)');
             }
           }
@@ -212,7 +224,7 @@ try {
       }catch(error){console.error('CAMPAIGN FAILURE', JSON.stringify({ch:ch+1,chapter,step,state:await dbg('status'),body:(await page.locator('body').innerText()).slice(-3300)}),error.message);throw error}
     }
     assert.equal(evidence.chapters.length,run-first);
-  },`
+  },blindsideFixture+`
     const auditPlace=(target, yaw=target.parking?.yaw??0)=>{
       const n=target.parking?2.4:0;
       p.reset(target.x+Math.sin(yaw)*n,target.z+Math.cos(yaw)*n,yaw);

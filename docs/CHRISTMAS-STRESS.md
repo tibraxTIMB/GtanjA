@@ -127,3 +127,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Ved rygging skjulte spelet berre dei valfrie detaljane, heldt neste instruks og kontrollane synlege og viste detaljane att ved stopp. Testen brukte ekte tastetrykk frå ei plassert startstilling.
 - Blindside starta i vanleg meisterprøveposisjon og rygga 17,59 m med simulert gamepad, ingen treff eller køyring framover. Hengaren enda utanfor godkjend bås med 5,64° vinkelavvik mot 3° krav. Den geometriske referansen består same øving. Neste test avgrensar avvik frå testkontrollen ved overgangane og loggar faktisk rattvinkel og posisjon. Ingen endringar i spelefysikken eller krava.
 - Den nye Load Master-prøva testar alle seks start/retur-flytar frå aktivitetstavla. 97 modellassert bestod; før denne køa var ikkje browserprøva køyrd. Dette er ikkje ein test av fullført rundepoeng i kvart minispel.
+
+### Verifisert resultat: Julekandidat 07
+
+[GitHub Actions-kø 47382473466](https://github.com/tibraxTIMB/GtanjA/actions/runs/47382473466) enda 4. desember kl. 18.46.34 norsk tid. **10 av 10 testgrupper bestod.**
+
+- Blindside bestod frå den vanlege meisterprøvestarten med simulert standardkontroll. 17,60 m rygging, ingen treff eller køyring framover, hengar heilt i båsen, 4,15 cm sideavvik og 0,92° vinkelavvik. Ingen endring i fysikk eller toleransar.
+- Alle seks Lastmeister-minispel starta frå aktivitetstavla og returnerte til same posisjon, med Tanja kopla. Dette viser start og retur, ikkje fullført last eller rekord i kvart minispel.
+- Alle tre vegbeina bestod igjen, inkludert 781,4 m samanhengande frå BIR til Campingplassen etter éi startplassering. Kampanjen gjekk til finalen med testplassering og tilrettelagd Academy-sluttpose. Dei andre regresjonsprøvene bestod.
+- Neste kontroll: Blindside køyrd under Tommy sitt faktiske kampanjesteg og overført tilbake til same oppdrag; namnsett PDF via faktisk eksamensresultat, med dei andre øvingane førehandsmerkte for testen; fyrste naturleg starta bygdehending med testplassering ved oppdragsstopp. Ingen av desse tre var ferdig verifiserte i 07.
