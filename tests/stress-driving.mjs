@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+import {extname, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+
+const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
+const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
+  '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
+const cdn = 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/';
+const engine = resolve(root, 'node_modules/playcanvas');
+const server = createServer(async (req, res) => {
+  try {
+    const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = resolve(root, '.' + (name.endsWith('/') ? name + 'index.html' : name));
+    if (!file.startsWith(root + sep)) throw new Error('Outside project');
+    const content = await readFile(file);
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    res.end(content);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+
+async function check(name, entry, expectedPath, options, run, fixture = '') {
+  const page = await browser.newPage(options);
+  await page.addInitScript(() => { window.getRawStorageForTest = () => raw; const raw = window.localStorage; });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(cdn + '**', async route => {
+    const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
+    if (!file.startsWith(engine + sep)) return route.abort();
+    await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
+  });
+  if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
+    const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
+    await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
+  });
+  try {
+    await page.goto(origin + entry);
+    await page.waitForURL(url => url.pathname === expectedPath);
+    await page.waitForFunction(() => {
+      const loading = document.querySelector('#loading');
+      return loading?.hidden || loading?.textContent.includes('Oppstartsfeil');
+    }, null, {timeout: 60000});
+    assert.equal(await page.locator('#loading').isHidden(), true, await page.locator('#loading').textContent());
+    await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+    await page.waitForFunction(() => window.lightningDiagnostics?.().titleHero?.active, null, {timeout:60000});
+    if (run) await run(page);
+    assert.deepEqual(errors, [], 'Unhandled browser errors');
+    console.log('PASS ' + name);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  await check('Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
+    {viewport:{width:690,height:400}}, async page=>{
+      await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
+      await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      const pairList = process.env.GTANJA_LEGS ? JSON.parse(process.env.GTANJA_LEGS) :
+        [['Hamna','Båtslippet'],['Bilverkstaden','Postterminalen'],['Campingplassen','Bussterminalen'],['Høgda','Fossen']];
+      const outcomes=[];
+      for(const [from,to] of pairList){
+        try {
+          const origin=await page.evaluate(([a,b])=>window.__roadRun('prepare',a,b),[from,to]);assert(origin);
+          await page.locator('#mapOpen').click({noWaitAfter:true,timeout:90000});
+          const option=await page.locator('#mapDestination option').filter({hasText:to}).first().getAttribute('value');
+          assert(option);await page.locator('#mapDestination').selectOption(option);
+          await page.locator('#mapClose').click({noWaitAfter:true,timeout:90000});
+          const start=await page.evaluate(()=>window.__roadRun('begin'));assert(start);
+          console.log('LEG START',JSON.stringify({from,to,origin,route:start.total}));
+          await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:240000});
+          const end=await page.evaluate(()=>window.__roadRun('status'));
+          assert(end.coupled&&end.distance>=25&&end.arrival<=10&&Math.abs(end.speed)<.12&&end.jump<5,JSON.stringify(end));
+          outcomes.push({from,to,result:'PASS',distance:end.distance,arrival:end.arrival});
+        }catch(e){
+          const end=await page.evaluate(()=>window.__roadRun('status')).catch(()=>null);
+          outcomes.push({from,to,result:'FAIL',message:String(e).slice(0,180),end});
+          if(await page.locator('#mapClose').isVisible())await page.locator('#mapClose').click({noWaitAfter:true,timeout:90000});
+        }
+        console.log('LEG RESULT',JSON.stringify(outcomes.at(-1)));
+      }
+      assert(outcomes.every(r=>r.result==='PASS'),JSON.stringify(outcomes));
+    }, `
+      let qaRoad=null;
+      const makePad=()=>({connected:true,id:'Playwright standard controls',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
+        const testPad=makePad();
+        const clampTest=(v,l,h)=>Math.min(h,Math.max(l,v));
+        const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear});
+        const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
+        window.__roadRun=(mode,from,to)=>{
+          if(mode==='status')return roadStatus();
+          if(mode==='prepare'){
+            if(qaRoad){qaRoad.done=true;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0}
+            const origin=targets.find(q=>q.label===from), goal=targets.find(q=>q.label===to);
+            const route=origin&&goal&&navForStress.route(origin,goal), a=route?.points?.[0], b=route?.points?.[1];
+            if(!b)return null;
+            p.reset(a.x,a.z,Math.atan2(b.x-a.x,b.z-a.z)); clear(); navCache=null; mapGoal=null;
+            return {x:a.x,z:a.z,offset:Math.hypot(a.x-origin.x,a.z-origin.z)};
+          }
+          const goal=navigationGoal(), route=goal&&roadRoute(goal);
+          if(!route)return null;
+          const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
+          const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
+          qaRoad={goal,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0};
+          Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[testPad]});
+          return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
+        };
+        app.on('update',()=>{
+          if(!qaRoad||qaRoad.done||performance.now()<qaRoad.armedAt)return;
+          const r=qaRoad,last=r.last;r.jump=Math.max(r.jump,Math.hypot(p.x-last.x,p.z-last.z));r.last={x:p.x,z:p.z};
+          let best=null;
+          for(let i=1;i<r.points.length;i++){
+            const a=r.points[i-1],b=r.points[i],len=r.d[i]-r.d[i-1];
+            if(r.d[i]<r.progress-3||r.d[i-1]>r.progress+20)continue;
+            const t=clampTest(((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/(len*len),0,1);
+            const progress=r.d[i-1]+t*len, error=Math.hypot(p.x-a.x-t*(b.x-a.x),p.z-a.z-t*(b.z-a.z));
+            if(!best||error<best.error)best={progress,error};
+          }
+          if(best)r.progress=Math.max(r.progress,best.progress);
+          const look=Math.min(r.total,r.progress+Math.max(5,Math.abs(p.speed)*1.2));
+          let i=r.d.findIndex((k,j)=>j>0&&k>=look);if(i<0)i=r.points.length-1;
+          const a=r.points[i-1],b=r.points[i],t=clampTest((look-r.d[i-1])/(r.d[i]-r.d[i-1]),0,1);
+          const target={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
+          const angle=wrapTest(Math.atan2(target.x-p.x,target.z-p.z)-p.yaw);
+          const remaining=Math.hypot(p.x-r.goal.x,p.z-r.goal.z);
+          const desired=remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5;
+          const steer=clampTest(angle*1.7,-1,1);r.steer=steer;
+          testPad.axes[0]=-Math.sign(steer)*(Math.abs(steer)<.015?0:.13+.87*Math.abs(steer));
+          const gas=desired>0?clampTest((desired-p.speed)*.28,0,.8):0;
+          const brake=p.speed>desired+.35?clampTest((p.speed-desired)*.3,.22,.9):0;
+          testPad.buttons[7].value=gas>.01?.055+gas*.945:0;
+          testPad.buttons[6].value=brake>.01?.055+brake*.945:0;
+          if(desired===0&&Math.abs(p.speed)<.12){
+            r.done=true;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;
+          }
+        });
+`);
+} finally {
+  await browser?.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
