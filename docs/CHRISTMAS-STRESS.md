@@ -145,3 +145,11 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Fyrste bygdefestival starta av seg sjølv. Start, lasting, levering og resultat gjekk gjennom dei synlege knappane med plassert bil ved stopp. Byhendinga vart frigjeven og spelet heldt fram etter resultatet.
 - Diploma var låst før Blindside, vart låst opp etter godkjend køyring og lasta ned som gyldig PDF med valt namn. Dei andre øvingsresultata var sette på førehand i denne prøva.
 - Kart/BIR/avkøyring og oppstart/oppdrag bestod igjen. Neste kontroll: ei heil Byisen-runde med simulert standardkontroll og éi startplassering. Modellkøyringa passerte ni portar og 228,1 m utan treff; faktisk nettlesarprøve står att.
+
+### Verifisert resultat: Julekandidat 09
+
+[GitHub Actions-kø 47398518838](https://github.com/tibraxTIMB/GtanjA/actions/runs/47398518838) enda 4. desember kl. 19.45.52 norsk tid. **3 av 3 testgrupper bestod.**
+
+- Byisen: 228,7 meter samanhengande på is, ni av ni kontrollpunkt, ingen treff, hengaren kopla og bilen stoppa heilt. Éi startplassering ved inngangen. Køyringa nytta simulert standardkontroll; opning og resultat vart valde med knappar i grensesnittet. Det er ikkje ein test av heile flyten med berre kontrollar eller av fysisk maskinvare.
+- Berging ved heimebasen og ryggjevisinga bestod. Oppstart og oppdragsregresjon bestod.
+- Neste kontroll: Xbox-/PlayStation-tilpassa knappehint og trygg pause sjølv når ein reservekontroll er tilkopla og held gass. Modelltesten bestod før denne køa. Lastmeister med berre kontrollar er ikkje verifisert.
