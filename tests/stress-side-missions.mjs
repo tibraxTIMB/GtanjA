@@ -99,6 +99,7 @@ const prepareModel=(j,s)=>{
 };
 window.sideQA={
  fast(){app.autoRender=false;},
+ arcade(){return arcadeMissions.map(id=>({id,name:loadMissions.find(m=>m.id===id)?.name??null}));},
  inventory(){return {jobs:jobs.map(summ),incidents:incidents.map(summ),episodes:hardanger.life.sites.map(q=>({id:q.id,...summ(episodeJob(q))})),minis:arcadeMissions,unlisted:jobs.filter(j=>j.id==='elk-sign').map(summ)};},
  audit(){
   const target0=targets.find(x=>x.label==='Bensinstasjonen');
@@ -190,6 +191,58 @@ try {
    await page.locator('#titleContinue').click();
    await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
    await page.evaluate(()=>window.sideQA.fast());
+   if(process.env.SIDE_MODE==='arcade-launch'){
+     const ids=await page.evaluate(()=>window.sideQA.arcade());
+     assert.equal(ids.length,6,'All six Load Master minigames must be covered');
+     assert.equal(new Set(ids.map(d=>d.id)).size,ids.length);
+     const ready=await page.evaluate(()=>window.lightningDiagnostics().position);
+     const nonces=new Set();
+     for(const [i,mission] of ids.entries()){
+       const mode=i%2?'practice':'timed';
+       console.log('ARCADE START',mission.id,mode);
+       assert(mission.name,'Missing Load Master mission '+mission.id);
+       await page.locator('#activityOpen').click();
+       await page.locator('.missionTabs [data-kind="activity"]').click();
+       await page.locator('#activityList').getByRole('button',{name:mission.name,exact:true}).click();
+       const choices=page.locator('#storyChoices');
+       await choices.getByRole('button',{name:mode==='timed'?/^Spel på tid/:/^Øv utan tidsfrist$/}).click();
+       await page.locator('#loadOverlay').waitFor({state:'visible'});
+       const frame=page.locator('#loadFrame');
+       const src=await frame.getAttribute('src');
+       const url=new URL(src,origin+'/preview-ow3/');
+       assert.equal(url.pathname,'/preview-ow3/load.html');
+       assert.equal(url.searchParams.get('mission'),mission.id);
+       assert.equal(url.searchParams.get('playMode'),mode);
+       assert.equal(url.searchParams.get('release'),'christmas');
+       const nonce=url.searchParams.get('nonce');
+       assert(nonce&&!nonces.has(nonce),'Each launch requires a fresh session');
+       nonces.add(nonce);
+       const stats=async()=>frame.evaluate(e=>{
+         const a=e.contentWindow.loadDiagnostics?.();
+         return a?{id:a.state.mission.id,mode:a.state.playMode,started:a.state.started,done:a.state.done,
+           items:a.state.items.length,renderer:a.renderer}:null;
+       });
+       await page.waitForFunction(()=>{
+         const a=document.getElementById('loadFrame')?.contentWindow?.loadDiagnostics?.();
+         return a?.state.items.length>0&&a.renderer;
+       },null,{timeout:45000});
+       const before=await stats();
+       assert(before.id===mission.id&&before.mode===mode&&!before.started&&!before.done);
+       await page.frameLocator('#loadFrame').locator('#start').click();
+       assert((await stats()).started,'The visible start control must start the round');
+       await page.locator('#loadClose').click();
+       await page.locator('#loadOverlay').waitFor({state:'hidden'});
+       assert.equal(await frame.getAttribute('src'),'about:blank');
+       const after=await page.evaluate(()=>window.lightningDiagnostics());
+       assert(!after.journey.paused,'Exiting Load Master must unpause the world');
+       assert(after.homeState.coupled,'Exiting Load Master must preserve attachment');
+       assert(Math.hypot(after.position.x-ready.x,after.position.z-ready.z)<.5,'Return to the same spot');
+       console.log('ARCADE PASS',mission.id,mode,before.items);
+     }
+     assert.equal(nonces.size,6);
+     console.log('PASS 6 Load Master launches, visible start controls and clean returns; no score/completion claim');
+     return;
+   }
    const inventory=await page.evaluate(()=>window.sideQA.inventory());
    console.log('INVENTORY',JSON.stringify(inventory));
    const results=await page.evaluate(()=>window.sideQA.audit());
