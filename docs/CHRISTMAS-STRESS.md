@@ -153,3 +153,15 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Byisen: 228,7 meter samanhengande på is, ni av ni kontrollpunkt, ingen treff, hengaren kopla og bilen stoppa heilt. Éi startplassering ved inngangen. Køyringa nytta simulert standardkontroll; opning og resultat vart valde med knappar i grensesnittet. Det er ikkje ein test av heile flyten med berre kontrollar eller av fysisk maskinvare.
 - Berging ved heimebasen og ryggjevisinga bestod. Oppstart og oppdragsregresjon bestod.
 - Neste kontroll: Xbox-/PlayStation-tilpassa knappehint og trygg pause sjølv når ein reservekontroll er tilkopla og held gass. Modelltesten bestod før denne køa. Lastmeister med berre kontrollar er ikkje verifisert.
+
+### Verifisert resultat: Julekandidat 10
+
+[GitHub Actions-kø 47404326317](https://github.com/tibraxTIMB/GtanjA/actions/runs/47404326317) enda 4. desember kl. 20.23.39 norsk tid. **4 av 4 nettlesargrupper bestod.**
+
+- Xbox A opna frå tittelskjermen utan mus eller tastatur. Under køyring stansa spelet og opna pause ved fråkopling, trass i at ein DualSense-reserve heldt gassen inne. PlayStation-hint og sirkel for å gå tilbake verka. Gass blei først aktiv etter at avtrekkjaren vart sleppt. Kontrollarane var simulerte via standard Gamepad API; fysisk utstyr er ikkje testa.
+- Ny Byisen-runde på 228,4 meter, alle ni portar, null treff, Tanja kopla. Berging, ryggje-HUD, oppstart og oppdrag bestod igjen.
+
+### Under test: Julekandidat 11
+
+- Lastmeister lyttar til same aktive kontrollar som hovudspelet. Retningsknapp går mellom synlege val. X/firkant opnar oversikta med lastkonturar og ein peikar som flyttar seg 5 cm om gongen; skulderknapp vel kolli, øvre knapp snur, stadfest plasserer eller vel festepunkt.
+- Lastmodellen godkjende sju kolli i TanjaTetris utan plasseringshjelp. Den nye nettlesarprøva går frå startmeny via aktivitetstavla, brukar sju reelle plasseringar, felles stropp og godkjenning, og sjekkar retur til uendra posisjon. Dette er ei planlagd nettlesarprøve, ikkje eit resultat enno. Fråkopling medan klokka går inne i eit minispel er ikkje verifisert.

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {testLoadPad} from './load-pad-browser.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
@@ -62,8 +63,9 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check('Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
+  await check(process.env.GTANJA_LOAD_PAD==='1'?'Heile TanjaTetris med berre kontrollar':'Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
     {viewport:{width:690,height:400}}, async page=>{
+      if(process.env.GTANJA_LOAD_PAD==='1')return testLoadPad(page);
       if(process.env.GTANJA_PAD_ONLY==='1'){
         const run=(act,value)=>page.evaluate(([a,v])=>window.__dualPad(a,v),[act,value]);
         const status=()=>run('state');
