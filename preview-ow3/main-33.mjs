@@ -44,7 +44,7 @@ import {sceneFor,taskFor,newTask,answerTask,storyMistakes} from './story-play-36
 import {campaign,unlocked,nextStory,awardStory,totalStars} from './campaign-35.mjs';
 import {population,backgroundPopulation,characterRoster,home,homeStart,onHome,freshHome,roadReady,hitchAction,quickCoupling,products,freshGarage,buy,campingReady} from './living-34.mjs';
 import {episodeJob,gameTime} from './town-life-31.mjs';
-import {jobs,incidents,fresh,createJob,current,tick,ready,finish,jobOrigin,canStartJob} from './activities-31.mjs?v=q11';
+import {jobs,incidents,fresh,createJob,current,tick,ready,finish,jobOrigin,canStartJob} from './activities-31.mjs?v=christmas02';
 import {nearestFacility} from './city-sites-27.mjs';
 import {createRivalTags} from './rival-tags-26.mjs';
 import {begin as beginDialogue,choices as dialogueChoices,conversationView,choose as dialogueChoose,EXIT as DIALOGUE_EXIT,statistics as dialogueStatistics} from './dialogue-engine-33.mjs?v=gr12';
@@ -55,7 +55,7 @@ import {arrivalStatus,focusMode} from './quality-flow-q1.mjs';
 import {arrivalDistance,approachText,resultStats,reportToken,cargoRank,recoveryMessage} from './quality-pass-q10.mjs';
 import {finalStation,canSortAt,deliveryChoice,holdAction,waypointKey,markerVisible,briefLine,progressCaption,validCeremony} from './quality-pass-q21.mjs';
 import {poseOf,finitePose,inBounds,clampRig} from './explorer-flow-ex1.mjs';
-import {npcArrival,missionZone,zoneSegments,missionPrompt,stepLabel,missionFarewell} from './mission-flow-mf1.mjs?v=q31';
+import {npcArrival,missionZone,zoneSegments,missionPrompt,stepLabel,missionFarewell} from './mission-flow-mf1.mjs?v=christmas02';
 import {trailerPitch,findRescue} from './offroad-rescue-or1.mjs?v=g1';
 import {shoreCount,shoreLines,qualityDecision} from './shore-guard-rx3.mjs';
 import {discover,driveHud} from './play-quality-rx4.mjs?v=gr2';

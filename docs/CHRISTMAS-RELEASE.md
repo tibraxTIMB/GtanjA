@@ -70,3 +70,5 @@ Prioriter den første faktiske spelturen framfor nye funksjonar: inngang, styrin
 - Begge PlayCanvas-adressene svarte med HTTP 200 frå testmiljøet. HTTP-sjekken erstattar ikkje ein full test over offentleg nett.
 - Sykkeloppdraget viser no «Hent reservedelane» på bilverkstaden og «Lever reservedelane» ved Fjordbrua. Det krev at sjølve bilen står i feltet; tilhengaren åleine utløyser ikkje levering. Chromium verifiserte kartmål, dei to handlingane og synleg fullføring med testa bilplassering.
 - Før publiseringsvurdering: køyr kandidaten samla med den faktiske inngangen. Prioriter reell samanhengande køyring/berging, belastning på mobil, og at ei heilt fersk lenkje startar utan gamle speldata. Frys nye funksjonar.
+- Ein samanhengande nettlesartest på førehandsvald vegstrekning brukte vanleg tastatur, gass til meir enn 5 m/s, styringsinput og kontrollert brems til 0. Bilen køyrde om lag 33 m, med Tanja framleis kopla. Dette dekkjer ikkje ein heil tur mellom to oppdragsstader.
+- Juleinngangen viser eit eige byggnamn, «Julekandidat 02». Modulversjonane er endra så vanleg nettlesarbuffer ikkje serverer den gamle oppdragskoden som den nye kandidaten.

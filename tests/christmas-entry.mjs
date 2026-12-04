@@ -66,10 +66,12 @@ try {
     {viewport:{width:1280,height:720}}, async page => {
       assert.equal(await page.locator('#titleContinue').isVisible(), true);
     });
-  if (!['mission','tour','bike'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
+  if (!['mission','tour','bike','road'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
     '/preview-ow3/weltbau.html', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}, async page => {
       assert.equal(await page.locator('#titleContinue strong').textContent(), 'Fri køyring');
       assert.equal(new URL(page.url()).searchParams.get('release'), 'christmas');
+      assert.equal(await page.title(), 'GTanjA 6 – Julekandidat');
+      assert.match(await page.locator('#build').textContent(), /^Julekandidat 02/);
       const saved = await page.evaluate(() => {
         const raw = window.getRawStorageForTest();
         if (!raw) return null;
@@ -109,7 +111,7 @@ try {
       await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
       assert.equal(await page.evaluate(() => localStorage.getItem('christmas-test')), 'release');
     });
-  if (!['entry','tour','bike'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
+  if (!['entry','tour','bike','road'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
     '/preview-ow3/weltbau.html?release=christmas&entry=menu&qa=manual', '/preview-ow3/weltbau.html',
     {viewport:{width:844,height:390}}, async page => {
       await page.locator('#titleContinue').click();
@@ -230,6 +232,34 @@ try {
           return {place:target.label,parking:!!target.parking};
         };
       `);
+  }
+  if (!process.env.CANDIDATE_ONLY || process.env.CANDIDATE_ONLY === 'road') {
+    await check('Ubroten køyretest: gass, sving og kontrollert stopp', '/preview-ow3/weltbau.html?release=christmas&entry=menu&qa=culture', '/preview-ow3/weltbau.html',
+      {viewport:{width:1280,height:720}}, async page => {
+        await page.locator('#titleContinue').click();
+        await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
+        const start=await page.evaluate(() => window.prepareScenicDrive());
+        assert(start);
+        await page.keyboard.down('ArrowUp');
+        try {
+          await page.waitForFunction(() => {
+            const d=window.lightningDiagnostics();return d.position.distance>=12&&d.position.speed>5;
+          },null,{timeout:80000});
+          const before=await page.evaluate(() => window.lightningDiagnostics().position.distance);
+          await page.keyboard.down('ArrowLeft');
+          try { await page.waitForFunction(distance => {
+            const d=window.lightningDiagnostics();
+            return d.position.distance>distance+1.5 && d.position.speed>3;
+          },before); } finally { await page.keyboard.up('ArrowLeft'); }
+        } finally { await page.keyboard.up('ArrowUp'); }
+        await page.keyboard.down('ArrowDown');
+        try { await page.waitForFunction(() => Math.abs(window.lightningDiagnostics().position.speed)<.08); }
+        finally { await page.keyboard.up('ArrowDown'); }
+        const end=await page.evaluate(()=>window.lightningDiagnostics());
+        assert(end.homeState.coupled);
+        assert(Math.hypot(end.position.x-start.x,end.position.z-start.z)>10);
+        console.log(JSON.stringify({distance:end.position.distance,stopped:end.position.speed}));
+      });
   }
 } finally {
   await browser?.close();
