@@ -87,6 +87,8 @@ Den regionale køyresuiten vart òg ferdig: alle fire bein passerte. I tillegg t
 
 ### Neste kvalitetspakke: Julekandidat 05 (klar for kø, ikkje nettlesargodkjend)
 
+Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfører med sin gamle rytme; kandidat 05 ventar 180 sekund før første nettlesartest og mellom dei namngjevne testane. Køane overlappar ikkje.
+
 - Ei vald byrute gjennom ein frivillig BIR-avstikkar viser først utporten. Det opphavlege bymålet kjem att når både bil og hengar har passert. Lokale mottak og sjølve portmålet blir rydda bort. Retta venstre/høgre-piler for lokale mål utanfor vegen.
 - Bergingspatruljen si gjenopptaking viser Bilverkstaden som første stopp. Trafikkoppdrag som startar ved havariet, viser framleis sjølve havaristaden. Ei eiga nettlesarprøve kontrollerer den faktiske startknappen med testsett valt oppdrag.
 - Nye nettlesarprøver: BIR-avstikkar med testplassering ved porten; Elgopaten sitt fyrste møte med testplassering av berre bilen og uten tildelt venskap; Blindside frå naturleg Academy-start med standard simulert gamepad, ikkje plassert ved målet.

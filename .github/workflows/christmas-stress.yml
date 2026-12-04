@@ -29,16 +29,16 @@ jobs:
       - name: Sequential browser tests
         run: |
           set +e
-          # No new browser run immediately after an earlier queued workflow.
-          printf '%s Initial cooldown: 480 seconds\n' "$(date -Is)"
-          sleep 480
+          # Start only after the previous workflow has released the concurrency group.
+          printf '%s Initial cooldown: 180 seconds\n' "$(date -Is)"
+          sleep 180
           run_case() {
             label="$1"
             limit="$2"
             shift 2
             if [ "$runs" -gt 0 ]; then
-              printf '%s Cooldown: 480 seconds after previous run\n' "$(date -Is)"
-              sleep 480
+              printf '%s Cooldown: 180 seconds after previous run\n' "$(date -Is)"
+              sleep 180
             fi
             runs=$((runs+1))
             printf '\n%s START %s\n' "$(date -Is)" "$label"
