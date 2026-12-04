@@ -3,11 +3,11 @@ import {directionIndex} from '../preview-ow3/gamepad-tv-gp1.mjs';
 
 const dpad={up:12,down:13,left:14,right:15};
 const steps=[[-30,60],[45,60],[-45,160],[30,160],[-30,60],[45,60],[30,160]];
-export async function setupPad(page){
+export async function setupPad(page,id='Xbox Wireless Controller (Vendor: 045e Product: 0b13)'){
   // No click, focus injection, cargo fixture, save seeding, or positioning.
   // The only synthetic input is a polled standard gamepad on a normal clean boot.
-  await page.evaluate(()=>{
-    const pad={connected:true,index:0,id:'Xbox Wireless Controller (Vendor: 045e Product: 0b13)',mapping:'standard',
+  await page.evaluate(id=>{
+    const pad={connected:true,index:0,id,mapping:'standard',
       axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
     let polls=0;
     Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{polls++;return [pad]}});
@@ -16,7 +16,7 @@ export async function setupPad(page){
       if(i!==undefined){pad.buttons[i].value=v;pad.buttons[i].pressed=!!v}
       return polls;
     };
-  });
+  },id);
   const pollAfter=(n)=>page.waitForFunction(x=>window.__testLoadPad()>x,n,{timeout:12000});
   await pollAfter(0);
   async function pulse(i){
@@ -25,7 +25,7 @@ export async function setupPad(page){
       await pollAfter(n);
     }
   }
-  async function focusViaPad(ctx,root,target,workshop=false){
+  async function focusViaPad(ctx,root,target,workshop=false,confirm=true){
     const data=()=>ctx.evaluate(({root,target,workshop})=>{
       const selectors=workshop?'button,select,input:not([type=hidden]),summary':
         'button,select,input:not([type=file]):not([type=hidden]),a[href],summary';
@@ -45,7 +45,7 @@ export async function setupPad(page){
       const {from,goal,nodes}=await data();
       if(from<0)continue;
       assert(goal>=0,JSON.stringify({root,target,nodes:nodes.map(n=>n.label)}));
-      if(from===goal){await pulse(0);return}
+      if(from===goal){if(confirm)await pulse(0);return}
       const visited=new Set([from]),queue=[[from,[]]];
       let path=null;
       while(queue.length){
