@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {moveBedCursor} from '../preview-ow3/load-pad-tv.mjs';
+import * as E from '../preview-ow3/load-engine-22.mjs';
+
+const s=E.makeGame('tanjatetris','practice');
+assert(s.mission.noAssist);
+E.start(s);
+let point={x:0,z:E.spec.l/2};
+const path=[[-.30,.60],[.45,.60],[-.45,1.60],[.30,1.60],[-.30,.60],[.45,.60],[.30,1.60]];
+for(const [i,[x,z]] of path.entries()){
+ while(Math.abs(x-point.x)>.001)point=moveBedCursor(point,x<point.x?'left':'right',E.spec);
+ while(Math.abs(z-point.z)>.001)point=moveBedCursor(point,z<point.z?'down':'up',E.spec);
+ assert(E.place(s,s.items[i].id,point.x,point.z),s.message);
+}
+assert(E.toggleGroup(s),s.message);
+assert.deepEqual(E.issues(s),[]);
+assert(E.finish(s),'The no-assist layout selected by 5 cm inputs must pass real load rules');
+assert.deepEqual(moveBedCursor({x:E.spec.w/2,z:E.spec.l},'up',E.spec),{x:E.spec.w/2,z:E.spec.l});
+console.log('Controller grid can pack, secure and approve all seven TanjaTetris items without placement assist (model)');
