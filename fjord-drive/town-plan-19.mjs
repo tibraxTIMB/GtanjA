@@ -6,7 +6,7 @@ export const links=[
 export const civicSites=[{id:'health',label:'Helsesenter',x:112,z:-37,w:38,d:34,access:[72,-37]},{id:'church',label:'Kyrkje',x:36,z:-65,w:28,d:36,access:[72,-65]},{id:'school',label:'Skule',x:24,z:-137,w:42,d:32,access:[72,-137]},{id:'club',label:'Klubbhus',x:115,z:-77,w:26,d:14,access:[72,-77]},{id:'sport',label:'Idrettsplass',x:114,z:-128,w:50,d:76,access:[72,-128]}];
 export const destinations=[...civicSites.map(s=>({x:s.access[0],z:s.access[1],label:s.label})),{x:155,z:0,label:'Sentrum'},{x:325,z:-180,label:'Hamna'},{x:-310,z:135,label:'Industriparken'},{x:-379,z:-29,label:'BIR'},{x:-520,z:-220,label:'Utsikta'},{x:300,z:540,label:'Høgda'},{x:-360,z:590,label:'Gardane'},{x:665,z:-150,label:'Fjordbrua'},{x:-95,z:460,label:'Fossen'}];
 export const spawn={x:-100,z:0,yaw:Math.PI/2};
-export const bounds={minX:-710,maxX:750,minZ:-320,maxZ:700};
+export const bounds={minX:-710,maxX:820,minZ:-320,maxZ:700};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function waterInfo(x,z){const shore=405+20*Math.sin(z/105)+15*Math.sin(z/43),lake=(Math.hypot((x+345)/200,(z-355)/150)-1)*150,channel=Math.max(Math.abs(z-(230+5*Math.sin(x/75)))-18,-(x+260),x-440);const east=615+12*Math.sin(z/88);return Math.min(Math.max(shore-x,x-east),lake,channel)}
 function naturalGround(x,z){const d=waterInfo(x,z);if(d<0)return Math.max(-12,d*.45);const inland=clamp(d/35,0,1),bell=(x,z,a,b,u,v)=>Math.exp(-(((x-a)/u)**2+((z-b)/v)**2));return (2.4+60*bell(x,z,260,570,175,200)+48*bell(x,z,-550,-220,220,165)+27*bell(x,z,-320,-230,260,150)+2.3*Math.sin(x/110)**2+1.5*Math.sin(z/95)**2)*inland}

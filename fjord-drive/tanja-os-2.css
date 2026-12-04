@@ -1,0 +1,319 @@
+/* TanjaOS 2 — original in-world handset, no remote assets. */
+#phoneOpen{position:absolute;right:12px;top:max(115px,env(safe-area-inset-top));z-index:7;width:46px;height:46px;padding:8px;border:1px solid #adccbe;border-radius:15px;background:#142d2b;color:#eff8f4;box-shadow:0 4px 18px #0005;display:grid;place-items:center}
+#phoneOpen svg{width:26px;height:26px}#phoneCount{position:absolute;right:-4px;top:-5px;min-width:19px;height:19px;padding:0 4px;line-height:19px;border-radius:11px;background:#da534b;color:white;font:700 11px/19px system-ui}
+#tanjaPhone[hidden],#phoneOpen[hidden],#phoneCount[hidden],#phoneBack[hidden]{display:none!important}
+#tanjaPhone{position:fixed;z-index:80;inset:0;display:flex;justify-content:flex-end;align-items:center;padding:10px max(12px,env(safe-area-inset-right)) 10px 12px;background:linear-gradient(90deg,transparent 25%,#0003);color:#f1f6f3;pointer-events:auto}
+#tanjaPhone .phoneShell{box-sizing:border-box;width:min(365px,100%);height:min(680px,100%);min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;border:5px solid #171c1b;border-radius:34px;box-shadow:0 0 0 1px #8b9a94,0 18px 55px #0009;background:radial-gradient(ellipse at 0% 0%,#274f48 0%,transparent 50%),linear-gradient(165deg,#172d2e,#101a20 70%);animation:phoneIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes phoneIn{from{transform:translateX(110%);opacity:.6}to{transform:translateX(0);opacity:1}}
+#tanjaPhone .phoneStatus{height:31px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:650 12px system-ui;color:#e7eeeb;position:relative}#tanjaPhone .phoneIsland{width:58px;height:15px;background:#080d10;border-radius:20px;position:absolute;left:50%;transform:translateX(-50%)}#tanjaPhone .phoneSignal{font-size:11px;letter-spacing:1px}
+#tanjaPhone .phoneHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 8px;flex:none}#tanjaPhone .phoneHeader>div{flex:1;min-width:0}#tanjaPhone .phoneHeader small{display:block;color:#96b4a7;font:600 9px system-ui;letter-spacing:1.6px;text-transform:uppercase}#tanjaPhone .phoneHeader strong{display:block;font:700 23px/1.16 system-ui;letter-spacing:-.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tanjaPhone button{font:600 13px/1.35 system-ui;min-height:42px;white-space:normal;text-align:left;box-sizing:border-box;border:0;background:#223738;color:#eff7f3;border-radius:12px;padding:10px;touch-action:manipulation}#tanjaPhone button:focus-visible{outline:2px solid #99e1ba;outline-offset:2px}#tanjaPhone button:disabled{opacity:.45}
+#tanjaPhone #phoneBack,#tanjaPhone #phoneClose{flex:none;width:38px;height:38px;min-height:38px;background:#ffffff12;padding:0;text-align:center;font:400 27px/1 system-ui;border-radius:50%}
+#phoneBody{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;display:flex;flex-direction:column;gap:8px;padding:4px 12px 10px;scrollbar-width:thin;scrollbar-color:#57736c transparent}
+#phoneBody h3{font:700 18px/1.2 system-ui;letter-spacing:-.4px;margin:8px 0 3px;color:#fff}#phoneBody p{font:400 13px/1.45 system-ui;margin:2px 0;color:#d1e2db}#phoneBody small{display:block;color:#a5bdb4;font:500 11px/1.35 system-ui}
+#phoneBody .phoneHero{padding:14px 12px;background:linear-gradient(110deg,#244a40e0,#1c302b80);border:1px solid #66877b60;border-radius:18px}#phoneBody .phoneHero strong{display:block;font:700 18px system-ui;letter-spacing:-.5px}#phoneBody .phoneHero p{margin:5px 0 0}
+#phoneBody .phoneApps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 0}
+#phoneBody .phoneApp{background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;text-align:center;padding:4px 0;min-width:0;position:relative;font-size:11px}
+#phoneBody .phoneAppIcon{width:49px;height:49px;border-radius:15px;background:var(--app-color);display:grid;place-items:center;box-shadow:inset 0 1px 1px #fff4,0 4px 10px #0003}#phoneBody .phoneAppIcon svg{width:27px;height:27px;fill:none;stroke:white;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#phoneBody .phoneAppCount{position:absolute;top:0;right:calc(50% - 29px);border-radius:12px;background:#dc544e;padding:1px 5px;font-size:10px;color:#fff}
+#phoneBody .phoneOffer{display:grid;grid-template-columns:42px minmax(0,1fr) 12px;align-items:center;gap:9px;background:#ffffff08;border-radius:13px;padding:10px;border-left:3px solid var(--category,#789b8a);text-align:left}#phoneBody [data-kind=main]{--category:#e8bb56}#phoneBody [data-kind=side]{--category:#71b8e2}#phoneBody [data-kind=activity]{--category:#74d29a}#phoneBody .phoneOffer strong{display:block;color:#f4f7f6;font:650 13px system-ui}#phoneBody .phoneOffer small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phoneBody .phoneAvatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#39584f;color:#eff8f2;font:700 12px system-ui;letter-spacing:.4px}#phoneBody .phoneUnread{width:7px;height:7px;border-radius:50%;background:#84dba9}
+#phoneBody .phoneBubble{max-width:92%;border-radius:15px 15px 15px 4px;padding:12px;background:#2c4944;color:#f2f8f5;font-size:14px;line-height:1.45}#phoneBody .phoneMission{border-radius:16px;background:#ffffff0b;padding:12px;border-left:3px solid var(--category,#86cda6)}#phoneBody .phonePrimary{background:#9bdcb4;color:#112d20;text-align:center;font-weight:750}#phoneBody .phoneSecondary{text-align:center;background:#ffffff0c}#phoneBody .phoneContact{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #ffffff10}
+#tanjaPhone .phoneDock{flex:none;height:23px;display:flex;justify-content:center;align-items:center}#tanjaPhone #phoneHome{min-height:20px;height:20px;width:120px;padding:0;background:none;display:grid;place-items:center}#phoneHome span{width:100px;height:4px;background:#dbe9e2;border-radius:4px}
+@media (orientation:landscape) and (max-height:500px){#tanjaPhone{padding:5px max(8px,env(safe-area-inset-right)) 5px 8px}#tanjaPhone .phoneShell{width:min(365px,65vw);border-width:3px;border-radius:23px}#tanjaPhone .phoneStatus{height:24px}#tanjaPhone .phoneHeader{padding:0 10px 4px}#tanjaPhone .phoneHeader strong{font-size:19px}#tanjaPhone .phoneHeader small{font-size:8px}#tanjaPhone #phoneBack,#tanjaPhone #phoneClose{min-height:30px;height:30px;width:30px}#phoneBody{padding:3px 9px 5px;gap:5px}#phoneBody .phoneApps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#phoneBody .phoneAppIcon{width:40px;height:40px;border-radius:12px}#phoneBody .phoneAppIcon svg{width:23px;height:23px}#phoneBody .phoneHero{padding:7px 9px}#phoneBody .phoneHero strong{font-size:14px}#phoneBody .phoneHero p{font-size:11px;margin:2px 0}#phoneBody .phoneApp{font-size:10px;gap:3px}#tanjaPhone .phoneDock{height:17px}}
+@media (prefers-reduced-motion:reduce){#tanjaPhone .phoneShell{animation:none}}
+
+nav #phoneOpen{position:relative;inset:auto;width:38px;height:38px;min-height:0;flex:none;padding:6px;border-radius:12px}nav #phoneOpen svg{width:20px;height:20px}
+
+/* Compact driving HUD, keep car and trailer visible. */
+body.gameplayHUD:not(.bzCockpit) #navMini{max-width:210px!important;padding:4px 7px!important;gap:4px!important;border-radius:9px;background:#154b9ce8}
+body.gameplayHUD:not(.bzCockpit) #navMiniArrow{font-size:20px!important}
+body.gameplayHUD:not(.bzCockpit) #navMiniInstruction{font-size:10px!important;line-height:1.18!important}
+body.gameplayHUD:not(.bzCockpit) #navMiniTarget,body.gameplayHUD:not(.bzCockpit) #navMiniMetrics{font-size:9px!important;line-height:1.2!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext{max-width:238px!important;gap:3px!important;font-size:10px!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel{padding:4px 6px!important;border-radius:8px!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel header{flex:1;min-width:0;gap:4px;align-items:center}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel #facilityName{font-size:11px!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel #facilityInfo{display:none}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #facilityPanel button{width:auto!important;min-height:30px!important;font-size:10px!important;padding:4px 6px!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #activityHud{padding:5px 7px!important;font-size:11px!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #activityDetail{font-size:10px!important;line-height:1.2!important}
+body.gameplayHUD:not(.bzCockpit).gameplayMoving #gameplayContext #facilityPanel{display:none!important}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext #notice{padding:4px 7px!important;font-size:10px!important}
+nav #phoneOpen{z-index:12}
+#tanjaPhone #phoneBody input[type=range]{width:100%;accent-color:#9bdcb4}
+@media(orientation:landscape) and (max-height:500px){body.gameplayHUD:not(.bzCockpit) #gameplayContext{max-width:215px!important}#phoneBody .phoneApps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* BTAU: compact upper telemetry, expanded tools only on demand. */
+body.parking:not(.bzCockpit) #parkingPanel{position:fixed!important;top:52px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(330px,55vw)!important;padding:4px 7px!important;background:#15262fd6;border-radius:8px;box-shadow:none;z-index:14;font-size:10px!important}
+body.parking:not(.bzCockpit) #parkingPanel #parkStatus,body.parking:not(.bzCockpit) #parkingPanel #parkStats,body.parking:not(.bzCockpit) #parkingPanel #academyPrecision{font-size:10px!important;line-height:1.25!important;margin:1px 0!important}
+body.parking:not(.bzCockpit) #parkingPanel #angleBar{height:3px!important;margin:2px 0!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyEngineering,body.parking:not(.bzCockpit) #parkingPanel #academyQuality,body.parking:not(.bzCockpit) #parkingPanel #academyCoach,body.parking:not(.bzCockpit) #parkingPanel #academyHub,body.parking:not(.bzCockpit) #parkingPanel #academyReturn{display:none!important}
+body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyEngineering{display:flex!important;gap:3px}
+body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyQuality,body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyCoach,body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyHub:not([hidden]),body.parking:not(.bzCockpit):has(#academyTools:not([hidden])) #parkingPanel #academyReturn:not([hidden]){display:block!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyMenu{width:100%;min-height:26px!important;padding:3px 5px!important;font-size:10px!important;background:#223d47}
+
+body.parking:not(.bzCockpit) #parkingPanel button{font-size:10px!important;min-height:28px!important;padding:3px 6px!important}
+@media(orientation:portrait){body.parking:not(.bzCockpit) #parkingPanel{top:92px!important;max-width:85vw!important}}
+
+/* Compact projected navigation cue: non-interactive, never blocks steering. */
+#worldGoalCue{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;max-width:180px;white-space:nowrap;padding:4px 7px;border-radius:7px;color:#fff;background:#132634e8;border:1px solid #6fbaff;font:600 11px system-ui;box-shadow:0 2px 6px #0005}
+#worldGoalCue[hidden]{display:none}
+#worldGoalCue span{display:grid;place-items:center;width:19px;height:19px;border-radius:4px;background:#246a9f;font-weight:800}
+#worldGoalCue strong{overflow:hidden;text-overflow:ellipsis}
+#worldGoalCue small{font-size:10px;color:#c3deef}
+#worldGoalCue.arrived{border-color:#74db8b}
+#worldGoalCue.arrived span{background:#267a49}
+@media(max-height:380px){#worldGoalCue{font-size:10px;padding:3px 5px;max-width:145px}#worldGoalCue span{height:16px;width:16px}}
+
+/* PLAYER FIRST — independent short mission strip, navigation left, instruments right. */
+#pfDetails{display:none}
+body.playerFirst #activityHud:not([hidden]){position:fixed!important;top:max(9px,env(safe-area-inset-top))!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:min(320px,42vw)!important;max-height:42dvh;overflow:auto;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:3px 6px;padding:7px 8px!important;border-radius:9px;background:#14232def;box-shadow:0 3px 10px #0004;text-align:left;color:#fff}
+body.playerFirst #activityHud[hidden]{display:none!important}
+body.playerFirst #activityTitle{grid-column:1;font-size:10px!important;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.playerFirst #activityNext{grid-column:1;font-size:13px!important;font-weight:700;line-height:1.2;color:#f5faff}
+body.playerFirst #activityProgress{grid-column:1;order:3}
+body.playerFirst #activityDetail{grid-column:1/-1;display:none;margin:0;font-size:12px!important;line-height:1.4}
+body.playerFirst #pfDetails{display:grid;place-items:center;grid-column:2;grid-row:1/3;padding:0;font-size:21px;min-height:36px;background:#334956;border-radius:8px}
+body.playerFirst #activityHud>div:last-of-type{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+body.playerFirst #activityHud button:not(#pfDetails){min-height:40px;padding:7px 10px;font-size:12px;flex:1}
+body.playerFirst #activityHud button[hidden],body.playerFirst #activityHud:not(.pfExpanded) #activityCancel,body.playerFirst #activityHud:not(.pfExpanded) button:disabled{display:none!important}
+body.playerFirst #activityHud.pfExpanded #activityDetail{display:block}
+body.playerFirst #activityHud[data-action=false]:not(.pfExpanded)>div:last-of-type{display:none}
+body.playerFirst #activityHud[data-phase=ready] #activityNext{color:#a8ecc0}
+body.playerFirst #activityHud #activityAction:not(:disabled){background:#2d7046;border-color:#8cdbab;color:white;font-weight:700}
+body.playerFirst #activityHud[data-phase=park] #activityNext{color:#a8d7ff}
+body.playerFirst.gameplayMoving #driveMeters{display:none!important}
+body.playerFirst #mission{display:none}
+body.playerFirst #townClock{font-size:9px;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.playerFirst #navMini{background:#142d40!important;border-color:#7fb7ed;box-shadow:none}
+body.playerFirst #navMiniInstruction{font-size:12px!important}
+body.playerFirst #gameplayContext{pointer-events:none!important}
+body.playerFirst #gameplayContext>section,body.playerFirst #gameplayContext>aside,body.playerFirst #gameplayContext button{pointer-events:auto}
+body.playerFirst:has(#activityHud:not([hidden])) #parkingNow{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;max-width:28vw;font-size:10px!important}
+body:has(#tanjaPhone:not([hidden])) #left,body:has(#tanjaPhone:not([hidden])) #right,body:has(#tanjaPhone:not([hidden])) #activityHud,body:has(#tanjaPhone:not([hidden])) #mapWrap,body:has(#tanjaPhone:not([hidden])) #parkingNow,body:has(#tanjaPhone:not([hidden])) nav,body:has(#tanjaPhone:not([hidden])) #gameplayContext{visibility:hidden!important;pointer-events:none!important}
+#tanjaPhone:not([hidden]){z-index:2000!important}
+body.titleHeroLive #activityHud,body.npcConversation #activityHud{visibility:hidden!important}
+@media(orientation:landscape){
+ body.playerFirst #mapWrap{left:var(--hud-edge)!important;right:auto!important}
+ body.playerFirst #hud{left:auto!important;right:var(--hud-right)!important}
+ body.playerFirst #navMini{left:var(--hud-edge)!important;right:auto!important;top:calc(var(--hud-top) + var(--map-width) + 49px)!important;transform:none!important;max-width:clamp(100px,19vw,165px)!important;margin:0!important}
+ body.playerFirst #navMiniTarget{display:none}
+ body.playerFirst #gameplayContext{left:calc(var(--hud-edge) + var(--map-width) + 10px)!important;right:calc(var(--hud-right) + 108px)!important;top:calc(var(--hud-top) + 86px)!important;max-height:calc(100dvh - 86px - var(--controls-reserve,120px))!important}
+}
+@media(orientation:portrait){
+ body.playerFirst #activityHud:not([hidden]){width:calc(100vw - 24px)!important;top:var(--portrait-nav-top,230px)!important;max-height:32dvh}
+ body.playerFirst:has(#activityHud:not([hidden])) #navMini{top:calc(var(--portrait-nav-top,230px) + 90px)!important}
+ body.playerFirst:has(#activityHud:not([hidden])) #gameplayContext{top:calc(var(--portrait-context-top,350px) + 90px)!important;max-height:calc(100dvh - var(--portrait-context-top,350px) - 90px - var(--portrait-reserve,190px))!important}
+}
+
+/* PF2: input isolation enforced in JS and CSS; keep the phone above every drive control. */
+body.phoneModalOpen #left,body.phoneModalOpen #left *,body.phoneModalOpen #right,body.phoneModalOpen #right *,body.phoneModalOpen #activityHud,body.phoneModalOpen #activityHud *,body.phoneModalOpen #gameplayContext,body.phoneModalOpen #gameplayContext *,body.phoneModalOpen #mapWrap,body.phoneModalOpen #mapWrap *,body.phoneModalOpen nav,body.phoneModalOpen nav *,body.phoneModalOpen #parkingNow,body.phoneModalOpen #hud{visibility:hidden!important;pointer-events:none!important}
+body.phoneModalOpen #tanjaPhone{z-index:100000!important;pointer-events:auto!important}
+body.playerFirst #activityHud[data-phase=drive]:not(.pfExpanded) #activityProgress{display:none}
+body.playerFirst #activityHud:not([hidden]) #pfDetails{min-width:40px;min-height:40px}
+body.playerFirst #activityHud:not([hidden]) #activityNext{font-size:clamp(12px,1.9vw,15px)!important}
+body.playerFirst #activityHud:not([hidden]) #activityAction{min-height:44px}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){display:block!important;position:fixed;top:0;right:calc(100% + 8px);min-width:44px;min-height:40px!important;background:#203a49}
+
+
+/* PF3: discoverability without permanent tutorials. */
+#acceptedStart{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(300px,42vw);background:#215e40;border:1px solid #a4e0b7;border-radius:9px;font-weight:750;font-size:13px;padding:9px 12px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acceptedStart[hidden],body.phoneModalOpen #acceptedStart,body.titleHeroLive #acceptedStart{display:none!important}
+body:has(#acceptedStart:not([hidden])) #parkingNow{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+#phoneBody .phoneGuide{min-height:44px;background:#314944;text-align:center;border:1px solid #8faca4}
+#phoneBody .phoneHero .phonePrimary{width:100%;margin-top:6px;min-height:42px}
+#phoneBody .phoneFeature{border:1px solid #526b65;background:#203433;padding:10px;border-radius:12px}
+#phoneBody .phoneFeature strong{font-size:14px}
+#phoneBody .phoneFeature button{background:#8fceb0;color:#102d20;margin-top:6px;text-align:center;width:100%}
+body.playerFirst:not(.gameplayMoving) nav button[title]:not(#reset)::after{content:attr(title);position:absolute;top:100%;left:50%;transform:translateX(-50%);color:#fff;font-size:8px;white-space:nowrap;text-shadow:0 1px 3px #000,0 1px 4px #000;pointer-events:none}
+body.playerFirst nav button{position:relative}
+body.playerFirst:not(.gameplayMoving) nav{gap:8px}
+@media(orientation:portrait){#acceptedStart{top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}
+
+/* PF4: reveal instruments at rest; maintain access to the Academy toolbox. */
+body.playerFirst:not(.gameplayMoving) #driveMeters{display:grid!important}
+body.parking:not(.bzCockpit) #academyMenu{min-height:40px!important;font-weight:700}
+body.parking:not(.bzCockpit) #academyEngineering button{min-height:40px!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){max-width:125px;white-space:normal}
+
+/* BARN01: local discovery cues never intercept driving. */
+#worldGoalCue.discovery{border-color:#e2c57a;background:#302a1cea}
+#worldGoalCue.discovery span{background:#806627;color:#fff}
+#titleFirstRide{border-color:#95cfa7;background:#245e3f}
+body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){position:fixed;z-index:24;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;left:50%;right:auto;top:max(55px,calc(env(safe-area-inset-top) + 46px));bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(300px,45vw);padding:7px;background:#302c22f5;border:1px solid #e2c47a;border-radius:9px;color:#fff2d6;pointer-events:auto}
+#elkRidePanel button{min-height:44px;background:#6e5729;color:white;font-weight:700;pointer-events:auto}
+body.phoneModalOpen #elkRidePanel,body.titleHeroLive #elkRidePanel{display:none!important}
+@media(orientation:portrait){body.gameplayHUD:not(.bzCockpit) #elkRidePanel:not([hidden]){top:var(--portrait-nav-top,230px);max-width:calc(100vw - 24px)}}
+
+/* BARN2: compact parking checklist, shared with actual mission validation. */
+#pfParkingCheck[hidden]{display:none!important}
+body.playerFirst #pfParkingCheck:not([hidden]){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 7px;font-size:10px;color:#f0d0a0}
+#pfParkingCheck span[data-ok=true]{color:#a8ecc0}
+body.playerFirst #activityHud[data-parking=true] #activityProgress{display:none}
+
+/* Direct access to practice and the narrated visual lesson. */
+#titleMainActions #titleBtauDirect{background:#293e50;border-color:#84a9c6}
+#titleMainActions #titleBtauDirect strong{color:#e0f0ff}
+#academyExplain{min-height:40px!important;font-size:12px!important;background:#284d60;border-color:#90c1dc;color:#fff;font-weight:750}
+body.parking:not(.bzCockpit) #academyExplain{width:100%;padding:5px 8px!important;margin-top:3px}
+#academyFilm:not([hidden]){z-index:250;inset:3% max(8px,10vw);max-height:94dvh;overflow:auto;touch-action:pan-y}
+#academyFilmText{min-height:auto;color:#edf3f6;font-size:clamp(13px,2.1vw,17px);line-height:1.35}
+#academyFilmText strong{color:#f0c17f}
+#academyFilmText p{margin:4px 0}
+#academyFilm canvas{min-height:88px}
+#academyFilm button{min-height:40px;font-weight:650}
+#academyFilmNext{background:#285a47;border-color:#9ac6ac}
+@media(orientation:landscape) and (max-height:460px){#titleMainActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#titleMainActions #titleContinue{grid-column:1/-1}#titleMainActions button{min-height:41px;padding:4px 7px}#academyFilmText{font-size:13px}#academyFilm footer{flex-wrap:wrap}}
+
+/* Illustrated Tanja comic. No narration or timed progression. */
+#academyFilm:not([hidden]){background:#142b34;border:1px solid #bdc8ba;border-radius:14px;inset:3% max(8px,8vw);padding:10px;gap:8px}
+#academyFilm .tanjaComic{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:center;flex:1;min-height:0}
+#academyFilm .tanjaComic canvas{width:100%;height:auto;max-height:100%;min-height:0;border:2px solid #425957;border-radius:9px;object-fit:contain;background:#d6d5c9}
+#academyFilmText{background:#f8f1de;color:#203840;border:2px solid #90a79b;border-radius:16px;padding:12px;position:relative;line-height:1.4;font-size:clamp(13px,2.1vw,19px)}
+#academyFilmText strong{display:block;color:#245c4a;font-size:1.12em}
+#academyFilmText p{margin:6px 0}
+#academyFilmText small{display:block;border-top:1px solid #b9c4b3;padding-top:6px;font-size:.8em;color:#355a50;font-weight:700}
+#academyFilmText:before{content:'';position:absolute;left:-9px;top:32%;width:13px;height:13px;background:#f8f1de;border-left:2px solid #90a79b;border-bottom:2px solid #90a79b;transform:rotate(45deg)}
+#academyFilm footer button{min-height:42px;min-width:88px}
+#academyFilmNext{background:#2c6c50;border-color:#9dc9aa}
+@media(orientation:portrait){#academyFilm:not([hidden]){inset:5% 8px;max-height:90dvh}#academyFilm .tanjaComic{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}#academyFilm .tanjaComic canvas{max-height:45dvh;flex:none}#academyFilmText{font-size:15px}#academyFilmText:before{left:35%;top:-9px;transform:rotate(135deg)}}
+@media(orientation:landscape) and (max-height:360px){#academyFilm:not([hidden]){padding:6px;gap:4px;inset:3% 8px}#academyFilmText{padding:8px;font-size:12px}#academyFilm footer button{min-height:36px}}
+
+/* The Academy tools are now a viewport-fixed sibling, not an absolutely
+   positioned child of a transformed dashboard. Keep all controls scrollable. */
+body.parking #academyTools:not([hidden]){position:fixed!important;inset:50px 10px auto auto!important;transform:none!important;width:min(310px,43vw)!important;max-height:calc(100dvh - 65px)!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;z-index:40;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;background:#142b34fa;border:1px solid #8caaa9;border-radius:10px}
+body:not(.parking) #academyTools{display:none!important}
+body.parking #academyTools #academyBrief,body.parking #academyTools select{grid-column:1/-1}
+body.parking #academyTools button,body.parking #academyTools select,body.parking #academyTools label{min-height:40px!important;font-size:12px!important}
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:85px 10px auto 10px!important;width:auto!important;max-height:calc(100dvh - 240px)!important}}
+#academyFilmDots{display:flex;gap:4px;align-items:center;justify-content:center}
+#academyFilm footer #academyFilmDots button{min-width:30px;min-height:34px;padding:3px 5px;font-size:12px;background:#243e49;border-color:#647e83}
+#academyFilm footer #academyFilmDots button.current{background:#e9cf9b;color:#17352f;border-color:#e9cf9b}
+.comicPageNav{text-align:center;display:grid;gap:2px}
+#academyFilmProgress{font-size:11px;color:#c2d7ce}
+@media(max-width:380px){#academyFilm footer #academyFilmDots button{min-width:24px;padding:2px 3px}#academyFilm footer>button{min-width:60px!important}}
+
+/* Motion cues live at the outer screen edges, behind touch UI; no blur or shake. */
+#speedFX{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(90deg,#cbe5fa66,transparent 9%,transparent 91%,#cbe5fa66);mask-image:repeating-linear-gradient(167deg,transparent 0 27px,#000 28px 30px,transparent 31px 49px)}
+@media(prefers-reduced-motion:reduce){#speedFX{display:none!important}}
+body.parking #speedFX,body.phoneModalOpen #speedFX,body.titleHeroLive #speedFX{display:none!important}
+
+/* Seamless local opportunities, only while stopped. */
+#localOffer[hidden]{display:none!important}
+#localOffer{position:fixed;z-index:23;left:50%;top:56px;transform:translateX(-50%);width:min(300px,44vw);display:grid;gap:3px;padding:8px 10px;border:1px solid #d9ba7d;border-radius:12px;background:#172f35f5;color:#f4f0df;box-shadow:0 5px 20px #0006}
+#localOffer small{font-size:9px;letter-spacing:.12em;color:#e6c783}#localOffer strong{font-size:14px}#localOfferInfo{font-size:11px;color:#c3d5cd}#localOffer>div{display:flex;gap:5px}#localOfferStart{flex:1;background:#2e6d51;border-color:#a8cda9;min-height:40px}#localOfferLater{min-height:40px;background:#253a41}
+body.phoneModalOpen #localOffer,body.titleHeroLive #localOffer,body:has(#elkRidePanel:not([hidden])) #localOffer{display:none!important}
+@media(orientation:portrait){#localOffer{top:var(--portrait-nav-top,230px);width:min(320px,calc(100vw - 24px))}}
+#mapQuery{width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#203b46;border:1px solid #adbec6;border-radius:6px;padding:7px}
+#navSearch label:has(#mapQuery){display:grid;gap:3px}
+#mapMatches{display:flex;gap:4px;flex-wrap:wrap}
+#mapMatches button{min-height:34px}
+#cityMap #navGo{min-height:44px;background:#236c4f;color:#fff;border-color:#185c42;font-size:15px;font-weight:750;width:100%}
+#cityMap #navGo:disabled{opacity:.5}
+#cityMap #rivalMapList{display:none}
+#cityMap footer{max-height:40dvh}
+.studioLegacy{padding:7px;border:1px solid #54717c;border-radius:7px;margin:4px 0}
+.studioLegacy summary{cursor:pointer;font-size:12px;color:#bcd0d7;padding:6px}
+.studioLegacy[open]>*:not(summary){margin-top:7px}
+#profileHelp{color:#c3d8d0}
+
+/* Keep engineering controls inside the scrollable tools surface. */
+body.parking #academyTools #academyEngineering{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;gap:4px}body.parking #academyTools #academyEngineering button{min-width:0;padding:4px;font-size:11px!important}body.parking #academyTools #academyToolsClose{grid-column:1/-1;background:#284d60}body.parking #academyTools:not([hidden]){box-sizing:border-box;max-height:calc(100dvh - 65px)!important}body.parking:has(#academyTools:not([hidden])) #parkingPanel{z-index:14}body.parking #academyTools #academyBrief{overflow-wrap:anywhere}body.parking #academyTools:has(#academyEngineering) #academyEngineering{order:0}body.parking #academyTools #academyToolsClose{order:-1}
+
+/* CLEARVIEW: the exterior parking view must not contain a centre HUD.
+   Information stays in the same peripheral strip as the controls. */
+body.parking:not(.bzCockpit) #brand{display:none!important}
+body.parking:not(.bzCockpit) #challenge:not([hidden]){position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:26vw;overflow:hidden;text-overflow:ellipsis;padding:4px 6px;font-size:11px!important;line-height:1.2;border:0;background:#10212bc9;border-radius:5px}
+body.parking:not(.bzCockpit) #parkingPanel{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;top:max(32px,calc(env(safe-area-inset-top) + 28px))!important;bottom:auto!important;right:auto!important;transform:none!important;width:min(154px,23vw)!important;max-width:23vw!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) 34px 34px;align-items:center;gap:4px;padding:4px!important;border:0!important;background:#15262fb8!important;border-radius:6px!important;text-align:left!important}
+body.parking:not(.bzCockpit) #parkStatus{grid-column:1/-1;font-size:10px!important;line-height:1.2!important;overflow-wrap:anywhere}
+body.parking:not(.bzCockpit) #academyMiniAngle{grid-column:1/-1;font-weight:750;color:#d9e7e3;font-size:11px}
+body.parking:not(.bzCockpit) #parkingPanel #academyMenu{grid-column:1;grid-row:3;width:100%!important;min-height:34px!important;font-size:11px!important;padding:2px!important;white-space:nowrap}
+body.parking:not(.bzCockpit) #parkingPanel #academyExplain{grid-column:2;grid-row:3;width:34px!important;min-height:34px!important;margin:0!important;padding:0!important;font-size:16px!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){grid-column:3;grid-row:3;display:block!important;position:static!important;min-width:0!important;width:34px!important;min-height:34px!important;padding:0!important;font-size:0!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden])::after{content:'←';font-size:17px}
+body.parking:not(.bzCockpit) #parkingPanel #academyHub{display:none!important}
+body.parking:not(.bzCockpit) #parkingPanel #academyResult:not([hidden]),body.parking:not(.bzCockpit) #parkingPanel #nextStage:not([hidden]),body.parking:not(.bzCockpit) #parkingPanel #academyDiploma:not([hidden]){grid-column:1/-1}
+body.parking:not(.bzCockpit) #notice:not(:empty){position:fixed!important;top:max(4px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;max-width:40vw!important;width:max-content!important;padding:3px 6px!important;font-size:10px!important;line-height:1.2!important;border-radius:5px;background:#15262fc9!important;pointer-events:none}
+body.parking #academyTools #parkStats,body.parking #academyTools #academyPrecision,body.parking #academyTools #academyQuality,body.parking #academyTools #academyClearance,body.parking #academyTools #academyCoach,body.parking #academyTools #academyLesson,body.parking #academyTools #angleBar{grid-column:1/-1;font-size:11px}
+body.parking #academyTools [hidden]{display:none!important}
+@media(orientation:portrait){body.parking:not(.bzCockpit) #challenge:not([hidden]){max-width:58vw}body.parking:not(.bzCockpit) #parkingPanel{top:48px!important;width:min(156px,43vw)!important;max-width:43vw!important}body.parking:not(.bzCockpit) #notice:not(:empty){top:115px!important;left:8px!important;transform:none!important;max-width:43vw!important}}
+@media(orientation:landscape) and (max-width:700px){body.parking:not(.bzCockpit) #parkingPanel{grid-template-columns:minmax(0,1fr) 28px 28px}body.parking:not(.bzCockpit) #parkingPanel #academyExplain,body.parking:not(.bzCockpit) #parkingPanel #academyReturn:not([hidden]){width:28px!important;min-height:34px!important}}
+
+/* FRONTDOOR 01 — one primary destination, three direct training modules. */
+#titleScreen .titleContent{background:linear-gradient(145deg,#142f3a,#0b1c28 85%)!important;gap:8px;padding:clamp(10px,2vw,26px);overflow:auto;overscroll-behavior:contain}
+#titleScreen .titleBrand strong{font-size:clamp(35px,5.8vw,76px);letter-spacing:-.065em;font-style:italic;line-height:.94;text-shadow:0 3px 0 #08131a}
+#titleScreen .titleBrand>span{font-size:clamp(10px,1.5vw,16px);letter-spacing:.19em;color:#e6c78c;line-height:1.4}
+#titleScreen .titleBrand em{font-style:normal;color:#9fb7bb;font-size:.65em;letter-spacing:.12em;margin-left:7px}
+#titleContext{margin:2px 0 5px;color:#c7d9d9;font-size:13px}
+#titleMainActions:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#titleMainActions #titleContinue{grid-column:1/-1;position:relative;background:linear-gradient(115deg,#296b50,#204d42)!important;border:1px solid #95c7a2;box-shadow:0 4px 12px #0003;min-height:60px;padding:10px 40px 10px 12px}
+#titleContinue strong{font-size:clamp(19px,2.7vw,30px);letter-spacing:-.025em}
+#titleContinue small{font-size:11px;color:#e0eee1}
+.titlePlayMark{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:19px;color:#d8edcc}
+.titleTrainingLabel{grid-column:1/-1;color:#c6d6d6;font-size:10px;font-weight:750;letter-spacing:.1em;margin:4px 0 0}
+.titleTrainingLabel small{display:inline;color:#8da9ae;font-size:10px;letter-spacing:0;margin-left:6px;font-weight:400}
+#titleMainActions button:not(#titleContinue){position:relative;min-height:67px;background:#24424d!important;border-color:#53747d;align-content:end;padding:7px}
+#titleMainActions button:not(#titleContinue) strong{font-size:clamp(11px,1.65vw,17px);line-height:1.1}
+#titleMainActions button:not(#titleContinue) small{font-size:10px;color:#b8cfd1}
+.titleModuleMark{position:absolute;top:4px;right:8px;font-size:15px;color:#d8bc83}
+#titleUtility{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+#titleUtility button{background:transparent;border:1px solid #55717a;color:#c8dadd;font-size:11px;min-height:33px;padding:4px 8px;border-radius:6px}
+#titleUtility button[hidden],#titleUtility #titleDiploma:disabled{display:none!important}
+#titleLoadChoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#titleLoadChoices button{min-height:44px;background:#24424d;color:#f1f6f5;border:1px solid #6a8990;border-radius:8px;text-align:left;padding:8px}
+body.titleHeroLive .titleQuote{display:block;max-width:88%;bottom:7%;left:6%;font-size:clamp(12px,1.7vw,21px);color:#f9ebca;text-shadow:0 2px 6px #000}
+body.titleHeroLive .titleArt{background:linear-gradient(180deg,#07151e9f 0%,transparent 35%,transparent 65%,#07151ee8 100%)}
+#journeyActions button[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:460px){#titleScreen .titleContent{gap:4px;padding:8px 11px}#titleScreen .titleBrand strong{font-size:clamp(33px,5.2vw,50px)}#titleContext{font-size:11px;margin:1px 0}#titleMainActions #titleContinue{min-height:43px;padding:6px 36px 6px 9px}#titleContinue strong{font-size:19px}#titleMainActions button:not(#titleContinue){min-height:49px;padding:4px 5px;gap:2px}.titleModuleMark{display:none}.titleTrainingLabel{font-size:9px;margin:1px 0}.titleTrainingLabel small{font-size:9px}#titleUtility button{min-height:30px;font-size:10px;padding:3px 5px}#titleUtility{margin-top:1px}}
+@media(orientation:portrait){#titleScreen{grid-template-rows:minmax(0,42%) minmax(0,1fr)}#titleScreen .titleContent{padding:12px}#titleMainActions button:not(#titleContinue){min-height:72px}#titleScreen .titleBrand strong{font-size:46px}}
+/* Avoid a toolbox covering its own toggle in portrait. */
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
+
+/* CLEANHUD 01 — phone pull-down, compact driving controls and optional telemetry. */
+#phoneOpen{touch-action:none!important;position:relative}
+.phonePullMark{position:absolute;bottom:3px;left:50%;width:16px;height:2px;transform:translateX(-50%);border-radius:2px;background:#b3d6c9;pointer-events:none}
+#tanjaPhone .phoneStatus{touch-action:none}
+#tanjaPhone .phoneShell{animation:phoneDrop .18s ease-out}
+@keyframes phoneDrop{from{transform:translateY(-22px);opacity:.65}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#tanjaPhone .phoneShell{animation:none}}
+body.playerFirst:not(.hudDetailed) nav button::after{display:none!important}
+body.playerFirst:not(.hudDetailed) #brand #build{display:none}
+body.playerFirst:not(.hudDetailed) #driveMeters,body.playerFirst:not(.hudDetailed) #dashTrailer,body.playerFirst:not(.hudDetailed) #dashAssist,body.playerFirst:not(.hudDetailed) .controlInfo{display:none!important}
+body.parking:not(.hudDetailed) .controlInfo,body.parking:not(.hudDetailed) #dashTrailer,body.parking:not(.hudDetailed) #dashAssist{display:none!important}
+body.playerFirst:not(.hudDetailed) #parkingNow{position:fixed!important;top:var(--hud-top,8px)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:30px!important;width:auto!important;max-width:84px!important;padding:4px 10px!important;font-size:11px!important;background:#152b35c7!important}
+body.playerFirst:not(.hudDetailed).gameplayMoving #parkingNow{opacity:.60}
+body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{font-size:10px!important;background:#152b35ba!important;border:0!important;padding:3px 5px!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseProfile{font-size:0!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseProfile::after{content:'Rygging';font-size:10px}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseCabin{font-size:0!important;min-width:32px!important;min-height:30px!important}
+body.playerFirst:not(.hudDetailed) #reverseHUD #reverseCabin::after{content:'◉';font-size:15px}
+body.playerFirst:not(.hudDetailed) #reverseHUD>div{display:none!important}
+body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{position:fixed!important;left:var(--hud-edge,8px)!important;right:auto!important;top:var(--context-top,110px)!important;transform:none!important;width:min(146px,22vw)!important;max-width:22vw!important}
+body.playerFirst:not(.hudDetailed) #gameplayContext #notice{font-size:10px;max-width:190px!important;padding:4px 6px;pointer-events:none}
+body.playerFirst:not(.hudDetailed) #navMiniTarget{display:none}
+@media(orientation:portrait){body.playerFirst:not(.hudDetailed) #parkingNow{left:var(--hud-edge,8px)!important;top:calc(var(--hud-top,8px) + 36px)!important;transform:none!important}body.playerFirst:not(.hudDetailed) #gameplayContext #reverseHUD{width:min(155px,42vw)!important;max-width:42vw!important;top:var(--portrait-context-top,260px)!important}}
+/* Full-screen overlay panels own their close button; keep the original toggle reachable. */
+@media(orientation:portrait){body.parking #academyTools:not([hidden]){inset:160px 10px auto 10px!important;max-height:calc(100dvh - 175px)!important}}
+
+/* Explorer: no permanent additional overlay; recovery only when stuck. */
+#explorerRescue[hidden]{display:none!important}#explorerRescue{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:27;min-height:42px;background:#365a40;border:1px solid #c3cf94;border-radius:10px;padding:8px 12px;color:#f9f4db;font-weight:750;box-shadow:0 2px 10px #0005}body.titleHeroLive #explorerRescue,body.phoneModalOpen #explorerRescue,body.parking #explorerRescue{display:none!important}
+
+#tanjaPhone .explorerJournalOpen{min-height:32px;background:#314b3d;border:1px solid #668770;padding:5px 9px;color:#e0ecd5;font-size:11px} .explorerCollection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.explorerCollectible{display:grid;gap:4px;place-items:center;min-height:68px;border:1px solid #405c58;border-radius:8px;background:#1d3033;padding:5px;text-align:center;color:#adc3b8}.explorerCollectible span{font-size:23px;color:#78958a}.explorerCollectible small{font-size:10px;overflow-wrap:anywhere}.explorerCollectible.found{background:#324d38;border-color:#b6ad70;color:#e9d9ad}.explorerCollectible.found span{color:#dec586}.explorerJournalSummary,.explorerMedal{padding:9px;border-radius:8px;background:#223b38}.explorerMedal{display:grid;gap:3px}.explorerMedal small{color:#b7cabc;font-size:11px}.explorerJournalSummary p{font-size:12px;margin:4px 0}
+
+/* Radio lives beside the driving instruments. No moving text, no extra HUD card. */
+#radioQuick[hidden],#radioQuickPanel[hidden]{display:none!important}
+#radioQuick{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:36px;padding:4px 5px;margin-top:4px;border:1px solid #69858a77;border-radius:7px;background:#142a32bc;color:#c8ded9;font-size:10px;font-weight:700;touch-action:manipulation;box-shadow:none}
+#radioQuick svg{flex:none}#radioLamp{width:6px;height:6px;border-radius:50%;background:#758789;flex:none}#radioLamp[data-playing=true]{background:#9bcf95}
+body.gameplayMoving #radioQuick{opacity:.72}body.parking #radioQuick{display:none!important}
+#radioQuickPanel{position:fixed;z-index:100001;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:12px;display:grid;gap:8px;border:1px solid #6f9993;border-radius:13px;background:#132e35f9;color:#edf3e9;box-shadow:0 8px 30px #0008;touch-action:pan-y}
+#radioQuickPanel header{display:flex;align-items:center;justify-content:space-between;gap:8px}#radioQuickPanel header small{display:block;font-size:10px;letter-spacing:.14em;color:#cbb27d}#radioQuickPanel header strong{display:block;font-size:20px;line-height:1.2}
+#radioQuickPanel button{border:1px solid #55777a;background:#25464b;color:#e8f2eb;min-height:39px;border-radius:7px;padding:5px 8px;font:650 12px system-ui;white-space:normal}
+#quickRadioClose{font-size:22px!important;width:40px;flex:none}.quickRadioTrack{display:grid;gap:3px;padding:8px 9px;background:#1d3b3e;border-radius:8px}.quickRadioTrack strong{font-size:15px;overflow-wrap:anywhere}.quickRadioTrack small{font-size:11px;color:#b1c8bd}
+#quickRadioActions,#quickStations{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#quickStations button[aria-pressed=true]{background:#45684c;border-color:#b8c49a;color:#f6e9be}
+.quickVolume{display:flex;align-items:center;gap:10px;font-size:12px;color:#c8dad5}.quickVolume input{flex:1;min-width:0;accent-color:#a8c6a4}
+.quickCredits{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10px}.quickCredits a{color:#b7d8c9}#quickRadioMore{margin-left:auto;font-size:10px!important;min-height:30px!important;background:transparent!important}
+#quickRadioResume{background:#32664e!important;border-color:#88b6a0!important}
+body.radioQuickOpen #left,body.radioQuickOpen #right,body.radioQuickOpen nav,body.radioQuickOpen #hud,body.radioQuickOpen #mapWrap,body.radioQuickOpen #activityHud,body.radioQuickOpen #gameplayContext,body.radioQuickOpen #parkingNow{visibility:hidden!important;pointer-events:none!important}
+@media(orientation:landscape) and (max-height:400px){#radioQuickPanel{gap:5px;padding:8px}#radioQuickPanel button{min-height:32px;font-size:11px}#radioQuickPanel header strong{font-size:16px}.quickRadioTrack{padding:5px}.quickRadioTrack strong{font-size:13px}#radioQuick{min-height:32px}}

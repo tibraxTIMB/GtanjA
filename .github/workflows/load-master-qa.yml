@@ -26,6 +26,7 @@ jobs:
           node fjord-drive/load-regression-18.mjs
           node fjord-drive/load-minigame-test-22.mjs
           node fjord-drive/load-pose-test-22.mjs
+          node fjord-drive/load-rig-test-40.mjs
       - name: Install browser
         run: |
           npm install --no-save --package-lock=false playwright playcanvas@2.8.0

@@ -11,24 +11,24 @@ const precision=i.reverseProfile==='coupling'&&i.coupled===false,load=!precision
 if(requested===0)this.gear=0;else if(requested!==this.gear&&Math.abs(this.speed)<(precision?.055:.15)){this.speed=0;this.gear=requested}
 const gas=clamp(Number(i.gas)||0,0,1),brake=clamp(Number(i.brake)||0,0,1),g=this.gear;
 this.surface=w.surface?.(this.x,this.z)??(w.isRoad(this.x,this.z)?'asphalt':'grass');
-const [max,grip,power]=({asphalt:[30.56,8.5,4.6],gravel:[18,5.2,4.8],grass:[11,3.5,3.5]})[this.surface]??[11,3.5,3.5];
+let [max,grip,power]=({asphalt:[30.56,8.5,4.6],gravel:[18,5.2,4.8],grass:[11,3.5,3.5]})[this.surface]??[11,3.5,3.5];const offroad=!!i.explorer&&this.surface==='grass'&&!precision&&i.coupled!==false;if(offroad){max=6.8;grip=4.8;power=5.3}
 const command=steeringCurve(i.steer),vAbs=Math.abs(this.speed);
 const centering=command===0,rateSteer=centering?16:Math.max(9,18-vAbs*.22);
 this.steer=move(this.steer,command,dt*rateSteer);
 const targetSteering=steeringTarget(this.steer,this.speed);let a=targetSteering.angle,desiredAngle=targetSteering.geometry;const guide=g===1&&i.laneSupport?w.laneGuidance?.(this,i.steer):null;if(guide){a=assistMix(i.steer||0,a,guide,i.laneStrength??1);desiredAngle=a;}else if(g!==1||!i.laneSupport)this.laneRoute=null;const alpha=wrap(this.yaw-this.tyaw),arcade=g<0&&i.reverseProfile==='arcade'&&i.coupled!==false?arcadeReverse(clamp(i.steer||0,-1,1),alpha,i.assist!==false):null;if(precision){a=clamp(i.steer||0,-1,1)*.61;desiredAngle=a}else if(arcade){a=arcade.angle;desiredAngle=a}
 if(g<0&&i.assist&&!precision&&!arcade){const target=-this.steer*.54;a=clamp(Math.atan(2.65*(Math.sin(alpha)/2.6+(alpha-target)*.9)),-.7,.7);desiredAngle=a}
 this.manualAngle=targetSteering.angle;this.assistAngle=precision?0:a-this.manualAngle;this.assistKind=precision?null:arcade?.assist?'reverse':guide?.kind??null;this.wheelAngle=move(this.wheelAngle,a,dt*(precision?1.6:g<0?4.5:Math.max(6,13-vAbs*.23))*(load?.rackFactor??1));
-const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=advice?.cap??null;const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(precision?(g<0?1.35:2.2):Infinity,arcade?.cap??Infinity,advice?.cap??Infinity,g<0?2.5:Math.min(max,w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(Math.min(grip,load?.lateralCap??Infinity)/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
+const boost=i.freeDriveBoost&&g===1&&!precision?1.35:1;const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=advice?.cap??null;const curvature=Math.tan(this.wheelAngle)/2.65,limit=Math.min(precision?(g<0?1.35:2.2):Infinity,arcade?.cap??Infinity,(advice?.cap??Infinity)*boost,g<0?2.5:Math.min(max,(w.driveSpeedLimit?.(this.x,this.z)??w.speedLimit?.(this.x,this.z)??max)*boost,guide&&guide.kind!=='road'?8.3:Infinity),Math.sqrt(Math.min(grip,load?.lateralCap??Infinity)/Math.max(.0001,Math.abs(Math.tan(desiredAngle)/2.65))));
 this.limit=limit;this.driveDemand=brake>0||i.handbrake||g===0||Math.abs(this.speed)>=limit?0:gas;
 const h=w.height??(()=>0),dx=Math.sin(this.yaw),dz=Math.cos(this.yaw),slope=clamp((h(this.x+dx,this.z+dz)-h(this.x-dx,this.z-dz))/2,-.6,.6);
 const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
 if(precision){const target=g*gas*(g<0?1.35:2.2);this.speed=move(this.speed,brake>0||i.handbrake?0:target,dt*(i.handbrake?3.8:brake>0?.65+3.15*brake:gas>.01?1.25:1.7))}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(load?Math.max(.4,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*load.brakeFactor+9.81*slope*direction):(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake)))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
 else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(3,(speed-limit)*1.6)*dt)}
-else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
+else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power*boost)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const climbAssist=offroad&&speed<3?Math.min(2.4,Math.max(0,9.81*slope*g)*.5):0;const drive=Math.max(.08,torque+climbAssist-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
 if(Math.abs(this.speed)<.025&&gas<.01)this.speed=0;
 const yr=this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
-this.slip=move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8),-1.6,1.6),dt*9);
+this.slip=move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:offroad?1.35:1.8),-1.6,1.6),dt*9);
 this.x+=(Math.sin(this.yaw)*this.speed+Math.cos(this.yaw)*this.slip)*dt;this.z+=(Math.cos(this.yaw)*this.speed-Math.sin(this.yaw)*this.slip)*dt;if(precision){Object.assign(this,precisionCar(old,this.speed*dt,this.wheelAngle));this.slip=0}
 if(i.coupled!==false){const hx=this.x-2.2*Math.sin(this.yaw),hz=this.z-2.2*Math.cos(this.yaw);this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-2.6*Math.sin(this.tyaw);this.tz=hz-2.6*Math.cos(this.tyaw);}
 // Moving traffic may overlap an already stationary rig. Allow escape, not deeper penetration.

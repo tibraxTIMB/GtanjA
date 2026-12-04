@@ -40,6 +40,9 @@ jobs:
           node fjord-drive/bir-gate-test-301.mjs
           node fjord-drive/playcanvas-runtime-test-249.mjs
           node fjord-drive/road-feel-test-231.mjs
+          node fjord-drive/fjord-fun-test-01.mjs
+          node fjord-drive/seamless-play-test-01.mjs
+          node fjord-drive/explorer-offroad-test-01.mjs
           node fjord-drive/drive-instruments-test-318.mjs
           node fjord-drive/gameplay-view-test-250.mjs
           node fjord-drive/navigation-test-111.mjs
@@ -50,6 +53,12 @@ jobs:
           node fjord-drive/living-test-34.mjs
           node fjord-drive/folk-life-test-245.mjs
           node fjord-drive/location-jobs-test.mjs
+          node fjord-drive/open-world-test-ow12.mjs
+          node fjord-drive/golf-test-we.mjs
+          node fjord-drive/player-first-test-pf.mjs
+          node fjord-drive/academy-comic-test.mjs
+          node fjord-drive/tanja-theme-test-ow11.mjs
+          node fjord-drive/trailer-race-traffic-test-ow03.mjs
           for f in fjord-drive/*.mjs; do node --check "$f"; done
       - run: |
           npm install --no-save --package-lock=false playwright playcanvas@2.8.0
