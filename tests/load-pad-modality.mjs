@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {loadInputMode} from '../preview-ow3/load-pad-tv.mjs';
+const mode=loadInputMode();
+assert(mode.take({direction:null}));
+mode.manual();
+assert(!mode.take({direction:'right',nav:'right'}),'Held D-pad cannot steal pointer control');
+assert(!mode.take({direction:'right',nav:'right'}),'Auto-repeat cannot reopen overlay');
+assert(!mode.take({direction:null}),'A quiet controller must not reopen overlay');
+assert(!mode.take({direction:null}));
+assert(mode.take({direction:'up',nav:'up'}),'The next intentional press gets control back');
+mode.manual();
+assert(mode.take({direction:'up',edges:[0]}),'A fresh face button is deliberate input');
+console.log('Workshop pointer and keyboard hand-off waits for new controller input (model)');

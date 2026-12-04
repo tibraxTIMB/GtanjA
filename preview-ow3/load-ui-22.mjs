@@ -3,7 +3,7 @@ import * as E from './load-engine-22.mjs';
 import {scenarios,profileKey,validateProfile} from './load-dynamics-17.mjs';
 import {workshopAudio} from './load-audio-18.mjs';
 import {findPlace} from './load-assist-22.mjs';
-import {installLoadPad} from './load-pad-tv.mjs?v=tv1';
+import {installLoadPad} from './load-pad-tv.mjs?v=tv3';
 import {loadPadPause} from './load-pad-pause.mjs';
 const padPause=loadPadPause();
 const query=new URLSearchParams(location.search),embedded=window.parent!==window&&query.get('embedded')==='1',sessionNonce=query.get('nonce'),fixedMission=query.get('mission'),draftKey=embedded?query.get('draft'):null;

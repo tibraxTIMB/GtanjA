@@ -85,6 +85,39 @@ export async function testLoadPad(page){
   assert(frame);
   await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.().renderer,null,{timeout:45000});
   await focusViaPad(frame,'body',{css:'#start'},true);
+  if(process.env.GTANJA_LOAD_PAD_MIXED==='1'){
+    const panel=frame.locator('#loadPad');
+    await pulse(2);
+    await frame.locator('#loadPad .loadPadBed').waitFor({state:'visible'});
+    await page.evaluate(()=>window.__testLoadPad(15,1)); // Keep D-pad right held.
+    await frame.locator('#cameraOpen').click();
+    await frame.locator('#cameraPanel').waitFor({state:'visible'});
+    const n=await page.evaluate(()=>window.__testLoadPad());
+    await pollAfter(n+8);
+    assert(await panel.isHidden(),'Repeated held D-pad reopened the workshop overlay after mouse');
+    const released=await page.evaluate(()=>window.__testLoadPad(15,0));
+    await pollAfter(released);
+    await frame.locator('#cameraClose').focus();
+    await page.keyboard.press('Enter');
+    await frame.locator('#cameraPanel').waitFor({state:'hidden'});
+    const quiet=await page.evaluate(()=>window.__testLoadPad());
+    await pollAfter(quiet+4);
+    assert(await panel.isHidden(),'Keyboard should keep the controller hints out of the way');
+    await pulse(2);
+    await frame.locator('#loadPad .loadPadBed').waitFor({state:'visible'});
+    assert.match(await frame.locator('#loadPad strong').textContent(),/XBOX.*Plassering/);
+    await frame.locator('#cameraOpen').tap();
+    await frame.locator('#cameraPanel').waitFor({state:'visible'});
+    const touch=await page.evaluate(()=>window.__testLoadPad());
+    await pollAfter(touch+4);
+    assert(await panel.isHidden(),'Touch after resumed controller should hide the hints');
+    await frame.locator('#cameraClose').tap();
+    await frame.locator('#cameraPanel').waitFor({state:'hidden'});
+    await pulse(2);
+    await frame.locator('#loadPad .loadPadBed').waitFor({state:'visible'});
+    console.log('LOAD PAD MIXED PASSED mouse, held D-pad, keyboard, touch, fresh X');
+    return;
+  }
   if(timed){
     await frame.waitForFunction(()=>window.loadDiagnostics().state.elapsed>.3);
     await page.evaluate(()=>window.__testLoadConnection(false));
