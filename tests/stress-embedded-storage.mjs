@@ -36,8 +36,8 @@ try{
   await page.route('**/*.mjs*',route=>route.abort());
   await page.goto(origin+'/preview-ow3/weltbau.html?entry=menu&release=christmas');
   const mainCode=await readFile(resolve(root,'preview-ow3/main-33.mjs'),'utf8');
-  assert.match(mainCode,/load\.html\?v=christmas03&embedded=1'\+embeddedRelease/);
-  assert.match(mainCode,/hitch\.html\?v=christmas03&embedded=1'\+embeddedRelease/);
+  assert.match(mainCode,/load\.html\?v=[a-z0-9-]+&embedded=1'\+embeddedRelease/);
+  assert.match(mainCode,/hitch\.html\?v=[a-z0-9-]+&embedded=1'\+embeddedRelease/);
   const frames = [['christmas','load'],['christmas','hitch'],['preview','load']];
   for(const [scope,name] of frames) {
     await page.evaluate(([scope,name])=>{

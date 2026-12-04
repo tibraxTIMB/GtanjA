@@ -1,3 +1,4 @@
+import {playBeritWorkshop} from './load-pad-browser.mjs';
 // Campaign UI stress harness for the unpublished OW3 Christmas candidate.
 // CAMPAIGN_FAST=1 turns off rendering only after game boot; DOM, controls, physics and runtime reducers stay active.
 // Inter-site positions are staged. Each ordinary mission advances via its real app action; the BIR exits use keyboard driving.
@@ -178,12 +179,17 @@ try {
               await frame.waitFor({state:'visible'});
               const handle=await frame.elementHandle();
               const ctx=await handle.contentFrame();
-              await ctx.waitForFunction(()=>window.loadDiagnostics?.()?.renderer&&typeof window.qaPackPilot85==='function',undefined,{timeout:30000});
-              const packed=await ctx.evaluate(()=>window.qaPackPilot85());
-              assert(packed.ok,JSON.stringify(packed));evidence.loadPacks++;
-              await ctx.locator('[data-step=check]').evaluate(e=>e.click());evidence.domClicks++;
-              if(process.env.CAMPAIGN_TRUSTED){await ctx.locator('#finish').click({timeout:30000});evidence.clicks++}
-              else{await ctx.locator('#finish').evaluate(e=>e.click());evidence.domClicks++}
+              if(process.env.CAMPAIGN_LIVE_LOAD==='1'){
+                assert.equal(chapter.id,'story:berit');
+                await playBeritWorkshop(page,ctx);evidence.loadPacks++;
+              }else{
+                await ctx.waitForFunction(()=>window.loadDiagnostics?.()?.renderer&&typeof window.qaPackPilot85==='function',undefined,{timeout:30000});
+                const packed=await ctx.evaluate(()=>window.qaPackPilot85());
+                assert(packed.ok,JSON.stringify(packed));evidence.loadPacks++;
+                await ctx.locator('[data-step=check]').evaluate(e=>e.click());evidence.domClicks++;
+                if(process.env.CAMPAIGN_TRUSTED){await ctx.locator('#finish').click({timeout:30000});evidence.clicks++}
+                else{await ctx.locator('#finish').evaluate(e=>e.click());evidence.domClicks++}
+              }
               await frame.waitFor({state:'hidden'});
             }
             if(step.kind==='academy'){

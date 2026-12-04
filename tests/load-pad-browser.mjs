@@ -3,8 +3,7 @@ import {directionIndex} from '../preview-ow3/gamepad-tv-gp1.mjs';
 
 const dpad={up:12,down:13,left:14,right:15};
 const steps=[[-30,60],[45,60],[-45,160],[30,160],[-30,60],[45,60],[30,160]];
-export async function testLoadPad(page){
-  const timed=process.env.GTANJA_LOAD_PAD_TIMED==='1';
+async function setupPad(page){
   // No click, focus injection, cargo fixture, save seeding, or positioning.
   // The only synthetic input is a polled standard gamepad on a normal clean boot.
   await page.evaluate(()=>{
@@ -64,6 +63,12 @@ export async function testLoadPad(page){
     assert.fail('Focus did not reach '+JSON.stringify(target));
   }
 
+  return {pulse,focusViaPad,pollAfter};
+}
+
+export async function testLoadPad(page){
+  const timed=process.env.GTANJA_LOAD_PAD_TIMED==='1';
+  const {pulse,focusViaPad,pollAfter}=await setupPad(page);
   await pulse(0);
   await page.locator('#titleScreen').waitFor({state:'hidden'});
   const before=await page.evaluate(()=>window.lightningDiagnostics().position);
@@ -79,7 +84,6 @@ export async function testLoadPad(page){
   const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
   assert(frame);
   await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.().renderer,null,{timeout:45000});
-  const cursor=frame.locator('#loadPad output');
   await focusViaPad(frame,'body',{css:'#start'},true);
   if(timed){
     await frame.waitForFunction(()=>window.loadDiagnostics().state.elapsed>.3);
@@ -98,25 +102,7 @@ export async function testLoadPad(page){
     console.log('LOAD PAD TIMED PASSED reconnect with held A, frozen clock, deliberate resume');
     return;
   }
-  await pulse(2); // Xbox X switches to the top-down cargo cursor.
-  await cursor.waitFor({state:'visible'});
-  assert.match(await frame.locator('#loadPad strong').textContent(),/XBOX.*Plassering/);
-  let [cx,cz]=(await cursor.textContent()).match(/(-?\d+) \/ (\d+) cm$/).slice(1).map(Number);
-  for(const [i,[x,z]] of steps.entries()){
-    while(cx!==x){await pulse(dpad[x<cx?'left':'right']);cx+=x<cx?-5:5}
-    while(cz!==z){await pulse(dpad[z<cz?'down':'up']);cz+=z<cz?-5:5}
-    assert.match(await cursor.textContent(),new RegExp(' · '+x+' / '+z+' cm$'));
-    await pulse(0);
-    assert.match(await frame.locator('#progressLabel').textContent(),new RegExp('^'+(i+1)+'/7 lasta'));
-    if(i<steps.length-1)await pulse(5); // RB selects the next object.
-    console.log('LOAD PAD placement',i+1,x,z);
-  }
-  await pulse(1);
-  await focusViaPad(frame,'body',{css:'[data-step=rig]'},true);
-  await focusViaPad(frame,'body',{css:'#groupRig'},true);
-  assert.match(await frame.locator('#progressLabel').textContent(),/7\/7 lasta · 7 sikra/);
-  await focusViaPad(frame,'body',{css:'[data-step=check]'},true);
-  await focusViaPad(frame,'body',{css:'#finish'},true);
+  await packAndApprove(frame,{pulse,focusViaPad},steps);
   await page.locator('#loadOverlay').waitFor({state:'hidden'});
   await page.locator('#storyPanel').waitFor({state:'visible'});
   const result=await page.locator('#storyPanel').innerText();
@@ -128,4 +114,46 @@ export async function testLoadPad(page){
   assert(end.journey.world==='city'&&!end.journey.paused&&end.homeState.coupled&&!end.load.active);
   assert(Math.hypot(before.x-end.position.x,before.z-end.position.z)<.25,JSON.stringify(end.position));
   console.log('LOAD PAD PASSED',JSON.stringify({result,position:end.position,coupled:end.homeState.coupled}));
+}
+
+async function packAndApprove(frame,{pulse,focusViaPad},positions,net=false){
+  const cursor=frame.locator('#loadPad output');
+  await pulse(2); // Xbox X switches to the top-down cargo cursor.
+  await cursor.waitFor({state:'visible'});
+  assert.match(await frame.locator('#loadPad strong').textContent(),/XBOX.*Plassering/);
+  let [cx,cz]=(await cursor.textContent()).match(/(-?\d+) \/ (\d+) cm$/).slice(1).map(Number);
+  for(const [i,[x,z]] of positions.entries()){
+    while(cx!==x){await pulse(dpad[x<cx?'left':'right']);cx+=x<cx?-5:5}
+    while(cz!==z){await pulse(dpad[z<cz?'down':'up']);cz+=z<cz?-5:5}
+    assert.match(await cursor.textContent(),new RegExp(' · '+x+' / '+z+' cm$'));
+    await pulse(0);
+    assert.match(await frame.locator('#progressLabel').textContent(),new RegExp('^'+(i+1)+'/'+positions.length+' lasta'));
+    if(i<positions.length-1)await pulse(5); // RB selects the next object.
+    console.log('LOAD PAD placement',i+1,x,z);
+  }
+  await pulse(1);
+  await focusViaPad(frame,'body',{css:'[data-step=rig]'},true);
+  await focusViaPad(frame,'body',{css:'#groupRig'},true);
+  if(net)await focusViaPad(frame,'body',{css:'#autoNet'},true);
+  assert.equal(await frame.locator('#progressLabel').textContent(),positions.length+'/'+positions.length+' lasta · '+positions.length+' sikra');
+  await focusViaPad(frame,'body',{css:'[data-step=check]'},true);
+  await focusViaPad(frame,'body',{css:'#finish'},true);
+}
+
+// The caller positions the city rig at the campaign stops; no cargo or cargo state is seeded.
+export async function playBeritWorkshop(page,frame){
+  await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.().renderer,null,{timeout:45000});
+  assert.equal(new URL(frame.url()).searchParams.get('mission'),'ombruk');
+  assert.equal(new URL(frame.url()).searchParams.get('kind'),'job');
+  const pad=await setupPad(page);
+  await pad.pulse(2); // Establish ownership without beginning the timed step.
+  await pad.focusViaPad(frame,'body',{css:'#start'},true);
+  await packAndApprove(frame,pad,[[-50,35],[0,35],[50,35]],true);
+  await page.locator('#loadOverlay').waitFor({state:'hidden'});
+  const live=await page.evaluate(()=>window.lightningDiagnostics());
+  assert.equal(live.cityActivity,'story:berit');
+  assert.equal(live.load.cargo,3);
+  assert.equal(live.load.mass,75);
+  assert.equal(live.load.attached,true);
+  console.log('BERIT WORKSHOP PASSED',JSON.stringify({cargo:live.load.cargo,mass:live.load.mass,step:live.load.step}));
 }

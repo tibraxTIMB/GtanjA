@@ -17,3 +17,13 @@ assert.deepEqual(E.issues(s),[]);
 assert(E.finish(s),'The no-assist layout selected by 5 cm inputs must pass real load rules');
 assert.deepEqual(moveBedCursor({x:E.spec.w/2,z:E.spec.l},'up',E.spec),{x:E.spec.w/2,z:E.spec.l});
 console.log('Controller grid can pack, secure and approve all seven TanjaTetris items without placement assist (model)');
+
+const job=E.makeGame('ombruk','practice');
+E.start(job);
+for(const [i,x] of [-.5,0,.5].entries())assert(E.place(job,job.items[i].id,x,.35),job.message);
+assert(E.toggleGroup(job));
+assert(E.toggleNet(job));
+assert.deepEqual(E.issues(job),[]);
+assert(E.finish(job),'All three real campaign crates must pass with the selected controller coordinates');
+assert.equal(E.drivingProfile(job).cargo.reduce((sum,o)=>sum+o.kg,0),75);
+console.log('Berit’s three campaign crates approved on 5 cm coordinates (model)');
