@@ -1,7 +1,7 @@
 import {rivalReply} from './world-play-gr2.mjs?v=gr12';
 import {farewell} from './gameplay-revival-gr1.mjs';
 import {profiles,contextChoices,contextualReply,greeting} from './folk-life-238.mjs';
-import {conversations} from './dialogue-data-33.mjs';
+import {conversations} from './dialogue-data-33.mjs?v=christmas04';
 export const EXIT='Eg må stikka, BIR stenger om 10 minutt.';
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 const endings={per:'Jau, sjølvsagt. Eg skal berre ... nei, køyr du!',berit:'Då får du koma deg av garde. Sorter rett!',philosopher:'Tida er knapp, men tanken kan reisa vidare.',fool:'BIR? Eg trudde det var stengt i går. Lukke til!',clown:'Takk for framsyninga! Køyr pent.',satire:'Det blir protokollført som ei brå avslutning.',child:'Ha det! Hils Tanja!',professor:'God tur. Hugs at fysikken gjeld på heile vegen.',writer:'Ei perfekt avslutningsreplikk. Slutttekst!'};

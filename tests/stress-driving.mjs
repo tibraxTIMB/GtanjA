@@ -69,11 +69,12 @@ try {
       const pairList = process.env.GTANJA_LEGS ? JSON.parse(process.env.GTANJA_LEGS) :
         [['Hamna','Båtslippet'],['Bilverkstaden','Postterminalen'],['Campingplassen','Bussterminalen'],['Høgda','Fossen']];
       const outcomes=[];
+      const mapLabel=name=>name==='SafeHouse'?'Tanja sin heimebase':name;
       for(const [from,to] of pairList){
         try {
-          const origin=await page.evaluate(([a,b])=>window.__roadRun('prepare',a,b),[from,to]);assert(origin);
+          const origin=await page.evaluate(([a,b])=>window.__roadRun('prepare',a,b),[mapLabel(from),mapLabel(to)]);assert(origin,'No staged start for '+from+' → '+to);
           await page.locator('#mapOpen').click({noWaitAfter:true,timeout:90000});
-          const option=await page.locator('#mapDestination option').filter({hasText:to}).first().getAttribute('value');
+          const option=await page.locator('#mapDestination option').filter({hasText:mapLabel(to)}).first().getAttribute('value');
           assert(option);await page.locator('#mapDestination').selectOption(option);
           await page.locator('#mapClose').click({noWaitAfter:true,timeout:90000});
           const start=await page.evaluate(()=>window.__roadRun('begin'));assert(start);

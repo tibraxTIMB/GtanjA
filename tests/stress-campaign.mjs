@@ -139,7 +139,7 @@ try {
           console.log('STEP',ch+1,i+1,JSON.stringify(step));
           if(step.bir){
             await dbg('birEnter');
-            await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.deliveryReady},undefined,{timeout:12000});
+            await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.birWorld&&s.deliveryReady&&s.birTarget},undefined,{timeout:12000});
             while((await dbg('status')).step===i){
               const b=await dbg('bir');
               if(!b)throw Error('No BIR station');
@@ -221,7 +221,7 @@ try {
     window.__campaign=(action,id)=>{
       if(action==='logicOnly'){app.autoRender=false;return true;}
       if(action==='campaign')return campaign.map(v=>({id:v.id,title:v.title,steps:v.steps.length}));
-      if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
+      if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
       if(action==='seed'){
         cityProgress.stars??={};
         for(const chapter of campaign.slice(0,id)){cityProgress.completed[chapter.id]=1;cityProgress.stars[chapter.id]=3;}

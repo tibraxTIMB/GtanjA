@@ -71,7 +71,7 @@ try {
       assert.equal(await page.locator('#titleContinue strong').textContent(), 'Fri køyring');
       assert.equal(new URL(page.url()).searchParams.get('release'), 'christmas');
       assert.equal(await page.title(), 'GTanjA 6 – Julekandidat');
-      assert.match(await page.locator('#build').textContent(), /^Julekandidat 03/);
+      assert.match(await page.locator('#build').textContent(), /^Julekandidat 04/);
       const saved = await page.evaluate(() => {
         const raw = window.getRawStorageForTest();
         if (!raw) return null;

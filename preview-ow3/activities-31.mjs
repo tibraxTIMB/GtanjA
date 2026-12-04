@@ -9,7 +9,7 @@ export const jobs=[
 ['golf-bunker','Sand i maskineriet',180,[['Entreprenørfirmaet','Hent sekkar med bunkersand','boxes'],['Golfklubben','Lever sanden til greenkeeperen','unload']]],
 ['golf-waffle','Bogey og vaflar',140,[['Vaffelstova','Hent vaffelkassane til klubbturneringa','boxes'],['Golfklubben','Lever på klubbhusplassen','unload']]],
 ['grill','Per sitt grillbord',180,[['Bensinstasjonen','Hent Per sitt samanleggbare grillbord','boxes'],['Ombruksbutikken','Hent reservedelar'],['Bensinstasjonen','Lever grillbordet','unload']]],
-['detour','Den permanente mellombelse omkøyringa',220,[['Rådhuset','Hent dei mellombelse skilta','wood'],['Entreprenørfirmaet','Finn rett omkøyring'],['Politistasjonen','Lever skiltplanen','unload']]],
+['detour','Den permanente mellombelse omkøyringa',220,[['Rådhuset','Hent skilta til omkøyringa','wood','Hent skilta'],['Entreprenørfirmaet','Stopp og få omkøyringa stadfesta','stop','Stadfest ruta'],['Politistasjonen','Lever den stadfesta skiltplanen','unload','Lever skiltplanen']],'Hent skilta ved rådhuset, få ruta stadfesta og lever planen til politiet.'],
 ['campbreak','Campingplassen sitt store madrassmysterium',210,[['Campingplassen','Hent feil madrass','boxes'],['PimpMyTrailer','Byt madrassen'],['Campingplassen','Lever riktig madrass','unload']]],
 ['elk-sign','Elgopaten – det forsvunne skiltet',280,[['Rådhuset','Regulerings-Rolf har fjerna elgskiltet. Hent sakspapira','boxes'],['Byggjevarehuset','Hent nytt elgskilt','wood'],['Gardane','Set tilbake skiltet – kanskje elgen berre ville heim','unload'],['Rådhuset','Gje Rolf rapport om elgobservasjonen']]],
 ['benzen','Benzen: helten med tom tank',160,[['Bensinstasjonen','Hent reservedelar til den lokale helten','boxes'],['Bilverkstaden','Lever reservedelane','unload'],['Bensinstasjonen','Kom tilbake til Benzen']]],
@@ -25,7 +25,7 @@ export const jobs=[
 ['fish','Fjordens fiskefest',210,[['Hamna','Last fiskekassar','boxes'],['Vaffelstova','Lever fangsten','unload']]],
 ['schoolshow','Den store skuleframsyninga',230,[['Postterminalen','Hent kulissar','boxes'],['Skule','Lever kulissane','unload']]],
 ['festivalprep','Byfesten – oppryddinga',320,[['Byggjevarehuset','Hent scenematerialar','wood'],['Idrettsplass','Lever scena','unload'],['Vaffelstova','Hent kasser','boxes'],['Idrettsplass','Lever kasser','unload']]],
-['recycle','Den evige sofaen',260,[['Møbelbutikken','Hent sofa','boxes'],['Tanja sin heimebase','Sofaen passar ikkje'],['Ombruksbutikken','Ingen vil ha sofaen'],['BIR','Lever sofaen','unload']]],
+['recycle','Den evige sofaen',260,[['Møbelbutikken','Hent sofaen','boxes','Hent sofaen'],['Tanja sin heimebase','Stopp ved SafeHouse og sjekk om sofaen passar','stop','Sjekk plassen'],['Ombruksbutikken','Spør om dei kan ta imot sofaen','stop','Spør om ombruk'],['BIR','Sorter sofaen som store gjenstandar','unload']],'Prøv sofaen heime og sjekk om han kan brukast om att. Har ingen plass, går turen til BIR.'],
 ['ferry','Fjordbyen ferjevikar',290,[['Hamna','Last vaksne reisande','crowd'],['Campingplassen','Lever reisefølgjet','unload']]],
 ['pigeon','Duekomiteen',170,[['Rådhuset','Hent fuglehus','boxes'],['Gardane','Lever fuglehusa','unload']]],
 ['clowns','Klovnekaravanen',280,[['Vaffelstova','Last ti vaksne sirkusartistar','crowd'],['Idrettsplass','Lever truppen','unload']]],
@@ -33,7 +33,7 @@ export const jobs=[
 ['bureau','Kommunal papirkrise',190,[['Rådhuset','Last søknadspapir','boxes'],['Postterminalen','Send søknad om ny søknad'],['Rådhuset','Returner kopi','unload']]],
 ['bike','Sykkelklubben si servicepatrulje',220,[['Bilverkstaden','Hent reservedelar på bilverkstaden','boxes','Hent reservedelane'],['Fjordbrua','Stopp bilen i det merkte feltet og lever reservedelane til sykkelklubben','unload','Lever reservedelane','car']]],
 ['cow','Kua på kaffitur',210,[['Gardane','Hent fôr','wood'],['Vaffelstova','Lok kua heimover'],['Gardane','Lever fôret','unload']]],
-['bos','Bosruta',240,[['Hagesenteret','Hent kvist','wood'],['Sagbruket','Hent trevirke','wood'],['Entreprenørfirmaet','Hent byggjeavfall','boxes'],['BIR','Lever lasta','unload']]],
+['bos','Bosruta',240,[['Hagesenteret','Hent kvisten','wood','Hent kvisten'],['Sagbruket','Hent trevirket','wood','Hent trevirket'],['Entreprenørfirmaet','Hent stein frå byggjeplassen','boxes','Hent steinen'],['BIR','Sorter kvist, trevirke og stein ved kvart sitt mottak','unload']],'Hent tre lass. Inne på BIR viser spelet kva mottak som står for tur.'],
 ['vaffel','Vaffel-ekspressen',150,[['Vaffelstova','Hent vaflar','boxes'],['Idrettsplass','Lever vaflar','unload']]],
 ['post','Postruta',220,[['Postterminalen','Hent post','boxes'],['Rådhuset','Lever post'],['Helsesenter','Lever post'],['Ombruksbutikken','Lever siste pakke','unload']]],
 ['tour','Grand Tour',300,[['Fossen','Sjekk inn'],['Fjordbrua','Sjekk inn'],['Utsikta','Sjekk inn'],['Gardane','Sjekk inn']]],
@@ -42,7 +42,7 @@ export const jobs=[
 ['rival','Trailer Wars',350,[['BIR','Start'],['Industriparken','Gunnar sitt mål'],['Hamna','Tommy sitt mål'],['Fjordbrua','Trine sitt mål'],['BIR','Fullfør']]],
 ['talk','Smalltalk Escape',90,[['Sentrum','Avslutt småpraten','talk'],['Vaffelstova','Kom deg vidare']]],
 ['clean','Tanja på stell',120,[['Bensinstasjonen','Fyll tanken','fuel'],['Bil- og hengarvask','Vask Tanja','wash'],['Bilverkstaden','Teknisk kontroll','repair']]]
-].map(([id,title,reward,steps])=>({id,title,reward,steps,category:['tour','precision','rival','clean'].includes(id)?'activity':'side'}));
+].map(([id,title,reward,steps,reason])=>({id,title,reward,steps,...(reason?{reason}:{}),category:['tour','precision','rival','clean'].includes(id)?'activity':'side'}));
 export const races=raceRoutes.map(d=>({...d,category:'activity',race:true,targetTime:90,reward:150,steps:[[d.origin,'Start – tom Tanja','raceStart']]}));
 jobs.push(...races,...playDefs);
 export const incidents=[

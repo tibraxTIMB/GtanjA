@@ -44,10 +44,10 @@ import {sceneFor,taskFor,newTask,answerTask,storyMistakes} from './story-play-36
 import {campaign,unlocked,nextStory,awardStory,totalStars} from './campaign-35.mjs';
 import {population,backgroundPopulation,characterRoster,home,homeStart,onHome,freshHome,roadReady,hitchAction,quickCoupling,products,freshGarage,buy,campingReady} from './living-34.mjs';
 import {episodeJob,gameTime} from './town-life-31.mjs';
-import {jobs,incidents,fresh,createJob,current,tick,ready,finish,jobOrigin,canStartJob} from './activities-31.mjs?v=christmas02';
+import {jobs,incidents,fresh,createJob,current,tick,ready,finish,jobOrigin,canStartJob} from './activities-31.mjs?v=christmas04';
 import {nearestFacility} from './city-sites-27.mjs';
 import {createRivalTags} from './rival-tags-26.mjs';
-import {begin as beginDialogue,choices as dialogueChoices,conversationView,choose as dialogueChoose,EXIT as DIALOGUE_EXIT,statistics as dialogueStatistics} from './dialogue-engine-33.mjs?v=gr12';
+import {begin as beginDialogue,choices as dialogueChoices,conversationView,choose as dialogueChoose,EXIT as DIALOGUE_EXIT,statistics as dialogueStatistics} from './dialogue-engine-33.mjs?v=christmas04';
 import {loadPlayCanvas} from './playcanvas-runtime-249.mjs';
 import {Lightning} from './drive-21.mjs?v=g1';
 import {birZone,stationApproach,releasePose,stuckSeconds} from './mission-clear-mf2.mjs?v=q1';
@@ -67,7 +67,7 @@ import {thumbGrip,thumbCommand,holdPedal,appliedPedals} from './touch-drive-td1.
 import {createFeedback} from './adaptive-feedback-09.mjs?v=la1';
 import {stick,roadSupport} from '../ignition/lightning/controls-205.mjs';
 import {buildArena} from '../ignition/lightning/park-205.mjs';
-import {buildFjord} from './town-world-32.mjs?v=l2';
+import {buildFjord} from './town-world-32.mjs?v=christmas04';
 import {buildTanja} from './tanja-03.mjs';
 import {buildCarShell} from './car-02.mjs';
 import {ParkingDrive,stages,parkingStatus,rotateWheel,absoluteSteer,parkingStars,cameraNames,ackermann,footprints,minimumClearance,predictParking} from './parking-academy-37.mjs';
