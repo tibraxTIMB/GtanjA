@@ -70,10 +70,17 @@ try {
     const state=()=>page.evaluate(()=>window.academyRoadState());
     await page.waitForFunction(()=>window.academyRoadState().active);
     if(process.env.ACADEMY_CASE==='blind'){
-      await page.locator('#academyMenu').click();
+      const toolsPanel=page.locator('#academyTools');
+      const menu=page.locator('#academyMenu');
+      const exam=page.locator('#academyExam');
+      await menu.click();
       await page.locator('#academyStage').selectOption('4');
-      if(!await page.locator('#academyExam').isChecked()) await page.locator('#academyExam').check();
-      await page.locator('#academyToolsClose').click();
+      if(!await exam.isChecked()){
+        // Selecting a stage resets the lesson and closes its tools panel.
+        if(await toolsPanel.isHidden()) await menu.click();
+        await exam.check();
+      }
+      if(await toolsPanel.isVisible()) await page.locator('#academyToolsClose').click();
       const spawn=await state();
       assert.equal(spawn.index,4);
       assert(spawn.exam&&spawn.distance===0&&spawn.automatic);

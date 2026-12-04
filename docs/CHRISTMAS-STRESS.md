@@ -109,3 +109,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Inne ved Campingplassen stoppar veglina 18 m frå målet på tomta. Navigasjonen gir no ei retningspil og «Ta av frå vegen mot målet» når spelaren kjem til innkøyringa. Ingen endring i veg eller fysikk. Modelltest bestått; nettlesartest førebudd.
 - Ryggjevisinga held neste oppdragsinstruks og alle kontrollar synlege, men skjuler valfrie oppdragsdetaljar under faktisk rygging og viser dei att når bilen stoppar. Modelltest bestått; nettlesartest førebudd.
 - Vegtesten loggar no dei siste målepunkta, underlag, inndata og næraste hinder ved tidsgrensa. Ein tom testsetel for sideoppdrag kan ikkje få grønt resultat. Alle 20 bymål passerte modelltesten for tilkomst og plassering. Desse endringane er ikkje godkjende gjennom nettlesartest enno.
+
+### Verifisert resultat: Julekandidat 05
+
+[GitHub Actions-kø 47357078327](https://github.com/tibraxTIMB/GtanjA/actions/runs/47357078327) enda 4. desember kl. 16.54.27 norsk tid. **7 av 8 testgrupper bestod.** Tre minutt mellom dei åtte nettlesartestane er stadfesta i tidsloggen.
+
+- BIR-avstikkaren held ved lag det valde bymålet til både bil og hengar er ute (testplassering ved porten). Ein faktisk startknapp sette aktiv Bergingspatrulje mot Bilverkstaden, med eit testsett havari og ei valt melding.
+- Fyrstemøtet med Elgopaten vart utløyst, vist og lagra utan venskap eller køyreinvitasjon. Berre bilen vart plassert, 25 m frå det aktive dyret; posisjonen eller venskapet til dyret vart ikkje sett. NPC, Bosruta, kampanje og oppstart/oppdrag bestod.
+- Simulert standardkontroll køyrde BIR → Campingplassen 781,4 m, BIR → heimebasen 515,3 m og heimebasen → Bilverkstaden 734,2 m, med eitt plassert startpunkt per etappe. Alle tre kom fram og stoppa; Campingplassen vart nådd utan den nye avkøyringspila.
+- Blindside-testen kom ikkje til køyringa. Øvingsvalet lukkar verktøypanelet som ein del av nullstillinga; testen prøvde å trykke Prøve i skjult panel. Neste kø opnar panelet att med den synlege knappen og testar Blindside frå den vanlege startposen. Ikkje stadfesta at sjølve øvinga er feil.
