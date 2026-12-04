@@ -1,0 +1,53 @@
+name: Christmas candidate stress tests
+on:
+  push:
+    branches: [christmas-release-x01-x15]
+    paths:
+      - 'preview-ow3/**'
+      - 'tests/**'
+      - '.github/workflows/christmas-stress.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gtanja-christmas-stress
+  cancel-in-progress: false
+jobs:
+  browser-stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 74
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Sequential browser tests
+        run: |
+          set +e
+          run_case() {
+            label="$1"
+            limit="$2"
+            shift 2
+            printf '\n%s START %s\n' "$(date -Is)" "$label"
+            timeout --kill-after=10s "$limit" "$@"
+            status=$?
+            printf '%s END %s status=%s\n' "$(date -Is)" "$label" "$status"
+            printf '| %s | %s |\n' "$label" "$status" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != 0 ]; then failures=$((failures+1)); fi
+          }
+          failures=0
+          printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          run_case Bosruta 180s env SIDE_ONLY=bos node tests/stress-side-missions.mjs
+          run_case Academy-straight-reverse 180s node tests/stress-academy-drive.mjs
+          run_case NPC 180s node tests/stress-npc.mjs
+          run_case SafeHouse-recovery 180s env RECOVERY_CASES=home node tests/stress-recovery.mjs
+          run_case Entry-and-mission-regression 600s node tests/christmas-entry.mjs
+          run_case Campaign-UI-progression 600s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
+          run_case Map-and-engine-retry 300s node tests/stress-world.mjs
+          run_case Story-road-legs 1300s env 'GTANJA_LEGS=[["Hagesenteret","BIR"],["BIR","SafeHouse"],["SafeHouse","Bilverkstaden"],["Bilverkstaden","BIR"],["BIR","Campingplassen"]]' node tests/stress-driving.mjs
+          exit "$((failures>0))"
