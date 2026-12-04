@@ -136,3 +136,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Alle seks Lastmeister-minispel starta frå aktivitetstavla og returnerte til same posisjon, med Tanja kopla. Dette viser start og retur, ikkje fullført last eller rekord i kvart minispel.
 - Alle tre vegbeina bestod igjen, inkludert 781,4 m samanhengande frå BIR til Campingplassen etter éi startplassering. Kampanjen gjekk til finalen med testplassering og tilrettelagd Academy-sluttpose. Dei andre regresjonsprøvene bestod.
 - Neste kontroll: Blindside køyrd under Tommy sitt faktiske kampanjesteg og overført tilbake til same oppdrag; namnsett PDF via faktisk eksamensresultat, med dei andre øvingane førehandsmerkte for testen; fyrste naturleg starta bygdehending med testplassering ved oppdragsstopp. Ingen av desse tre var ferdig verifiserte i 07.
+
+### Verifisert resultat: Julekandidat 08
+
+[GitHub Actions-kø 47393114197](https://github.com/tibraxTIMB/GtanjA/actions/runs/47393114197) enda 4. desember kl. 19.23.27 norsk tid. **5 av 5 testgrupper bestod.**
+
+- Tommy sin Blindside vart bestått i kampanjen frå vanleg prøvestart, med simulert standardkontroll: 17,60 m bakover, null treff, 3,45 cm sideavvik og 0,76° vinkelavvik. Spelet kom tilbake til same oppdrag og kampanjen nådde kapittel 20. Resten av kampanjen hadde plasserte stopp; det var ikkje ei fysisk køyrd gjennomspeling av alle etappane.
+- Fyrste bygdefestival starta av seg sjølv. Start, lasting, levering og resultat gjekk gjennom dei synlege knappane med plassert bil ved stopp. Byhendinga vart frigjeven og spelet heldt fram etter resultatet.
+- Diploma var låst før Blindside, vart låst opp etter godkjend køyring og lasta ned som gyldig PDF med valt namn. Dei andre øvingsresultata var sette på førehand i denne prøva.
+- Kart/BIR/avkøyring og oppstart/oppdrag bestod igjen. Neste kontroll: ei heil Byisen-runde med simulert standardkontroll og éi startplassering. Modellkøyringa passerte ni portar og 228,1 m utan treff; faktisk nettlesarprøve står att.

@@ -63,6 +63,40 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 }
 
 const fixture = `
+import {iceStart,iceCommand} from '../tests/ice-driver.mjs';
+const iceId='play:byisen';
+let iceRun=null;
+const icePad={connected:true,id:'Standard Gamepad QA',index:0,mapping:'standard',
+ axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+window.placeIceStart=()=>{
+ if(cityJob||npcJob||birRun||!homeState.coupled)return false;
+ p.reset(...iceStart);clear();navCache=null;mapGoal=null;return true;
+};
+window.startIceDriver=()=>{
+ if(iceRun||cityJob?.def.id!==iceId||current(cityJob)?.kind!=='play')return false;
+ iceRun={i:0,odometer:p.distance,maxJump:0,last:[p.x,p.z],ready:performance.now()+600,peakImpact:0,surfaces:new Set()};
+ Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[icePad]});
+ return true;
+};
+window.iceBrowserState=()=>{
+ const q=playState(cityJob);
+ return {id:cityJob?.def.id,step:current(cityJob)?.kind,gate:q?.gate,done:q?.done,speed:p.speed,x:p.x,z:p.z,
+  coupled:homeState.coupled,distance:iceRun?p.distance-iceRun.odometer:0,
+  waypoint:iceRun?.i,peakImpact:iceRun?.peakImpact,maxJump:iceRun?.maxJump,surfaces:[...iceRun?.surfaces??[]]};
+};
+app.on('update',()=>{
+ if(!iceRun||performance.now()<iceRun.ready)return;
+ const r=iceRun;
+ r.maxJump=Math.max(r.maxJump,Math.hypot(p.x-r.last[0],p.z-r.last[1]));
+ r.last=[p.x,p.z];r.peakImpact=Math.max(r.peakImpact,p.impact||0);r.surfaces.add(p.surface);
+ if(cityJob?.def.id!==iceId||current(cityJob)?.kind!=='play'){
+  icePad.axes[0]=icePad.buttons[6].value=icePad.buttons[7].value=0;return;
+ }
+ const cmd=iceCommand(p,r.i,playState(cityJob).done);r.i=cmd.i;
+ icePad.axes[0]=Math.abs(cmd.steer)>.001?-Math.sign(cmd.steer)*(.13+.87*Math.abs(cmd.steer)):0;
+ icePad.buttons[6].value=cmd.brake>0?.055+.945*cmd.brake:0;
+ icePad.buttons[7].value=cmd.gas>0?.055+.945*cmd.gas:0;
+});
 const pos=(s)=>{const q=s.target,y=q.parking?.yaw||0;
  const offset=s.kind==='unload'&&q.parking?2.4:s.kind==='reverse'?4.8:0;
  return {x:q.x+offset*Math.sin(y),z:q.z+offset*Math.cos(y),yaw:y,tyaw:y,
@@ -264,6 +298,28 @@ try {
      },selector);
      assert(clicked,'not visible/enabled: '+selector);
    };
+   if(process.env.SIDE_MODE==='ice-drive'){
+     assert(await page.evaluate(()=>window.placeIceStart()),'Stage at the city rink entrance once');
+     await page.locator('#activityOpen').click();
+     await page.locator('.missionTabs [data-kind="activity"]').click();
+     await page.locator('[data-mission-id="play:byisen"]').click();
+     await page.locator('#storyChoices').getByRole('button',{name:'Start oppdraget',exact:true}).click();
+     await page.locator('#activityAction:not(:disabled)').click();
+     assert(await page.evaluate(()=>window.startIceDriver()),'Visible start button must start the real lap');
+     try{
+       await page.waitForFunction(()=>{const s=window.iceBrowserState();return s.done&&Math.abs(s.speed)<.1;},null,{polling:100,timeout:200000});
+     }finally{
+       console.log('ICE BROWSER',JSON.stringify(await page.evaluate(()=>window.iceBrowserState())));
+     }
+     const end=await page.evaluate(()=>window.iceBrowserState());
+     assert(end.done&&end.gate===9&&end.distance>140&&end.maxJump<5&&end.coupled&&end.surfaces.includes('ice'));
+     await page.locator('#activityAction:not(:disabled)').click();
+     await page.locator('.missionResultCard').waitFor({state:'visible'});
+     assert.equal((await page.evaluate(()=>window.sideQA.state().done))['play:byisen'],1);
+     await page.locator('#storyClose').click();
+     console.log('PASS full Byisen lap through nine gates and return to the city');
+     return;
+   }
    if(process.env.SIDE_MODE==='dispatch-route'){
      // Stage a live simulated dispatch and saved offer; the visible resume button
      // must route to the first job stop, not straight to the broken vehicle.
