@@ -3,7 +3,7 @@ import {directionIndex} from '../preview-ow3/gamepad-tv-gp1.mjs';
 
 const dpad={up:12,down:13,left:14,right:15};
 const steps=[[-30,60],[45,60],[-45,160],[30,160],[-30,60],[45,60],[30,160]];
-async function setupPad(page){
+export async function setupPad(page){
   // No click, focus injection, cargo fixture, save seeding, or positioning.
   // The only synthetic input is a polled standard gamepad on a normal clean boot.
   await page.evaluate(()=>{
@@ -63,7 +63,11 @@ async function setupPad(page){
     assert.fail('Focus did not reach '+JSON.stringify(target));
   }
 
-  return {pulse,focusViaPad,pollAfter};
+  const setButton=async(i,value)=>{
+    const frame=await page.evaluate(([i,value])=>window.__testLoadPad(i,value),[i,value]);
+    await pollAfter(frame);
+  };
+  return {pulse,focusViaPad,pollAfter,setButton};
 }
 
 export async function testLoadPad(page){

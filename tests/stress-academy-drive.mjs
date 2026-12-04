@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {setupPad} from './load-pad-browser.mjs';
 import {blindsideFixture} from './academy-blindside-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
@@ -66,6 +67,45 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:{width:760,height:440},acceptDownloads:true},async page=>{
+    if(process.env.ACADEMY_CASE==='pad-roundtrip'){
+      const pad=await setupPad(page);
+      const state=()=>page.evaluate(()=>window.academyRoadState());
+      // Move off the default Continue button using the real D-pad, then discover the direct BTAU entry.
+      await pad.pulse(12);
+      await pad.focusViaPad(page,'#titleScreen',{css:'#titleBtauDirect'});
+      await page.waitForFunction(()=>window.academyRoadState().active);
+      const start=await state();
+      assert(start.index===0&&start.distance===0&&start.remaining>15&&start.automatic);
+      await page.waitForFunction(()=>document.querySelector('#padStatus').textContent.includes('View: Øving og verktøy'));
+      await pad.pulse(8);
+      await page.locator('#academyTools').waitFor({state:'visible'});
+      assert(await page.locator('#academyToolsReturn').isVisible());
+      await pad.pulse(1); // B closes tools, not the exercise.
+      await page.locator('#academyTools').waitFor({state:'hidden'});
+      assert((await state()).active);
+      try{
+        await pad.setButton(6,.9);
+        await page.waitForFunction(()=>window.academyRoadState().remaining<1.4,null,{polling:32,timeout:85000});
+        await pad.setButton(6,.4);
+        await page.waitForFunction(()=>window.academyRoadState().remaining<=.28,null,{polling:25,timeout:22000});
+        await pad.setButton(5,1);
+        await pad.setButton(6,0);
+        await page.waitForFunction(()=>window.academyRoadState().won,null,{timeout:13000});
+      }finally{
+        await pad.setButton(6,0);
+        await pad.setButton(5,0);
+        console.log('ACADEMY PAD STOP',JSON.stringify(await state()));
+      }
+      const end=await state();
+      assert(end.won&&end.inside&&end.reverse>=15&&end.contacts===0&&end.forward<.01);
+      await pad.pulse(8);
+      await page.locator('#academyTools').waitFor({state:'visible'});
+      await pad.focusViaPad(page,'#academyTools',{css:'#academyToolsReturn'});
+      await page.locator('#titleScreen').waitFor({state:'visible'});
+      assert(!(await state()).active);
+      console.log('ACADEMY PAD PASSED from title, 0 DOM clicks, straight reverse and return to title',JSON.stringify(end));
+      return;
+    }
     const diploma=process.env.ACADEMY_DIPLOMA==='1';
     await page.locator('#titleGames').click();
     if(diploma){
