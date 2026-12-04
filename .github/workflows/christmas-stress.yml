@@ -52,8 +52,8 @@ jobs:
           runs=0
           printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           node tests/load-pad-modality.mjs || failures=$((failures+1))
-          run_case TV-controller-hint-and-DualSense-navigation 260s env GTANJA_PHONE_PAD=1 GTANJA_TV_LAYOUT=1 node tests/stress-driving.mjs
-          run_case Recovery-across-terrain-and-active-mission 450s env RECOVERY_CASES=tree,rail,water,steep,home,mission,phone node tests/stress-recovery.mjs
+          run_case First-campaign-chain-through-Ombruksbutikken 660s env GTANJA_COLD_CAMPAIGN=1 COLD_CAMPAIGN_PICKUP=1 node tests/stress-driving.mjs
+          run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
           run_case Entry-and-mission-regression 600s node tests/christmas-entry.mjs

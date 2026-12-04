@@ -208,3 +208,9 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 - Større kontrollhint (16–23 mot 11 CSS-pikslar), mørk bakplate og trygg marg i store 16:9-visingar. Nettlesaren testar 1280×720 og same DualSense-løype. Det er ikkje ei fysisk TV-prøve.
 - Ny negativ test med tre, autovern, vatn og bratt veg, og berging med aktivt oppdrag. Desse har plasserte startposisjonar for å gjera situasjonane reproduserbare.
+
+[Alle tre testgrupper fekk godkjend status](https://github.com/tibraxTIMB/GtanjA/actions/runs/47443179569) (slutt 00.18.07 norsk tid, 5. desember). I 1280×720 var kontrollhintet 16 px med mørk bakplate, 24 px frå venstre, 20 px frå botnen, utanfor sentrum. Simulert DualSense bestod telefon/kart igjen. Ved plasserte startar kom bilen forbi tre og bratt terreng, vasskanten stansa vidare køyring (95 grensekontaktar), vogntoget rygga seg laus ved SafeHouse, og telefonberging flytta det 18,63 m utan å mista aktivt oppdrag. Éin oppdragsprøve brukte opp tidsbudsjettet, men oppdrag og vogntog heldt seg gyldige; han dokumenterer ikkje ei verifisert frigjering. Autovernprøva mangla gyldig testplassering og vart ikkje køyrd. Oppstart og oppdrag bestod.
+
+### Sluttkontroll: første tur til ombrukslasset
+
+- Utvidar den samanhengande turen frå SafeHouse til BIR med den faktiske sorteringssamtalen og vidare køyring til Ombruksbutikken utan plassert bil. Kontroll etterpå gjennomgår kampanjen med plasserte stopp, og oppstart og oppdrag. Ingenting blir publisert.
