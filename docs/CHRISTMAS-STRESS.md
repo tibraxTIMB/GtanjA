@@ -161,7 +161,15 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Xbox A opna frå tittelskjermen utan mus eller tastatur. Under køyring stansa spelet og opna pause ved fråkopling, trass i at ein DualSense-reserve heldt gassen inne. PlayStation-hint og sirkel for å gå tilbake verka. Gass blei først aktiv etter at avtrekkjaren vart sleppt. Kontrollarane var simulerte via standard Gamepad API; fysisk utstyr er ikkje testa.
 - Ny Byisen-runde på 228,4 meter, alle ni portar, null treff, Tanja kopla. Berging, ryggje-HUD, oppstart og oppdrag bestod igjen.
 
-### Under test: Julekandidat 11
+### Delvis verifisert: Julekandidat 11
 
 - Lastmeister lyttar til same aktive kontrollar som hovudspelet. Retningsknapp går mellom synlege val. X/firkant opnar oversikta med lastkonturar og ein peikar som flyttar seg 5 cm om gongen; skulderknapp vel kolli, øvre knapp snur, stadfest plasserer eller vel festepunkt.
 - Lastmodellen godkjende sju kolli i TanjaTetris utan plasseringshjelp. Den nye nettlesarprøva går frå startmeny via aktivitetstavla, brukar sju reelle plasseringar, felles stropp og godkjenning, og sjekkar retur til uendra posisjon. Dette er ei planlagd nettlesarprøve, ikkje eit resultat enno. Fråkopling medan klokka går inne i eit minispel er ikkje verifisert.
+
+[GitHub Actions-kø 47409342393](https://github.com/tibraxTIMB/GtanjA/actions/runs/47409342393) enda 4. desember kl. 20.51.04 norsk tid. **2 av 3 nettlesargrupper bestod formelt.** Alle sju kolli vart plasserte og sikra med berre simulert Xbox-kontrollar, med 965 poeng i øving. Spelet viste «OPPDRAG FULLFØRT · ØVING». Testen stoppa fordi han venta ei anna kapitalisering, før han rakk å stadfesta returplasseringa. Trygg fråkopling under køyring, oppstart og oppdragsregresjon bestod.
+
+### Under test: Julekandidat 12
+
+- Har retest av heile TanjaTetris, inklusive retur til uendra posisjon; testen tek høgd for vising med store bokstavar.
+- Ny pause stansar klokka i ein aktiv tidsrunde ved fråkopling. Klokka held fram først etter eiga stadfesting, ikkje ved attkopling med A inne. Modellen bestod; faktisk nettlesartest står att.
+- Berit sin jobb: tre verkelege ombrukskassar, 75 kg. Workshop med simulert kontrollar, ordinær kampanjeflyt med plasserte stopp, og vidare til BIR. Lastmodellen bestod, men faktisk nettlesartest står att.

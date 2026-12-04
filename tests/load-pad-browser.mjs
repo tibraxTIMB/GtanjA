@@ -106,7 +106,7 @@ export async function testLoadPad(page){
   await page.locator('#loadOverlay').waitFor({state:'hidden'});
   await page.locator('#storyPanel').waitFor({state:'visible'});
   const result=await page.locator('#storyPanel').innerText();
-  assert.match(result,/OPPDRAG FULLFØRT.*Øving/);
+  assert.match(result,/OPPDRAG FULLFØRT.*Øving/i);
   assert.match(result,/\d+ poeng/);
   await pulse(1);
   await page.locator('#storyPanel').waitFor({state:'hidden'});
