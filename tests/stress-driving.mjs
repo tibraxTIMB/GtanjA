@@ -64,6 +64,39 @@ try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check('Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
     {viewport:{width:690,height:400}}, async page=>{
+      if(process.env.GTANJA_PAD_ONLY==='1'){
+        const run=(act,value)=>page.evaluate(([a,v])=>window.__dualPad(a,v),[act,value]);
+        const status=()=>run('state');
+        const waitReady=async n=>page.waitForFunction(value=>window.__dualPad('state').index===value,n);
+        await run('begin');
+        await waitReady(0);
+        await run('confirm',1); // Xbox A, no click.
+        await page.locator('#titleScreen').waitFor({state:'hidden',timeout:12000});
+        await run('confirm',0);
+        await page.waitForFunction(()=>!window.__dualPad('state').lock);
+        await run('accelerate',.8);
+        await page.waitForFunction(()=>window.__dualPad('state').speed>1,null,{timeout:20000});
+        assert.match((await status()).label,/XBOX · RB: Handbrems · Meny: Pause/);
+        await run('unplug');
+        await page.locator('#settings').waitFor({state:'visible',timeout:9000});
+        const stopped=await status();
+        assert(stopped.paused&&stopped.speed===0);
+        await waitReady(1);
+        await page.waitForFunction(()=>window.__dualPad('state').label.includes('PLAYSTATION'));
+        await run('back',1); // DualSense circle, deliberately still holding R2.
+        await page.locator('#settings').waitFor({state:'hidden',timeout:9000});
+        await run('back',0);
+        await page.waitForFunction(()=>!window.__dualPad('state').paused);
+        const blocked=await status();
+        assert(blocked.lock&&blocked.gas===0&&blocked.speed===0);
+        await run('accelerate',0);
+        await page.waitForFunction(()=>!window.__dualPad('state').lock);
+        await run('accelerate',.8);
+        await page.waitForFunction(()=>window.__dualPad('state').speed>.5,null,{timeout:12000});
+        await run('accelerate',0);
+        console.log('PASS from title by Xbox A, pause on unplug despite DualSense spare, neutral-reconnect interlock',JSON.stringify(await status()));
+        return;
+      }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
       const pairList = process.env.GTANJA_LEGS ? JSON.parse(process.env.GTANJA_LEGS) :
@@ -96,6 +129,16 @@ try {
       let qaRoad=null;
       const makePad=()=>({connected:true,id:'Playwright standard controls',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
         const testPad=makePad();
+        const primary={...makePad(),id:'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'};
+        const spare={...makePad(),id:'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)',index:1};
+        window.__dualPad=(act,v)=>{
+          if(act==='begin'){Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[primary,spare]});return true}
+          if(act==='state')return {index:padState.index,lock:padState.lock,gas:padState.control.gas,speed:p.speed,paused,label:$('padStatus').textContent};
+          if(act==='confirm'){primary.buttons[0].value=v;return;}
+          if(act==='unplug'){spare.buttons[7].value=.8;primary.connected=false;return;}
+          if(act==='back'){spare.buttons[1].value=v;return;}
+          if(act==='accelerate'){(primary.connected?primary:spare).buttons[7].value=v;}
+        };
         const clampTest=(v,l,h)=>Math.min(h,Math.max(l,v));
         const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
         const roundQA=v=>Number.isFinite(v)?Math.round(v*100)/100:null;

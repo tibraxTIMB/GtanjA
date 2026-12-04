@@ -61,7 +61,7 @@ import {shoreCount,shoreLines,qualityDecision} from './shore-guard-rx3.mjs';
 import {discover,driveHud} from './play-quality-rx4.mjs?v=gr2';
 import {CockpitInput,profiles,thumbSteer,pedalTarget,swipeGear} from './cockpit-input-08.mjs';
 import {fixedInput} from './steering-09.mjs';
-import {PadState,directionIndex} from './gamepad-tv-gp1.mjs?v=q21';
+import {PadState,directionIndex,padLayout,selectStandardPad} from './gamepad-tv-gp1.mjs?v=tv2';
 import {SmoothDirection,cameraStep,cameraPosition} from './gta-control-gp2.mjs';
 import {thumbGrip,thumbCommand,holdPedal,appliedPedals} from './touch-drive-td1.mjs';
 import {createFeedback} from './adaptive-feedback-09.mjs?v=la1';
@@ -482,9 +482,10 @@ function padMenu(panel,report){const root=$(panel[0]),els=[...root.querySelector
 }
 function padHorn(){sound().then(()=>{if(!audio||audio.ctx.state!=='running')return;const ctx=audio.ctx,t=ctx.currentTime,g=ctx.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.055,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.32);g.connect(ctx.destination);for(const hz of [392,494]){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=hz;o.connect(g);o.start(t);o.stop(t+.34);o.onended=()=>o.disconnect()}setTimeout(()=>g.disconnect(),450)}).catch(()=>{})}
 $('mf2Release').onclick=()=>localRelease(false);
-function pollGamepad(){let pads=[];try{pads=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)}catch{}const p0=pads.find(g=>g.index===padState.index&&g.mapping==='standard')??pads.find(g=>g.mapping==='standard'),panel=padPanel(),blocked=paused||!!panel||document.hidden||!document.hasFocus();const report=padState.update(p0,blocked,performance.now());padReport=report;
+function pollGamepad(){let pads=[];try{pads=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)}catch{}const p0=selectStandardPad(pads,padState),panel=padPanel(),blocked=paused||!!panel||document.hidden||!document.hasFocus();const report=padState.update(p0,blocked,performance.now());padReport=report;
  if(!report.connected){if(padMode){padMode=false;document.body.classList.remove('gamepadMode');padSelect(null);if(report.lost&&!paused){p.speed=0;p.slip=0;clear();menu(true);notice('Kontrollen er fråkopla. Spelet er sett på pause.','critical')}}return}
- if(report.used&&!padMode){padMode=true;document.body.classList.add('gamepadMode');$('padStatus').textContent='KONTROLL · GTA';}
+ if(report.used&&!padMode){padMode=true;document.body.classList.add('gamepadMode')}
+ if(padMode){const l=padLayout(report.id),label=panel?l.name+' · '+l.ok+': Vel · '+l.back+': Tilbake':l.name+' · '+(l.family==='standard'?'Handbrems · Pause':l.brake+': Handbrems · '+l.pause+': Pause');if($('padStatus').textContent!==label)$('padStatus').textContent=label}
  if(!padMode)return;if(document.hidden||!document.hasFocus())return;
  if(panel){padMenu(panel,report);return}padSelect(null);if(paused)return;const e=report.edges;
  if(e.includes(9)){menu(true);padState.arm();return}
