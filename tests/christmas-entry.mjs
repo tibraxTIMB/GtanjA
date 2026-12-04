@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {testMobileRotation} from './mobile-rotation-browser.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
@@ -62,6 +63,10 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  if(process.env.CANDIDATE_ONLY==='rotation'){
+    await check('Mobil: drei skjermen i kart og avbryt gassberøring', '/christmas-preview.html','/preview-ow3/weltbau.html',
+      {viewport:{width:393,height:852},isMobile:true,hasTouch:true},testMobileRotation);
+  }else{
   if (!process.env.CANDIDATE_ONLY) await check('Root URL reaches a rendered current title screen', '/', '/fjord-drive/weltbau.html',
     {viewport:{width:1280,height:720}}, async page => {
       assert.equal(await page.locator('#titleContinue').isVisible(), true);
@@ -334,6 +339,7 @@ try {
           }
         });
       `);
+  }
   }
 } finally {
   await browser?.close();
