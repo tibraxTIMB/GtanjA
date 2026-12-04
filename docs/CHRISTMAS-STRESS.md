@@ -118,3 +118,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Fyrstemøtet med Elgopaten vart utløyst, vist og lagra utan venskap eller køyreinvitasjon. Berre bilen vart plassert, 25 m frå det aktive dyret; posisjonen eller venskapet til dyret vart ikkje sett. NPC, Bosruta, kampanje og oppstart/oppdrag bestod.
 - Simulert standardkontroll køyrde BIR → Campingplassen 781,4 m, BIR → heimebasen 515,3 m og heimebasen → Bilverkstaden 734,2 m, med eitt plassert startpunkt per etappe. Alle tre kom fram og stoppa; Campingplassen vart nådd utan den nye avkøyringspila.
 - Blindside-testen kom ikkje til køyringa. Øvingsvalet lukkar verktøypanelet som ein del av nullstillinga; testen prøvde å trykke Prøve i skjult panel. Neste kø opnar panelet att med den synlege knappen og testar Blindside frå den vanlege startposen. Ikkje stadfesta at sjølve øvinga er feil.
+
+### Verifisert resultat: Julekandidat 06
+
+[GitHub Actions-kø 47371150260](https://github.com/tibraxTIMB/GtanjA/actions/runs/47371150260) enda 4. desember kl. 17.45.27 norsk tid. **8 av 9 grupper bestod.**
+
+- Avkøyringspila dei siste 18 m var synleg i nettlesarprøva ved plassert bil. BIR → Campingplassen vart dessutan køyrd 782,7 m samanhengande frå éi startplassering med simulert standardkontroll, og bilen stoppa 5,3 m frå målet. Dei to andre vegbeina bestod på nytt.
+- Ved rygging skjulte spelet berre dei valfrie detaljane, heldt neste instruks og kontrollane synlege og viste detaljane att ved stopp. Testen brukte ekte tastetrykk frå ei plassert startstilling.
+- Blindside starta i vanleg meisterprøveposisjon og rygga 17,59 m med simulert gamepad, ingen treff eller køyring framover. Hengaren enda utanfor godkjend bås med 5,64° vinkelavvik mot 3° krav. Den geometriske referansen består same øving. Neste test avgrensar avvik frå testkontrollen ved overgangane og loggar faktisk rattvinkel og posisjon. Ingen endringar i spelefysikken eller krava.
+- Den nye Load Master-prøva testar alle seks start/retur-flytar frå aktivitetstavla. 97 modellassert bestod; før denne køa var ikkje browserprøva køyrd. Dette er ikkje ein test av fullført rundepoeng i kvart minispel.
