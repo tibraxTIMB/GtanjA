@@ -28,7 +28,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 
-async function check(name, entry, expectedPath, options, run) {
+async function check(name, entry, expectedPath, options, run, fixture = '') {
   const page = await browser.newPage(options);
   await page.addInitScript(() => { window.getRawStorageForTest = () => raw; const raw = window.localStorage; });
   const errors = [];
@@ -37,6 +37,10 @@ async function check(name, entry, expectedPath, options, run) {
     const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
+  });
+  if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
+    const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
+    await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
   });
   try {
     await page.goto(origin + entry);
@@ -62,7 +66,7 @@ try {
     {viewport:{width:1280,height:720}}, async page => {
       assert.equal(await page.locator('#titleContinue').isVisible(), true);
     });
-  if (process.env.CANDIDATE_ONLY !== 'mission') await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
+  if (!['mission','tour','bike'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
     '/preview-ow3/weltbau.html', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}, async page => {
       assert.equal(await page.locator('#titleContinue strong').textContent(), 'Fri køyring');
       assert.equal(new URL(page.url()).searchParams.get('release'), 'christmas');
@@ -105,7 +109,7 @@ try {
       await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
       assert.equal(await page.evaluate(() => localStorage.getItem('christmas-test')), 'release');
     });
-  if (process.env.CANDIDATE_ONLY !== 'entry') await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
+  if (!['entry','tour','bike'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
     '/preview-ow3/weltbau.html?release=christmas&entry=menu&qa=manual', '/preview-ow3/weltbau.html',
     {viewport:{width:844,height:390}}, async page => {
       await page.locator('#titleContinue').click();
@@ -122,6 +126,111 @@ try {
       assert(id);
       assert.equal(await page.evaluate(() => window.lightningDiagnostics().cityActivity), id);
     });
+  if (!process.env.CANDIDATE_ONLY || process.env.CANDIDATE_ONLY === 'tour') {
+    await check('Julekandidat: oppdrag via meny, markerte stopp og synleg belønning',
+      '/christmas-preview.html', '/preview-ow3/weltbau.html', {viewport:{width:1024,height:620}}, async page => {
+        await page.locator('#titleContinue').click();
+        await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
+        const initialCredits = await page.evaluate(() => window.lightningDiagnostics().cityProgress.credits);
+        // Skip driving between fixed locations, not the player-facing mission or its stop rules.
+        assert(await page.evaluate(() => window.__tourFixture('origin')));
+        await page.locator('#activityOpen').click();
+        await page.locator('.missionTabs [data-kind="activity"]').click();
+        await page.locator('[data-mission-id="tour"]').click();
+        assert.equal(await page.locator('.missionBriefSteps li').count(), 4);
+        await page.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+        for (const [i, place] of ['Fossen','Fjordbrua','Utsikta','Gardane'].entries()) {
+          const data = await page.evaluate(() => window.__tourFixture('stop'));
+          assert.deepEqual(data,{i,place});
+          await page.waitForFunction(() => window.__tourFixture('marker'));
+          if (i===0) {
+            const stuck = await page.evaluate(() => window.__tourFixture('stuck'));
+            await page.locator('#mf2Release').click();
+            await page.locator('#mf2Release').waitFor({state:'hidden'});
+            const recovered = await page.evaluate(() => window.lightningDiagnostics());
+            assert.equal(recovered.cityActivity, 'tour');
+            assert.equal(recovered.homeState.coupled, true);
+            const p = recovered.position;
+            assert(Math.max(Math.hypot(p.x-stuck.x,p.z-stuck.z),Math.hypot(p.tx-stuck.tx,p.tz-stuck.tz))>=1);
+            assert(Math.hypot(p.x-stuck.x,p.z-stuck.z)<=85);
+            assert.deepEqual(await page.evaluate(() => window.__tourFixture('stop')), {i,place});
+          }
+          await page.locator('#activityAction').waitFor({state:'visible'});
+          await page.waitForFunction(() => !document.querySelector('#activityAction').disabled);
+          await page.locator('#activityAction').click();
+        }
+        await page.locator('.missionResultCard').waitFor({state:'visible'});
+        assert.match(await page.locator('#storyPanel').innerText(),/OPPDRAG FULLFØRT/i);
+        assert.equal(await page.locator('.missionResultStats div').filter({hasText:'Kredittar'}).locator('b').textContent(), '+300');
+        const finalCredits=await page.evaluate(() => window.lightningDiagnostics().cityProgress.credits);
+        assert(finalCredits>=initialCredits+300, 'mission payment missing');
+
+        await page.reload();
+        await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+        const progress = await page.evaluate(() => window.lightningDiagnostics().cityProgress);
+        assert.equal(progress.completed.tour, 1);
+        assert.equal(progress.credits, finalCredits);
+      }, `
+        window.__tourFixture=(action)=>{
+          if(action==='marker')return mfZone.enabled && mfReady===true;
+          if(action==='stuck'){
+            p.tx=p.x+4.8; p.tz=p.z; p.tyaw=-Math.PI/2; p.speed=0; stuckTime=1.2;
+            return {x:p.x,z:p.z,tx:p.tx,tz:p.tz};
+          }
+          const step=current(cityJob), target=action==='origin'?targets.find(t=>t.label==='Fossen'):step?.target;
+          if(!target)return null;
+          p.reset(target.x,target.z,0); clear(); navCache=null;
+          return step?{i:cityJob.i,place:target.label}:true;
+        };
+      `);
+  }
+  if (!process.env.CANDIDATE_ONLY || process.env.CANDIDATE_ONLY === 'bike') {
+    await check('Julekandidat: sykkeloppdraget krev henting og korrekt levering',
+      '/christmas-preview.html', '/preview-ow3/weltbau.html', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}, async page => {
+        await page.locator('#titleJobs').tap();
+        await page.locator('.missionTabs [data-kind="side"]').tap();
+        await page.locator('[data-mission-id="bike"]').tap();
+        await page.locator('#cityMap').waitFor({state:'visible'});
+        assert.match(await page.locator('#cityMap').innerText(),/Bilverkstaden/);
+        await page.locator('#mapClose').tap();
+        assert(await page.evaluate(() => window.__bikeFixture('origin')));
+        await page.locator('#activityOpen').tap();
+        await page.locator('.missionTabs [data-kind="side"]').tap();
+        await page.locator('[data-mission-id="bike"]').tap();
+        assert.match(await page.locator('.missionBriefSteps').innerText(),/reservedelar/);
+        assert.equal(await page.locator('.missionBriefSteps li').count(), 2);
+        await page.getByRole('button',{name:'Start oppdraget',exact:true}).tap();
+        const actions = page.locator('#activityAction');
+        await page.waitForFunction(label => {
+          const button=document.querySelector('#activityAction');
+          return !button.hidden && !button.disabled && button.textContent===label;
+        }, 'Hent reservedelane');
+        await actions.tap();
+        const destination=await page.evaluate(() => window.__bikeFixture('outside'));
+        assert.deepEqual(destination,{place:'Fjordbrua',parking:false});
+        await page.waitForFunction(() => document.querySelector('#activityAction').disabled);
+        await page.evaluate(() => window.__bikeFixture('parked'));
+        await page.waitForFunction(label => {
+          const button=document.querySelector('#activityAction');
+          return !button.hidden && !button.disabled && button.textContent===label;
+        }, 'Lever reservedelane');
+        await actions.tap();
+        await page.locator('.missionResultCard').waitFor({state:'visible'});
+        assert.match(await page.locator('#storyPanel').innerText(),/OPPDRAG FULLFØRT/i);
+      }, `
+        window.__bikeFixture=action=>{
+          const target=action==='origin'?targets.find(t=>t.label==='Bilverkstaden'):current(cityJob)?.target;
+          if(!target)return null;
+          const yaw=target.parking?.yaw??0;
+          const dx=Math.sin(yaw), dz=Math.cos(yaw);
+          const offset=action==='outside'?12:2.4;
+          p.reset(target.x+dx*offset,target.z+dz*offset,yaw);
+          p.tx=p.x-dx*4.8; p.tz=p.z-dz*4.8; p.tyaw=yaw;
+          clear(); navCache=null;
+          return {place:target.label,parking:!!target.parking};
+        };
+      `);
+  }
 } finally {
   await browser?.close();
   await new Promise(resolveClose => server.close(resolveClose));

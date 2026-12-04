@@ -10,13 +10,13 @@ Samanlikn med rotlenkja som referanse, og ha **éin** autoritativ inngang i slut
 | Pakke | Prioritet og godkjenningskrav | Status |
 | --- | --- | --- |
 | X01 | Isolert arbeidsgrein, målt utgangspunkt, repeterbare testar og publiseringsport | Ferdig |
-| X02 | Start: ny spelar kan køyra utan BIR-tvang. Lagret oppdrag er eit tydeleg val. Tilbake frå modusar går til rett meny | Pågår |
-| X03 | Vegkøyring: styring, pedalar, brems/revers og overstyrbar feltassistanse i representativ fart | Attstår |
-| X04 | Ut av grøfta: tre, autovern, terreng og bratte bakkar; enkel berging utan overraskande teleport eller tap av framdrift | Attstår |
-| X05 | Mobil, tastatur og PS5: inngangar og menyar verkar, og input blir sleppt trygt ved pause og fokusbyte | Attstår |
-| X06 | Oppdrag: tydeleg mål, neste handling, stor parkeringsmarkering utan sikthinder, synleg avslutning | Attstår |
+| X02 | Start: ny spelar kan køyra utan BIR-tvang. Lagret oppdrag er eit tydeleg val. Tilbake frå modusar går til rett meny | Ferdig (nettlesar) |
+| X03 | Vegkøyring: styring, pedalar, brems/revers og overstyrbar feltassistanse i representativ fart | Delvis testa |
+| X04 | Ut av grøfta: tre, autovern, terreng og bratte bakkar; enkel berging utan overraskande teleport eller tap av framdrift | Delvis testa |
+| X05 | Mobil, tastatur og PS5: inngangar og menyar verkar, og input blir sleppt trygt ved pause og fokusbyte | Delvis testa |
+| X06 | Oppdrag: tydeleg mål, neste handling, stor parkeringsmarkering utan sikthinder, synleg avslutning | To oppdrag verifiserte med testplassering |
 | X07 | Kampanje: forståeleg inngang og kort visuell introduksjon til Tanja, bygda og Elgopaten | Attstår |
-| X08 | BIR og Elgopaten: reelle samanhengande oppdragsløp frå start til belønning, inkludert avbrot og framhald | Attstår |
+| X08 | BIR og Elgopaten: reelle samanhengande oppdragsløp frå start til belønning, inkludert avbrot og framhald | Kampanjeaudit passert, køyretest att |
 | X09 | Vegnett og minikart: samanhengande ruter, forståeleg navigasjon og gode overgongar ved kryss | Attstår |
 | X10 | Grafikk: verifiser fargar, lys, sikt, flimmer og lesbarheit med faktiske skjermbilete | Attstår |
 | X11 | Academy, fri rygging, tilkopling, Load Master og radio: verne kjernemodusane; ikkje utvida dei på kostnad av køyreglede | Attstår |
@@ -63,3 +63,10 @@ Prioriter den første faktiske spelturen framfor nye funksjonar: inngang, styrin
 - Chromium (mobil emulert): opna julekandidaten, opna Academy, starta ryggjing, returnerte til hovudmenyen og køyrde fritt med berøringspedalen. Stadfesta at gasspådraget gjekk til null ved slepp.
 - Chromium: same oppdrag vart tilbode og gjenopptatt etter omlasting. Testen sette opp eit aktivt oppdrag med det innebygde testoppsettet; han beviser ikkje at ein ny spelar klarer å finna og gjennomføra heile oppdraget.
 - OR1-bergings-, MF2-ankomst- og Q41-sjekkane passerte. Fysisk mobil og PS5-kontroll er framleis ikkje verifiserte.
+
+- Den eldre pedalkontrollen i OW3 opna feil spelinngang (Fjord Drive). Han peikar no til OW3-julekandidaten. Køyrde brems, revers, berøringsslepp, avbroten berøring og fokustap i Chromium. Trefflatene passerte i fem vindaugsstorleikar, både ute og i cockpit.
+- Grand Tour passerte i Chromium: starta frå oppdragslista, fire markerte stopp, synleg resultat, 300 oppdragskredittar og eit lagra fullført oppdrag etter omlasting. Eit simulert saksekøyrt vogntog vart berga med «Manøvrer laus» utan å mista oppdraget. Testen plasserte bilen ved stoppa og simulerte fastkøyring; han beviser ikkje at alle vegstrekningane kan køyrast manuelt.
+- OW3 sin gamle kampanjeaudit stoppa ved Gunnar fordi han ikkje utførte den nye BIR-sorteringa. Auditen følgjer no sorteringsreglane, testar at ein ikkje kan hoppa over levering, og verifiserer at sorteringsframdrifta overlever omlasting. Alle 20 kapittel, 74 steg, 84 gjenopptakingar og 10 leverte kolli passerte med testoppsett. Dette er ikkje ein samanhengande, manuelt køyrd kampanje.
+- Begge PlayCanvas-adressene svarte med HTTP 200 frå testmiljøet. HTTP-sjekken erstattar ikkje ein full test over offentleg nett.
+- Sykkeloppdraget viser no «Hent reservedelane» på bilverkstaden og «Lever reservedelane» ved Fjordbrua. Det krev at sjølve bilen står i feltet; tilhengaren åleine utløyser ikkje levering. Chromium verifiserte kartmål, dei to handlingane og synleg fullføring med testa bilplassering.
+- Før publiseringsvurdering: køyr kandidaten samla med den faktiske inngangen. Prioriter reell samanhengande køyring/berging, belastning på mobil, og at ei heilt fersk lenkje startar utan gamle speldata. Frys nye funksjonar.

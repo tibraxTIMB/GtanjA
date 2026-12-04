@@ -1,1 +1,11 @@
 import assert from 'node:assert/strict';import {npcArrival,missionZone,zoneSegments} from './mission-flow-mf1.mjs';const q={x:-480,z:135,label:'Bilverkstaden'};assert(npcArrival({...q,speed:0},q).ready);assert(!npcArrival({...q,speed:1},q).ready);assert(!npcArrival({x:q.x+9,z:q.z,speed:0},q).ready);assert.equal(zoneSegments(missionZone({target:q,kind:'stop'},true)).length,32);console.log('MF1 arrival PASS');
+import {jobs,createJob,ready} from './activities-31.mjs';
+import {stepLabel} from './mission-flow-mf1.mjs';
+const bike=createJob(jobs.find(j=>j.id==='bike'),[q,{label:'Fjordbrua',x:0,z:0}],{});
+assert.equal(stepLabel(bike.steps[0]),'Hent reservedelane');
+bike.i=1;
+assert.equal(stepLabel(bike.steps[1]),'Lever reservedelane');
+assert.equal(missionZone(bike.steps[1]).shape,'circle');
+assert(!ready(bike,{x:0,z:12,tx:0,tz:7.2,speed:0}),'trailer alone in the highlighted field does not count');
+assert(!ready(bike,{x:0,z:2.4,tx:0,tz:-2.4,speed:.6}),'must stop before unloading');
+assert(ready(bike,{x:0,z:2.4,tx:0,tz:-2.4,speed:0}));
