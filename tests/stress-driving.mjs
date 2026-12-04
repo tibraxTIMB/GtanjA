@@ -128,9 +128,28 @@ try {
         assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/i);
         console.log('COLD CAMPAIGN PASSED natural SafeHouse spawn, no pose writes, BIR first chapter opened',JSON.stringify({distance:end.distance,arrival:end.arrival,jump:end.jump}));
         if(process.env.COLD_CAMPAIGN_PICKUP==='1'){
+          const clickCampaignAction=async stage=>{
+            const action=page.locator('#activityAction:not(:disabled)');
+            try{await action.click({timeout:12000})}
+            catch(error){
+              const hud=await page.evaluate(()=>{
+                const state=window.lightningDiagnostics(), panel=document.querySelector('#activityHud'), button=document.querySelector('#activityAction');
+                const trace=[];
+                for(let q=button;q;q=q.parentElement){
+                  const css=getComputedStyle(q),r=q.getBoundingClientRect();
+                  trace.push({id:q.id,tag:q.tagName,hidden:q.hidden,display:css.display,visibility:css.visibility,overflow:css.overflowY,rect:[r.x,r.y,r.width,r.height]});
+                }
+                return {cityActivity:state.cityActivity,journey:state.journey,navigation:state.navigation,position:state.position,phase:panel?.dataset.phase,action:panel?.dataset.action,
+                  mission:panel?.textContent,notice:document.querySelector('#notice')?.textContent,
+                  fee:!document.querySelector('#birFeePanel')?.hidden,buttonDisabled:button?.disabled,bodyClass:document.body.className,trace};
+              });
+              console.error('COLD CAMPAIGN ACTION BLOCKED',stage,JSON.stringify(hud));
+              throw error;
+            }
+          };
           await page.locator('#storyChoices button').first().click();
           await page.locator('#storyPanel').waitFor({state:'hidden'});
-          await page.locator('#activityAction:not(:disabled)').click({timeout:20000});
+          await clickCampaignAction('BIR quiz');
           await page.locator('#storyPanel').waitFor({state:'visible'});
           for(const index of [1,2,3])await page.locator('#storyChoices button:nth-of-type('+index+')').click();
           await page.locator('#storyChoices button').first().click();
@@ -144,7 +163,7 @@ try {
           finally{console.log('COLD CAMPAIGN PICKUP APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
           const atShop=await page.evaluate(()=>window.__roadRun('status'));
           assert(atShop.distance>50&&atShop.arrival<=7.2&&atShop.jump<5&&atShop.coupled&&Math.abs(atShop.speed)<.12);
-          await page.locator('#activityAction:not(:disabled)').click({timeout:20000});
+          await clickCampaignAction('Ombruksbutikken load workshop');
           await page.locator('#loadOverlay').waitFor({state:'visible'});
           await page.waitForFunction(()=>window.lightningDiagnostics().load.active==='ombruk');
           console.log('COLD CAMPAIGN PICKUP PASSED no pose writes, BIR quiz and shop load opened',JSON.stringify({first:end.distance,second:atShop.distance,arrival:atShop.arrival}));
