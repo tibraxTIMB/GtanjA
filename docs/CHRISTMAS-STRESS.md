@@ -64,3 +64,9 @@ Testane er lokale og skriv ikkje til Pages. Frå repo-rota, bruk Playwright og C
 - Sideoppdrag: `SIDE_MODE=audit node tests/stress-side-missions.mjs` for kampmodellane og trafikkhendingane. Sjå testfila for UI- og BIR-variantane.
 
 Den regionale køyresuiten vart òg ferdig: alle fire bein passerte. I tillegg til Hamna → Båtslippet og Bilverkstaden → Postterminalen passerte Campingplassen → Bussterminalen og Høgda → Fossen. Det siste beinet målte 494,5 m samanhengande køyring med simulert standard-gamepad, stopp 6,2 m frå målet og hengaren kopla. Kvart bein starta med éi testplassering ved utgangspunktet; inga plassering eller berging undervegs. Dette er fire faktiske driftsetappar, ikkje heile kampanjeruta.
+
+### Julekandidat 03: lagring og SafeHouse
+
+- Rettinga for julelageret er teken inn i kandidaten som `4225907`. Den kombinerte kandidaten passerte både nettlesartesten av innebygde lagringsskript og den faktiske Load Master-runden: tre kolli lagt inn, tre gjenoppretta etter omlasting, fungerande godkjenning, rydda juleutkast og ny rekord i julelageret. Førehandsvisingslageret vart halde urørt. Dette er ikkje generell godkjenning av spelet.
+- SafeHouse-repro på kandidat 02: front mot hindringa ved (-84, -252) gav 0,93 sekund fastindikator utan bergingsknapp. Med vanleg tastatur fungerte brems, slepp, ny revers. Køyretøyet rygga over 2 m laus, fastindikatoren gjekk til null, hengaren var framleis kopla. Ikkje grunnlag for å endra berginga på tomta på bakgrunn av akkurat denne situasjonen.
+- Testkøa køyrer uavhengige scenario etter kvarandre utan innlagd ventetid og held fram etter feil. `CHROMIUM_PATH=/tmp/chromium bash tests/stress-queue.sh /tmp/gtanja-stress`. Ho loggar start/slutt og stoppar kvar hengande test etter tidsgrensa. Kontinuiteten føreset at testmaskina held seg på. Ingenting er publisert.

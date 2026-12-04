@@ -120,6 +120,11 @@ try {
       }
       console.log('NPC_SUMMARY',JSON.stringify({covered,failed,persisted,special,nonInteractive:inventory.people.filter(x=>!x.interactive)}));
       assert.equal(failed.length,0);
+      if(process.env.NPC_ONLY==='special'){
+        assert(special.cashier.paid,'Expected a cosmetic BIR receipt');
+        assert(special.elgopaten.fixture&&special.elgopaten.visible,'Missing Elgopaten ride button');
+        assert(special.elgopaten.boarded&&special.elgopaten.disembarked,'Elgopaten did not board and leave');
+      }
     }, `
       window.__stressNpc=(mode,id)=>{
         if(mode==='inventory'){app.autoRender=false;return {

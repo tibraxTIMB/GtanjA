@@ -160,10 +160,15 @@ window.sideQA={
  place(){
   const s=current(cityJob);if(!s)return null;
   const q=sortTarget(cityJob);
-  if(q){const z=stationApproach(q);steerPose(pos({target:z}));return {kind:s.kind,sort:true,station:q.id,label:q.label,left:sortPending(cityJob).length};}
+  if(q){
+    const z=stationApproach(q);
+    // Align along the delivery lane so both vehicle bodies stay inside the chosen bay.
+    steerPose(pos({target:{...z,parking:{yaw:0}}}));
+    birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();
+    return {kind:s.kind,sort:true,station:q.id,label:q.label,left:sortPending(cityJob).length};}
   const pose=prepareModel(cityJob,s);steerPose(pose);return {kind:s.kind,ready:ready(cityJob,p),sort:false};
  },
- exitStage(z){steerPose(pos({target:{x:-379,z}}));},
+ exitStage(){steerPose(pos({target:{x:-379,z:-44}}));birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();},
  sorting(){return {left:sortPending(cityJob).length,bir:birWorld,phase:birGate.phase,report:!!birExitReport};},
  abort(){if(cityJob)cancelCity();if(!$('activityBoard').hidden)closeBoard();if(!$('storyPanel').hidden)closeStoryPanel();}
 };
@@ -230,13 +235,16 @@ try {
        },step.label,{timeout:15000});
        await page.waitForFunction(n=>window.sideQA.sorting().left<n,step.left,{timeout:8000});
        const sort=await page.evaluate(()=>window.sideQA.sorting());
+       console.log('SORTED',step.station,JSON.stringify(sort));
        if(sort.report){
         phase='BIR exit ceremony';
-        for(const z of [-43,-36,-29]){
-         await page.evaluate(n=>window.sideQA.exitStage(n),z);
-         await page.waitForTimeout(280);
-        }
-        await page.waitForFunction(()=>!window.sideQA.sorting().bir,null,{timeout:8000});
+        await page.evaluate(()=>window.sideQA.exitStage());
+        await page.keyboard.down('ArrowUp');
+        try{await page.waitForFunction(()=>!window.sideQA.sorting().bir,null,{polling:75,timeout:30000});}
+        finally{await page.keyboard.up('ArrowUp');}
+        await page.keyboard.down('ArrowDown');
+        try{await page.waitForFunction(()=>Math.abs(window.lightningDiagnostics().position.speed)<.45||window.sideQA.state().paused,null,{polling:75,timeout:30000});}
+        finally{await page.keyboard.up('ArrowDown');}
        }
        if(sort.left===0)steps++;
        continue;
