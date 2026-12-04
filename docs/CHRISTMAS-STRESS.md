@@ -180,6 +180,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 - Når spelaren brukar mus, tastatur eller berøring i verkstaden, ventar kontrollhintet på eit nytt kontrollartrykk. Ein allereie halden retningsknapp skal ikkje ta over igjen ved automatisk repetisjon. [Alle tre nettlesargruppene bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47419173380) (slutt 21.46.36 norsk tid). Mus, tastatur, berøring frå Playwright og simulert kontrollar verka etter kvarandre i same økt. Halden retningsknapp tok ikkje over etter mus. Ny X opna lastpeikaren, tidsstopp ved fråkopling bestod igjen, og oppstart og oppdrag bestod.
 
-### Under test: Julekandidat 14
+### Verifisert resultat: Julekandidat 14
 
 - View/Create/SHARE opnar dei eksisterande BTAU-verktøya når bilen står. Kontrollarspelarar kan returnera frå same panel. Nettlesaren prøver Rett bak frå tittelen til godkjenning og tilbake, utan mus eller plasserte bilar. Blindside og oppstart går som regresjon. Fysikken er uendra.
+
+[Alle tre nettlesargruppene bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47424419425) (slutt 22.17.15 norsk tid). I «Rett bak» gjekk heile flyten frå tittelen tilbake til tittelen med berre simulert Xbox: 15,80 m rygging frå vanleg øvingsstart, 0 treff, fullt stopp i båsen og inga flytting av bilen. Blindside bestod med 17,60 m rygging, 0 treff, 0,50 cm sideavvik og 0,10° vinkelavvik. Der vart menyen betent med mus og det vart køyrt med ein simulert standardkontrollar frå vanleg prøvestart. Oppstart og oppdrag bestod, med berøring i den eksisterande landskapsprøva.
+
+### Under test: Julekandidat 15
+
+- Ny nettlesartest med simulert DualSense går frå tittelen via TanjaPhone og bykart til ei BIR-rute, køyrer utan plassert bil, sjekkar at telefonen ikkje opnar seg i fart, og opnar han att etter stopp utan å mista ruta. BTAU og oppstart blir regresjonstesta. Dette er ikkje ei utgjeving.
