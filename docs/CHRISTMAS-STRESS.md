@@ -62,3 +62,5 @@ Testane er lokale og skriv ikkje til Pages. Frå repo-rota, bruk Playwright og C
 - Kampanje: `CAMPAIGN_FAST=1 node tests/stress-campaign.mjs` (evt. `CAMPAIGN_START`/`CAMPAIGN_STOP` ved feilsøking; start frå første kapittel utan seed for å bevise progresjonen). PS5-maskinvare vart ikkje brukt.
 - Lagring i faktisk Load Master: `CAMPAIGN_FAST=1 CAMPAIGN_SCOPE_ONLY=1 CAMPAIGN_EXPECT_SCOPE=christmas node tests/stress-campaign.mjs` på rettingsgreina; utan forventingsflagget kan testen brukast til baseline-repro.
 - Sideoppdrag: `SIDE_MODE=audit node tests/stress-side-missions.mjs` for kampmodellane og trafikkhendingane. Sjå testfila for UI- og BIR-variantane.
+
+Den regionale køyresuiten vart òg ferdig: alle fire bein passerte. I tillegg til Hamna → Båtslippet og Bilverkstaden → Postterminalen passerte Campingplassen → Bussterminalen og Høgda → Fossen. Det siste beinet målte 494,5 m samanhengande køyring med simulert standard-gamepad, stopp 6,2 m frå målet og hengaren kopla. Kvart bein starta med éi testplassering ved utgangspunktet; inga plassering eller berging undervegs. Dette er fire faktiske driftsetappar, ikkje heile kampanjeruta.
