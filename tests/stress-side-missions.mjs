@@ -155,11 +155,13 @@ window.sideQA={
   storePhone();
   return showTitle();
  },
- origin(id){
+ liveEpisode(){const active=hardanger.life.current();return {id:active?"episode:"+active.id:null,held:hardanger.life.state.held,clock:hardanger.life.state.clock};},
+ origin(id,keepLive=false){
   if(cityJob||npcJob||birRun)return null;
   const e=hardanger.life.sites.find(q=>'episode:'+q.id===id), incident=incidents.find(q=>q.id===id);
   if(incident){hardanger.traffic.endIncident();if(!hardanger.traffic.startIncident(incident.unit))return null;dispatch=incident;dispatchClock=0;}
-  if(e){hardanger.life.state.active=e;hardanger.life.state.remaining=50;}
+  if(e&&keepLive&&hardanger.life.current()!==e)return null;
+  if(e&&!keepLive){hardanger.life.state.active=e;hardanger.life.state.remaining=50;}
   const d=jobs.find(q=>q.id===id)??incident??(e?episodeJob(e):null);
   const t=d&&(d.steps[0]?.[0]==='@unit'?hardanger.traffic.incidentTarget():jobOrigin(d,targets,e?.target));
   if(!t)return null;
@@ -274,7 +276,18 @@ try {
      return;
    }
    const report=[];
-   const list=process.env.SIDE_MODE==='dynamic'?[...inventory.incidents,...inventory.episodes]:inventory.jobs;
+   const naturalEpisode=process.env.SIDE_MODE==='episode-live';
+   let first=null;
+   if(naturalEpisode){
+     // Let the in-game director create its own first event in a fresh city.
+     await page.waitForFunction(()=>window.sideQA.liveEpisode().id!==null,null,{timeout:70000});
+     first=await page.evaluate(()=>window.sideQA.liveEpisode());
+     assert(!first.held&&first.clock>=12,'The event must start naturally before the player accepts');
+     assert(inventory.episodes.some(d=>d.id===first.id),'The active event needs a playable mission');
+     console.log('LIVE EPISODE',JSON.stringify(first));
+   }
+   const list=naturalEpisode?inventory.episodes.filter(d=>d.id===first.id):
+     process.env.SIDE_MODE==='dynamic'?[...inventory.incidents,...inventory.episodes]:inventory.jobs;
    const eligible=list.filter(d=>!d.race&&!d.play&&d.id!=='elk-sign');
    const requested=process.env.SIDE_ONLY?.split(',').map(id=>id.trim()).filter(Boolean);
    if(process.env.SIDE_ONLY!==undefined)assert(requested.length,'SIDE_ONLY did not name any browser scenarios');
@@ -287,7 +300,7 @@ try {
     console.log('BROWSER START',d.id);
     let phase='origin';let steps=0;
     try{
-     assert(await page.evaluate(id=>window.sideQA.origin(id),d.id));
+     assert(await page.evaluate(([id,live])=>window.sideQA.origin(id,live),[d.id,naturalEpisode]));
      phase='open board';await activate('#activityOpen');
      phase='switch tab';await activate('.missionTabs [data-kind="'+(d.category??'side')+'"]');
      const text=await page.evaluate(id=>[...document.querySelectorAll('[data-mission-id]')].find(e=>e.dataset.missionId===id)?.innerText,d.id);
@@ -300,6 +313,10 @@ try {
       b.click();return true;
      });
      assert(started,'Start button unavailable in open mission brief');
+     if(naturalEpisode){
+      const live=await page.evaluate(()=>window.sideQA.liveEpisode());
+      assert(live.held&&live.id===d.id,'The live event should remain active during the mission');
+     }
      for(;;){
       const state=await page.evaluate(()=>window.sideQA.state());
       if(!state.id)break;
@@ -339,6 +356,12 @@ try {
      phase='reward';await page.locator('.missionResultCard').waitFor({state:'visible',timeout:4000});
      assert.equal((await page.evaluate(()=>window.sideQA.state().done))[d.id],1);
      await activate('#storyClose');
+     if(naturalEpisode){
+      const end=await page.evaluate(()=>({episode:window.sideQA.liveEpisode(),journey:window.lightningDiagnostics().journey}));
+      assert(!end.episode.held&&!end.journey.paused,'The event director and city must resume after the result');
+      assert.equal(steps,d.steps,'Complete all live event steps with visible controls');
+      console.log('LIVE EPISODE RESUMED',JSON.stringify(end));
+     }
      report.push({id:d.id,steps,completed:true});
      console.log('BROWSER PASS',d.id,steps);
     }catch(e){
