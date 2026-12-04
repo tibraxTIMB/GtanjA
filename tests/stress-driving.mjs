@@ -127,6 +127,28 @@ try {
         await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:berit');
         assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/i);
         console.log('COLD CAMPAIGN PASSED natural SafeHouse spawn, no pose writes, BIR first chapter opened',JSON.stringify({distance:end.distance,arrival:end.arrival,jump:end.jump}));
+        if(process.env.COLD_CAMPAIGN_PICKUP==='1'){
+          await page.locator('#storyChoices button').first().click();
+          await page.locator('#storyPanel').waitFor({state:'hidden'});
+          await page.locator('#activityAction:not(:disabled)').click({timeout:20000});
+          await page.locator('#storyPanel').waitFor({state:'visible'});
+          for(const index of [1,2,3])await page.locator('#storyChoices button:nth-of-type('+index+')').click();
+          await page.locator('#storyChoices button').first().click();
+          await page.locator('#storyPanel').waitFor({state:'hidden'});
+          await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Ombruksbutikken',null,{timeout:15000});
+          const pickup=await page.evaluate(()=>window.__roadRun('begin'));
+          assert(pickup?.label==='Ombruksbutikken'&&pickup.total>50,JSON.stringify(pickup));
+          assert(Math.hypot(pickup.x-end.x,pickup.z-end.z)<.15,'Chapter UI must not teleport the car');
+          console.log('COLD CAMPAIGN PICKUP ROUTE',JSON.stringify({from:[pickup.x,pickup.z],length:pickup.total}));
+          try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
+          finally{console.log('COLD CAMPAIGN PICKUP APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+          const atShop=await page.evaluate(()=>window.__roadRun('status'));
+          assert(atShop.distance>50&&atShop.arrival<=7.2&&atShop.jump<5&&atShop.coupled&&Math.abs(atShop.speed)<.12);
+          await page.locator('#activityAction:not(:disabled)').click({timeout:20000});
+          await page.locator('#loadOverlay').waitFor({state:'visible'});
+          await page.waitForFunction(()=>window.lightningDiagnostics().load.active==='ombruk');
+          console.log('COLD CAMPAIGN PICKUP PASSED no pose writes, BIR quiz and shop load opened',JSON.stringify({first:end.distance,second:atShop.distance,arrival:atShop.arrival}));
+        }
         return;
       }
       const pairList = process.env.GTANJA_LEGS ? JSON.parse(process.env.GTANJA_LEGS) :
