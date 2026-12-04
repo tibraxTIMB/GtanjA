@@ -71,7 +71,7 @@ try {
     console.log('OBSTACLES',JSON.stringify(await page.evaluate(()=>window.__stressKinds())));
     for (const kind of (process.env.RECOVERY_CASES??'tree,rail,water,bound,steep,home,bir,fold,mission').split(',')) {
       const place=await page.evaluate(kind=>window.__stressPlace(kind),kind);
-      if(!place){results.push({kind,status:'no fixture'});continue}
+      if(!place){assert(kind!=='rail','No real rail collider on the current map');results.push({kind,status:'no fixture'});continue}
       if(kind==='mission'||kind==='phone'||kind==='reverse-hud') assert.equal(await page.evaluate(()=>window.__stressMission()),'tour');
       if(kind==='reverse-hud'){
         const details=page.locator('#activityDetail');
@@ -118,7 +118,7 @@ try {
       } catch(e) {if(e.name!=='TimeoutError')throw e;inputBudgetExpired=true}
       finally {await page.keyboard.up('ArrowUp')}
       const after=await page.evaluate(()=>window.__stressStatus());
-      if(await page.locator('#mf2Release').isVisible()){
+      if(kind!=='rail'&&await page.locator('#mf2Release').isVisible()){
         await page.locator('#mf2Release').click();
         await page.waitForFunction(() => window.__stressStatus().stuck<.8,null,{timeout:2500}).catch(()=>{});
         released=true;
@@ -127,7 +127,7 @@ try {
       const releaseDelta=Math.max(Math.hypot(final.x-after.x,final.z-after.z),Math.hypot(final.tx-after.tx,final.tz-after.tz));
       const releaseSucceeded=released&&releaseDelta>=.95&&final.stuck<.8;
       let reversed=false;
-      if(kind==='home'&&after.stuck>=.8&&!released){
+      if((kind==='home'&&after.stuck>=.8||kind==='rail')&&!released){
         // The first touch brakes; AutoGear's release interlock intentionally requires a second press.
         await page.keyboard.down('ArrowDown');
         try {await page.waitForFunction(()=>Math.abs(window.__stressStatus().speed)<.025,null,{timeout:12000})}
@@ -147,24 +147,30 @@ try {
       assert(final.valid);
       assert(final.hitchGap<.20, kind+' disconnected visible rig');
       if(kind==='mission') assert.equal(final.activity,'tour');
+      if(kind==='rail'){
+        assert(!inputBudgetExpired&&after.peakImpact>.015&&after.railDistance<4,JSON.stringify({place,after}));
+        assert(reversed&&final.railDistance>after.railDistance+1.5,JSON.stringify({place,after,final}));
+        console.log('BRIDGE RAIL RECOVERY PASSED',JSON.stringify({obstacle:place.obs,peakImpact:after.peakImpact,before:after.railDistance,after:final.railDistance}));
+      }
     }
     console.log('RECOVERY JSON',JSON.stringify(results));
   },`
     const h=hardanger;
-    let stressKind=null,hit0=0;
+    let stressKind=null,hit0=0,peakImpact=0,railObstacle=null;
+    app.on('update',()=>{if(stressKind==='rail')peakImpact=Math.max(peakImpact,p.impact||0)});
     const clean=(x,z,r)=>!h.shoreWet(x,z)&&!(h.nearObstacles(x,z)??[]).some(o=>Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz))<r);
     window.__stressPlace=kind=>{
       clear(); paused=false; requested=1; acc=0; stuckTime=0; stressKind=kind; hit0=shoreGuardHits;
       const b=h.bounds??{minX:-980,maxX:980,minZ:-350,maxZ:980};
       let q=null;
       if(kind==='tree'||kind==='rail'){
-        for(const o of h.obstacles.filter(o=>o.kind===kind)){
+        for(const o of h.obstacles.filter(o=>o.kind===kind||kind==='rail'&&o.structure==='bridge-parapet')){
           if(Math.abs(o.x)>850||o.z<-310||o.z>900)continue;
-          for(const a of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
+          for(const a of kind==='rail'?Array.from({length:24},(_,i)=>i*Math.PI/12):[0,Math.PI/2,Math.PI,3*Math.PI/2]){
             const extent=Math.abs(Math.sin(a))*o.hx+Math.abs(Math.cos(a))*o.hz;
             const x=o.x-Math.sin(a)*(extent+4), z=o.z-Math.cos(a)*(extent+4);
             if(onHome(x,z)||h.bir.isPublic(x,z)||!clean(x,z,2.5)||!clean(x-4.8*Math.sin(a),z-4.8*Math.cos(a),1.7))continue;
-            q={x,z,a,obs:{x:o.x,z:o.z}};break;
+            q={x,z,a,obs:{x:o.x,z:o.z,structure:o.structure??o.kind}};if(kind==='rail')railObstacle=o;break;
           }
           if(q)break;
         }
@@ -217,7 +223,7 @@ try {
     };
     window.__stressKinds=()=>h.obstacles.reduce((r,o)=>(r[o.kind]=(r[o.kind]??0)+1,r),{});
     window.__stressMission=()=>{cityJob=createJob(jobs.find(j=>j.id==='tour'),targets,hardanger.traffic);return cityJob?.def.id??null};
-    window.__stressStatus=()=>({kind:stressKind,x:p.x,z:p.z,tx:p.tx,tz:p.tz,speed:p.speed,distance:p.distance,stuck:stuckTime,boundary:p.boundaryBlocked,shoreHits:shoreGuardHits-hit0,impact:p.impact,soft:p.softContact,articulation:p.articulation,hitchGap:Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw)),valid:Number.isFinite(p.x+p.z+p.tx+p.tz+p.yaw),coupled:homeState.coupled,activity:cityJob?.def.id??null});
+    window.__stressStatus=()=>({kind:stressKind,x:p.x,z:p.z,tx:p.tx,tz:p.tz,speed:p.speed,distance:p.distance,stuck:stuckTime,boundary:p.boundaryBlocked,shoreHits:shoreGuardHits-hit0,impact:p.impact,peakImpact,railDistance:railObstacle?Math.hypot(p.x-railObstacle.x,p.z-railObstacle.z):null,soft:p.softContact,articulation:p.articulation,hitchGap:Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw)),valid:Number.isFinite(p.x+p.z+p.tx+p.tz+p.yaw),coupled:homeState.coupled,activity:cityJob?.def.id??null});
   `);
 } finally {
   await browser?.close();
