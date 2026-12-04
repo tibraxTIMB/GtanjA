@@ -92,4 +92,13 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Ei vald byrute gjennom ein frivillig BIR-avstikkar viser først utporten. Det opphavlege bymålet kjem att når både bil og hengar har passert. Lokale mottak og sjølve portmålet blir rydda bort. Retta venstre/høgre-piler for lokale mål utanfor vegen.
 - Bergingspatruljen si gjenopptaking viser Bilverkstaden som første stopp. Trafikkoppdrag som startar ved havariet, viser framleis sjølve havaristaden. Ei eiga nettlesarprøve kontrollerer den faktiske startknappen med testsett valt oppdrag.
 - Nye nettlesarprøver: BIR-avstikkar med testplassering ved porten; Elgopaten sitt fyrste møte med testplassering av berre bilen og uten tildelt venskap; Blindside frå naturleg Academy-start med standard simulert gamepad, ikkje plassert ved målet.
-- Modelltestar for navigasjon, BIR-port og oppdragsmål er køyrde separat. Ikkje start nettlesarkøa medan kandidat 04 køyrer. Åtte minutt pause gjeld vidare, og verken main, Pages eller publisering blir endra.
+- Modelltestar for navigasjon, BIR-port og oppdragsmål er køyrde separat. Nettlesartestane ventar tre minutt mellom køyringane frå kandidat 05. Verken main, Pages eller publisering blir endra.
+
+### Verifisert resultat: Julekandidat 04
+
+[GitHub Actions-kø 47348480389](https://github.com/tibraxTIMB/GtanjA/actions/runs/47348480389) enda 4. desember kl. 16.14.30 norsk tid. **7 av 8 testgrupper bestod.** Bosruta, rett rygging i Academy, NPC, berging ved heimebasen, oppstart/oppdrag, kampanje og kart/startmotor bestod.
+
+- Kampanjen gjekk frå ny lagring til finalen: alle 20 kapittel, 74 oppdragssteg og 40/60 stjerner med medvite feil i svara. 292 handlingar i grensesnittet, 82 svarval, 2 lastgodkjenningar, 10 sorteringar og 2 utpasseringar gjennom BIR-port med kontrollane. Køyretøyet vart plassert ved oppdragsstader; nokre ryggjekriterium og sluttposen i Academy vart lagde til rette. Det er ikkje ei samanhengande fysisk køyrd kampanje.
+- Kontinuerleg køyring i spelmotoren med simulert standardkontroll etter éi startplassering per etappe: Hagesenteret → BIR 402,0 m; BIR → heimebasen 515,7 m; heimebasen → Bilverkstaden 734,6 m; Bilverkstaden → BIR 389,7 m. Academy rett rygging: 16,0 m, ingen treff eller framdrift framover.
+- BIR → Campingplassen stoppa på tidsgrensa for testen, 72,3 m frå målet. Hengaren var framleis kopla og berging var ikkje utløyst. Dette er ikkje stadfesta som ein sperra veg eller spelstopp. Neste: skil mellom testsjåfør, vegvising og fysisk framkomst ved den siste avkøyringa.
+- [Kandidat 05](https://github.com/tibraxTIMB/GtanjA/actions/runs/47357078327) tok over etter 04. Rapporten over gjeld ikkje kandidat 05.
