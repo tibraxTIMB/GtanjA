@@ -66,7 +66,7 @@ try {
     {viewport:{width:1280,height:720}}, async page => {
       assert.equal(await page.locator('#titleContinue').isVisible(), true);
     });
-  if (!['mission','tour','bike','road'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
+  if (!['mission','tour','bike','road','trip'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: isolert lagring, Academy-retur og fri køyring med berøring', '/christmas-preview.html',
     '/preview-ow3/weltbau.html', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}, async page => {
       assert.equal(await page.locator('#titleContinue strong').textContent(), 'Fri køyring');
       assert.equal(new URL(page.url()).searchParams.get('release'), 'christmas');
@@ -111,7 +111,7 @@ try {
       await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
       assert.equal(await page.evaluate(() => localStorage.getItem('christmas-test')), 'release');
     });
-  if (!['entry','tour','bike','road'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
+  if (!['entry','tour','bike','road','trip'].includes(process.env.CANDIDATE_ONLY)) await check('Julekandidat: aktivt oppdrag kan takast opp att etter omlasting',
     '/preview-ow3/weltbau.html?release=christmas&entry=menu&qa=manual', '/preview-ow3/weltbau.html',
     {viewport:{width:844,height:390}}, async page => {
       await page.locator('#titleContinue').click();
@@ -260,6 +260,80 @@ try {
         assert(Math.hypot(end.position.x-start.x,end.position.z-start.z)>10);
         console.log(JSON.stringify({distance:end.position.distance,stopped:end.position.speed}));
       });
+  }
+  if (process.env.CANDIDATE_ONLY === 'trip') {
+    await check('SafeHouse → Hagesenteret utan ny plassering eller berging',
+      '/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:{width:700,height:394}},async page=>{
+        await page.locator('#titleContinue').click();
+        await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
+        await page.locator('#mapOpen').click();
+        const option=await page.locator('#mapDestination option').filter({hasText:'Hagesenteret'}).first().getAttribute('value');
+        assert(option);
+        await page.locator('#mapDestination').selectOption(option);
+        await page.locator('#mapClose').click();
+        const start=await page.evaluate(()=>window.__roadRun('begin'));
+        assert(start);
+        console.log('ROAD START',JSON.stringify({...start,points:start.points.length}));
+        let telemetry=null;
+        for(let i=0;i<65;i++){
+          await new Promise(r=>setTimeout(r,4000));
+          telemetry=await page.evaluate(()=>window.__roadRun('status'));
+          console.log('ROAD',JSON.stringify(telemetry));
+          if(telemetry.done)break;
+        }
+        assert(telemetry.done, 'Could not continuously drive to destination');
+        assert(telemetry.coupled);
+        assert(telemetry.distance>=40);
+        assert(telemetry.arrival<=10);
+        assert(Math.abs(telemetry.speed)<.12);
+        assert(telemetry.jump<5,'Discontinuous world position');
+      },`
+        let qaRoad=null;
+        const makePad=()=>({connected:true,id:'Playwright standard controls',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
+        const testPad=makePad();
+        const clampTest=(v,l,h)=>Math.min(h,Math.max(l,v));
+        const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear});
+        window.__roadRun=mode=>{
+          if(mode==='status')return roadStatus();
+          const goal=navigationGoal(), route=goal&&roadRoute(goal);
+          if(!route||goal.label!=='Hagesenteret')return null;
+          const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
+          const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
+          qaRoad={goal,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0};
+          Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[testPad]});
+          return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
+        };
+        app.on('update',()=>{
+          if(!qaRoad||qaRoad.done||performance.now()<qaRoad.armedAt)return;
+          const r=qaRoad,last=r.last;r.jump=Math.max(r.jump,Math.hypot(p.x-last.x,p.z-last.z));r.last={x:p.x,z:p.z};
+          let best=null;
+          for(let i=1;i<r.points.length;i++){
+            const a=r.points[i-1],b=r.points[i],len=r.d[i]-r.d[i-1];
+            if(r.d[i]<r.progress-3||r.d[i-1]>r.progress+20)continue;
+            const t=clampTest(((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/(len*len),0,1);
+            const progress=r.d[i-1]+t*len, error=Math.hypot(p.x-a.x-t*(b.x-a.x),p.z-a.z-t*(b.z-a.z));
+            if(!best||error<best.error)best={progress,error};
+          }
+          if(best)r.progress=Math.max(r.progress,best.progress);
+          const look=Math.min(r.total,r.progress+Math.max(5,Math.abs(p.speed)*1.2));
+          let i=r.d.findIndex((k,j)=>j>0&&k>=look);if(i<0)i=r.points.length-1;
+          const a=r.points[i-1],b=r.points[i],t=clampTest((look-r.d[i-1])/(r.d[i]-r.d[i-1]),0,1);
+          const target={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
+          const angle=wrapTest(Math.atan2(target.x-p.x,target.z-p.z)-p.yaw);
+          const remaining=Math.hypot(p.x-r.goal.x,p.z-r.goal.z);
+          const desired=remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5;
+          const steer=clampTest(angle*1.7,-1,1);r.steer=steer;
+          testPad.axes[0]=-Math.sign(steer)*(Math.abs(steer)<.015?0:.13+.87*Math.abs(steer));
+          const gas=desired>0?clampTest((desired-p.speed)*.28,0,.8):0;
+          const brake=p.speed>desired+.35?clampTest((p.speed-desired)*.3,.22,.9):0;
+          testPad.buttons[7].value=gas>.01?.055+gas*.945:0;
+          testPad.buttons[6].value=brake>.01?.055+brake*.945:0;
+          if(desired===0&&Math.abs(p.speed)<.12){
+            r.done=true;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;
+          }
+        });
+      `);
   }
 } finally {
   await browser?.close();

@@ -72,3 +72,9 @@ Prioriter den første faktiske spelturen framfor nye funksjonar: inngang, styrin
 - Før publiseringsvurdering: køyr kandidaten samla med den faktiske inngangen. Prioriter reell samanhengande køyring/berging, belastning på mobil, og at ei heilt fersk lenkje startar utan gamle speldata. Frys nye funksjonar.
 - Ein samanhengande nettlesartest på førehandsvald vegstrekning brukte vanleg tastatur, gass til meir enn 5 m/s, styringsinput og kontrollert brems til 0. Bilen køyrde om lag 33 m, med Tanja framleis kopla. Dette dekkjer ikkje ein heil tur mellom to oppdragsstader.
 - Juleinngangen viser eit eige byggnamn, «Julekandidat 02». Modulversjonane er endra så vanleg nettlesarbuffer ikkje serverer den gamle oppdragskoden som den nye kandidaten.
+
+### 4. desember kl. 13.20: faktisk tur frå SafeHouse
+
+- Køyrde frå ein ny start på julelenkja, valde fri køyring og sette ruta til Hagesenteret på kartet. Standard Gamepad-inndata vart simulerte i Chromium; spelmotoren utførte køyringa utan ny plassering eller berging. 135,2 meter køyrde, stansa 6,4 m frå målet med Tanja kopla. Dette beviser ei farbar rute, ikkje at ein fysisk PS5-kontroll eller heile kampanjen er testa på maskinvare.
+- Testen kan køyrast separat med `CANDIDATE_ONLY=trip node tests/christmas-entry.mjs`. Testen endrar ingen produksjonsfiler og brukar lokal Chromium.
+- Publiseringsval ved godkjenning: ei eiga gåvelenkje på GitHub Pages med julekandidaten, utan å byte ut den eksisterande hovudlenkja. Verifiser publisert URL i fersk nettlesar og stadfest at den gamle inngangen framleis verkar. Ingen publisering er utført.
