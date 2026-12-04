@@ -176,6 +176,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 [GitHub Actions-kø 47413965747](https://github.com/tibraxTIMB/GtanjA/actions/runs/47413965747) enda 4. desember kl. 21.20.20 norsk tid, **4 av 4 nettlesargrupper bestod.** TanjaTetris gav 965 poeng med berre simulert Xbox-kontrollar og returnerte til same posisjon med Tanja kopla. I tidsmodus stod klokka stille gjennom fråkopling og attkopling med A halde; eit nytt trykk starta klokka igjen. Berit-kapittelet enda med 3 av 3 steg, 2 stjerner, 3 sorterte kolli og éin aktivt køyrd BIR-utgang. Dei tre kassane på 75 kg vart pakka med kontrollar i verkstaden, men bilen vart plassert ved stopp og dei andre vala brukte knappar i grensesnittet. Oppstart og oppdrag bestod igjen.
 
-### Under test: Julekandidat 13
+### Verifisert resultat: Julekandidat 13
 
-- Når spelaren brukar mus, tastatur eller berøring i verkstaden, ventar kontrollhintet på eit nytt kontrollartrykk. Ein allereie halden retningsknapp skal ikkje ta over igjen ved automatisk repetisjon. Modellen bestod; nettlesaren testar dei fire inputmåtane i den same speløkta og køyrer tidspausen på nytt.
+- Når spelaren brukar mus, tastatur eller berøring i verkstaden, ventar kontrollhintet på eit nytt kontrollartrykk. Ein allereie halden retningsknapp skal ikkje ta over igjen ved automatisk repetisjon. [Alle tre nettlesargruppene bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47419173380) (slutt 21.46.36 norsk tid). Mus, tastatur, berøring frå Playwright og simulert kontrollar verka etter kvarandre i same økt. Halden retningsknapp tok ikkje over etter mus. Ny X opna lastpeikaren, tidsstopp ved fråkopling bestod igjen, og oppstart og oppdrag bestod.
+
+### Under test: Julekandidat 14
+
+- View/Create/SHARE opnar dei eksisterande BTAU-verktøya når bilen står. Kontrollarspelarar kan returnera frå same panel. Nettlesaren prøver Rett bak frå tittelen til godkjenning og tilbake, utan mus eller plasserte bilar. Blindside og oppstart går som regresjon. Fysikken er uendra.
