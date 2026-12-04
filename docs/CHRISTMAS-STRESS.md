@@ -195,3 +195,9 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 ### Sluttkontroll: mobil og bykart
 
 - Prøver BIR-rute, køyring og telefonlås på nytt, og legg til rotasjon i emulert mobilnettlesar med kartet ope og deretter under gassberøring. Avbroten berøring skal sleppa gassen. Inga publisering.
+
+[To av tre nettlesargrupper bestod](https://github.com/tibraxTIMB/GtanjA/actions/runs/47433897556) (slutt 23.14.05 norsk tid). Simulert DualSense valde BIR i ni kontrollerte steg, fekk ei rute på 533,65 m, og køyrde 3,86 m. Telefonen opna ikkje i fart, opna etter stopp og bevarte ruta. Mobiltesten stoppa i Playwright fordi han prøvde å endra storleiken på det ytre Chromium-vindauget i fullskjerm. Denne loggen påviser ikkje ein mobilfeil i spelet. Oppstart og oppdrag bestod igjen.
+
+### Sluttkontroll: skjermrotasjon og første tur til BIR
+
+- Gjentek mobiltesten med emulert skjermorientering, uavhengig av storleiken på Chromium-vindauget. Ny samanhengande prøve frå vanleg SafeHouse-start fram til første kampanjeoppdrag ved BIR, med eit simulert styresignal men utan å plassere bilen. Begge står til nettlesarverifisering. Inga publisering.

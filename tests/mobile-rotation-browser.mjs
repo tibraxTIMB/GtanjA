@@ -12,8 +12,15 @@ const point=async(page,selector)=>page.locator(selector).evaluate(e=>{
   return null;
 });
 export async function testMobileRotation(page){
+  const cdp=await page.context().newCDPSession(page);
   const resize=async size=>{
-    await page.setViewportSize(size);
+    const sideways=size.width>size.height;
+    // Rotate device metrics, not the outer browser window. The game may be fullscreen.
+    await cdp.send('Emulation.setDeviceMetricsOverride',{
+      ...size,screenWidth:size.width,screenHeight:size.height,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:sideways?'landscapePrimary':'portraitPrimary',angle:sideways?90:0}
+    });
+    console.log('MOBILE DEVICE METRICS',JSON.stringify(size));
     await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height,size);
   };
   assert(await point(page,'#titleContinue'),'Portrait start button must be on screen and tappable');
@@ -33,7 +40,6 @@ export async function testMobileRotation(page){
   assert(afterMap.homeState.coupled&&!afterMap.journey.paused);
   assert(Math.hypot(afterMap.position.x-initial.position.x,afterMap.position.z-initial.position.z)<.15,'Changing size in the map must not move the vehicle');
 
-  const cdp=await page.context().newCDPSession(page);
   const idle=()=>page.waitForFunction(()=>{
     const d=window.lightningDiagnostics();
     return d.activePointers.length===0&&d.controls.gas===0;

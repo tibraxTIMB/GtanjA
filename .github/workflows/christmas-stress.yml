@@ -52,8 +52,8 @@ jobs:
           runs=0
           printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           node tests/load-pad-modality.mjs || failures=$((failures+1))
-          run_case Phone-city-map-and-drive-with-DualSense 260s env GTANJA_PHONE_PAD=1 node tests/stress-driving.mjs
           run_case Mobile-rotation-and-cancelled-throttle 220s env CANDIDATE_ONLY=rotation node tests/christmas-entry.mjs
+          run_case SafeHouse-to-first-BIR-campaign-job 330s env GTANJA_COLD_CAMPAIGN=1 node tests/stress-driving.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
           run_case Entry-and-mission-regression 600s node tests/christmas-entry.mjs
