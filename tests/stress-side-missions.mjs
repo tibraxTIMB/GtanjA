@@ -1,0 +1,267 @@
+// Browser coverage is not a driving playthrough: setup teleports to each stop and
+// feeds synthetic inputs to specialized reducers. Screens and buttons are real.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+import {extname, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+
+const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
+const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
+  '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
+const cdn = 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/';
+const engine = resolve(root, 'node_modules/playcanvas');
+const server = createServer(async (req, res) => {
+  try {
+    const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = resolve(root, '.' + (name.endsWith('/') ? name + 'index.html' : name));
+    if (!file.startsWith(root + sep)) throw new Error('Outside project');
+    const content = await readFile(file);
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    res.end(content);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+
+async function check(name, entry, expectedPath, options, run, fixture = '') {
+  const page = await browser.newPage(options);
+  await page.addInitScript(() => { window.getRawStorageForTest = () => raw; const raw = window.localStorage; });
+  const errors = [];
+  page.on('pageerror', error => {errors.push(error.message);console.log('PAGE ERROR',error.stack);});
+  await page.route(cdn + '**', async route => {
+    const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
+    if (!file.startsWith(engine + sep)) return route.abort();
+    await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
+  });
+  if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
+    const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
+    await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
+  });
+  try {
+    await page.goto(origin + entry);
+    await page.waitForURL(url => url.pathname === expectedPath);
+    await page.waitForFunction(() => {
+      const loading = document.querySelector('#loading');
+      return loading?.hidden || loading?.textContent.includes('Oppstartsfeil');
+    }, null, {timeout: 140000});
+    assert.equal(await page.locator('#loading').isHidden(), true, await page.locator('#loading').textContent());
+    await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+    await page.waitForFunction(() => window.lightningDiagnostics?.().titleHero?.active, null, {timeout:60000});
+    if (run) await run(page);
+    assert.deepEqual(errors, [], 'Unhandled browser errors');
+    console.log('PASS ' + name);
+  } finally {
+    await page.close();
+  }
+}
+
+const fixture = `
+const pos=(s)=>{const q=s.target,y=q.parking?.yaw||0;
+ const offset=s.kind==='unload'&&q.parking?2.4:s.kind==='reverse'?4.8:0;
+ return {x:q.x+offset*Math.sin(y),z:q.z+offset*Math.cos(y),yaw:y,tyaw:y,
+ tx:q.x+(offset-4.8)*Math.sin(y),tz:q.z+(offset-4.8)*Math.cos(y),speed:0,gear:s.kind==='reverse'?-1:1,slip:0,impact:0,articulation:0};};
+const steerPose=(pose)=>{p.reset(pose.x,pose.z,pose.yaw);Object.assign(p,pose);navCache=null;};
+const summ=d=>({id:d.id,title:d.title,category:d.category,race:!!d.race,play:!!d.worldPlay,steps:d.steps?.length??0});
+const prepareModel=(j,s)=>{
+ let pose=pos(s);
+ if(s.kind==='reverse')for(let i=0;i<26;i++)tick(j,{...pose,speed:-.8},.1,false);
+ if(s.kind==='fire')for(let i=0;i<52;i++)tick(j,pose,.1,true);
+ if(s.kind==='chase')for(let i=0;i<182;i++)tick(j,{...pose,x:pose.x+20,speed:3},.1,false);
+ if(s.kind==='raceStart'||s.kind==='race'){
+   const d=s.kind==='raceStart'?j.course.startD:s.target.raceD;
+   const [x,z]=hardanger.laneData.target(j.course.route,d);
+   pose={...pose,x,z,tx:x,tz:z-4.8};
+ }
+ if(s.kind==='play'){
+   const d=j.def;
+   if(d.kind==='drift'){const [x,z]=d.zone;for(let i=0;i<82;i++)tick(j,{...pose,x,z,slip:.7,speed:4,surface:'ice'},.1,false);}
+   else for(const [x,z] of d.gates){
+     const a={...pose,x,z,speed:d.kind==='gates'?2:0,surface:d.surface||'ice'};
+     if(d.kind==='gates'){tick(j,{...a,x:x+4},.1,false);tick(j,a,.1,false);}
+     else for(let i=0;i<11;i++)tick(j,a,.1,false);
+   }
+   const target=d.gates?.at(-1)??d.zone;pose={...pose,x:target[0],z:target[1]};
+ }
+ if(sortPlan(j).length){
+   while(sortPending(j).length){
+      const q=sortTarget(j),z=stationApproach(q);pose={...pose,x:z.x,z:z.z,tx:z.x,tz:z.z-3};
+      if(!sortDeliver(j,pose,'inside'))throw Error('BIR sort rejected at '+q.id);
+   }
+ }
+ return pose;
+};
+window.sideQA={
+ fast(){app.autoRender=false;},
+ inventory(){return {jobs:jobs.map(summ),incidents:incidents.map(summ),episodes:hardanger.life.sites.map(q=>({id:q.id,...summ(episodeJob(q))})),minis:arcadeMissions,unlisted:jobs.filter(j=>j.id==='elk-sign').map(summ)};},
+ audit(){
+  const target0=targets.find(x=>x.label==='Bensinstasjonen');
+  const fakeTraffic={raceCourse:(...a)=>hardanger.traffic.raceCourse(...a),incidentTarget:()=>target0,suspect:{x:target0.x+50,z:target0.z,label:'Testbil'}};
+  const defs=[...jobs,...incidents,...hardanger.life.sites.map(episodeJob)];
+  const graph=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
+  return defs.map(def=>{
+   const e=hardanger.life.sites.find(q=>'episode:'+q.id===def.id);
+   const j=createJob(def,targets,fakeTraffic,e?.target);
+   if(!j)return {id:def.id,error:'missing target',missing:def.steps.filter(([q])=>!q.startsWith('@')&&!targets.some(x=>x.label===q)).map(s=>s[0])};
+   const localProgress=fresh(),kinds=j.steps.map(x=>x.kind);
+   const routeGaps=[];
+   let routeDistance=0,lastResult;
+   try{
+    for(let i=0;i<j.steps.length;i++){
+      const s=current(j),prev=j.steps[i-1];
+      if(prev&&!['race','play','chase'].includes(s.kind)){
+        const r=graph.route(prev.target,s.target);if(r)routeDistance+=r.distance;else routeGaps.push([prev.target.label,s.target.label]);
+      }
+      const pose=prepareModel(j,s);
+      if(s.kind!=='race'&&s.kind!=='play'&&s.kind!=='chase'&&s.kind!=='reverse'&&s.kind!=='fire'&&!sortPlan(j).length){
+        const far={...pose,x:pose.x+40,tx:pose.tx+40};
+        if(ready(j,far)||finish(j,far,localProgress).ok)throw Error('far-away finish accepted');
+      }
+      lastResult=finish(j,pose,localProgress,s.kind==='talk'?1:undefined);
+      if(!lastResult.ok)throw Error('Finish rejected '+s.kind+' at '+s.target.label);
+    }
+    if(!lastResult?.done||localProgress.completed[def.id]!==1)throw Error('completion not booked');
+    const previousCredits=localProgress.credits;
+    if(finish(j,pos(j.steps.at(-1)),localProgress,1).ok||localProgress.credits!==previousCredits)throw Error('duplicate completion rewarded');
+    return {id:def.id,passed:true,steps:kinds.length,routeGaps,routeDistance:Math.round(routeDistance)};
+   }catch(e){return {id:def.id,error:e.message,index:j.i,kinds,routeGaps};}
+  });
+ },
+ dispatchAudit(){
+  const previous=dispatch;
+  hardanger.traffic.endIncident();
+  try{return incidents.map(d=>{
+    const unit=hardanger.traffic.startIncident(d.unit);
+    const breakdown=hardanger.traffic.incidentTarget();
+    const first=d.steps[0]?.[0]==='@unit'?breakdown:jobOrigin(d,targets);
+    hardanger.traffic.endIncident();
+    return {id:d.id,spawned:!!unit,cleared:!!unit&&!unit.broken&&!hardanger.traffic.incidentTarget(),unit:d.unit,actualName:unit?.name,shownAs:breakdown?.label,first:first?.label,breakdown:first&&breakdown?Math.round(Math.hypot(first.x-breakdown.x,first.z-breakdown.z)):null};
+  })}finally{if(previous)hardanger.traffic.startIncident(previous.unit);}
+ },
+ origin(id){
+  if(cityJob||npcJob||birRun)return null;
+  const e=hardanger.life.sites.find(q=>'episode:'+q.id===id), incident=incidents.find(q=>q.id===id);
+  if(incident){hardanger.traffic.endIncident();if(!hardanger.traffic.startIncident(incident.unit))return null;dispatch=incident;dispatchClock=0;}
+  if(e){hardanger.life.state.active=e;hardanger.life.state.remaining=50;}
+  const d=jobs.find(q=>q.id===id)??incident??(e?episodeJob(e):null);
+  const t=d&&(d.steps[0]?.[0]==='@unit'?hardanger.traffic.incidentTarget():jobOrigin(d,targets,e?.target));
+  if(!t)return null;
+  mapGoal=null;navCache=null;
+  steerPose(pos({target:t}));
+  return summ(d);
+ },
+ state(){const s=current(cityJob);return {id:cityJob?.def.id??null,i:cityJob?.i??null,done:Object.assign({},cityProgress.completed),step:s?.kind??null,place:s?.target?.label??null,bir:birWorld,paused,board:$('activityBoard').hidden,story:$('storyPanel').hidden,storyContent:$('storyPanel').innerText.slice(0,900),storyButtons:[...$('storyChoices').querySelectorAll('button')].map(e=>({text:e.textContent,visible:!!e.getClientRects().length}))};},
+ place(){
+  const s=current(cityJob);if(!s)return null;
+  const q=sortTarget(cityJob);
+  if(q){const z=stationApproach(q);steerPose(pos({target:z}));return {kind:s.kind,sort:true,station:q.id,label:q.label,left:sortPending(cityJob).length};}
+  const pose=prepareModel(cityJob,s);steerPose(pose);return {kind:s.kind,ready:ready(cityJob,p),sort:false};
+ },
+ exitStage(z){steerPose(pos({target:{x:-379,z}}));},
+ sorting(){return {left:sortPending(cityJob).length,bir:birWorld,phase:birGate.phase,report:!!birExitReport};},
+ abort(){if(cityJob)cancelCity();if(!$('activityBoard').hidden)closeBoard();if(!$('storyPanel').hidden)closeStoryPanel();}
+};
+`;
+try {
+ browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+ await check('side missions stress', '/christmas-preview.html', '/preview-ow3/weltbau.html',
+  {viewport:{width:800,height:450}},async page=>{
+   await page.locator('#titleContinue').click();
+   await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+   await page.evaluate(()=>window.sideQA.fast());
+   const inventory=await page.evaluate(()=>window.sideQA.inventory());
+   console.log('INVENTORY',JSON.stringify(inventory));
+   const results=await page.evaluate(()=>window.sideQA.audit());
+   console.log('MODEL',JSON.stringify(results));
+   console.log('DISPATCH',JSON.stringify(await page.evaluate(()=>window.sideQA.dispatchAudit())));
+   assert.equal(results.filter(r=>!r.passed).length,0,'Model lifecycle failures');
+   await page.locator('#activityOpen').evaluate(e=>e.click());
+   await page.locator('.missionTabs [data-kind="activity"]').evaluate(e=>e.click());
+   console.log('BROWSER_MINIS',JSON.stringify(await page.locator('#activityList button').evaluateAll(els=>els.filter(e=>!e.dataset.missionId&&!e.dataset.kind).map(e=>e.textContent))));
+   await page.locator('#activityClose').evaluate(e=>e.click());
+   if(process.env.SIDE_MODE==='audit')return;
+   const activate=async selector=>{
+     const clicked=await page.evaluate(sel=>{
+       const e=document.querySelector(sel);
+       if(!e||e.disabled||e.closest('[hidden],[inert]')||!e.getClientRects().length)return false;
+       e.click();return true;
+     },selector);
+     assert(clicked,'not visible/enabled: '+selector);
+   };
+   const report=[];
+   const list=process.env.SIDE_MODE==='dynamic'?[...inventory.incidents,...inventory.episodes]:inventory.jobs;
+   const choices=list.filter(d=>!d.race&&!d.play&&d.id!=='elk-sign'&&(!process.env.SIDE_ONLY||process.env.SIDE_ONLY.split(',').includes(d.id)));
+   for(const d of choices){
+    console.log('BROWSER START',d.id);
+    let phase='origin';let steps=0;
+    try{
+     assert(await page.evaluate(id=>window.sideQA.origin(id),d.id));
+     phase='open board';await activate('#activityOpen');
+     phase='switch tab';await activate('.missionTabs [data-kind="'+(d.category??'side')+'"]');
+     const text=await page.evaluate(id=>[...document.querySelectorAll('[data-mission-id]')].find(e=>e.dataset.missionId===id)?.innerText,d.id);
+     assert.match(text??'',/Her på staden|Trafikkmelding/);
+     phase='select mission';await activate('[data-mission-id="'+d.id+'"]');
+     phase='intro';
+     const started=await page.evaluate(()=>{
+      const b=[...document.querySelectorAll('#storyChoices button')].find(e=>e.textContent==='Start oppdraget');
+      if(!b||b.disabled||b.closest('[hidden],[inert]')||!b.getClientRects().length)return false;
+      b.click();return true;
+     });
+     assert(started,'Start button unavailable in open mission brief');
+     for(;;){
+      const state=await page.evaluate(()=>window.sideQA.state());
+      if(!state.id)break;
+      assert(steps<d.steps+1,'step loop');
+      phase='step '+state.i+' '+state.step;
+      const step=await page.evaluate(()=>window.sideQA.place());
+      if(step.sort){
+       phase='BIR sorting '+step.station;
+       await page.waitForFunction(label=>{
+        const control=document.querySelector('#birDeliveryItems button');
+        const status=document.getElementById('birDeliveryStatus');
+        if(status?.textContent!==label||!control||control.disabled||control.closest('[hidden],[inert]')||!control.getClientRects().length)return false;
+        control.click();return true;
+       },step.label,{timeout:15000});
+       await page.waitForFunction(n=>window.sideQA.sorting().left<n,step.left,{timeout:8000});
+       const sort=await page.evaluate(()=>window.sideQA.sorting());
+       if(sort.report){
+        phase='BIR exit ceremony';
+        for(const z of [-43,-36,-29]){
+         await page.evaluate(n=>window.sideQA.exitStage(n),z);
+         await page.waitForTimeout(280);
+        }
+        await page.waitForFunction(()=>!window.sideQA.sorting().bir,null,{timeout:8000});
+       }
+       if(sort.left===0)steps++;
+       continue;
+      }
+      const control=step.kind==='talk'?'#activityTalk':'#activityAction';
+      await page.waitForFunction(sel=>{const e=document.querySelector(sel);return e&&!e.disabled&&!e.closest('[hidden],[inert]')&&e.getClientRects().length;},control,{timeout:8000});
+      await activate(control);
+      await page.waitForFunction(i=>window.sideQA.state().i!==i,state.i,{timeout:4000});
+      steps++;
+     }
+     phase='reward';await page.locator('.missionResultCard').waitFor({state:'visible',timeout:4000});
+     assert.equal((await page.evaluate(()=>window.sideQA.state().done))[d.id],1);
+     await activate('#storyClose');
+     report.push({id:d.id,steps,completed:true});
+     console.log('BROWSER PASS',d.id,steps);
+    }catch(e){
+     report.push({id:d.id,steps,completed:false,phase});
+     console.log('BROWSER LIMIT',d.id,phase,steps,JSON.stringify(await page.evaluate(()=>window.sideQA.state())),e.message.split('\n').slice(0,6).join(' | '));
+     await page.evaluate(()=>window.sideQA.abort());
+    }
+   }
+   console.log('BROWSER SUMMARY',JSON.stringify(report));
+   assert.equal(report.filter(r=>!r.completed).length,0,'Unfinished browser lifecycles; see BROWSER SUMMARY');
+  },fixture);
+}finally{
+ await browser?.close();
+ await new Promise(resolveClose=>server.close(resolveClose));
+}
