@@ -1,0 +1,56 @@
+# CHRISTMAS RELEASE X01–X15
+
+Frist: **20. desember 2026**. Budsjett: 0 kr. Dette er GTanjA sitt eige prosjekt.
+Ingen endringar i GarasjeGym, publiseringsgreina, Pages eller release før eigaren har godkjent juleutgåva.
+
+Arbeidsgrein: `christmas-release-x01-x15`. Opphav: `188bda3`.
+Rotlenkja går til `fjord-drive`; dei siste Q-/landskaps-/oppstartsendringane ligg i `preview-ow3`.
+Samanlikn med rotlenkja som referanse, og ha **éin** autoritativ inngang i sluttkandidaten. Ikkje bytt den offentlege rotlenkja i utviklingsfasen.
+
+| Pakke | Prioritet og godkjenningskrav | Status |
+| --- | --- | --- |
+| X01 | Isolert arbeidsgrein, målt utgangspunkt, repeterbare testar og publiseringsport | Ferdig |
+| X02 | Start: ny spelar kan køyra utan BIR-tvang. Lagret oppdrag er eit tydeleg val. Tilbake frå modusar går til rett meny | Pågår |
+| X03 | Vegkøyring: styring, pedalar, brems/revers og overstyrbar feltassistanse i representativ fart | Attstår |
+| X04 | Ut av grøfta: tre, autovern, terreng og bratte bakkar; enkel berging utan overraskande teleport eller tap av framdrift | Attstår |
+| X05 | Mobil, tastatur og PS5: inngangar og menyar verkar, og input blir sleppt trygt ved pause og fokusbyte | Attstår |
+| X06 | Oppdrag: tydeleg mål, neste handling, stor parkeringsmarkering utan sikthinder, synleg avslutning | Attstår |
+| X07 | Kampanje: forståeleg inngang og kort visuell introduksjon til Tanja, bygda og Elgopaten | Attstår |
+| X08 | BIR og Elgopaten: reelle samanhengande oppdragsløp frå start til belønning, inkludert avbrot og framhald | Attstår |
+| X09 | Vegnett og minikart: samanhengande ruter, forståeleg navigasjon og gode overgongar ved kryss | Attstår |
+| X10 | Grafikk: verifiser fargar, lys, sikt, flimmer og lesbarheit med faktiske skjermbilete | Attstår |
+| X11 | Academy, fri rygging, tilkopling, Load Master og radio: verne kjernemodusane; ikkje utvida dei på kostnad av køyreglede | Attstår |
+| X12 | Lagring og robustleik: verifiser framhald, oppdatering, feil ved lasting og svak nettlinje | Attstår |
+| X13 | Yting og lengre køyreturar: vurder på faktisk mobil og TV-oppsett om tilgjengeleg. Skil simulering frå maskinvaretest | Attstår |
+| X14 | Frys funksjonar. Full regresjonsrunde. Før kjende avvik og førebu julegåvelenkje og reverseringsplan | Attstår |
+| X15 | Kandidat med testbevis og stoppliste. Be om eksplisitt godkjenning. Ikkje publiser før ho ligg føre | Attstår |
+
+## Publiseringsport
+
+- Ingen kjende feil som stoppar oppstart, primær køyring, berging, hovudoppdrag eller trygg lagring.
+- Ein ny spelar kan frå lenkja forstå menyen, køyra og fullføra eit første tydeleg oppdrag utan forklaring utanfrå.
+- Rapporten skil automatiserte sjekkar, faktisk nettlesar og fysisk utstyr. Berre gjennomførte testar får grønt.
+- Kandidat-SHA, opne feil og reverseringspunkt er dokumenterte før godkjenning. Ingen publisering som del av testarbeidet.
+
+## Reproduser oppstartstesten
+
+Frå repo-rota med Node 22 eller nyare:
+
+```sh
+npm_config_cache=/tmp/gtanja-npm npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+npx playwright install chromium
+node tests/christmas-entry.mjs
+```
+
+Ein installert Chromium kan brukast med `CHROMIUM_PATH=/path/to/chromium`. Testen brukar lokal HTTP og lokal PlayCanvas for repeterbare testar. Han beviser ikkje at CDN-lenker, fysisk mobil/TV, ekte kontrollar eller spelet frå GitHub Pages fungerer.
+
+## Køyrebok
+
+### 4. desember: X01 og start på X02
+
+- Klona berre GtanjA til eit eige skymiljø og oppretta arbeidsgreina frå `188bda3`.
+- La inn `christmas-preview.html` som lokal inngang til OW3. Endra ikkje rotlenkja eller produksjonsgreina.
+- Køyrde 27 WELTBAU-regresjonsskript, 12 nyare OW3-regresjonsskript og motorpakken med 10 sjekkar: alle passerte. 526 OW3-modular passerte syntakssjekk.
+- Playwright-nedlastinga fekk HTTP 403 i miljøet. Køyrde Chromium frå npm-pakken `@sparticuz/chromium@143.0.4` som lokalt alternativ, utan endring i spelet sine avhengnader.
+- Chromium-testane passerte både rotlenkja til Fjord Drive og julekandidatlenkja til OW3. Ny OW3-spelar kunne velja fri køyring og køyra av garde med tastatur utan å starta oppdrag.
+- Neste: verifiser oppdragsframhald, Academy-retur og køyring med berøring. Dei er ikkje dekte av den første nettlesartesten.
