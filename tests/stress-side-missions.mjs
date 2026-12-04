@@ -222,7 +222,14 @@ try {
    }
    const report=[];
    const list=process.env.SIDE_MODE==='dynamic'?[...inventory.incidents,...inventory.episodes]:inventory.jobs;
-   const choices=list.filter(d=>!d.race&&!d.play&&d.id!=='elk-sign'&&(!process.env.SIDE_ONLY||process.env.SIDE_ONLY.split(',').includes(d.id)));
+   const eligible=list.filter(d=>!d.race&&!d.play&&d.id!=='elk-sign');
+   const requested=process.env.SIDE_ONLY?.split(',').map(id=>id.trim()).filter(Boolean);
+   if(process.env.SIDE_ONLY!==undefined)assert(requested.length,'SIDE_ONLY did not name any browser scenarios');
+   for(const id of requested??[]){
+    assert(eligible.some(d=>d.id===id),'Unavailable or unsupported browser scenario: '+id);
+   }
+   const choices=requested?eligible.filter(d=>requested.includes(d.id)):eligible;
+   assert(choices.length,'No eligible browser scenarios; refusing a vacuous pass');
    for(const d of choices){
     console.log('BROWSER START',d.id);
     let phase='origin';let steps=0;

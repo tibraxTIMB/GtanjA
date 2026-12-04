@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import {buildRouteGraph,directions,offroadBearing,distanceText,timeText,poiKind} from './navigation-111.mjs';
+import {buildRouteGraph,directions,approachDirections,offroadBearing,distanceText,timeText,poiKind} from './navigation-111.mjs';
 import {makeNetwork,destinations,spawn} from './town-plan-19.mjs';
+import {facilityTargets} from './city-sites-27.mjs';
 const road=(points,type='road')=>({points,type});
 const a=buildRouteGraph([road([[0,0],[0,40],[40,40]])],()=>10);
 const r=a.route({x:0,z:10},{x:30,z:40});assert(r);assert.equal(r.distance,60);assert.equal(r.seconds,7.5);assert.deepEqual(r.points[0],{x:0,z:10});assert.deepEqual(r.points.at(-1),{x:30,z:40});assert.equal(directions(r,0).symbol,'↰');assert.equal(directions(r,Math.PI).symbol,'↶');
@@ -20,3 +21,18 @@ assert.equal(offroadBearing(pos,{x:-1,z:0},0),'↱');
 assert.equal(offroadBearing(pos,{x:0,z:1},0),'↑');
 assert.equal(offroadBearing(pos,{x:0,z:-1},0),'↶');
 console.log('NAV offroad direction uses the same handedness as road guidance PASS');
+
+const camp=facilityTargets.find(t=>t.facilityId==='camp');
+const bir=destinations.find(t=>t.label==='BIR');
+const campRoute=g.route(bir,camp), roadEnd=campRoute?.points.at(-1);
+assert(roadEnd,'BIR must connect to the Campingplassen road entrance');
+assert(net.isRoad(roadEnd.x,roadEnd.z));
+assert(Math.hypot(roadEnd.x-camp.x,roadEnd.z-camp.z)>6);
+const atEntrance={...roadEnd,yaw:Math.PI/2};
+assert.deepEqual(approachDirections(campRoute,atEntrance,camp),
+ {symbol:'↱',text:'Ta av frå vegen mot målet',distance:0});
+const before={x:roadEnd.x-20,z:roadEnd.z,yaw:Math.PI/2};
+const beforeRoute=g.route(before,camp);
+assert.deepEqual(approachDirections(beforeRoute,before,camp),directions(beforeRoute,before.yaw));
+assert.deepEqual(approachDirections(beforeRoute,before,roadEnd),directions(beforeRoute,before.yaw));
+console.log('NAV campsite gives a driveway cue only near the road end PASS');

@@ -72,7 +72,28 @@ try {
     for (const kind of (process.env.RECOVERY_CASES??'tree,rail,water,bound,steep,home,bir,fold,mission').split(',')) {
       const place=await page.evaluate(kind=>window.__stressPlace(kind),kind);
       if(!place){results.push({kind,status:'no fixture'});continue}
-      if(kind==='mission'||kind==='phone') assert.equal(await page.evaluate(()=>window.__stressMission()),'tour');
+      if(kind==='mission'||kind==='phone'||kind==='reverse-hud') assert.equal(await page.evaluate(()=>window.__stressMission()),'tour');
+      if(kind==='reverse-hud'){
+        const details=page.locator('#activityDetail');
+        await page.locator('#pfDetails').click();
+        await details.waitFor({state:'visible'});
+        await page.keyboard.down('ArrowDown');
+        try{
+          await page.waitForFunction(()=>window.__stressStatus().speed<-.25&&document.body.classList.contains('rearSightline'),null,{timeout:15000});
+          await details.waitFor({state:'hidden'});
+          assert(await page.locator('#activityNext').isVisible(),'Immediate instruction must stay visible');
+          assert(await page.locator('#brake').isVisible(),'Reverse control must stay visible');
+        }finally{await page.keyboard.up('ArrowDown')}
+        await page.keyboard.down('Space');
+        try{await page.waitForFunction(()=>Math.abs(window.__stressStatus().speed)<.055&&!document.body.classList.contains('rearSightline'),null,{timeout:15000});}
+        finally{await page.keyboard.up('Space')}
+        await details.waitFor({state:'visible'});
+        const end=await page.evaluate(()=>window.__stressStatus());
+        assert.equal(end.activity,'tour');
+        assert(end.coupled);
+        console.log('PASS reverse HUD compacts in motion and restores details at stop (staged start, actual keys)');
+        continue;
+      }
       if(kind==='phone'){
         const before=await page.evaluate(()=>window.__stressStatus());
         await page.locator('#phoneOpen').click();
@@ -184,8 +205,8 @@ try {
           }
           if(q)break;
         }
-      } else if(kind==='fold'||kind==='phone'){
-        q={x:-155,z:kind==='phone'?-197:-180,a:Math.PI/2};
+      } else if(kind==='fold'||kind==='phone'||kind==='reverse-hud'){
+        q={x:-155,z:kind==='fold'?-180:-197,a:Math.PI/2};
       }
       if(!q)return null;
       p.reset(q.x,q.z,q.a); lastDryPose=null; navCache=null;

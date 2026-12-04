@@ -69,6 +69,16 @@ try {
         return {phase:birGate.phase,exits:birGate.exits,target:$('navMiniTarget').textContent,
          instruction:$('navMiniInstruction').textContent,goal:navigationGoal()?.label??null,route:!!roadRoute(navigationGoal())};
       };
+      window.__worldCampTurnoff=()=>{
+        const goal=navigationGoal();
+        if(goal?.label!=='Campingplassen')return null;
+        const end=roadRoute(goal)?.points?.at(-1);
+        if(!end)return null;
+        p.reset(end.x,end.z,Math.PI/2);p.speed=0;navCache=null;
+        clear();drawMap();updateNavigationCard(goal);
+        return {goal:goal.label,arrow:$('navMiniArrow').textContent,
+         instruction:$('navMiniInstruction').textContent,visible:!$('navMini').hidden};
+      };
       window.__worldStress=()=>{
         const graph=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         const sites=targets.filter(q=>Number.isFinite(q.x+q.z));
@@ -158,6 +168,11 @@ try {
   assert.equal(diversion.outside.goal,'Campingplassen');
   assert(diversion.outside.route,'Restore the original route after the detour');
   console.log('PASS selected city route survives a BIR detour (staged gate poses)');
+  if(process.env.WORLD_CAMPSITE_TURNOFF==='1'){
+    const turnoff=await page.evaluate(()=>window.__worldCampTurnoff());
+    assert.deepEqual(turnoff,{goal:'Campingplassen',arrow:'↱',instruction:'Ta av frå vegen mot målet',visible:true});
+    console.log('PASS campsite last 18 m has a visible turnoff cue (staged at the real road entrance)');
+  }
   assert.deepEqual(errors,[],'Uncaught exceptions before and after recovery');
   console.log('PASS world map opens and closes at 3 portrait/landscape sizes');
 }finally{

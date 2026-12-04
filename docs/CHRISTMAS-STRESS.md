@@ -102,3 +102,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - Kontinuerleg køyring i spelmotoren med simulert standardkontroll etter éi startplassering per etappe: Hagesenteret → BIR 402,0 m; BIR → heimebasen 515,7 m; heimebasen → Bilverkstaden 734,6 m; Bilverkstaden → BIR 389,7 m. Academy rett rygging: 16,0 m, ingen treff eller framdrift framover.
 - BIR → Campingplassen stoppa på tidsgrensa for testen, 72,3 m frå målet. Hengaren var framleis kopla og berging var ikkje utløyst. Dette er ikkje stadfesta som ein sperra veg eller spelstopp. Neste: skil mellom testsjåfør, vegvising og fysisk framkomst ved den siste avkøyringa.
 - [Kandidat 05](https://github.com/tibraxTIMB/GtanjA/actions/runs/47357078327) tok over etter 04. Rapporten over gjeld ikkje kandidat 05.
+
+### Neste arbeid: avkøyring og ryggjesikt
+
+- Ved den siste testen sin posisjon var bilens senter framleis på asfalten (2,67 m frå senter på ein 9,2 m brei veg). Den berekna stigninga var liten. Geometrimodellen finn samanhengande veg fram til Campingplassen sitt innkøyringspunkt; dette avklarar ikkje kollisjonar eller trafikk i nettlesaren.
+- Inne ved Campingplassen stoppar veglina 18 m frå målet på tomta. Navigasjonen gir no ei retningspil og «Ta av frå vegen mot målet» når spelaren kjem til innkøyringa. Ingen endring i veg eller fysikk. Modelltest bestått; nettlesartest førebudd.
+- Ryggjevisinga held neste oppdragsinstruks og alle kontrollar synlege, men skjuler valfrie oppdragsdetaljar under faktisk rygging og viser dei att når bilen stoppar. Modelltest bestått; nettlesartest førebudd.
+- Vegtesten loggar no dei siste målepunkta, underlag, inndata og næraste hinder ved tidsgrensa. Ein tom testsetel for sideoppdrag kan ikkje få grønt resultat. Alle 20 bymål passerte modelltesten for tilkomst og plassering. Desse endringane er ikkje godkjende gjennom nettlesartest enno.

@@ -114,3 +114,13 @@ body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){back
  body.playerFirst.mf2Mission #activityHud #activityProgress i{height:5px}
  body.playerFirst.mf2Mission #activityHud #activityAction:not(:disabled){font-size:clamp(15px,1.3vw,20px)}
 }
+
+
+/* Keep only the immediate instruction and controls while rolling backwards.
+   Warnings, navigation, reversal controls and actionable buttons stay mounted. */
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityTitle,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityDetail,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityProgress,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #pfParkingCheck{
+ display:none!important;
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run independent Chromium scenarios with an eight-minute cooldown, even after a failure. No deployment.
+# Run independent Chromium scenarios with a three-minute cooldown, even after a failure. No deployment.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 log_dir="${1:-/tmp/gtanja-stress}"
@@ -12,8 +12,8 @@ run() {
   local name="$1" code=0
   shift
   if (( runs > 0 )); then
-    printf '%s Cooldown: 480 seconds after previous run\n' "$(date -Is)" | tee -a "$log_dir/index.log"
-    sleep 480
+    printf '%s Cooldown: 180 seconds after previous run\n' "$(date -Is)" | tee -a "$log_dir/index.log"
+    sleep 180
   fi
   ((runs+=1))
   printf '%s START %s\n' "$(date -Is)" "$name" | tee -a "$log_dir/index.log"

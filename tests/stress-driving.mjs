@@ -72,6 +72,7 @@ try {
       const mapLabel=name=>name==='SafeHouse'?'Tanja sin heimebase':name;
       for(const [from,to] of pairList){
         try {
+          await page.evaluate(()=>window.__roadRun('clear'));
           const origin=await page.evaluate(([a,b])=>window.__roadRun('prepare',a,b),[mapLabel(from),mapLabel(to)]);assert(origin,'No staged start for '+from+' → '+to);
           await page.locator('#mapOpen').click({noWaitAfter:true,timeout:90000});
           const option=await page.locator('#mapDestination option').filter({hasText:mapLabel(to)}).first().getAttribute('value');
@@ -97,10 +98,13 @@ try {
         const testPad=makePad();
         const clampTest=(v,l,h)=>Math.min(h,Math.max(l,v));
         const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
-        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear});
+        const roundQA=v=>Number.isFinite(v)?Math.round(v*100)/100:null;
+        const nearQA=(x,z)=>(hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',x:roundQA(o.x),z:roundQA(o.z),gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         window.__roadRun=(mode,from,to)=>{
           if(mode==='status')return roadStatus();
+          if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
           if(mode==='prepare'){
             if(qaRoad){qaRoad.done=true;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0}
             const origin=targets.find(q=>q.label===from), goal=targets.find(q=>q.label===to);
@@ -113,7 +117,7 @@ try {
           if(!route)return null;
           const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
           const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
-          qaRoad={goal,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0};
+          qaRoad={goal,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
           Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[testPad]});
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
@@ -136,6 +140,17 @@ try {
           const angle=wrapTest(Math.atan2(target.x-p.x,target.z-p.z)-p.yaw);
           const remaining=Math.hypot(p.x-r.goal.x,p.z-r.goal.z);
           const desired=remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5;
+          const now=performance.now();
+          if(now>=r.nextSample){
+            r.nextSample=now+2000;
+            const road=hardanger.nearest?.(p.x,p.z);
+            r.recent.push({x:roundQA(p.x),z:roundQA(p.z),tx:roundQA(p.tx),tz:roundQA(p.tz),
+              progress:roundQA(r.progress),gap:roundQA(best?.error),target:[roundQA(target.x),roundQA(target.z)],
+              speed:roundQA(p.speed),desired,angle:roundQA(angle),surface:p.surface,impact:roundQA(p.impact),
+              sliding:p.sliding,gate:p.gateBlocked,shore:p.shoreBlocked,roadOffset:roundQA(road?.d),
+              carObstacles:nearQA(p.x,p.z),trailerObstacles:nearQA(p.tx,p.tz)});
+            if(r.recent.length>8)r.recent.shift();
+          }
           const steer=clampTest(angle*1.7,-1,1);r.steer=steer;
           testPad.axes[0]=-Math.sign(steer)*(Math.abs(steer)<.015?0:.13+.87*Math.abs(steer));
           const gas=desired>0?clampTest((desired-p.speed)*.28,0,.8):0;

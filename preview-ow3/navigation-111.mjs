@@ -46,6 +46,14 @@ export function offroadBearing(from,to,heading){
  const d=Math.atan2(Math.sin(a),Math.cos(a));
  return Math.abs(d)>2.2?'↶':d>.5?'↰':d<-.5?'↱':'↑';
 }
+// The road graph ends on the carriageway, not at a destination inside a plot.
+export function approachDirections(route,position,goal){
+ const end=route?.points?.at(-1);
+ if(end&&goal&&dist(end,goal)>6&&dist(position,end)<12){
+  return {symbol:offroadBearing(position,goal,position.yaw),text:'Ta av frå vegen mot målet',distance:0};
+ }
+ return directions(route,position.yaw);
+}
 export const distanceText=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m';
 export const timeText=s=>s<60?Math.max(0,Math.round(s))+' sek':Math.ceil(s/60)+' min';
 export function poiKind(t){if(t.winter)return 'scenic';if(t.parking)return 'parking';if(t.meeting)return 'person';const s=t.label?.toLowerCase()??'';return /safehouse|heime/.test(s)?'home':/\bbir\b|gjenbruk/.test(s)?'bir':/stropshop|pimpmytrailer|benzen|verkstad|vask/.test(s)?'service':/sentrum|hamna|industri|rådhus|helse|skule/.test(s)?'town':t.landmark?'scenic':'other'}
