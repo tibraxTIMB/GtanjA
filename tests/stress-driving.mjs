@@ -103,6 +103,32 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
+        const started=await page.evaluate(()=>window.lightningDiagnostics());
+        assert(started.homeState.coupled&&started.position.speed===0&&started.position.distance<.01);
+        // Use the visible campaign card to get a route from the natural SafeHouse spawn.
+        // Do not call the legacy road fixture's prepare action or reset the rig.
+        await page.locator('#activityOpen').click();
+        await page.locator('#activityBoard').waitFor({state:'visible'});
+        await page.locator('#featuredStart').click();
+        await page.locator('#cityMap').waitFor({state:'visible'});
+        await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR');
+        await page.locator('#navGo').click();
+        await page.locator('#cityMap').waitFor({state:'hidden'});
+        const begin=await page.evaluate(()=>window.__roadRun('begin'));
+        assert(begin?.label==='BIR'&&begin.total>100&&Math.hypot(begin.x-started.position.x,begin.z-started.position.z)<.15,JSON.stringify(begin));
+        try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
+        finally{console.log('COLD CAMPAIGN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+        const end=await page.evaluate(()=>window.__roadRun('status'));
+        assert(end.distance>100&&end.arrival<=7.2&&end.jump<5&&end.coupled&&Math.abs(end.speed)<.12);
+        await page.locator('#activityOpen').click();
+        await page.locator('#featuredStart').click();
+        await page.locator('#storyPanel').waitFor({state:'visible'});
+        await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:berit');
+        assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/i);
+        console.log('COLD CAMPAIGN PASSED natural SafeHouse spawn, no pose writes, BIR first chapter opened',JSON.stringify({distance:end.distance,arrival:end.arrival,jump:end.jump}));
+        return;
+      }
       const pairList = process.env.GTANJA_LEGS ? JSON.parse(process.env.GTANJA_LEGS) :
         [['Hamna','Båtslippet'],['Bilverkstaden','Postterminalen'],['Campingplassen','Bussterminalen'],['Høgda','Fossen']];
       const outcomes=[];

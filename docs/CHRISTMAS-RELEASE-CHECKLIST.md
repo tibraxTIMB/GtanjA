@@ -1,0 +1,15 @@
+# GTanjA 6: attståande sluttkontroll før julegåva
+
+Dette er ei sjekkliste, ikkje eit publiseringsvedtak. Sjå [stresstestloggen](CHRISTMAS-STRESS.md) for eksakte bygg og bevis.
+
+| Område | Dokumentert hittil | Manglar før endeleg vurdering |
+|---|---|---|
+| Kampanje | 20 kapittel og 74 steg gjennomgått. Berit-lasset har tre reelt plasserte og sikra kolli. | Testen flytta bilen mellom fleire stopp. Køyr ei samanhengande første kampanjetilnærming frå vanleg start; sjekk at oppdraget faktisk opnar ved BIR. |
+| Framkomst | Fleire samanhengande vegbein, Byisen, BIR-port og berging frå ein fysisk fastkøyrd situasjon ved SafeHouse. | Bruk vegskifte, bratt terreng og smale passasjar for ny negativ test. Skill fastkøyring frå dårleg automatisert styring. |
+| Academy | Rett bak fullført og returnert til tittel med simulert Xbox. Blindside køyrd frå vanleg start. | Fleire øvingar og fysisk kontrollar. |
+| Lastmeister | TanjaTetris fullført med 965 poeng og godkjend retur; tidsstopp ved fråkopling; mus, tastatur, touch og kontrollar i same økt. | Resten av minispela er ikkje alle fullførte med berre kontrollar. |
+| By, NPC og dialog | 19 vanlege NPC-ar og samtalelagring kontrollert med plassert bil. Elgopaten-møte og festival har eigne prøver. | Ingen påstand om at alle kan nåast til fots eller med bil frå alle retningar. Sjå særleg på dei vanskelegaste stadene som spelaren faktisk må nå. |
+| Mobil og TV | Playwright-berøring i liggjande skjerm; Gamepad API med simulerte Xbox- og PlayStation-profilar. | Ståande/liggjande under rotasjon er eigen nettlesarprøve. Fysisk Android, PC, TV/HDMI, Xbox, DualShock og DualSense er ikkje stadfesta. |
+| Utsjånad og flyt | Ryggjesikt, avkøyringspil og oppdragsmarkeringar verifiserte i eigne køyringar. | Sjå ferske, reelle bilete av start, vanleg køyring, rygging og oppdragsresultat før visuell godkjenning. |
+
+Sluttkandidaten skal identifiserast med commit og nettlesar-/maskinvarekontrollar. Ingen merge til produksjon, Pages-endring eller publisering av juleutgåva utan uttrykkeleg godkjenning. Test og utvikling i isolerte greiner, utan kostnad og utan kopling til GarasjeGym.
