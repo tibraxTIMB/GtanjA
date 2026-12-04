@@ -4,6 +4,7 @@ import {directionIndex} from '../preview-ow3/gamepad-tv-gp1.mjs';
 const dpad={up:12,down:13,left:14,right:15};
 const steps=[[-30,60],[45,60],[-45,160],[30,160],[-30,60],[45,60],[30,160]];
 export async function testLoadPad(page){
+  const timed=process.env.GTANJA_LOAD_PAD_TIMED==='1';
   // No click, focus injection, cargo fixture, save seeding, or positioning.
   // The only synthetic input is a polled standard gamepad on a normal clean boot.
   await page.evaluate(()=>{
@@ -11,6 +12,7 @@ export async function testLoadPad(page){
       axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
     let polls=0;
     Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{polls++;return [pad]}});
+    window.__testLoadConnection=v=>{pad.connected=v;return polls};
     window.__testLoadPad=(i,v)=>{
       if(i!==undefined){pad.buttons[i].value=v;pad.buttons[i].pressed=!!v}
       return polls;
@@ -72,13 +74,30 @@ export async function testLoadPad(page){
   await focusViaPad(page,'#activityBoard',{css:'.missionTabs [data-kind="activity"]'});
   await focusViaPad(page,'#activityBoard',{text:'TanjaTetris'});
   await page.locator('#storyPanel').waitFor({state:'visible'});
-  await focusViaPad(page,'#storyPanel',{text:'Øv utan tidsfrist'});
+  await focusViaPad(page,'#storyPanel',timed?{css:'#storyChoices button:first-of-type'}:{text:'Øv utan tidsfrist'});
   await page.locator('#loadOverlay').waitFor({state:'visible'});
   const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
   assert(frame);
-  await frame.waitForFunction(()=>!!window.gtanjaLoadPad,{},{timeout:45000});
+  await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.().renderer,null,{timeout:45000});
   const cursor=frame.locator('#loadPad output');
   await focusViaPad(frame,'body',{css:'#start'},true);
+  if(timed){
+    await frame.waitForFunction(()=>window.loadDiagnostics().state.elapsed>.3);
+    await page.evaluate(()=>window.__testLoadConnection(false));
+    await frame.locator('#loadPadPaused').waitFor({state:'visible'});
+    const paused=await frame.evaluate(()=>window.loadDiagnostics().state.elapsed);
+    const n=await page.evaluate(()=>{window.__testLoadPad(0,1);return window.__testLoadConnection(true)});
+    await pollAfter(n+8);
+    assert(await frame.locator('#loadPadPaused').isVisible(),'Reconnected while holding A');
+    assert.equal(await frame.evaluate(()=>window.loadDiagnostics().state.elapsed),paused,'Paused clock');
+    const released=await page.evaluate(()=>window.__testLoadPad(0,0));
+    await pollAfter(released);
+    await pulse(0);
+    await frame.locator('#loadPadPaused').waitFor({state:'hidden'});
+    await frame.waitForFunction(at=>window.loadDiagnostics().state.elapsed>at+.3,paused);
+    console.log('LOAD PAD TIMED PASSED reconnect with held A, frozen clock, deliberate resume');
+    return;
+  }
   await pulse(2); // Xbox X switches to the top-down cargo cursor.
   await cursor.waitFor({state:'visible'});
   assert.match(await frame.locator('#loadPad strong').textContent(),/XBOX.*Plassering/);
