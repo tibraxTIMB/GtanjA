@@ -13,6 +13,15 @@ export async function testPhoneMapPad(page){
   const start=await diagnostics();
   assert(start.journey.world==='city'&&start.homeState.coupled);
   await page.waitForFunction(()=>document.getElementById('padStatus').textContent.includes('PLAYSTATION'));
+  if(process.env.GTANJA_TV_LAYOUT==='1'){
+    const hint=await page.locator('#padStatus').evaluate(e=>{
+      const s=getComputedStyle(e),r=e.getBoundingClientRect();
+      return {font:parseFloat(s.fontSize),background:s.backgroundColor,text:s.color,x:r.x,y:r.y,w:r.width,h:r.height,
+        separatesCentre:r.right<innerWidth*.45,bottomSafe:innerHeight-r.bottom};
+    });
+    assert(hint.font>=16&&hint.font<=23&&hint.background!=='rgba(0, 0, 0, 0)'&&hint.x>=24&&hint.bottomSafe>=20&&hint.separatesCentre,JSON.stringify(hint));
+    console.log('TV PAD HINT',JSON.stringify(hint));
+  }
   await pad.pulse(2); // Square -> TanjaPhone
   await show('#tanjaPhone');
   await pad.focusViaPad(page,'#tanjaPhone',{css:'[data-phone=map]'});
