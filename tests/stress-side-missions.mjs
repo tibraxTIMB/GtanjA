@@ -144,6 +144,16 @@ window.sideQA={
     return {id:d.id,spawned:!!unit,cleared:!!unit&&!unit.broken&&!hardanger.traffic.incidentTarget(),unit:d.unit,actualName:unit?.name,shownAs:breakdown?.label,first:first?.label,breakdown:first&&breakdown?Math.round(Math.hypot(first.x-breakdown.x,first.z-breakdown.z)):null};
   })}finally{if(previous)hardanger.traffic.startIncident(previous.unit);}
  },
+ acceptDispatchInTitle(id){
+  const def=incidents.find(d=>d.id===id);
+  if(!def||cityJob||npcJob||birRun)return false;
+  hardanger.traffic.endIncident();
+  if(!hardanger.traffic.startIncident(def.unit))return false;
+  dispatch=def;dispatchClock=0;
+  phoneState=chooseOffer(phoneState,def);
+  storePhone();
+  return showTitle();
+ },
  origin(id){
   if(cityJob||npcJob||birRun)return null;
   const e=hardanger.life.sites.find(q=>'episode:'+q.id===id), incident=incidents.find(q=>q.id===id);
@@ -199,6 +209,17 @@ try {
      },selector);
      assert(clicked,'not visible/enabled: '+selector);
    };
+   if(process.env.SIDE_MODE==='dispatch-route'){
+     // Stage a live simulated dispatch and saved offer; the visible resume button
+     // must route to the first job stop, not straight to the broken vehicle.
+     assert(await page.evaluate(()=>window.sideQA.acceptDispatchInTitle('tow')));
+     assert.match(await page.locator('#titleFirstRide small').textContent(),/Bergingspatruljen · Bilverkstaden/);
+     await activate('#titleFirstRide');
+     await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Bilverkstaden',null,{timeout:10000});
+     assert(await page.evaluate(()=>!!window.lightningDiagnostics().navigation.route));
+     console.log('PASS accepted Bergingspatruljen resumes toward Bilverkstaden (staged offer, actual resume button)');
+     return;
+   }
    const report=[];
    const list=process.env.SIDE_MODE==='dynamic'?[...inventory.incidents,...inventory.episodes]:inventory.jobs;
    const choices=list.filter(d=>!d.race&&!d.play&&d.id!=='elk-sign'&&(!process.env.SIDE_ONLY||process.env.SIDE_ONLY.split(',').includes(d.id)));

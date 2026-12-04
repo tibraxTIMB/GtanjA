@@ -1,4 +1,4 @@
-// GTanjA Academy straight reverse browser test. Read-only instrumentation; all movement is from keys.
+// GTanjA Academy browser drives. No rig pose changes: keys for Rett bak, a simulated gamepad for Blindside.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
@@ -64,11 +64,28 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 // Start at the natural first Academy spawn. The fixture only reads physics; no state override.
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check('Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:{width:760,height:440}},async page=>{
+  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:{width:760,height:440}},async page=>{
     await page.locator('#titleGames').click();
     await page.locator('#titleBtau').click();
     const state=()=>page.evaluate(()=>window.academyRoadState());
     await page.waitForFunction(()=>window.academyRoadState().active);
+    if(process.env.ACADEMY_CASE==='blind'){
+      await page.locator('#academyMenu').click();
+      await page.locator('#academyStage').selectOption('4');
+      if(!await page.locator('#academyExam').isChecked()) await page.locator('#academyExam').check();
+      await page.locator('#academyToolsClose').click();
+      const spawn=await state();
+      assert.equal(spawn.index,4);
+      assert(spawn.exam&&spawn.distance===0&&spawn.automatic);
+      assert(await page.evaluate(()=>window.beginBlindsideDrive()));
+      try {await page.waitForFunction(()=>window.academyRoadState().won||window.academyRoadState().contacts>0,null,{polling:75,timeout:110000});}
+      finally {console.log('ACADEMY BLINDSIDE END',JSON.stringify(await state()));}
+      const result=await state();
+      assert(result.won&&result.inside&&result.reverse>17&&result.contacts===0&&result.forward<.01);
+      await page.locator('#academyReturn').click();
+      await page.locator('#titleScreen').waitFor({state:'visible'});
+      return;
+    }
     const start=await state(); assert.equal(start.index,0); assert.equal(start.distance,0); assert(start.remaining>15);
     const pedal=start.automatic?'ArrowDown':'ArrowUp';
     if(!start.automatic) assert.equal(start.gear,-1);
@@ -89,8 +106,43 @@ try {
   },`
     window.academyRoadState=()=>{
       const s=stages[stageIndex],q=parkingStatus(p,s);
-      return {index:stageIndex,active:challenge,won,automatic:autoGear(),gear:p.gear,x:p.x,z:p.z,distance:p.distance,reverse:p.reverseDistance,forward:p.forwardDistance,speed:p.speed,remaining:q.long,contacts:p.contacts,inside:q.inside};
+      return {index:stageIndex,active:challenge,exam:parkExam,won,automatic:autoGear(),gear:p.gear,x:p.x,z:p.z,distance:p.distance,reverse:p.reverseDistance,forward:p.forwardDistance,speed:p.speed,remaining:q.long,contacts:p.contacts,inside:q.inside,angle:q.angle,wheel:p.wheelAngle,segment:blindDrive?.i??null};
     };
+    // The geometric reference supplies target angles and lengths only.
+    // The browser's normal gamepad polling, gear interlock, physics and scoring remain in charge.
+    let blindDrive=null;
+    const blindPad={connected:true,id:'Browser QA standard gamepad',index:0,mapping:'standard',
+      axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    window.beginBlindsideDrive=()=>{
+      if(!challenge||!parkExam||stageIndex!==4||p.distance!==0)return false;
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[blindPad]});
+      blindDrive={i:0,start:null,readyAt:performance.now()+500,segments:stages[stageIndex].segments.slice().reverse()};
+      return true;
+    };
+    app.on('update',()=>{
+      const d=blindDrive;
+      if(!d||performance.now()<d.readyAt)return;
+      const segment=d.segments[d.i];
+      if(!segment||won||p.contacts>0){
+        blindPad.axes[0]=blindPad.buttons[6].value=0;
+        return;
+      }
+      const [length,angle]=segment,steer=angle/.61,goal=Math.round(length/.02)*.02;
+      blindPad.axes[0]=steer===0?0:-Math.sign(steer)*(.13+.87*Math.abs(steer));
+      if(d.start===null){
+        if(Math.abs(p.wheelAngle-angle)<.002&&Math.abs(p.speed)<.02)d.start=p.distance;
+        blindPad.buttons[6].value=0;
+        return;
+      }
+      const remaining=goal-(p.distance-d.start);
+      if(remaining<=.009){
+        blindPad.buttons[6].value=0;
+        if(Math.abs(p.speed)<.018){d.i++;d.start=null;}
+        return;
+      }
+      const commanded=Math.min(.66,Math.sqrt(remaining)*.62);
+      blindPad.buttons[6].value=.055+.945*Math.pow(commanded/1.35,1/1.35);
+    });
   `);
 } finally {
   await browser?.close();

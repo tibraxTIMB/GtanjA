@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {buildRouteGraph,directions,distanceText,timeText,poiKind} from './navigation-111.mjs';
+import {buildRouteGraph,directions,offroadBearing,distanceText,timeText,poiKind} from './navigation-111.mjs';
 import {makeNetwork,destinations,spawn} from './town-plan-19.mjs';
 const road=(points,type='road')=>({points,type});
 const a=buildRouteGraph([road([[0,0],[0,40],[40,40]])],()=>10);
@@ -13,3 +13,10 @@ for(const label of ['Sentrum','Hamna','BIR','Industriparken','Fjordbrua','Fossen
 console.log('NAVIGATION TEST PASS');
 
 const closeTurn=a.route({x:0,z:36},{x:30,z:40});assert.equal(directions(closeTurn,0).symbol,'↰');assert.equal(directions(closeTurn,0).distance,4);console.log('NAV near-turn regression PASS');
+
+const pos={x:0,z:0};
+assert.equal(offroadBearing(pos,{x:1,z:0},0),'↰');
+assert.equal(offroadBearing(pos,{x:-1,z:0},0),'↱');
+assert.equal(offroadBearing(pos,{x:0,z:1},0),'↑');
+assert.equal(offroadBearing(pos,{x:0,z:-1},0),'↶');
+console.log('NAV offroad direction uses the same handedness as road guidance PASS');

@@ -62,6 +62,13 @@ try {
   await page.route('**/preview-ow3/main-33.mjs*',async route=>{
     const source=await readFile(resolve(root,'preview-ow3/main-33.mjs'),'utf8');
     await route.fulfill({contentType:'text/javascript',body:source+`
+      // Explicit gate pose fixture. Do not alter route or portal state.
+      window.__worldBirPose=(z,tz)=>{
+        p.reset(-379,z,Math.PI);p.tx=-379;p.tz=tz;p.speed=0;
+        clear();updateBirWorld();drawMap();
+        return {phase:birGate.phase,exits:birGate.exits,target:$('navMiniTarget').textContent,
+         instruction:$('navMiniInstruction').textContent,goal:navigationGoal()?.label??null,route:!!roadRoute(navigationGoal())};
+      };
       window.__worldStress=()=>{
         const graph=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         const sites=targets.filter(q=>Number.isFinite(q.x+q.z));
@@ -76,7 +83,7 @@ try {
     `});
   });
   await page.goto(origin+'/christmas-preview.html');
-  await page.getByText('Oppstartsfeil · Julekandidat 04',{exact:true}).waitFor({timeout:60000});
+  await page.getByText('Oppstartsfeil · Julekandidat 05',{exact:true}).waitFor({timeout:60000});
   assert(engineRequests.includes(0)&&engineRequests.includes(1));
   mode='fallback';
   await page.getByRole('button',{name:'Prøv på nytt',exact:true}).click();
@@ -127,6 +134,30 @@ try {
     await page.locator('#mapClose').click({noWaitAfter:true,timeout:90000});
     assert.equal(await page.evaluate(()=>window.lightningDiagnostics().journey.paused),false);
   }
+  // Use the real destination picker, then stage a voluntary detour into and out of BIR.
+  await page.locator('#mapOpen').click({noWaitAfter:true,timeout:90000});
+  const camping=await page.locator('#mapDestination option').filter({hasText:/^Campingplassen$/}).getAttribute('value');
+  assert(camping);
+  await page.locator('#mapDestination').selectOption(camping);
+  await page.locator('#mapClose').click({noWaitAfter:true,timeout:90000});
+  const diversion=await page.evaluate(()=>{
+    const pose=window.__worldBirPose;
+    pose(-26,-21);pose(-34,-29);pose(-41,-36);
+    const inside=pose(-46,-41);
+    pose(-40,-45);
+    const crossing=pose(-34,-39.5);
+    const outside=pose(-29,-34);
+    return {inside,crossing,outside};
+  });
+  assert.equal(diversion.inside.phase,'inside');
+  assert.equal(diversion.inside.goal,'BIR · Utgang');
+  assert.match(diversion.inside.instruction,/Køyr heilt ut porten med Tanja/);
+  assert.equal(diversion.crossing.goal,'BIR · Utgang','Keep exit guidance until the trailer crosses');
+  assert.equal(diversion.outside.phase,'outside');
+  assert.equal(diversion.outside.exits,1);
+  assert.equal(diversion.outside.goal,'Campingplassen');
+  assert(diversion.outside.route,'Restore the original route after the detour');
+  console.log('PASS selected city route survives a BIR detour (staged gate poses)');
   assert.deepEqual(errors,[],'Uncaught exceptions before and after recovery');
   console.log('PASS world map opens and closes at 3 portrait/landscape sizes');
 }finally{

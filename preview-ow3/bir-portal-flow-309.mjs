@@ -1,6 +1,15 @@
-import {site} from './bir-20.mjs';
+import {site,isPublic} from './bir-20.mjs';
 import {reportCargoText} from './quality-pass-q10.mjs';
 export const birExitGoal=Object.freeze({id:'bir-exit',label:'BIR · Utgang',x:site.gateX,z:site.gateZ+10});
+// A selected city waypoint survives a voluntary BIR detour, but a local
+// station or the gate itself must not follow the player out into Fjordbyen.
+export function resumeCityWaypoint(goal){
+ if(!goal||![goal.x,goal.z].every(Number.isFinite)||goal.id===birExitGoal.id||
+    isPublic(goal.x,goal.z)||Math.hypot(goal.x-birExitGoal.x,goal.z-birExitGoal.z)<2)return null;
+ return goal;
+}
+export function birPortalWaypoint(mapGoal){return resumeCityWaypoint(mapGoal)?birExitGoal:mapGoal??null}
+
 export function approachingPortal(p,phase){
  return !!p&&phase==='approach'&&[p.x,p.z,p.yaw,p.speed].every(Number.isFinite)&&p.z>=site.gateZ&&p.z<=site.gateZ+23&&Math.abs(p.x-site.gateX)<9&&Math.cos(p.yaw)<-.35&&p.speed>=-.2;
 }

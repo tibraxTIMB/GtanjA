@@ -68,6 +68,15 @@ try {
       await page.waitForFunction(() => window.lightningDiagnostics().homeState.coupled);
       const inventory = await page.evaluate(() => window.__stressNpc('inventory'));
       console.log('INVENTORY', JSON.stringify(inventory));
+      if(process.env.NPC_FIRST_ENCOUNTER==='1'){
+        const approach=await page.evaluate(()=>window.__stressNpc('first-elk-stage'));
+        assert(approach,'No safe near-patrol pose for the test vehicle');
+        await page.waitForFunction(()=>window.__stressNpc('first-elk-status').met,null,{timeout:12000});
+        const encounter=await page.evaluate(()=>window.__stressNpc('first-elk-status'));
+        console.log('ELGOPATEN FIRST ENCOUNTER (staged vehicle only)',JSON.stringify({approach,encounter}));
+        assert(encounter.visible&&encounter.encounters>=1&&!encounter.friend&&encounter.saved);
+        assert(!encounter.invitation,'A first encounter must not grant the companion ride');
+      }
       const {covered,failed}=await page.evaluate(entries=>{
         const out={covered:[],failed:[]}, el=id=>document.getElementById(id);
         const check=(ok,label)=>{if(!ok)throw new Error(label)};
@@ -131,6 +140,25 @@ try {
           people:hardanger.birStaff.people.map(({id,name,interactive,meetingPlace})=>({id,name,interactive,meetingPlace})),
           rivals:hardanger.traffic.rivals.map(({id,name})=>({id,name,interactive:true}))
         }};
+        if(mode==='first-elk-status'){
+          const e=hardanger.elk;
+          return {met:!!garage.elkMet,visible:e.visible,friend:e.friend,encounters:e.encounters,
+            invitation:elkInviteAllowed(),saved:!!JSON.parse(localStorage.getItem('gtanja.living.garage')||'{}').elkMet};
+        }
+        if(mode==='first-elk-stage'){
+          const e=hardanger.elk;
+          if(garage.elkMet||e.friend||e.riding)return null;
+          const safe=(x,z,r)=>!hardanger.shoreWet(x,z)&&!hardanger.bir.isPublic(x,z)&&
+            !(hardanger.nearObstacles(x,z)??[]).some(o=>Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz))<r);
+          for(const r of [25,22,28,20])for(let i=0;i<24;i++){
+            const a=i*Math.PI/12,x=e.x+r*Math.sin(a),z=e.z+r*Math.cos(a),yaw=a+Math.PI;
+            if(!safe(x,z,2.6)||!safe(x-4.8*Math.sin(yaw),z-4.8*Math.cos(yaw),2))continue;
+            // Leave the animal's position, visibility, patrol, clock and friendship untouched.
+            p.reset(x,z,yaw);clear();navCache=null;
+            return {x,z,animalX:e.x,animalZ:e.z,distance:r};
+          }
+          return null;
+        }
         if(mode==='special'){
           const hit=id=>{
             const b=$(id),r=b.getBoundingClientRect();
