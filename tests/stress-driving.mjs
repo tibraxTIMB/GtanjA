@@ -114,6 +114,39 @@ async function playPerConversation(page,parked,legTimeout,clickCampaignAction,pr
     console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true,progressSeeded}));
 }
 
+async function finishPerChapter(page,clickAction,legTimeout){
+    const drive=async(label)=>{
+      const before=await page.evaluate(()=>window.lightningDiagnostics().position);
+      const route=await page.evaluate(()=>window.__roadRun('begin'));
+      assert(route?.label===label&&route.total>50&&Math.hypot(route.x-before.x,route.z-before.z)<.18,JSON.stringify(route));
+      try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+      finally{console.log('COLD CAMPAIGN PER LEG',label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+      const stop=await page.evaluate(()=>window.__roadRun('status'));
+      assert(stop.distance>50&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
+      return stop;
+    };
+    const shop=await drive('Ombruksbutikken');
+    await clickAction('Find Per’s grill rack',/Finn grillrista/i);
+    await page.waitForFunction(()=>window.__roadRun('perCargo')?.kind==='boxes'&&window.__roadRun('perCargo')?.visible&&window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
+    const loaded=await page.evaluate(()=>window.lightningDiagnostics().position);
+    assert(Math.hypot(loaded.x-shop.x,loaded.z-shop.z)<.18,'Picking up the rack must not move the rig');
+    const handoff=await drive('Bensinstasjonen');
+    assert.deepEqual(await page.evaluate(()=>window.__roadRun('perCargo')),{kind:'boxes',visible:true});
+    await clickAction('Return Per’s grill rack',/Returner grillrista/i);
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Grillrista som forsvann/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/Der er grillrista! Takk/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Vaffel-Vigdis/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('perCargo')}));
+    assert(end.d.cityProgress.completed['story:per']===1&&end.d.cityProgress.stars['story:per']>=1);
+    assert(end.d.cityActivity===null&&end.d.homeState.coupled&&end.cargo.kind===null&&!end.cargo.visible);
+    assert(Math.hypot(end.d.position.x-handoff.x,end.d.position.z-handoff.z)<.18);
+    console.log('COLD CAMPAIGN PER CHAPTER COMPLETE',JSON.stringify({shop:shop.distance,return:handoff.distance,stars:end.d.cityProgress.stars['story:per'],noPoseWrites:true}));
+}
+
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check(process.env.GTANJA_LOAD_PAD==='1'?'Heile TanjaTetris med berre kontrollar':'Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
@@ -162,10 +195,19 @@ try {
         await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
         assert.match(await page.locator('#featuredTitle').textContent(),/Grillrista som forsvann/i);
         assert.match(await page.locator('#featuredInfo').textContent(),/Pratesjuke Per.*Bensinstasjonen/i);
-        await playPerConversation(page,opened.position,385000,async label=>{
-          try{await page.locator('#activityAction:not(:disabled)').click({timeout:12000});}
-          catch(e){console.error('CHECKPOINT CAMPAIGN ACTION BLOCKED',label,await page.locator('#activityHud').textContent());throw e}
-        },true);
+        const clickAction=async(label,expected)=>{
+          try{
+            const action=page.locator('#activityAction:not(:disabled)');
+            if(expected){
+              await action.waitFor({state:'visible',timeout:12000});
+              const hud=await page.locator('#activityHud').textContent();
+              assert.match(hud,expected);
+            }
+            await action.click({timeout:12000});
+          }catch(e){console.error('CHECKPOINT CAMPAIGN ACTION BLOCKED',label,await page.locator('#activityHud').textContent());throw e}
+        };
+        await playPerConversation(page,opened.position,385000,clickAction,true);
+        if(process.env.GTANJA_PER_FINISH==='1')await finishPerChapter(page,clickAction,385000);
         return;
       }
       if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
@@ -611,6 +653,7 @@ try {
           if(mode==='bindNeutral'){bindRoadPad();return true;}
 
           if(mode==='status')return roadStatus();
+          if(mode==='perCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
           if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
           if(mode==='prepare'){

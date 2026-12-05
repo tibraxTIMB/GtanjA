@@ -83,7 +83,7 @@ export const scenes=Object.fromEntries([
    "step": 0,
    "intro": "Per: Du, forresten, grillrista minner meg om ein tur i 1997.",
    "title": "Smalltalk Escape",
-   "outro": "Per: Eg skal berre… nei, greitt. Du får koma deg til BIR.",
+   "outro": "Per: Der er grillrista! Takk. Eg skal berre … nei, eg sparer resten til neste gong.",
    "rounds": [
     {
      "prompt": "Per har mista grillrista. Kva spør du om?",
