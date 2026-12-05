@@ -237,3 +237,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47454709010](https://github.com/tibraxTIMB/GtanjA/actions/runs/47454709010), `d353e72`: 3/3 nettlesargrupper bestod. Håkon-praten var klikkbar før oppdraget. Same parkerte vogntog opna sorteringsquizen med eit vanleg klikk då kampanjehandlinga var klar; alle tre legitime svar vart godkjende.
 - Naturleg SafeHouse-start → BIR 524,18 m, deretter BIR → Ombruksbutikken 726,18 m, 1 250,35 m totalt etter urunda måling. Stod 6,36 m frå siste mål og opna Load Master for ombrukslasset. Tanja var kopla og det var inga flytting av vogntoget med testverktøy. Simulert standardkontroll køyrde, Playwright klikka i dei synlege menyane.
 - Fyrste kapittel er ikkje køyrt ferdig i denne prøva: den faktiske pakkinga, returen til BIR, lossinga, portutgangen og seremonien står att i ei samanhengande rute. Regresjon av alle 20 kapittel med plasserte stopp og oppstarts-/oppdragsregresjonen bestod.
+
+
+## Sluttkontroll: brurekkverk og revers
+
+- [Køyring 47458480210](https://github.com/tibraxTIMB/GtanjA/actions/runs/47458480210), `42d2081`: 4/4 nettlesargrupper bestod (02.24.20 norsk tid).
+- Etter éi testplassering køyrde bilen 1,77 m fram til fysisk kontakt med brurekkverket. Ingen inngrep frå vasskantsperra. Vogntoget rygga seg 2,09 m lenger frå stolpen med Tanja kopla, utan bergingsknapp eller posisjonsflytting. Dette er eit avgrensa stresscenario, ikkje ein test av alle rekkverk eller test av å vere fast over lengre tid.
+- BIR-rettinga og samanhengande tilkomst til lasteverkstaden bestod på nytt (523,76 + 728,90 m). Full kampanjeregresjon med plasserte stopp og oppstartsregresjon bestod. Neste prøve held fram med faktisk pakking, sikring og køyring attende med last.
