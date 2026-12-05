@@ -151,7 +151,7 @@ async function finishPerChapter(page,clickAction,legTimeout,nextVigdis=false){
 }
 
 // After Per's completion card, follow the actual "Neste kapittel" route into chapter 4.
-async function finishVigdis(page,clickAction,legTimeout){
+async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false){
     const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
     const map=page.locator('#cityMap');
     await map.waitFor({state:'visible',timeout:15000});
@@ -194,7 +194,7 @@ async function finishVigdis(page,clickAction,legTimeout){
     await result.waitFor({state:'hidden'});
     const end=await page.evaluate(()=>window.lightningDiagnostics());
     assert(end.cityProgress.completed['story:vigdis']===1&&end.cityProgress.stars['story:vigdis']>=1&&end.cityActivity===null&&end.homeState.coupled);
-    console.log('COLD CAMPAIGN VIGDIS CHAPTER COMPLETE',JSON.stringify({start:arrived.distance,loaded:field.distance,return:returned.distance,stars:end.cityProgress.stars['story:vigdis'],noPoseWrites:true,onlyFirstTwoChaptersSeeded:true}));
+    console.log('COLD CAMPAIGN VIGDIS CHAPTER COMPLETE',JSON.stringify({start:arrived.distance,loaded:field.distance,return:returned.distance,stars:end.cityProgress.stars['story:vigdis'],noPoseWrites:true,progressSeeded}));
 }
 
 try {
@@ -259,7 +259,7 @@ try {
         await playPerConversation(page,opened.position,385000,clickAction,true);
         const nextVigdis=process.env.GTANJA_NEXT_VIGDIS==='1';
         if(process.env.GTANJA_PER_FINISH==='1'||nextVigdis)await finishPerChapter(page,clickAction,385000,nextVigdis);
-        if(nextVigdis)await finishVigdis(page,clickAction,385000);
+        if(nextVigdis)await finishVigdis(page,clickAction,385000,true);
         return;
       }
       if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
@@ -297,9 +297,15 @@ try {
         assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/i);
         console.log('COLD CAMPAIGN PASSED natural SafeHouse spawn, no pose writes, BIR first chapter opened',JSON.stringify({distance:end.distance,arrival:end.arrival,jump:end.jump}));
         if(process.env.COLD_CAMPAIGN_PICKUP==='1'){
-          const clickCampaignAction=async stage=>{
+          const clickCampaignAction=async(stage,expected)=>{
             const action=page.locator('#activityAction:not(:disabled)');
-            try{await action.click({timeout:12000})}
+            try{
+              if(expected){
+                await action.waitFor({state:'visible',timeout:12000});
+                assert.match(await page.locator('#activityHud').textContent(),expected);
+              }
+              await action.click({timeout:12000});
+            }
             catch(error){
               const hud=await page.evaluate(()=>{
                 const state=window.lightningDiagnostics(), panel=document.querySelector('#activityHud'), button=document.querySelector('#activityAction');
@@ -599,7 +605,7 @@ try {
                           assert(!complete.cityActivity&&complete.load.cargo===0&&complete.homeState.coupled);
                           console.log('COLD CAMPAIGN KVIST CHAPTER COMPLETE',JSON.stringify({loadedLeg:atBir.distance,delivered,exits:end.exits,path:end.distance}));
                           const chapterAfterKari = process.env.COLD_AFTER_KVIST;
-                          if(chapterAfterKari==='reload'||chapterAfterKari==='per'){
+                          if(['reload','per','per-complete','vigdis'].includes(chapterAfterKari)){
                             const parked=complete.position;
                             if(chapterAfterKari==='reload'){
                               await page.waitForTimeout(3500);
@@ -620,6 +626,9 @@ try {
                               console.log('COLD CAMPAIGN KVIST RELOAD PASSED: Grillrista som forsvann unlocked');
                             }else{
                               await playPerConversation(page,parked,legTimeout,clickCampaignAction);
+                              const nextVigdis=chapterAfterKari==='vigdis';
+                              if(chapterAfterKari==='per-complete'||nextVigdis)await finishPerChapter(page,clickCampaignAction,legTimeout,nextVigdis);
+                              if(nextVigdis)await finishVigdis(page,clickCampaignAction,legTimeout,false);
                             }
                           }
                         }
