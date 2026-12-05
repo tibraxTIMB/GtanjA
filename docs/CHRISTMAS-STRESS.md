@@ -285,3 +285,9 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47476295304](https://github.com/tibraxTIMB/GtanjA/actions/runs/47476295304), `a661a10`: første scenario leverte alle tre kolli ved Gjenbruksbua etter ordinær køyring, pakking og innport (2,133 km, utan å endra startposisjonen). Den aktive lastemengda gjekk 3→2→1→0 via synlege UI-knappar. Innport og korrekt quiz bestod på nytt.
 - Spelet kan godkjenna leveringa automatisk. Testen prøvde å klikka «Fullfør levering» då knappen var i ferd med å forsvinna, og kom ikkje til utporten. Neste prøve ventar fyrst på utgangsruta, og klikkar berre dersom manuell godkjenning framleis krevst. Ingen endring i spelekoden.
 - Kampanjeregresjon med plasserte stopp og oppstart/oppdrag bestod (2/3 testgrupper totalt).
+
+
+## Sluttkontroll: automatisk godkjenning og køyring mot utporten
+
+- [Køyring 47478990401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47478990401), `133df3d`: alle tre kolli leverte på nytt, og den automatiske godkjenninga viste ruta «BIR · Utgang» utan ekstra klikk. Køyrde 238,69 m rundt anlegget på utgangsruta. Ved 100 s-fristen køyrde vogntoget normalt i 3,84 m/s, 37,38 m frå rutemålet, med Tanja kopla og ingen fastkøyring. Portkryssinga og seremonien er framleis ikkje verifiserte frå den naturlege SafeHouse-starten i same økt. Ny tidsfrist på 180 s for utgangen; fysikk og spel er uendra.
+- Kampanje med plasserte stopp og oppstart/oppdrag bestod (2/3).
