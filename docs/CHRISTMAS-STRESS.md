@@ -416,3 +416,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47568712930](https://github.com/tibraxTIMB/GtanjA/actions/runs/47568712930), `cdc49a9`, 5/5. Ti tidlegare kapittel førehandssette. Frå vanleg SafeHouse: 1 264,35 m til Gardane, lasta gjerde og trevirke, 840,74 m til Sagbruket og gjennom Gjerdeverkstaden med eitt medvite feilval og tre rette, 841,93 m til Gardane. «Lever det nye gjerdet», sluttreplikk, éi stjerne, tom og kopla Tanja. Camping-Camilla neste. Ca. 2,947 km utan testplassering med simulert kontroll.
 - SafeHouse, BTau, kampanje med plasserte stopp og oppstart/oppdrag bestod. Neste runde med Camping-Camilla testar teltutstyr og madrass via tre tydelege knappetekstar før Campingbygging; mekanikk, stopp og vilkår er uendra.
+
+## Camping-Camilla: første etappe og første henting (5. desember)
+
+- [Køyring 47571649838](https://github.com/tibraxTIMB/GtanjA/actions/runs/47571649838), `daa72f9`, 4/5. Elleve kapittel førehandssette. Ordinær SafeHouse til Campingplassen med simulert kontroll: 732,02 m utan posisjonsplassering, stoppa 5,45 m frå målet med Tanja kopla. Opna Camilla-intro og klikka «Hent teltutstyret». Oppdraget rapporterte trelast vidare mot PimpMyTrailer, men den samtidige synlegheitssjekken viste enno ikkje last. Rute og lastmodell blir oppdaterte i ulike delar av spelet.
+- Neste prøve ventar på eit synleg lastobjekt og loggar om det faktisk kjem; ingen endra spelkode. Ingen påstand om at visinga var øydelagd eller reparert. Dei tre andre etappane, quiz og levering vart ikkje nådde. Dei andre nettlesargruppene bestod.

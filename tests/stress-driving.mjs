@@ -309,6 +309,10 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
 async function playCamillaCheckpoint(page){
     const diag=()=>page.evaluate(()=>window.lightningDiagnostics());
     const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
+    const waitCargo=async(kind)=>{
+      try{await page.waitForFunction(k=>{const v=window.__roadRun('chapterCargo');return v.kind===k&&v.visible;},kind,{timeout:15000});}
+      finally{console.log('COLD CAMPAIGN CAMILLA CARGO',JSON.stringify({expected:kind,cargo:await cargo()}));}
+    };
     const map=page.locator('#cityMap'),panel=page.locator('#storyPanel');
     const route=(name)=>page.waitForFunction(n=>window.lightningDiagnostics().navigation.goal===n,name,{timeout:15000});
     const drive=async(name)=>{await route(name);return driveChapterLeg(page,'Camilla',name,385000,20);};
@@ -339,15 +343,15 @@ async function playCamillaCheckpoint(page){
     await panel.waitFor({state:'hidden'});
     await act('Hent teltutstyret');
     await route('PimpMyTrailer');
-    assert.deepEqual(await cargo(),{kind:'wood',visible:true});
+    await waitCargo('wood');
     const poles=await drive('PimpMyTrailer');
     await act('Ta med teltstengene');
     await route('Møbelbutikken');
-    assert.deepEqual(await cargo(),{kind:'wood',visible:true});
+    await waitCargo('wood');
     const mattress=await drive('Møbelbutikken');
     await act('Hent madrassen');
     await route('Campingplassen');
-    assert.deepEqual(await cargo(),{kind:'boxes',visible:true});
+    await waitCargo('boxes');
     const returned=await drive('Campingplassen');
     await act('Start Campingbygging');
     await panel.waitFor({state:'visible',timeout:15000});
