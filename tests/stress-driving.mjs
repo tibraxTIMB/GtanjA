@@ -331,6 +331,22 @@ try {
                   await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:kvist',null,{timeout:15000});
                   assert.match(await page.locator('#storyTitle').textContent(),/Hagebonanza/i);
                   console.log('COLD CAMPAIGN KVIST CHAPTER OPENED',JSON.stringify({distance:arrived.distance,arrival:arrived.arrival,noPoseWrites:true}));
+                  if(process.env.COLD_KVIST_WORKSHOP==='1'){
+                    assert.match(await page.locator('#storyPrompt').textContent(),/^Kari:.*hekken/);
+                    await page.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+                    await page.locator('#storyPanel').waitFor({state:'hidden'});
+                    await clickCampaignAction('Hagesenteret load workshop');
+                    await page.locator('#loadOverlay').waitFor({state:'visible',timeout:15000});
+                    const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
+                    assert(frame,'Hagesenteret workshop iframe');
+                    await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.()?.renderer,null,{timeout:45000});
+                    assert.equal(new URL(frame.url()).searchParams.get('mission'),'garden');
+                    assert.equal(new URL(frame.url()).searchParams.get('kind'),'job');
+                    const garden=await page.evaluate(()=>window.lightningDiagnostics());
+                    const drift=Math.hypot(garden.position.x-arrived.x,garden.position.z-arrived.z);
+                    assert(garden.cityActivity==='story:kvist'&&garden.homeState.coupled&&drift<.18,JSON.stringify({drift,activity:garden.cityActivity}));
+                    console.log('COLD CAMPAIGN KVIST WORKSHOP OPENED',JSON.stringify({mission:'garden',drift,coupled:true}));
+                  }
                 }
               }
             }
