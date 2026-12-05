@@ -106,6 +106,9 @@ try {
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
       if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
+        // Budget wall-clock separately from game physics: software rendering speed varies by CI runner.
+        const legTimeout=Number(process.env.COLD_DRIVE_LEG_MS??250000);
+        assert(Number.isFinite(legTimeout)&&legTimeout>=250000&&legTimeout<=420000);
         const started=await page.evaluate(()=>window.lightningDiagnostics());
         assert(started.homeState.coupled&&started.position.speed===0&&started.position.distance<.01);
         // Use the visible campaign card to get a route from the natural SafeHouse spawn.
@@ -119,7 +122,7 @@ try {
         await page.locator('#cityMap').waitFor({state:'hidden'});
         const begin=await page.evaluate(()=>window.__roadRun('begin'));
         assert(begin?.label==='BIR'&&begin.total>100&&Math.hypot(begin.x-started.position.x,begin.z-started.position.z)<.15,JSON.stringify(begin));
-        try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
+        try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
         finally{console.log('COLD CAMPAIGN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
         const end=await page.evaluate(()=>window.__roadRun('status'));
         assert(end.distance>100&&end.arrival<=7.2&&end.jump<5&&end.coupled&&Math.abs(end.speed)<.12);
@@ -178,7 +181,7 @@ try {
           assert(pickup?.label==='Ombruksbutikken'&&pickup.total>50,JSON.stringify(pickup));
           assert(Math.hypot(pickup.x-end.x,pickup.z-end.z)<.15,'Chapter UI must not teleport the car');
           console.log('COLD CAMPAIGN PICKUP ROUTE',JSON.stringify({from:[pickup.x,pickup.z],length:pickup.total}));
-          try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
+          try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
           finally{console.log('COLD CAMPAIGN PICKUP APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
           const atShop=await page.evaluate(()=>window.__roadRun('status'));
           assert(atShop.distance>50&&atShop.arrival<=7.2&&atShop.jump<5&&atShop.coupled&&Math.abs(atShop.speed)<.12);
@@ -205,7 +208,7 @@ try {
             console.log('COLD CAMPAIGN LOADED RETURN ROUTE',JSON.stringify({distance:loaded.total,cargo:packed.load.cargo,mass:packed.load.mass}));
             try{
               await page.waitForFunction(()=>window.__roadRun('status')?.distance>.35,null,{timeout:15000});
-              await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});
+              await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});
             }finally{
               console.log('COLD CAMPAIGN LOADED RETURN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))));
               console.log('COLD CAMPAIGN LOADED DRIVE INPUT',JSON.stringify(await page.evaluate(()=>window.__roadRun('handoff'))));
