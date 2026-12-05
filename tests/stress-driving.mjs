@@ -42,13 +42,16 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1')await page.addInitScript(()=>{
+  const petraCheckpoint=process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1';
+  if(petraCheckpoint||process.env.GTANJA_PER_FROM_CHECKPOINT==='1')await page.addInitScript(isPetra=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
+    const ids=isPetra?['story:berit','story:kvist','story:per','story:vigdis']:['story:berit','story:kvist'];
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
-      completed:{'story:berit':1,'story:kvist':1},stars:{'story:berit':2,'story:kvist':2}
+      completed:Object.fromEntries(ids.map(id=>[id,1])),
+      stars:Object.fromEntries(ids.map(id=>[id,2]))
     }));
-  });
+  },petraCheckpoint);
   if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
     const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
     await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
@@ -197,6 +200,70 @@ async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false){
     console.log('COLD CAMPAIGN VIGDIS CHAPTER COMPLETE',JSON.stringify({start:arrived.distance,loaded:field.distance,return:returned.distance,stars:end.cityProgress.stars['story:vigdis'],noPoseWrites:true,progressSeeded}));
 }
 
+async function playPetraFromCheckpoint(page){
+    const state=()=>page.evaluate(()=>window.lightningDiagnostics());
+    const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
+    const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
+    const press=async(expected)=>{
+      const action=page.locator('#activityAction:not(:disabled)');
+      try{
+        await action.waitFor({state:'visible',timeout:12000});
+        assert.match(await page.locator('#activityHud').textContent(),expected);
+        await action.click({timeout:12000});
+      }catch(error){console.error('PETRA ACTION BLOCKED',expected,await page.locator('#activityHud').textContent());throw error}
+    };
+    const start=await state();
+    assert(start.homeState.coupled&&start.position.distance<.01&&Math.abs(start.position.speed)<.03);
+    await page.locator('#activityOpen').click();
+    await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
+    assert.match(await page.locator('#featuredTitle').textContent(),/Pakke utan adresse/);
+    assert.match(await page.locator('#featuredInfo').textContent(),/Post-Petra.*Postterminalen/);
+    await page.locator('#featuredStart').click();
+    await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
+    await goal('Postterminalen');
+    await page.locator('#navGo').click();
+    await page.locator('#cityMap').waitFor({state:'hidden'});
+    const terminal=await driveChapterLeg(page,'Petra','Postterminalen',385000,15);
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    const dialog=page.locator('#storyPanel');
+    await dialog.waitFor({state:'visible',timeout:15000});
+    assert.match(await dialog.locator('#storyPrompt').textContent(),/grøne dør/);
+    await dialog.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await press(/Hent pakka/i);
+    await goal('Rådhuset');
+    await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible);
+    const loaded=await state();
+    assert(Math.hypot(loaded.position.x-terminal.x,loaded.position.z-terminal.z)<.18);
+    const council=await driveChapterLeg(page,'Petra','Rådhuset',385000,15);
+    await press(/Finn rett adressat|Adressejakt/i);
+    await dialog.waitFor({state:'visible',timeout:15000});
+    assert.match(await dialog.locator('#storyTitle').textContent(),/Adressejakt/);
+    for(const name of ['Helsesenter','Sporingsnummeret','Lever til rett mottak']){
+      await dialog.getByRole('button',{name,exact:true}).click();
+    }
+    assert.match(await dialog.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
+    await dialog.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await goal('Helsesenter');
+    assert.deepEqual(await cargo(),{kind:'boxes',visible:true});
+    const hospital=await driveChapterLeg(page,'Petra','Helsesenter',385000,15);
+    await press(/Lever pakka/i);
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Pakke utan adresse/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/Petra: Endeleg ei pakke som kom fram/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Noldusen Nils/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await state();
+    assert(end.cityProgress.completed['story:post']===1&&end.cityProgress.stars['story:post']>=1);
+    assert(end.cityActivity===null&&end.homeState.coupled);
+    assert.deepEqual(await cargo(),{kind:null,visible:false});
+    console.log('COLD CAMPAIGN PETRA CHAPTER COMPLETE',JSON.stringify({terminal:terminal.distance,council:council.distance,hospital:hospital.distance,stars:end.cityProgress.stars['story:post'],previousChaptersSeeded:4,noPoseWrites:true}));
+}
+
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check(process.env.GTANJA_LOAD_PAD==='1'?'Heile TanjaTetris med berre kontrollar':'Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
@@ -238,6 +305,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1')return playPetraFromCheckpoint(page);
       if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1'){
         const opened=await page.evaluate(()=>window.lightningDiagnostics());
         assert(opened.homeState.coupled&&opened.position.distance<.01&&Math.abs(opened.position.speed)<.03);
