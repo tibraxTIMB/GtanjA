@@ -291,3 +291,7 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 - [Køyring 47478990401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47478990401), `133df3d`: alle tre kolli leverte på nytt, og den automatiske godkjenninga viste ruta «BIR · Utgang» utan ekstra klikk. Køyrde 238,69 m rundt anlegget på utgangsruta. Ved 100 s-fristen køyrde vogntoget normalt i 3,84 m/s, 37,38 m frå rutemålet, med Tanja kopla og ingen fastkøyring. Portkryssinga og seremonien er framleis ikkje verifiserte frå den naturlege SafeHouse-starten i same økt. Ny tidsfrist på 180 s for utgangen; fysikk og spel er uendra.
 - Kampanje med plasserte stopp og oppstart/oppdrag bestod (2/3).
+
+## Sorteringsdebut frå SafeHouse til ferdig kapittel (5. desember)
+
+Nettlesarprøva av [9f99f1b](https://github.com/tibraxTIMB/GtanjA/actions/runs/47481477415) gjekk frå naturleg SafeHouse-start til ferdig Sorteringsdebut utan testplassering: 523,69 m til BIR, 727,32 m til Ombruksbutikken, 724,42 m tilbake med tre sikra kolli (75 kg), 30,57 m gjennom innporten, 128,00 m til Gjenbruksbua og 274,57 m gjennom utporten. Alle tre kollia vart leverte med vanlege UI-klikk, og leveringa vart godkjend automatisk. Bil og hengar kryssa utporten (`exits=1`). Resultat for Sorteringsdebut vart vist; «Køyr vidare» lukka det, med tom last, inga aktiv oppgåve og Tanja framleis kopla. Totalt 2,409 km, køyrt med simulert standardkontroll. Alle tre nettlesargruppene bestod. Dette gjeld kapittel 1; neste kapittel, resten av vegen og fysisk kontroll er ikkje dekte i denne prøva.

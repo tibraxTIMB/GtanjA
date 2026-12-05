@@ -4,7 +4,7 @@ Dette er ei sjekkliste, ikkje eit publiseringsvedtak. Sjå [stresstestloggen](CH
 
 | Område | Dokumentert hittil | Manglar før endeleg vurdering |
 |---|---|---|
-| Kampanje | 20 kapittel og 74 steg gjennomgått. Berit-lasset har tre reelt plasserte og sikra kolli. | Testen flytta bilen mellom fleire stopp. Første kampanjetur bestod frå vanleg start (523,64 m) og Sorteringsdebut opna. Resten av turane mellom alle kampanjestopp er ikkje køyrde. |
+| Kampanje | 20 kapittel og 74 steg gjennomgåtte med plasserte stopp. Første kapittel er òg køyrt og fullført utan testplassering. | Stadfest overgangen til Hagebonanza og resten av kampanjen utan testplassering. |
 | Framkomst | Fleire samanhengande vegbein, Byisen, BIR-port og berging frå ein fysisk fastkøyrd situasjon ved SafeHouse. | Bruk vegskifte, bratt terreng og smale passasjar for ny negativ test. Skill fastkøyring frå dårleg automatisert styring. |
 | Academy | Rett bak fullført og returnert til tittel med simulert Xbox. Blindside køyrd frå vanleg start. | Fleire øvingar og fysisk kontrollar. |
 | Lastmeister | TanjaTetris fullført med 965 poeng og godkjend retur; tidsstopp ved fråkopling; mus, tastatur, touch og kontrollar i same økt. | Resten av minispela er ikkje alle fullførte med berre kontrollar. |
@@ -24,4 +24,8 @@ Sluttkandidaten skal identifiserast med commit og nettlesar-/maskinvarekontrolla
 ## Første kampanjekapittel: samla bevis før utporten (5. desember)
 
 - [Automatisk godkjenning og utgangsrute](https://github.com/tibraxTIMB/GtanjA/actions/runs/47478990401): heile vegen frå den naturlege SafeHouse-starten gjennom quiz, Ombruksbutikken og retur med tre pakka/sikra kolli. Begge køyretøya kryssa innporten; alle tre kollia vart leverte og leveringa automatisk godkjend. Køyrde 238,69 m på utgangsruta før testfristen gjekk ut. Ved stopp av testen hadde vogntoget 37,38 m att og var framleis i rørsle. Ingenting tyder på spelstopp i den delen.
-- Attstår å verifisera i éi samanhengande økt: fysisk utport med begge køyretøya, resultatruta og at neste kapittel blir tilrådd. Kampanjeregresjon med plasserte stopp har breiare dekning, men beviser ikkje samanhengande køyring. Kontrollen var simulert; fysisk kontroll er framleis ikkje testa.
+- Etter denne køyringa stod dette att å verifisera i éi samanhengande økt: fysisk utport med begge køyretøya, resultatruta og at neste kapittel blir tilrådd. Kampanjeregresjon med plasserte stopp har breiare dekning, men beviser ikkje samanhengande køyring. Kontrollen var simulert; fysisk kontroll er framleis ikkje testa.
+
+## Første kapittel fullført frå vanleg start
+
+Nettlesarprøva av [9f99f1b](https://github.com/tibraxTIMB/GtanjA/actions/runs/47481477415) gjekk frå naturleg SafeHouse-start til ferdig Sorteringsdebut utan testplassering: 523,69 m til BIR, 727,32 m til Ombruksbutikken, 724,42 m tilbake med tre sikra kolli (75 kg), 30,57 m gjennom innporten, 128,00 m til Gjenbruksbua og 274,57 m gjennom utporten. Alle tre kollia vart leverte med vanlege UI-klikk, og leveringa vart godkjend automatisk. Bil og hengar kryssa utporten (`exits=1`). Resultat for Sorteringsdebut vart vist; «Køyr vidare» lukka det, med tom last, inga aktiv oppgåve og Tanja framleis kopla. Totalt 2,409 km, køyrt med simulert standardkontroll. Alle tre nettlesargruppene bestod. Dette gjeld kapittel 1; neste kapittel, resten av vegen og fysisk kontroll er ikkje dekte i denne prøva.
