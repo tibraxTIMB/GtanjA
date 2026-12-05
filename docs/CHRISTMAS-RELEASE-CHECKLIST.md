@@ -13,3 +13,5 @@ Dette er ei sjekkliste, ikkje eit publiseringsvedtak. Sjå [stresstestloggen](CH
 | Utsjånad og flyt | Ryggjesikt, avkøyringspil og oppdragsmarkeringar verifiserte i eigne køyringar. | Sjå ferske, reelle bilete av start, vanleg køyring, rygging og oppdragsresultat før visuell godkjenning. |
 
 Sluttkandidaten skal identifiserast med commit og nettlesar-/maskinvarekontrollar. Ingen merge til produksjon, Pages-endring eller publisering av juleutgåva utan uttrykkeleg godkjenning. Test og utvikling i isolerte greiner, utan kostnad og utan kopling til GarasjeGym.
+
+- [Verifisert samanhengande kampanjestart](https://github.com/tibraxTIMB/GtanjA/actions/runs/47454709010): 524 m til BIR, quiz med vanlege klikk og 726 m vidare til Ombruksbutikken, der rett lasteverkstad opna. Inga testplassering. Retur, lossing og exit er framleis ikkje verifiserte i same køyreøkt.
