@@ -411,3 +411,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47565872866](https://github.com/tibraxTIMB/GtanjA/actions/runs/47565872866), `135434a`, 5/5. Ni tidlegare kapittel førehandssette. 293,36 m frå ordinær SafeHouse-start til Idrettsplass, «Hent sykkelutstyret», 815,52 m lasta til Bilverkstaden, Servicepunkt med eitt medvite feilval og tre rette. Deretter 789,79 m med last tilbake til Idrettsplass, «Lever sykkelutstyret», sluttreplikk, éi stjerne, tom kopla Tanja og Traktor-Tor som neste. Totalt om lag 1,899 km med simulert kontroll og vanlege klikk, utan posisjonsplassering.
 - SafeHouse, BTau, kampanje med plasserte stopp og oppstart bestod. Sykkel-sideoppdraget har si eiga regresjonsprøve og er ikkje det same som Tour de Tanja. Ikkje ei ny, uavbroten full kampanje eller verifisering på fysisk mobil/kontroll. Neste prøve er Traktor-Tor med konkrete hente-/leveringsknappar.
+
+## Traktor-Tor: trevirke og gjerde levert (5. desember)
+
+- [Køyring 47568712930](https://github.com/tibraxTIMB/GtanjA/actions/runs/47568712930), `cdc49a9`, 5/5. Ti tidlegare kapittel førehandssette. Frå vanleg SafeHouse: 1 264,35 m til Gardane, lasta gjerde og trevirke, 840,74 m til Sagbruket og gjennom Gjerdeverkstaden med eitt medvite feilval og tre rette, 841,93 m til Gardane. «Lever det nye gjerdet», sluttreplikk, éi stjerne, tom og kopla Tanja. Camping-Camilla neste. Ca. 2,947 km utan testplassering med simulert kontroll.
+- SafeHouse, BTau, kampanje med plasserte stopp og oppstart/oppdrag bestod. Neste runde med Camping-Camilla testar teltutstyr og madrass via tre tydelege knappetekstar før Campingbygging; mekanikk, stopp og vilkår er uendra.

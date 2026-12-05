@@ -42,12 +42,12 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const checkpoint=process.env.GTANJA_TOR_FROM_CHECKPOINT==='1'?10:process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+  const checkpoint=process.env.GTANJA_CAMILLA_FROM_CHECKPOINT==='1'?11:process.env.GTANJA_TOR_FROM_CHECKPOINT==='1'?10:process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
     :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
   if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode','story:svein'].slice(0,count);
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode','story:svein','story:tor'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
@@ -304,6 +304,73 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
     assert(end.cityActivity===null&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
     console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:seeded,noPoseWrites:true}));
+}
+
+async function playCamillaCheckpoint(page){
+    const diag=()=>page.evaluate(()=>window.lightningDiagnostics());
+    const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
+    const map=page.locator('#cityMap'),panel=page.locator('#storyPanel');
+    const route=(name)=>page.waitForFunction(n=>window.lightningDiagnostics().navigation.goal===n,name,{timeout:15000});
+    const drive=async(name)=>{await route(name);return driveChapterLeg(page,'Camilla',name,385000,20);};
+    const act=async label=>{
+      const b=page.locator('#activityAction:not(:disabled)');
+      await b.waitFor({state:'visible',timeout:15000});
+      const actual=await b.textContent();
+      console.log('COLD CAMPAIGN CAMILLA ACTION',JSON.stringify({actual,hud:await page.locator('#activityHud').textContent()}));
+      assert.equal(actual,label);
+      await b.click({timeout:12000});
+    };
+    const start=await diag();
+    assert(start.position.distance<.01&&start.homeState.coupled&&start.campaign.next==='story:camilla');
+    await page.locator('#activityOpen').click();
+    await page.locator('#activityBoard').waitFor({state:'visible'});
+    assert.match(await page.locator('#featuredTitle').textContent(),/Teltstonga som vart flaggstong/);
+    await page.locator('#featuredStart').click();
+    await map.waitFor({state:'visible'});
+    await route('Campingplassen');
+    await page.locator('#navGo').click();
+    await map.waitFor({state:'hidden'});
+    const campsite=await drive('Campingplassen');
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyPrompt').textContent(),/kommunal flaggstong/);
+    await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await panel.waitFor({state:'hidden'});
+    await act('Hent teltutstyret');
+    await route('PimpMyTrailer');
+    assert.deepEqual(await cargo(),{kind:'wood',visible:true});
+    const poles=await drive('PimpMyTrailer');
+    await act('Ta med teltstengene');
+    await route('Møbelbutikken');
+    assert.deepEqual(await cargo(),{kind:'wood',visible:true});
+    const mattress=await drive('Møbelbutikken');
+    await act('Hent madrassen');
+    await route('Campingplassen');
+    assert.deepEqual(await cargo(),{kind:'boxes',visible:true});
+    const returned=await drive('Campingplassen');
+    await act('Start Campingbygging');
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyTitle').textContent(),/Campingbygging/);
+    const prompt=panel.locator('#storyPrompt'),first=await prompt.textContent();
+    await panel.getByRole('button',{name:'Teltduk laus i vinden',exact:true}).click();
+    assert.equal(await prompt.textContent(),first);
+    for(const answer of ['Stabilt underlag/madrass','Monterte teltstenger','Fest teltduken og kontroller oppsettet']){
+      await panel.getByRole('button',{name:answer,exact:true}).click();
+    }
+    assert.match(await prompt.textContent(),/Oppgåva godkjend/);
+    await panel.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Teltstonga som vart flaggstong/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/fyrste overnattingsgjestekonsept/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Professor Pål/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await diag();
+    assert(end.cityProgress.completed['story:camilla']===1&&end.cityProgress.stars['story:camilla']>=1&&!end.cityActivity&&end.homeState.coupled);
+    assert.deepEqual(await cargo(),{kind:null,visible:false});
+    console.log('COLD CAMPAIGN CAMILLA CHAPTER COMPLETE',JSON.stringify({campsite:campsite.distance,poles:poles.distance,mattress:mattress.distance,returned:returned.distance,stars:end.cityProgress.stars['story:camilla'],wrongChoices:1,previousChaptersSeeded:11,noPoseWrites:true}));
 }
 
 async function playFrodeCheckpoint(page){
@@ -563,6 +630,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_CAMILLA_FROM_CHECKPOINT==='1')return playCamillaCheckpoint(page);
       if(process.env.GTANJA_TOR_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.tor);
       if(process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.svein);
       if(process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1')return playFrodeCheckpoint(page);

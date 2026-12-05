@@ -242,16 +242,20 @@ export const campaign=[
   [
    "Campingplassen",
    "Hent defekt teltutstyr",
-   "wood"
+   "wood",
+   "Hent teltutstyret"
   ],
   [
    "PimpMyTrailer",
-   "Finn rett teltstenger"
+   "Finn rette teltstenger",
+   "stop",
+   "Ta med teltstengene"
   ],
   [
    "Møbelbutikken",
-   "Hent madrass",
-   "boxes"
+   "Hent madrassen",
+   "boxes",
+   "Hent madrassen"
   ],
   [
    "Campingplassen",
