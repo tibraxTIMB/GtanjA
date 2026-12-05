@@ -51,11 +51,13 @@ jobs:
           failures=0
           runs=0
           printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          node tests/home-release-model.mjs || failures=$((failures+1))
+          run_case SafeHouse-local-recovery-after-real-contact 180s env RECOVERY_CASES=home EXPECT_HOME_LOCAL_RELEASE=1 node tests/stress-recovery.mjs
           node tests/garden-pad-model.mjs || failures=$((failures+1))
           node tests/bir-outro-model.mjs || failures=$((failures+1))
           node tests/load-pad-modality.mjs || failures=$((failures+1))
           node preview-ow3/quality-flow-q1-test.mjs || failures=$((failures+1))
-          run_case Reach-Pratesjuke-Per-and-finish-his-conversation 3720s env GTANJA_COLD_CAMPAIGN=1 COLD_CAMPAIGN_PICKUP=1 COLD_BIR_FEE_PRIORITY=1 COLD_CAMPAIGN_LOADED_RETURN=1 COLD_CAMPAIGN_GATE_AND_SORT=1 COLD_DRIVE_LEG_MS=385000 COLD_CAMPAIGN_COMPLETE_BERIT=1 COLD_CAMPAIGN_NEXT_CHAPTER=1 COLD_KVIST_WORKSHOP=1 COLD_KVIST_PACK=1 COLD_KVIST_HOME_QUIZ=1 COLD_KVIST_COMPLETE=1 COLD_AFTER_KVIST=per node tests/stress-driving.mjs
+          run_case Reload-after-Hagebonanza-and-verify-progress 3500s env GTANJA_COLD_CAMPAIGN=1 COLD_CAMPAIGN_PICKUP=1 COLD_BIR_FEE_PRIORITY=1 COLD_CAMPAIGN_LOADED_RETURN=1 COLD_CAMPAIGN_GATE_AND_SORT=1 COLD_DRIVE_LEG_MS=385000 COLD_CAMPAIGN_COMPLETE_BERIT=1 COLD_CAMPAIGN_NEXT_CHAPTER=1 COLD_KVIST_WORKSHOP=1 COLD_KVIST_PACK=1 COLD_KVIST_HOME_QUIZ=1 COLD_KVIST_COMPLETE=1 COLD_AFTER_KVIST=reload node tests/stress-driving.mjs
           run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
