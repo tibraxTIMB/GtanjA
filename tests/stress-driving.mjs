@@ -289,6 +289,23 @@ try {
                 const done=await page.evaluate(()=>window.lightningDiagnostics());
                 assert(!done.cityActivity&&done.load.cargo===0&&done.homeState.coupled);
                 console.log('COLD CAMPAIGN BERIT CHAPTER COMPLETE',JSON.stringify({deliveries,exits:outside.exits,path:outside.distance}));
+                if(process.env.COLD_CAMPAIGN_RELOAD_AFTER_BERIT==='1'){
+                  // Give the ordinary session loop time to persist the now-finished chapter and parked rig.
+                  const parked=await page.evaluate(()=>window.lightningDiagnostics());
+                  await page.waitForTimeout(3200);
+                  await page.reload({waitUntil:'domcontentloaded'});
+                  const title=page.locator('#titleContinue');
+                  await title.waitFor({state:'visible',timeout:75000});
+                  await title.click({timeout:90000});
+                  await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled,null,{timeout:45000});
+                  const resumed=await page.evaluate(()=>window.lightningDiagnostics());
+                  const drift=Math.hypot(resumed.position.x-parked.position.x,resumed.position.z-parked.position.z);
+                  assert(drift<1.2&&!resumed.cityActivity&&resumed.load.cargo===0&&resumed.homeState.coupled,JSON.stringify({drift,activity:resumed.cityActivity,load:resumed.load}));
+                  await page.locator('#activityOpen').click();
+                  assert.match(await page.locator('#featuredTitle').textContent(),/Hagebonanza/i);
+                  await page.locator('#activityClose').click();
+                  console.log('COLD CAMPAIGN BERIT RELOAD PASSED',JSON.stringify({drift,cargo:resumed.load.cargo,coupled:true}));
+                }
                 if(process.env.COLD_CAMPAIGN_NEXT_CHAPTER==='1'){
                   await page.waitForFunction(()=>Math.abs(window.lightningDiagnostics().position.speed)<.12,null,{timeout:15000});
                   const from=await page.evaluate(()=>window.lightningDiagnostics());
