@@ -235,6 +235,49 @@ try {
               await item.click({timeout:15000});
               await page.waitForFunction(()=>window.lightningDiagnostics().load.cargo===2,null,{timeout:12000});
               console.log('COLD CAMPAIGN FIRST BIR SORT PASSED',JSON.stringify({station:station.label,remaining:2,distance:atStation.distance}));
+              if(process.env.COLD_CAMPAIGN_COMPLETE_BERIT==='1'){
+                const deliveries=[{station:station.label,remaining:2,distance:atStation.distance}];
+                const itemBtn=page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first();
+                for(const remaining of [1,0]){
+                  const before=await page.evaluate(()=>window.lightningDiagnostics());
+                  let driven=0;
+                  if(!await itemBtn.isVisible()){
+                    const next=await page.evaluate(()=>window.__roadRun('station'));
+                    assert(next&&next.total>2&&Math.hypot(next.x-before.position.x,next.z-before.position.z)<.15,'Continue from the last delivery stop');
+                    try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:95000});}
+                    finally{console.log('COLD CAMPAIGN NEXT STATION APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+                    const halt=await page.evaluate(()=>window.__roadRun('gateState'));
+                    assert(halt.entries===1&&halt.phase==='inside'&&halt.carPublic&&halt.trailerPublic&&halt.coupled&&halt.jump<5);
+                    driven=halt.distance;
+                  }
+                  const label=await page.locator('#birDeliveryStatus').textContent();
+                  await itemBtn.click({timeout:15000});
+                  await page.waitForFunction(n=>window.lightningDiagnostics().load.cargo===n,remaining,{timeout:12000});
+                  deliveries.push({station:label,remaining,distance:driven});
+                  console.log('COLD CAMPAIGN BIR DELIVERY',JSON.stringify(deliveries.at(-1)));
+                }
+                const finish=page.getByRole('button',{name:'Fullfør levering',exact:true});
+                if(await finish.isVisible())await finish.click({timeout:12000});
+                await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR · Utgang',null,{timeout:12000});
+                const outside0=await page.evaluate(()=>window.__roadRun('gateState'));
+                assert(outside0.phase==='inside'&&outside0.exits===0);
+                const exit=await page.evaluate(()=>window.__roadRun('station'));
+                assert(exit?.label==='BIR · Utgang'&&exit.total>8&&Math.hypot(exit.x-outside0.x,exit.z-outside0.z)<.15);
+                try{
+                  await page.waitForFunction(()=>{const q=window.__roadRun('gateState');return q.done||q.exits===1&&Math.abs(q.speed)<.12},null,{timeout:100000});
+                }finally{console.log('COLD CAMPAIGN BIR EXIT APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+                const outside=await page.evaluate(()=>window.__roadRun('gateState'));
+                assert.equal(outside.exits,1);assert(!outside.carPublic&&!outside.trailerPublic&&outside.coupled&&outside.jump<5);
+                await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
+                assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/);
+                assert.match(await page.locator('#storySpeaker').textContent(),/OPPDRAG FULLFØRT/);
+                await page.evaluate(()=>window.__roadRun('clear'));
+                await page.getByRole('button',{name:'Køyr vidare',exact:true}).click();
+                await page.locator('#storyPanel').waitFor({state:'hidden'});
+                const done=await page.evaluate(()=>window.lightningDiagnostics());
+                assert(!done.cityActivity&&done.load.cargo===0&&done.homeState.coupled);
+                console.log('COLD CAMPAIGN BERIT CHAPTER COMPLETE',JSON.stringify({deliveries,exits:outside.exits,path:outside.distance}));
+              }
             }
           }
         }
