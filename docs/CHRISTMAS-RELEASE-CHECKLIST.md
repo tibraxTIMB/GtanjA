@@ -4,7 +4,7 @@ Dette er ei sjekkliste, ikkje eit publiseringsvedtak. Sjå [stresstestloggen](CH
 
 | Område | Dokumentert hittil | Manglar før endeleg vurdering |
 |---|---|---|
-| Kampanje | 20 kapittel og 74 steg med plasserte stopp. Sorteringsdebut og Hagebonanza fullførte utan testplassering; omlasting gav same parkering og opna Per. | Køyr vidare frå kapittel 3 utan testplassering. |
+| Kampanje | 20 kapittel og 74 steg med plasserte stopp. [Dei fire første kapitla](https://github.com/tibraxTIMB/GtanjA/actions/runs/47520182294) vart fullførte samanhengande frå fersk start, ca. 6,27 km utan testplassering. Lagring etter Hagebonanza er verifisert separat. | Køyr vidare frå kapittel 5 utan testplassering. |
 | Framkomst | Fleire samanhengande vegbein, Byisen, BIR-port og lokal frigjering med «Manøvrer laus» etter faktisk kontakt ved SafeHouse, med plassert teststart og kopla hengar. | Bruk vegskifte, bratt terreng og smale passasjar for ny negativ test. Skill fastkøyring frå dårleg automatisert styring. |
 | Academy | Rett bak fullført og returnert til tittel med simulert Xbox. Blindside køyrd frå vanleg start. | Fleire øvingar og fysisk kontrollar. |
 | Lastmeister | TanjaTetris fullført med 965 poeng og godkjend retur; tidsstopp ved fråkopling; mus, tastatur, touch og kontrollar i same økt. | Resten av minispela er ikkje alle fullførte med berre kontrollar. |
