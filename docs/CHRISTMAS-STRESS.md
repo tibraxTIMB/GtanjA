@@ -321,3 +321,11 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47497538317](https://github.com/tibraxTIMB/GtanjA/actions/runs/47497538317), `23d9bcc`, 2 av 3 grupper bestod. Quiz, 75 kg pakka/sikra last, BIR-innport og alle tre ombrukskollia bestod utan testplassering. Vogntoget køyrde 272,74 m langs utgangsruta og begge var utanfor porten (`exits=1`). Ved 180 s-testfristen køyrde det framleis 1,65 m/s, med 4,53 m att til rutemålet, ingen fastkøyring og Tanja kopla. Testen rakk ikkje å stansa og opna resultatet. Hagebonanza og Per vart ikkje nådde i denne runden. Det opphevar ikkje den tidlegare samanhengande fullføringa av dei første to kapitla.
 - Testen får 235 s til å nå normal trygg stopp, og godtek at den ordinære resultatruta stansar testen etter portkryssinga. Fristendring og resultatvilkår er berre testkode. Spel og køyrefysikk er uendra for dette funnet.
+
+## Lokal frigjering og lagring etter Hagebonanza (5. desember)
+
+[Køyring 47500598607](https://github.com/tibraxTIMB/GtanjA/actions/runs/47500598607), `815cdf5`: 4 av 4 nettlesargrupper bestod.
+
+- SafeHouse: etter éi testplassering køyrde testen inn i den kjende hindringa med ordinær inngang. Den synlege «Manøvrer laus»-knappen frigjorde vogntoget lokalt. Bilen flytta seg 2,88 m, Tanja blei verande kopla, og fastkøyringsteljaren gjekk til null. Dette verifiserer ikkje alle moglege fastkøyringsstader.
+- Frå naturleg SafeHouse-start fullførte Sorteringsdebut og Hagebonanza i same økt på nytt, utan testplassering, med simulert Xbox og vanlege klikk. Etter ei faktisk sideomlasting og «Køyr vidare» kom bilen att på same parkering (0 m avvik) med tom, kopla hengar. «Grillrista som forsvann» var framleis tilgjengeleg. Per vart ikkje oppsøkt i denne prøva.
+- Den breie kampanjeprøva bestod med plasserte stopp; oppstart og oppdragsregresjon bestod. Fysisk maskinvare er ikkje testa.

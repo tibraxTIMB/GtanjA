@@ -4,8 +4,8 @@ Dette er ei sjekkliste, ikkje eit publiseringsvedtak. Sjå [stresstestloggen](CH
 
 | Område | Dokumentert hittil | Manglar før endeleg vurdering |
 |---|---|---|
-| Kampanje | 20 kapittel og 74 steg gjennomgåtte med plasserte stopp. Første kapittel er òg køyrt og fullført utan testplassering. | Sorteringsdebut og Hagebonanza fullførte i éi køyring; køyr resten av kampanjen utan testplassering. |
-| Framkomst | Fleire samanhengande vegbein, Byisen, BIR-port og berging frå ein fysisk fastkøyrd situasjon ved SafeHouse. | Bruk vegskifte, bratt terreng og smale passasjar for ny negativ test. Skill fastkøyring frå dårleg automatisert styring. |
+| Kampanje | 20 kapittel og 74 steg med plasserte stopp. Sorteringsdebut og Hagebonanza fullførte utan testplassering; omlasting gav same parkering og opna Per. | Køyr vidare frå kapittel 3 utan testplassering. |
+| Framkomst | Fleire samanhengande vegbein, Byisen, BIR-port og lokal frigjering med «Manøvrer laus» etter faktisk kontakt ved SafeHouse, med plassert teststart og kopla hengar. | Bruk vegskifte, bratt terreng og smale passasjar for ny negativ test. Skill fastkøyring frå dårleg automatisert styring. |
 | Academy | Rett bak fullført og returnert til tittel med simulert Xbox. Blindside køyrd frå vanleg start. | Fleire øvingar og fysisk kontrollar. |
 | Lastmeister | TanjaTetris fullført med 965 poeng og godkjend retur; tidsstopp ved fråkopling; mus, tastatur, touch og kontrollar i same økt. | Resten av minispela er ikkje alle fullførte med berre kontrollar. |
 | By, NPC og dialog | 19 vanlege NPC-ar og samtalelagring kontrollert med plassert bil. Elgopaten-møte og festival har eigne prøver. | Ingen påstand om at alle kan nåast til fots eller med bil frå alle retningar. Sjå særleg på dei vanskelegaste stadene som spelaren faktisk må nå. |
