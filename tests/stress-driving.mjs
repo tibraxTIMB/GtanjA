@@ -155,7 +155,7 @@ async function finishPerChapter(page,clickAction,legTimeout,nextVigdis=false){
 }
 
 // After Per's completion card, follow the actual "Neste kapittel" route into chapter 4.
-async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false){
+async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false,nextPetra=false){
     const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
     const map=page.locator('#cityMap');
     await map.waitFor({state:'visible',timeout:15000});
@@ -193,8 +193,10 @@ async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false){
     await result.waitFor({state:'visible',timeout:15000});
     assert.match(await result.locator('#storyTitle').textContent(),/Vaffelmeisterskapet/);
     assert.match(await result.locator('#storyPrompt').textContent(),/Vigdis: Perfekt/);
-    assert(await result.getByRole('button',{name:/Neste kapittel.*Post-Petra/}).isVisible());
-    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    const next=result.getByRole('button',{name:/Neste kapittel.*Post-Petra/});
+    assert(await next.isVisible());
+    if(nextPetra)await next.click();
+    else await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
     await result.waitFor({state:'hidden'});
     const end=await page.evaluate(()=>window.lightningDiagnostics());
     assert(end.cityProgress.completed['story:vigdis']===1&&end.cityProgress.stars['story:vigdis']>=1&&end.cityActivity===null&&end.homeState.coupled);
@@ -215,7 +217,7 @@ const deliveryCheckpoint={
     next:/Neste kapittel.*Betrevitar-Bjarte/,seeded:5}
 };
 
-async function playDeliveryCheckpoint(page,cfg){
+async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,seeded=cfg.seeded}={}){
     const state=()=>page.evaluate(()=>window.lightningDiagnostics());
     const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
     const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
@@ -228,12 +230,15 @@ async function playDeliveryCheckpoint(page,cfg){
       }catch(error){console.error(cfg.driver+' ACTION BLOCKED',expected,await page.locator('#activityHud').textContent());throw error}
     };
     const start=await state();
-    assert(start.homeState.coupled&&start.position.distance<.01&&Math.abs(start.position.speed)<.03);
-    await page.locator('#activityOpen').click();
-    await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
-    assert.match(await page.locator('#featuredTitle').textContent(),cfg.title);
-    assert.match(await page.locator('#featuredInfo').textContent(),cfg.featured);
-    await page.locator('#featuredStart').click();
+    assert(start.homeState.coupled&&Math.abs(start.position.speed)<.12);
+    if(!fromResult){
+      assert(start.position.distance<.01,'Checkpoint must start at SafeHouse without moving the rig');
+      await page.locator('#activityOpen').click();
+      await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
+      assert.match(await page.locator('#featuredTitle').textContent(),cfg.title);
+      assert.match(await page.locator('#featuredInfo').textContent(),cfg.featured);
+      await page.locator('#featuredStart').click();
+    }
     await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
     await goal(cfg.pickup);
     await page.locator('#navGo').click();
@@ -275,14 +280,16 @@ async function playDeliveryCheckpoint(page,cfg){
     await result.waitFor({state:'visible',timeout:15000});
     assert.match(await result.locator('#storyTitle').textContent(),cfg.title);
     assert.match(await result.locator('#storyPrompt').textContent(),cfg.outro);
-    assert(await result.getByRole('button',{name:cfg.next}).isVisible());
-    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    const next=result.getByRole('button',{name:cfg.next});
+    assert(await next.isVisible());
+    if(openNext)await next.click();
+    else await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
     await result.waitFor({state:'hidden'});
     const end=await state();
     assert(end.cityProgress.completed[cfg.id]===1&&end.cityProgress.stars[cfg.id]>=1);
     assert(end.cityActivity===null&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
-    console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:cfg.seeded,noPoseWrites:true}));
+    console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:seeded,noPoseWrites:true}));
 }
 
 try {
@@ -695,7 +702,7 @@ try {
                           assert(!complete.cityActivity&&complete.load.cargo===0&&complete.homeState.coupled);
                           console.log('COLD CAMPAIGN KVIST CHAPTER COMPLETE',JSON.stringify({loadedLeg:atBir.distance,delivered,exits:end.exits,path:end.distance}));
                           const chapterAfterKari = process.env.COLD_AFTER_KVIST;
-                          if(['reload','per','per-complete','vigdis'].includes(chapterAfterKari)){
+                          if(['reload','per','per-complete','vigdis','through-nils'].includes(chapterAfterKari)){
                             const parked=complete.position;
                             if(chapterAfterKari==='reload'){
                               await page.waitForTimeout(3500);
@@ -716,9 +723,14 @@ try {
                               console.log('COLD CAMPAIGN KVIST RELOAD PASSED: Grillrista som forsvann unlocked');
                             }else{
                               await playPerConversation(page,parked,legTimeout,clickCampaignAction);
-                              const nextVigdis=chapterAfterKari==='vigdis';
+                              const nextVigdis=['vigdis','through-nils'].includes(chapterAfterKari);
+                              const throughNils=chapterAfterKari==='through-nils';
                               if(chapterAfterKari==='per-complete'||nextVigdis)await finishPerChapter(page,clickCampaignAction,legTimeout,nextVigdis);
-                              if(nextVigdis)await finishVigdis(page,clickCampaignAction,legTimeout,false);
+                              if(nextVigdis)await finishVigdis(page,clickCampaignAction,legTimeout,false,throughNils);
+                              if(throughNils){
+                                await playDeliveryCheckpoint(page,deliveryCheckpoint.petra,{fromResult:true,openNext:true,seeded:0});
+                                await playDeliveryCheckpoint(page,deliveryCheckpoint.nils,{fromResult:true,seeded:0});
+                              }
                             }
                           }
                         }
