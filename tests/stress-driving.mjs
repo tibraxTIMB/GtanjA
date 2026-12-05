@@ -109,6 +109,10 @@ try {
         // Budget wall-clock separately from game physics: software rendering speed varies by CI runner.
         const legTimeout=Number(process.env.COLD_DRIVE_LEG_MS??250000);
         assert(Number.isFinite(legTimeout)&&legTimeout>=250000&&legTimeout<=420000);
+        if(process.env.COLD_DRIVE_RENDER_SAMPLE==='1'){
+          assert(await page.evaluate(()=>window.__roadRun('sampleRendering')));
+          console.log('COLD CAMPAIGN RENDER SAMPLING: gameplay update and UI intact, world drawn at four frames per second');
+        }
         const started=await page.evaluate(()=>window.lightningDiagnostics());
         assert(started.homeState.coupled&&started.position.speed===0&&started.position.distance<.01);
         // Use the visible campaign card to get a route from the natural SafeHouse spawn.
@@ -341,7 +345,9 @@ try {
             return [testPad];
           }});
         };
+        let sampleWorldRender=false,nextWorldRender=0;
         window.__roadRun=(mode,from,to)=>{
+          if(mode==='sampleRendering'){sampleWorldRender=true;app.autoRender=false;app.renderNextFrame=true;return true;}
           if(mode==='handoff')return {focus:document.hasFocus(),activeElement:document.activeElement?.id||document.activeElement?.tagName,panel:padPanel()?.[0]??null,paused,lock:padState.lock,device:padState.deviceId,neutralPolls,padGas:padState.control.gas,rawGas:rawInput.gas,appliedGas:actualInput.gas};
           if(mode==='bindNeutral'){bindRoadPad();return true;}
 
@@ -367,6 +373,10 @@ try {
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
         app.on('update',()=>{
+          if(sampleWorldRender&&performance.now()>=nextWorldRender){
+            nextWorldRender=performance.now()+250;
+            app.renderNextFrame=true;
+          }
           if(!qaRoad||qaRoad.done||performance.now()<qaRoad.armedAt)return;
           const r=qaRoad,last=r.last;r.jump=Math.max(r.jump,Math.hypot(p.x-last.x,p.z-last.z));r.last={x:p.x,z:p.z};
           let best=null;
