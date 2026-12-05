@@ -42,16 +42,17 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const petraCheckpoint=process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1';
-  if(petraCheckpoint||process.env.GTANJA_PER_FROM_CHECKPOINT==='1')await page.addInitScript(isPetra=>{
+  const checkpoint=process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+    :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
+  if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=isPetra?['story:berit','story:kvist','story:per','story:vigdis']:['story:berit','story:kvist'];
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
     }));
-  },petraCheckpoint);
+  },checkpoint);
   if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
     const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
     await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
@@ -200,7 +201,21 @@ async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false){
     console.log('COLD CAMPAIGN VIGDIS CHAPTER COMPLETE',JSON.stringify({start:arrived.distance,loaded:field.distance,return:returned.distance,stars:end.cityProgress.stars['story:vigdis'],noPoseWrites:true,progressSeeded}));
 }
 
-async function playPetraFromCheckpoint(page){
+const deliveryCheckpoint={
+  petra:{driver:'Petra',id:'story:post',title:/Pakke utan adresse/,featured:/Post-Petra.*Postterminalen/,
+    pickup:'Postterminalen',intro:/grøne dør/,take:/Hent pakka/i,quizLocation:'Rådhuset',
+    quizAction:/Finn rett adressat|Adressejakt/i,quizTitle:/Adressejakt/,
+    answers:['Helsesenter','Sporingsnummeret','Lever til rett mottak'],drop:'Helsesenter',deliver:/Lever pakka/i,
+    outro:/Petra: Endeleg ei pakke som kom fram/,next:/Neste kapittel.*Noldusen Nils/,seeded:4},
+  nils:{driver:'Nils',id:'story:fool',title:/Opp ned og bak fram/,featured:/Noldusen Nils.*Bilverkstaden/,
+    pickup:'Bilverkstaden',intro:/stropp som strammar seg sjølv/,take:/Hent feilmonterte delar/i,quizLocation:'StropShop',
+    quizAction:/Finn rett festemateriell|Verkstadfeilsøking/i,quizTitle:/Verkstadfeilsøking/,
+    wrong:'Skjul skaden med teip',answers:['Ny uskadd stropp','Godkjende festepunkt','Kontroller last og sikring'],
+    drop:'Bilverkstaden',deliver:/Lever delane/i,outro:/Nils: Då må eg berre snu teikninga opp ned/,
+    next:/Neste kapittel.*Betrevitar-Bjarte/,seeded:5}
+};
+
+async function playDeliveryCheckpoint(page,cfg){
     const state=()=>page.evaluate(()=>window.lightningDiagnostics());
     const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
     const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
@@ -210,58 +225,64 @@ async function playPetraFromCheckpoint(page){
         await action.waitFor({state:'visible',timeout:12000});
         assert.match(await page.locator('#activityHud').textContent(),expected);
         await action.click({timeout:12000});
-      }catch(error){console.error('PETRA ACTION BLOCKED',expected,await page.locator('#activityHud').textContent());throw error}
+      }catch(error){console.error(cfg.driver+' ACTION BLOCKED',expected,await page.locator('#activityHud').textContent());throw error}
     };
     const start=await state();
     assert(start.homeState.coupled&&start.position.distance<.01&&Math.abs(start.position.speed)<.03);
     await page.locator('#activityOpen').click();
     await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
-    assert.match(await page.locator('#featuredTitle').textContent(),/Pakke utan adresse/);
-    assert.match(await page.locator('#featuredInfo').textContent(),/Post-Petra.*Postterminalen/);
+    assert.match(await page.locator('#featuredTitle').textContent(),cfg.title);
+    assert.match(await page.locator('#featuredInfo').textContent(),cfg.featured);
     await page.locator('#featuredStart').click();
     await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
-    await goal('Postterminalen');
+    await goal(cfg.pickup);
     await page.locator('#navGo').click();
     await page.locator('#cityMap').waitFor({state:'hidden'});
-    const terminal=await driveChapterLeg(page,'Petra','Postterminalen',385000,15);
+    const terminal=await driveChapterLeg(page,cfg.driver,cfg.pickup,385000,15);
     await page.locator('#activityOpen').click();
     await page.locator('#featuredStart').click();
     const dialog=page.locator('#storyPanel');
     await dialog.waitFor({state:'visible',timeout:15000});
-    assert.match(await dialog.locator('#storyPrompt').textContent(),/grøne dør/);
+    assert.match(await dialog.locator('#storyPrompt').textContent(),cfg.intro);
     await dialog.getByRole('button',{name:'Start oppdraget',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
-    await press(/Hent pakka/i);
-    await goal('Rådhuset');
+    await press(cfg.take);
+    await goal(cfg.quizLocation);
     await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible);
     const loaded=await state();
     assert(Math.hypot(loaded.position.x-terminal.x,loaded.position.z-terminal.z)<.18);
-    const council=await driveChapterLeg(page,'Petra','Rådhuset',385000,15);
-    await press(/Finn rett adressat|Adressejakt/i);
+    const council=await driveChapterLeg(page,cfg.driver,cfg.quizLocation,385000,15);
+    await press(cfg.quizAction);
     await dialog.waitFor({state:'visible',timeout:15000});
-    assert.match(await dialog.locator('#storyTitle').textContent(),/Adressejakt/);
-    for(const name of ['Helsesenter','Sporingsnummeret','Lever til rett mottak']){
+    assert.match(await dialog.locator('#storyTitle').textContent(),cfg.quizTitle);
+    if(cfg.wrong){
+      const prompt=dialog.locator('#storyPrompt');
+      const first=await prompt.textContent();
+      await dialog.getByRole('button',{name:cfg.wrong,exact:true}).click();
+      assert.equal(await prompt.textContent(),first,'Wrong answer must not block the puzzle');
+    }
+    for(const name of cfg.answers){
       await dialog.getByRole('button',{name,exact:true}).click();
     }
     assert.match(await dialog.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
     await dialog.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
-    await goal('Helsesenter');
+    await goal(cfg.drop);
     assert.deepEqual(await cargo(),{kind:'boxes',visible:true});
-    const hospital=await driveChapterLeg(page,'Petra','Helsesenter',385000,15);
-    await press(/Lever pakka/i);
+    const hospital=await driveChapterLeg(page,cfg.driver,cfg.drop,385000,15);
+    await press(cfg.deliver);
     const result=page.locator('#storyPanel[data-phase=complete]');
     await result.waitFor({state:'visible',timeout:15000});
-    assert.match(await result.locator('#storyTitle').textContent(),/Pakke utan adresse/);
-    assert.match(await result.locator('#storyPrompt').textContent(),/Petra: Endeleg ei pakke som kom fram/);
-    assert(await result.getByRole('button',{name:/Neste kapittel.*Noldusen Nils/}).isVisible());
+    assert.match(await result.locator('#storyTitle').textContent(),cfg.title);
+    assert.match(await result.locator('#storyPrompt').textContent(),cfg.outro);
+    assert(await result.getByRole('button',{name:cfg.next}).isVisible());
     await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
     await result.waitFor({state:'hidden'});
     const end=await state();
-    assert(end.cityProgress.completed['story:post']===1&&end.cityProgress.stars['story:post']>=1);
+    assert(end.cityProgress.completed[cfg.id]===1&&end.cityProgress.stars[cfg.id]>=1);
     assert(end.cityActivity===null&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
-    console.log('COLD CAMPAIGN PETRA CHAPTER COMPLETE',JSON.stringify({terminal:terminal.distance,council:council.distance,hospital:hospital.distance,stars:end.cityProgress.stars['story:post'],previousChaptersSeeded:4,noPoseWrites:true}));
+    console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:cfg.seeded,noPoseWrites:true}));
 }
 
 try {
@@ -305,7 +326,8 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
-      if(process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1')return playPetraFromCheckpoint(page);
+      if(process.env.GTANJA_NILS_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.nils);
+      if(process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.petra);
       if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1'){
         const opened=await page.evaluate(()=>window.lightningDiagnostics());
         assert(opened.homeState.coupled&&opened.position.distance<.01&&Math.abs(opened.position.speed)<.03);
