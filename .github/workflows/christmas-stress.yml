@@ -58,7 +58,7 @@ jobs:
           node tests/load-pad-modality.mjs || failures=$((failures+1))
           node preview-ow3/quality-flow-q1-test.mjs || failures=$((failures+1))
           run_case BTau-landscape-clearance-and-return 360s env ACADEMY_CASE=landscape-hud node tests/stress-academy-drive.mjs
-          run_case Per-open-traffic-return-with-bounded-reverse 1400s env GTANJA_PER_FROM_CHECKPOINT=1 GTANJA_PER_FINISH=1 GTANJA_PER_TRAFFIC_RECOVERY=1 node tests/stress-driving.mjs
+          run_case Sissel-real-driving-and-four-stop-handoff 1750s env GTANJA_SISSEL_FROM_CHECKPOINT=1 node tests/stress-driving.mjs
           run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
