@@ -221,3 +221,12 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47447140073](https://github.com/tibraxTIMB/GtanjA/actions/runs/47447140073), `972fc80`: 523,09 m frå naturleg start til BIR utan posisjonsfikstur; stoppa 5,79 m frå rutemålet med Tanja kopla. Opna Sorteringsdebut.
 - Den vidare testa stoppa då Playwright ikkje kunne sjå oppdragsknappen etter introen. Det er enno ikkje avklart om det kjem av speltilstand, plassering eller layout. Ingen sorteringsquiz eller køyring vidare til butikken er verifisert i denne køyringa. Kampanjeregresjonen med plasserte stopp og oppstarts-/oppdragsregresjonen bestod (2 av 3 grupper).
 - Neste prøve loggar speltilstand og layout ved eventuelt nytt stopp, utan å tvinge klikk. Uavhengig prøve nyttar ein ekte brustolpe til å teste kollisjon og revers med hengaren kopla. Bilen får ei plassert startpose berre i brustolpetesten.
+
+
+## Sluttkontroll: stadfesta BIR-kollisjon i skjermbiletet, ikkje i fysikken
+
+- [Køyring 47450518298](https://github.com/tibraxTIMB/GtanjA/actions/runs/47450518298), `1a9c90e`: 523,62 m samanhengande med simulert pad, stoppa 5,86 m frå BIR, vogntog kopla. Quizen var klar og knappen aktiv, men Håkon-panelet valde avgiftsfokus, som gav heile oppdragspanelet `display:none` på 690×400. Ikkje ei parkeringsgrense eller pausefeil.
+- Trebrua: testplassering fann ein ekte rekkverksstolpe, men vasskantsperra slo inn før bilen rørte på seg (31 ved første stopp, 561 totalt i forsøket; 0 treff). Det beviser ikkje kollisjon med rekkverket eller at ein bil kan bli fast der frå ordinær køyring. Ny test forkastar posar der karosseri eller hengar treff vasskantsperra før forventa rekkverkskontakt eller på ryggevegen.
+- Kampanjeregresjonen med plasserte stopp og oppstart/oppdrag bestod (2 av 4 nettlesargrupper). BIR-rettinga er i eigen nettlesartest, og inga juleutgjeving er publisert.
+
+- Vegmodellen gjenoppbygde 84 stolpar frå den faktiske geometrien. Han forkasta den opphavlege våte startvinkelen, men fann 543 tørre retningar gjennom den venta kontaktsona. Dette er ein forhandskontroll av testoppsettet, ikkje ein nettlesar- eller spelepass.

@@ -113,7 +113,7 @@ try {
       try {
         await page.waitForFunction(() => {
           const s=window.__stressStatus();
-          return {tree:s.distance>13,rail:s.distance>13,water:s.shoreHits>90||s.distance>12,steep:s.distance>10,home:s.distance>10,bir:s.distance>10,fold:s.distance>10}[s.kind]||s.stuck>=.85;
+          return {tree:s.distance>13,rail:s.peakImpact>.015||s.distance>13,water:s.shoreHits>90||s.distance>12,steep:s.distance>10,home:s.distance>10,bir:s.distance>10,fold:s.distance>10}[s.kind]||s.stuck>=.85;
         },null,{timeout:Number(process.env.RECOVERY_TIMEOUT??40000)});
       } catch(e) {if(e.name!=='TimeoutError')throw e;inputBudgetExpired=true}
       finally {await page.keyboard.up('ArrowUp')}
@@ -148,7 +148,7 @@ try {
       assert(final.hitchGap<.20, kind+' disconnected visible rig');
       if(kind==='mission') assert.equal(final.activity,'tour');
       if(kind==='rail'){
-        assert(!inputBudgetExpired&&after.peakImpact>.015&&after.railDistance<4,JSON.stringify({place,after}));
+        assert(!inputBudgetExpired&&after.shoreHits===0&&after.peakImpact>.015&&after.railDistance<2.65&&after.distance>=1,JSON.stringify({place,after}));
         assert(reversed&&final.railDistance>after.railDistance+1.5,JSON.stringify({place,after,final}));
         console.log('BRIDGE RAIL RECOVERY PASSED',JSON.stringify({obstacle:place.obs,peakImpact:after.peakImpact,before:after.railDistance,after:final.railDistance}));
       }
@@ -159,6 +159,22 @@ try {
     let stressKind=null,hit0=0,peakImpact=0,railObstacle=null;
     app.on('update',()=>{if(stressKind==='rail')peakImpact=Math.max(peakImpact,p.impact||0)});
     const clean=(x,z,r)=>!h.shoreWet(x,z)&&!(h.nearObstacles(x,z)??[]).some(o=>Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz))<r);
+    // A dry centreline is not enough: the actual shore guard samples the corners of both bodies.
+    const railCorridor=(x,z,a,obstacle)=>{
+      const dx=Math.sin(a),dz=Math.cos(a),pose=s=>({x:x+s*dx,z:z+s*dz,yaw:a,tx:x+(s-4.8)*dx,tz:z+(s-4.8)*dz,tyaw:a});
+      const closest=s=>{
+        const px=x+(s+1.2)*dx,pz=z+(s+1.2)*dz;
+        return Math.hypot(Math.max(0,Math.abs(px-obstacle.x)-obstacle.hx),Math.max(0,Math.abs(pz-obstacle.z)-obstacle.hz));
+      };
+      // The physics body radii are .88–1.02 m. Test the full corridor through .88, not just the initial pose.
+      let contact=0;
+      for(;contact<=4&&closest(contact)>.86;contact+=.08){}
+      if(contact>4||contact<1)return null;
+      for(let s=Math.min(0,contact-2.8);s<=contact+.13;s+=.06){
+        if(shoreCount(h.shoreWet,pose(s),true)>0)return null;
+      }
+      return {contact,grade:(h.height(x+contact*dx,z+contact*dz)-h.height(x,z))/contact};
+    };
     window.__stressPlace=kind=>{
       clear(); paused=false; requested=1; acc=0; stuckTime=0; stressKind=kind; hit0=shoreGuardHits;
       const b=h.bounds??{minX:-980,maxX:980,minZ:-350,maxZ:980};
@@ -170,7 +186,9 @@ try {
             const extent=Math.abs(Math.sin(a))*o.hx+Math.abs(Math.cos(a))*o.hz;
             const x=o.x-Math.sin(a)*(extent+4), z=o.z-Math.cos(a)*(extent+4);
             if(onHome(x,z)||h.bir.isPublic(x,z)||!clean(x,z,2.5)||!clean(x-4.8*Math.sin(a),z-4.8*Math.cos(a),1.7))continue;
-            q={x,z,a,obs:{x:o.x,z:o.z,structure:o.structure??o.kind}};if(kind==='rail')railObstacle=o;break;
+            const corridor=kind==='rail'?railCorridor(x,z,a,o):null;
+            if(kind==='rail'&&(!corridor||Math.abs(corridor.grade)>.25))continue;
+            q={x,z,a,obs:{x:o.x,z:o.z,structure:o.structure??o.kind},...(corridor?{corridor}:{})};if(kind==='rail')railObstacle=o;break;
           }
           if(q)break;
         }
