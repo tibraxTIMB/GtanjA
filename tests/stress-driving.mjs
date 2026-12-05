@@ -1293,7 +1293,9 @@ try {
             if(r.recent.length>8)r.recent.shift();
           }
           // Test-only fallback for a single observed route. Use the live traffic and standard controls.
-          if(${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes'){
+          const perRetreat=${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes';
+          const camillaRetreat=${process.env.GTANJA_CAMILLA_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:camilla'&&r.goal.label==='PimpMyTrailer'&&cityJob.cargo==='wood';
+          if(perRetreat||camillaRetreat){
             const ahead=()=>hardanger.traffic.obstacles(p.x,p.z).some(o=>{
               const dx=o.x-p.x,dz=o.z-p.z,f=dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw),side=Math.abs(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw));
               return f>=0&&f<=10&&side<(o.hz??2)+1.3;
@@ -1301,7 +1303,7 @@ try {
             if(!r.recovery&&r.trafficRecovery.length<2&&desired>=2.4&&p.speed>=0&&p.speed<1.15&&p.sliding&&(p.impact??0)>.009){
               r.obstructionSince ||= now;
               if(now-r.obstructionSince>2100&&ahead()){
-                const event={before:{x:p.x,z:p.z,progress:r.progress,obstacles:nearQA(p.x,p.z)},outcome:'braking',backed:0};
+                const event={chapter:cityJob.def.id,goal:r.goal.label,before:{x:p.x,z:p.z,progress:r.progress,obstacles:nearQA(p.x,p.z)},outcome:'braking',backed:0};
                 r.trafficRecovery.push(event);
                 r.recovery={event,phase:'brake',at:now,x:p.x,z:p.z,distance:p.distance};
               }
@@ -1311,7 +1313,7 @@ try {
               const stop=()=>maneuverInput(.8,.8);
               const neutral=()=>maneuverInput(0,0);
               const phase=value=>{q.phase=value;q.at=now;};
-              const log=(outcome)=>{q.event.outcome=outcome;q.event.after={x:p.x,z:p.z,speed:p.speed,coupled:homeState.coupled,gear:p.gear,obstacles:nearQA(p.x,p.z)};console.log('PER TRAFFIC RECOVERY',JSON.stringify(q.event));};
+              const log=(outcome)=>{q.event.outcome=outcome;q.event.after={x:p.x,z:p.z,speed:p.speed,coupled:homeState.coupled,gear:p.gear,obstacles:nearQA(p.x,p.z)};console.log(perRetreat?'PER TRAFFIC RECOVERY':'CAMILLA TRAFFIC RECOVERY',JSON.stringify(q.event));};
               if(!homeState.coupled||Math.abs(p.articulation)>.55||p.shoreBlocked||p.boundaryBlocked){
                 log('aborted: safety bounds');stop();r.recoveryFailed=true;r.done=true;return;
               }
