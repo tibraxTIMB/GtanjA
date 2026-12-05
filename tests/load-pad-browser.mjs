@@ -205,3 +205,19 @@ export async function playBeritWorkshop(page,frame,padID){
   assert.equal(live.load.attached,true);
   console.log('BERIT WORKSHOP PASSED',JSON.stringify({cargo:live.load.cargo,mass:live.load.mass,step:live.load.step}));
 }
+
+export async function playGardenWorkshop(page,frame,padID){
+  await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.()?.renderer,null,{timeout:45000});
+  assert.equal(new URL(frame.url()).searchParams.get('mission'),'garden');
+  assert.equal(new URL(frame.url()).searchParams.get('kind'),'job');
+  const pad=await setupPad(page,padID);
+  await pad.pulse(2);
+  await pad.focusViaPad(frame,'body',{css:'#start'},true);
+  await packAndApprove(frame,pad,[[-20,55],[25,55],[-25,115],[20,115]],true);
+  await page.locator('#loadOverlay').waitFor({state:'hidden'});
+  const live=await page.evaluate(()=>window.lightningDiagnostics());
+  assert.equal(live.cityActivity,'story:kvist');
+  assert(live.load.cargo===4&&live.load.mass===123&&live.load.attached&&live.homeState.coupled,JSON.stringify(live.load));
+  console.log('COLD CAMPAIGN KVIST WORKSHOP PASSED',JSON.stringify({cargo:live.load.cargo,mass:live.load.mass,step:live.load.step}));
+  return live;
+}

@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {testLoadPad,playBeritWorkshop} from './load-pad-browser.mjs';
+import {testLoadPad,playBeritWorkshop,playGardenWorkshop} from './load-pad-browser.mjs';
 
 const journeyPadID='Xbox Wireless Controller (Vendor: 045e Product: 0b13)';
 
@@ -346,6 +346,37 @@ try {
                     const drift=Math.hypot(garden.position.x-arrived.x,garden.position.z-arrived.z);
                     assert(garden.cityActivity==='story:kvist'&&garden.homeState.coupled&&drift<.18,JSON.stringify({drift,activity:garden.cityActivity}));
                     console.log('COLD CAMPAIGN KVIST WORKSHOP OPENED',JSON.stringify({mission:'garden',drift,coupled:true}));
+                    if(process.env.COLD_KVIST_PACK==='1'){
+                      const packed=await playGardenWorkshop(page,frame,journeyPadID);
+                      assert(Math.hypot(packed.position.x-arrived.x,packed.position.z-arrived.z)<.18,'Garden workshop must not move the rig');
+                      if(process.env.COLD_KVIST_HOME_QUIZ==='1'){
+                        await page.waitForFunction(()=>['SafeHouse','Tanja sin heimebase'].includes(window.lightningDiagnostics().navigation.goal),null,{timeout:15000});
+                        await page.evaluate(()=>window.__roadRun('bindNeutral'));
+                        try{
+                          await page.waitForFunction(id=>{const q=window.__roadRun('handoff');return q.focus&&!q.panel&&!q.paused&&!q.lock&&q.device===id&&q.neutralPolls>=4},journeyPadID,{timeout:12000});
+                        }finally{console.log('COLD CAMPAIGN KVIST DRIVE HANDOFF',JSON.stringify(await page.evaluate(()=>window.__roadRun('handoff'))))}
+                        const homeLeg=await page.evaluate(()=>window.__roadRun('loaded'));
+                        assert(homeLeg?.total>40&&Math.hypot(homeLeg.x-packed.position.x,homeLeg.z-packed.position.z)<.18,JSON.stringify(homeLeg));
+                        try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+                        finally{console.log('COLD CAMPAIGN KVIST HOME APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+                        const atHome=await page.evaluate(()=>window.__roadRun('status'));
+                        assert(atHome.distance>40&&atHome.arrival<=7.2&&atHome.jump<5&&atHome.coupled&&Math.abs(atHome.speed)<.12);
+                        await clickCampaignAction('Kvist-Kari’s load safety quiz');
+                        const questions=page.locator('#storyPanel');
+                        await questions.waitFor({state:'visible',timeout:15000});
+                        assert.match(await page.locator('#storyTitle').textContent(),/Last og sikre/);
+                        for(const answer of ['Tunge greiner','Jamnt mellom greinene','Nett og eigna sikring']){
+                          await questions.getByRole('button',{name:answer,exact:true}).click();
+                        }
+                        assert.match(await page.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
+                        await questions.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+                        await questions.waitFor({state:'hidden'});
+                        await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR',null,{timeout:15000});
+                        const next=await page.evaluate(()=>window.lightningDiagnostics());
+                        assert(next.cityActivity==='story:kvist'&&next.load.cargo===4&&next.load.mass===123&&next.homeState.coupled&&Math.hypot(next.position.x-atHome.x,next.position.z-atHome.z)<.18);
+                        console.log('COLD CAMPAIGN KVIST HOME QUIZ PASSED',JSON.stringify({distance:atHome.distance,arrival:atHome.arrival,cargo:4,mass:123}));
+                      }
+                    }
                   }
                 }
               }
