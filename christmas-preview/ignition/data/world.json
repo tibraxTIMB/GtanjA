@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "mode": "fictional",
+  "gisRequired": false,
+  "units": "SI",
+  "designTarget": {
+    "widthM": 2000,
+    "depthM": 2000,
+    "reliefM": 180
+  },
+  "zones": [
+    "town",
+    "residential",
+    "industrial",
+    "fjord",
+    "forest",
+    "mountain",
+    "offroad"
+  ],
+  "features": [
+    "roundabout",
+    "junctions",
+    "parking",
+    "garage",
+    "recycling_center",
+    "quay",
+    "hairpins",
+    "steep_grades",
+    "gravel",
+    "viewpoints"
+  ],
+  "generation": {
+    "seed": 750,
+    "terrain": "procedural",
+    "roads": "authored splines",
+    "water": "single fjord plane",
+    "buildings": "instanced modular assets"
+  },
+  "priorities": [
+    "driving enjoyment",
+    "mobile performance",
+    "visual coherence"
+  ],
+  "status": "design specification; not yet generated"
+}

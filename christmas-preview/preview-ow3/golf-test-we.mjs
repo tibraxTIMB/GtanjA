@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {golfBounds,golfHoles,golfReserved} from './golf-world-we.mjs';import {bounds,waterInfo,makeNetwork} from './town-plan-19.mjs';import {facilityTargets,facilityRoad} from './city-sites-27.mjs';import {jobs,createJob,ready} from './activities-31.mjs';import {buildRouteGraph} from './navigation-111.mjs';
+assert.equal(golfHoles.length,18);assert.equal(new Set(golfHoles.map(h=>h.number)).size,18);assert(golfBounds.maxX<=bounds.maxX);
+for(const h of golfHoles){for(const p of [h.tee,h.green]){assert(golfReserved(...p));assert(waterInfo(...p)>5)}assert(h.length>=45&&h.length<=80)}
+const g=facilityTargets.find(t=>t.facilityId==='golf');assert(g.parking&&facilityRoad(g.x,g.z));const net=makeNetwork();assert(buildRouteGraph(net.paths,net.speedLimit).route({x:155,z:0},g));
+const fake={...g,x:g.x,z:g.z+2.4,tx:g.x,tz:g.z-2.4,yaw:0,tyaw:0,speed:0};
+for(const d of jobs.filter(d=>d.id.startsWith('golf-'))){assert.equal(d.category,'side');assert.equal(d.steps.at(-1)[0],'Golfklubben');const j=createJob(d,[...facilityTargets],{});assert(j);j.i=1;assert(ready(j,fake));assert(!ready(j,{...fake,tx:g.x+6}));assert(!ready(j,{...fake,speed:2}));assert(!ready(j,{...fake,yaw:Math.PI/2}))}
+console.log('GOLF QA: 18 distinct holes on dry land, accessible clubhouse and optional parking-based deliveries PASS');

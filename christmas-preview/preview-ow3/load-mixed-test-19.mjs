@@ -1,0 +1,6 @@
+import * as E from './load-engine-19.mjs';
+let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++};const add=(s,id)=>{ck(E.addItem(s,id),'add '+id);return s.items.at(-1)};
+for(const [base,top,side] of [['branches','bicycle',true],['planks','grill',false]]){const s=E.makeGame(),a=add(s,base),b=add(s,top);if(side)ck(E.lay(s,b.id),'lay');ck(E.place(s,a.id,0,1),'base');ck(E.place(s,b.id,0,1),'mixed stack '+base+' '+top);ck(b.y>0&&E.parentsOf(b).includes(a.id),'support');ck(Math.abs(b.y-E.effectiveHeight(a))<1e-8,'contact');ck(!E.remove(s,a.id),'dependent');for(const o of [a,b]){ck(E.secure(s,o.id),'cross');ck(E.longitudinal(s,o.id),'direct')}if(base==='branches')ck(E.toggleNet(s),'net');ck(E.issues(s).length===0,'secure mixed '+JSON.stringify(E.issues(s)));ck(!!E.finish(s),'approved '+base)}
+{const s=E.makeGame(),a=add(s,'leaves'),b=add(s,'stone250');E.place(s,a.id,0,1);ck(!E.place(s,b.id,0,1),'overload rejected')}
+{const s=E.makeGame(),a=add(s,'bicycle');ck(E.lay(s,a.id),'lay');ck(a.w===1.05&&a.h===.60,'dimensions');ck(E.lay(s,a.id)&&a.w===.60&&a.h===1.05,'upright')}
+console.log('Mixed stack targeted checks:',checks);

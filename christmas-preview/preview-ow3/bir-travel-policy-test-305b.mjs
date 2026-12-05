@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {birTravelPolicy,BIR_TRANSFER_LIMIT} from './bir-travel-policy-305b.mjs';
+const inside={x:-410,z:-126,tx:-405,tz:-126},outside={x:-379,z:-30,tx:-379,tz:-35};
+const base={pose:inside,phase:'inside',roadReady:true,unloading:false,gateClosed:true,remaining:3,roadRechecked:false};
+console.log('BIR transfer fixture',JSON.stringify(base));
+assert.deepEqual(birTravelPolicy({...base,gateClosed:true}),{allowed:true,mode:'bir-transfer',speedLimit:15/3.6});
+assert.equal(birTravelPolicy({...base,remaining:1}).allowed,true);
+assert.equal(birTravelPolicy({...base,unloading:true}).allowed,false);
+assert.equal(birTravelPolicy({...base,gateClosed:false}).allowed,false);
+assert.equal(birTravelPolicy({...base,pose:{...inside,z:-44}}).allowed,false);
+assert.equal(birTravelPolicy({...base,pose:outside,phase:'exit'}).mode,'departure-check');
+assert.equal(birTravelPolicy({...base,pose:outside,phase:'exit',remaining:0}).allowed,true);
+assert.equal(birTravelPolicy({...base,pose:outside,phase:'exit',roadRechecked:true}).mode,'road');
+assert.equal(birTravelPolicy({...base,roadReady:false}).allowed,false);
+assert.equal(BIR_TRANSFER_LIMIT,15/3.6);
+console.log('BIR 305B: relaxed internal transfer, closed gate, protected departure PASS');
