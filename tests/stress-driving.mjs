@@ -259,9 +259,18 @@ try {
                   deliveries.push({station:label,remaining,distance:driven});
                   console.log('COLD CAMPAIGN BIR DELIVERY',JSON.stringify(deliveries.at(-1)));
                 }
-                const finish=page.getByRole('button',{name:'Fullfør levering',exact:true});
-                if(await finish.isVisible())await finish.click({timeout:12000});
-                await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR · Utgang',null,{timeout:12000});
+                const exitReady=()=>page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR · Utgang',null,{timeout:6000});
+                try{await exitReady();}
+                catch(error){
+                  if(error.name!=='TimeoutError')throw error;
+                  const finish=page.getByRole('button',{name:'Fullfør levering',exact:true});
+                  if(await finish.isVisible()){
+                    try{await finish.click({timeout:5000});}
+                    catch(clickError){if(clickError.name!=='TimeoutError')throw clickError;}
+                  }
+                  await exitReady();
+                }
+                console.log('COLD CAMPAIGN BIR EXIT ROUTE READY');
                 const outside0=await page.evaluate(()=>window.__roadRun('gateState'));
                 assert(outside0.phase==='inside'&&outside0.exits===0);
                 const exit=await page.evaluate(()=>window.__roadRun('station'));

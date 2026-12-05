@@ -278,3 +278,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47473612682](https://github.com/tibraxTIMB/GtanjA/actions/runs/47473612682), `05c986d`: 3/3, slutt 04.53.26 norsk tid. Om lag 1 976,55 m frå naturleg start via BIR og pakking, til lastreturen. Det same vogntoget køyrde deretter 31,04 m og både bil og hengar kryssa den faktiske BIR-porten utan testplassering.
 - Frå innporten køyrde vogntoget 127,54 m etter ruta til Gjenbruksbua, stoppa 1,90 m frå rutemålet og leverte rett kolli med eit vanleg klikk. To kolli igjen. Totalt om lag 2,135 km. Bilen hadde lett kontakt med vegkantobjekt ved mottaket, men ingen fastkøyring og hengaren var kopla. Dei to siste kollia, utporten og fullføringsseremonien er til neste prøve.
 - Kampanje med plasserte stopp og oppstarts-/oppdragsregresjonen bestod. Denne køyringa brukte ordinær rendering, ikkje reserve med redusert biletfrekvens.
+
+
+## Sluttkontroll: tre kolli sorterte i samanhengande kampanje
+
+- [Køyring 47476295304](https://github.com/tibraxTIMB/GtanjA/actions/runs/47476295304), `a661a10`: første scenario leverte alle tre kolli ved Gjenbruksbua etter ordinær køyring, pakking og innport (2,133 km, utan å endra startposisjonen). Den aktive lastemengda gjekk 3→2→1→0 via synlege UI-knappar. Innport og korrekt quiz bestod på nytt.
+- Spelet kan godkjenna leveringa automatisk. Testen prøvde å klikka «Fullfør levering» då knappen var i ferd med å forsvinna, og kom ikkje til utporten. Neste prøve ventar fyrst på utgangsruta, og klikkar berre dersom manuell godkjenning framleis krevst. Ingen endring i spelekoden.
+- Kampanjeregresjon med plasserte stopp og oppstart/oppdrag bestod (2/3 testgrupper totalt).
