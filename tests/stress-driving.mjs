@@ -42,6 +42,13 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
+  if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1')await page.addInitScript(()=>{
+    const url=new URL(location.href);
+    if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
+    localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
+      completed:{'story:berit':1,'story:kvist':1},stars:{'story:berit':2,'story:kvist':2}
+    }));
+  });
   if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
     const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
     await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
@@ -62,6 +69,49 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
   } finally {
     await page.close();
   }
+}
+
+async function playPerConversation(page,parked,legTimeout,clickCampaignAction,progressSeeded=false){
+    await page.locator('#featuredStart').click();
+    await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
+    await page.locator('#navGo').click();
+    await page.locator('#cityMap').waitFor({state:'hidden'});
+    const visit=await page.evaluate(()=>window.__roadRun('begin'));
+    assert(visit?.label==='Bensinstasjonen'&&visit.total>50&&Math.hypot(visit.x-parked.x,visit.z-parked.z)<.18,JSON.stringify(visit));
+    try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+    finally{console.log('COLD CAMPAIGN PER APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+    const reached=await page.evaluate(()=>window.__roadRun('status'));
+    assert(reached.distance>50&&reached.arrival<=7.2&&reached.jump<5&&reached.coupled&&Math.abs(reached.speed)<.12);
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:per',null,{timeout:15000});
+    assert.match(await page.locator('#storyTitle').textContent(),/Grillrista som forsvann/i);
+    assert.match(await page.locator('#storyPrompt').textContent(),/^Per:.*grillrista/);
+    console.log('COLD CAMPAIGN PER CHAPTER OPENED',JSON.stringify({distance:reached.distance,arrival:reached.arrival,noPoseWrites:true}));
+    await page.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await page.locator('#storyPanel').waitFor({state:'hidden'});
+    await clickCampaignAction('Pratesjuke Per’s Smalltalk Escape');
+    const chat=page.locator('#storyPanel');
+    await chat.waitFor({state:'visible',timeout:12000});
+    assert.match(await page.locator('#storyTitle').textContent(),/Smalltalk Escape/);
+    const prompt=page.locator('#storyPrompt');
+    const first=await prompt.textContent();
+    assert.match(first,/^1\/3.*grillrista/i);
+    await chat.getByRole('button',{name:'Korleis var ferien i 1997?',exact:true}).click();
+    assert.equal(await prompt.textContent(),first,'Off-topic answer must leave a path back to the first question');
+    for(const answer of ['Kvar såg du ho sist?','Styr praten tilbake til ombruk','Eg må stikka, BIR stenger om 10 minutt']){
+      await chat.getByRole('button',{name:answer,exact:true}).click();
+    }
+    assert.match(await prompt.textContent(),/Oppgåva godkjend/);
+    assert.match(await page.locator('#storyFeedback').textContent(),/Feilforsøk:\s*1/);
+    await chat.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    await chat.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Ombruksbutikken',null,{timeout:12000});
+    const nextPer=await page.evaluate(()=>window.lightningDiagnostics());
+    assert(nextPer.cityActivity==='story:per'&&nextPer.homeState.coupled&&Math.hypot(nextPer.position.x-reached.x,nextPer.position.z-reached.z)<.18);
+    console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true,progressSeeded}));
 }
 
 try {
@@ -105,6 +155,19 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1'){
+        const opened=await page.evaluate(()=>window.lightningDiagnostics());
+        assert(opened.homeState.coupled&&opened.position.distance<.01&&Math.abs(opened.position.speed)<.03);
+        await page.locator('#activityOpen').click();
+        await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
+        assert.match(await page.locator('#featuredTitle').textContent(),/Grillrista som forsvann/i);
+        assert.match(await page.locator('#featuredInfo').textContent(),/Pratesjuke Per.*Bensinstasjonen/i);
+        await playPerConversation(page,opened.position,385000,async label=>{
+          try{await page.locator('#activityAction:not(:disabled)').click({timeout:12000});}
+          catch(e){console.error('CHECKPOINT CAMPAIGN ACTION BLOCKED',label,await page.locator('#activityHud').textContent());throw e}
+        },true);
+        return;
+      }
       if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
         // Budget wall-clock separately from game physics: software rendering speed varies by CI runner.
         const legTimeout=Number(process.env.COLD_DRIVE_LEG_MS??250000);
@@ -462,46 +525,7 @@ try {
                               await page.locator('#activityClose').click();
                               console.log('COLD CAMPAIGN KVIST RELOAD PASSED: Grillrista som forsvann unlocked');
                             }else{
-                              await page.locator('#featuredStart').click();
-                              await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
-                              await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
-                              await page.locator('#navGo').click();
-                              await page.locator('#cityMap').waitFor({state:'hidden'});
-                              const visit=await page.evaluate(()=>window.__roadRun('begin'));
-                              assert(visit?.label==='Bensinstasjonen'&&visit.total>50&&Math.hypot(visit.x-parked.x,visit.z-parked.z)<.18,JSON.stringify(visit));
-                              try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
-                              finally{console.log('COLD CAMPAIGN PER APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
-                              const reached=await page.evaluate(()=>window.__roadRun('status'));
-                              assert(reached.distance>50&&reached.arrival<=7.2&&reached.jump<5&&reached.coupled&&Math.abs(reached.speed)<.12);
-                              await page.locator('#activityOpen').click();
-                              await page.locator('#featuredStart').click();
-                              await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
-                              await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:per',null,{timeout:15000});
-                              assert.match(await page.locator('#storyTitle').textContent(),/Grillrista som forsvann/i);
-                              assert.match(await page.locator('#storyPrompt').textContent(),/^Per:.*grillrista/);
-                              console.log('COLD CAMPAIGN PER CHAPTER OPENED',JSON.stringify({distance:reached.distance,arrival:reached.arrival,noPoseWrites:true}));
-                              await page.getByRole('button',{name:'Start oppdraget',exact:true}).click();
-                              await page.locator('#storyPanel').waitFor({state:'hidden'});
-                              await clickCampaignAction('Pratesjuke Per’s Smalltalk Escape');
-                              const chat=page.locator('#storyPanel');
-                              await chat.waitFor({state:'visible',timeout:12000});
-                              assert.match(await page.locator('#storyTitle').textContent(),/Smalltalk Escape/);
-                              const prompt=page.locator('#storyPrompt');
-                              const first=await prompt.textContent();
-                              assert.match(first,/^1\/3.*grillrista/i);
-                              await chat.getByRole('button',{name:'Korleis var ferien i 1997?',exact:true}).click();
-                              assert.equal(await prompt.textContent(),first,'Off-topic answer must leave a path back to the first question');
-                              for(const answer of ['Kvar såg du ho sist?','Styr praten tilbake til ombruk','Eg må stikka, BIR stenger om 10 minutt']){
-                                await chat.getByRole('button',{name:answer,exact:true}).click();
-                              }
-                              assert.match(await prompt.textContent(),/Oppgåva godkjend/);
-                              assert.match(await page.locator('#storyFeedback').textContent(),/Feilforsøk:\s*1/);
-                              await chat.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
-                              await chat.waitFor({state:'hidden'});
-                              await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Ombruksbutikken',null,{timeout:12000});
-                              const nextPer=await page.evaluate(()=>window.lightningDiagnostics());
-                              assert(nextPer.cityActivity==='story:per'&&nextPer.homeState.coupled&&Math.hypot(nextPer.position.x-reached.x,nextPer.position.z-reached.z)<.18);
-                              console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true}));
+                              await playPerConversation(page,parked,legTimeout,clickCampaignAction);
                             }
                           }
                         }
