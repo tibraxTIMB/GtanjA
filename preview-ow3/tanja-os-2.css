@@ -264,6 +264,7 @@ body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;
  body.parking:not(.bzCockpit) #parkingPanel > #academyCoach:not(:empty){
   display:block!important;line-height:1.25;max-height:none;
  }
+ body.parking:not(.bzCockpit):has(#academyTools[hidden]) #parkingPanel:has(> #academyLesson:not([hidden])) > #academyCoach{display:none!important}
  body.parking:not(.bzCockpit) #notice:not(:empty){
   top:auto;bottom:max(10px,env(safe-area-inset-bottom));max-width:42vw;
   padding:5px 8px;line-height:1.25;pointer-events:none;
@@ -278,5 +279,7 @@ body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;
  body.parking:not(.bzCockpit) #parkingPanel{
   top:max(56px,calc(env(safe-area-inset-top) + 46px))!important;
  }
+}
+@media (orientation:landscape) and (max-height:380px){
  body.parking:not(.bzCockpit):has(#academyTools[hidden]) #parkingPanel > #academyCoach{display:none!important}
 }
