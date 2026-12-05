@@ -66,7 +66,7 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 // Start at the natural first Academy spawn. The fixture only reads physics; no state override.
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:{width:760,height:440},acceptDownloads:true},async page=>{
+  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
     if(process.env.ACADEMY_CASE==='pad-roundtrip'){
       const pad=await setupPad(page);
       const state=()=>page.evaluate(()=>window.academyRoadState());
@@ -118,6 +118,37 @@ try {
     await page.locator('#titleBtau').click();
     const state=()=>page.evaluate(()=>window.academyRoadState());
     await page.waitForFunction(()=>window.academyRoadState().active);
+    if(process.env.ACADEMY_CASE==='landscape-hud'){
+      const menu=page.locator('#academyMenu');
+      await page.locator('#camera').tap();
+      await page.getByRole('button',{name:/Utvendig/,exact:false}).tap();
+      await page.locator('#cameraChoices').waitFor({state:'hidden'});
+      await menu.tap();
+      await page.locator('#lessonToggle').check();
+      const film=page.locator('#academyFilm');
+      await page.locator('#academyFilmOpen').tap();
+      await film.waitFor({state:'visible'});
+      await page.locator('#academyFilmClose').tap();
+      await film.waitFor({state:'hidden'});
+      if(await page.locator('#academyTools').isVisible()) await page.locator('#academyToolsClose').tap();
+      await page.waitForFunction(()=>document.querySelector('#academyCoach').textContent.startsWith('Tanja: '));
+      for(const [width,height] of [[852,393],[640,360],[568,320],[1280,720],[852,393]]){
+        await page.setViewportSize({width,height});
+        const panel=await page.locator('#parkingPanel').boundingBox();
+        const toolButton=await menu.boundingBox();
+        const wheel=await page.locator('#left').boundingBox();
+        assert(panel&&panel.x>=0&&panel.x+panel.width<width*.3,'Tools and coach stay clear of the middle of the scene');
+        assert(wheel&&panel.y+panel.height<=wheel.y,'Tools stay above the touch steering area');
+        assert(toolButton&&toolButton.height>=44,'Tools remain a usable touch target');
+        assert(await page.locator('#academyExplain').isHidden(),'No duplicate tutorial button over the scene');
+        assert(await page.locator('#academyReturn').isVisible(),'Return stays available');
+        await menu.tap({trial:true});
+        await page.locator('#academyReturn').tap({trial:true});
+        console.log('ACADEMY LANDSCAPE HUD',JSON.stringify({width,height,panel}));
+      }
+      if(process.env.ACADEMY_SCREENSHOT) await page.screenshot({path:process.env.ACADEMY_SCREENSHOT});
+      // Continue into the normal Rett bak run below, not a layout-only test.
+    }
     if(process.env.ACADEMY_CASE==='blind'){
       const toolsPanel=page.locator('#academyTools');
       const menu=page.locator('#academyMenu');

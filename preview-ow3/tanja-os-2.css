@@ -243,3 +243,40 @@ body.playerFirst.gameplayMoving #activityHud[data-kind=activity] #activityDetail
 
 /* Small status only, not an additional driving panel. */
 body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;color:#9edfc5!important;font-size:9px!important;letter-spacing:.04em}
+
+/* BTAU exterior: the reversing bay sits in the centre, not behind the lesson card. */
+@media (orientation:landscape){
+ body.parking:not(.bzCockpit) #parkingPanel{
+  top:max(62px,calc(env(safe-area-inset-top) + 52px))!important;
+  left:max(12px,env(safe-area-inset-left))!important;
+  width:min(200px,27vw)!important;max-width:none!important;
+  transform:none!important;box-sizing:border-box;text-align:left;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:stretch;
+ }
+ body.parking:not(.bzCockpit) #parkingPanel > :not(#academyMenu):not(#academyReturn){grid-column:1/-1}
+ body.parking:not(.bzCockpit) #parkingPanel > #academyExplain{display:none!important}
+ body.parking:not(.bzCockpit) #parkingPanel > #academyMenu{
+  min-height:44px!important;font-size:11px!important;white-space:normal;
+ }
+ body.parking:not(.bzCockpit) #parkingPanel > #academyReturn:not([hidden]){
+  position:static;max-width:none;min-height:44px!important;font-size:11px!important;margin:0;
+ }
+ body.parking:not(.bzCockpit) #parkingPanel > #academyCoach:not(:empty){
+  display:block!important;line-height:1.25;max-height:none;
+ }
+ body.parking:not(.bzCockpit) #notice:not(:empty){
+  top:auto;bottom:max(10px,env(safe-area-inset-bottom));max-width:42vw;
+  padding:5px 8px;line-height:1.25;pointer-events:none;
+ }
+ body.parking:not(.bzCockpit) #academyTools:not([hidden]){
+  inset:max(62px,calc(env(safe-area-inset-top) + 52px)) auto auto max(12px,env(safe-area-inset-left))!important;
+  width:min(310px,46vw)!important;
+  max-height:calc(100dvh - max(74px,env(safe-area-inset-top) + 64px))!important;
+ }
+}
+@media (orientation:landscape) and (max-height:350px){
+ body.parking:not(.bzCockpit) #parkingPanel{
+  top:max(56px,calc(env(safe-area-inset-top) + 46px))!important;
+ }
+ body.parking:not(.bzCockpit):has(#academyTools[hidden]) #parkingPanel > #academyCoach{display:none!important}
+}

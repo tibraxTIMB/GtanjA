@@ -431,7 +431,7 @@ $('journeyAcademy').onclick=()=>{closeJourney();if(showTitle())showTitleAcademy(
 $('titleJobs').onclick=()=>{sound().catch(()=>{});requestGameFullscreen();titleAction(()=>{quickStart();$('activityOpen').click()})};
 function showTitleAcademy(open){$('titleMainActions').hidden=open;$('titleAcademy').hidden=!open;if(open){diplomaUI.refresh();$('titleHitch').focus()}}
 $('titleGames').onclick=()=>showTitleAcademy(true);$('titleAcademyBack').onclick=()=>{showTitleAcademy(false);$('titleGames').focus()};
-function openTitleBtau(){titleAction(()=>{if(startAcademy(false)){academyTransfer.fromTitle=true;$('academyReturn').textContent='Til startmenyen';notice('Tanja: Klar for ryggjeøving! Trykk på «Tanja forklarer» for å læra.')}else{showTitle();notice('Stopp heilt før BTAU')}})}$('titleBtau').onclick=openTitleBtau;$('titleBtauDirect').onclick=openTitleBtau;
+function openTitleBtau(){titleAction(()=>{if(startAcademy(false)){academyTransfer.fromTitle=true;$('academyReturn').textContent='Til startmenyen';notice('Tanja: Tips og rettleiing ligg under «Øving og verktøy».')}else{showTitle();notice('Stopp heilt før BTAU')}})}$('titleBtau').onclick=openTitleBtau;$('titleBtauDirect').onclick=openTitleBtau;
 $('titleLoad').onclick=()=>titleAction(()=>{openJourney();if(!$('journeyPanel').hidden)$('journeyLoad').click()});
 $('titleSettings').onclick=()=>titleAction(()=>menu(true));
 $('titleHitch').onclick=()=>titleAction(()=>{if(Math.abs(p.speed)>.055){notice('Stopp heilt før tilkoplingsøving');return}hitchPracticePause=paused;persistCity();paused=true;clear();$('hitchPractice').hidden=false;$('hitchPracticeFrame').src='hitch.html?v=christmas03&embedded=1'+embeddedRelease});
