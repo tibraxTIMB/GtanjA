@@ -341,6 +341,35 @@ async function reachBjarteReverseFromCheckpoint(page){
     assert.match(await hud.textContent(),/Rygg minst 2 m/i);
     assert(await page.locator('#activityAction').isDisabled(),'Parking cannot be approved without the reverse step');
     console.log('COLD CAMPAIGN BJARTE REVERSE CHECKPOINT',JSON.stringify({shop:shop.distance,home:home.distance,reverse,previousChaptersSeeded:6,noPoseWrites:true}));
+    const st=()=>page.evaluate(()=>window.__roadRun('reverseCheckpoint'));
+    const action=page.locator('#activityAction');
+    try{
+      await page.evaluate(()=>window.__roadRun('bjarteManeuver','start'));
+      await page.waitForFunction(()=>['done','blocked'].includes(window.__roadRun('bjarteManeuver')?.phase),null,{timeout:90000});
+    }finally{
+      console.log('COLD CAMPAIGN BJARTE MANEUVER',JSON.stringify(await page.evaluate(()=>window.__roadRun('bjarteManeuver'))));
+      await page.evaluate(()=>window.__roadRun('bjarteManeuver','clear'));
+    }
+    const parked=await st();
+    assert(parked.coupled&&parked.cargo==='boxes'&&parked.gear===-1&&parked.reversed>=2&&parked.gap<3&&Math.abs(parked.speed)<.12&&Math.abs(parked.angle)<.28,JSON.stringify(parked));
+    assert.match(await action.textContent(),/Godkjenn rygging/i);
+    await action.click({timeout:12000});
+    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='StropShop',null,{timeout:15000});
+    const delivered=await driveChapterLeg(page,'Bjarte','StropShop',385000,20);
+    assert.deepEqual(await page.evaluate(()=>window.__roadRun('chapterCargo')),{kind:'boxes',visible:true});
+    assert.match(await action.textContent(),/Lever lånt utstyr/i);
+    await action.click({timeout:12000});
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Eksperten tek feil/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/akkurat slik eg hadde tenkt/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Sladre-Sissel/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await diag();
+    assert(end.cityProgress.completed['story:bjarte']===1&&end.cityProgress.stars['story:bjarte']>=1&&!end.cityActivity&&end.homeState.coupled);
+    assert.deepEqual(await page.evaluate(()=>window.__roadRun('chapterCargo')),{kind:null,visible:false});
+    console.log('COLD CAMPAIGN BJARTE CHAPTER COMPLETE',JSON.stringify({out:shop.distance,home:home.distance,return:delivered.distance,reverse:parked,stars:end.cityProgress.stars['story:bjarte'],previousChaptersSeeded:6,noPoseWrites:true}));
 }
 
 try {
@@ -823,7 +852,7 @@ try {
       }
       assert(outcomes.every(r=>r.result==='PASS'),JSON.stringify(outcomes));
     }, `
-      let qaRoad=null;
+      let qaRoad=null,bjarteRun=null;
       const makePad=()=>({connected:true,id:'Playwright standard controls',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
         const testPad={...makePad(),id:${JSON.stringify(journeyPadID)}};
         const primary={...makePad(),id:'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'};
@@ -863,15 +892,51 @@ try {
             return [testPad];
           }});
         };
+        const reversePose=()=>{
+          const step=current(cityJob),t=step?.target;
+          return t&&{kind:step.kind,target:{x:t.x,z:t.z},car:{x:p.x,z:p.z,yaw:p.yaw},trailer:{x:p.tx,z:p.tz,yaw:p.tyaw},angle:p.articulation,gear:p.gear,reversed:cityJob.reverse,cargo:cityJob.cargo,coupled:homeState.coupled,speed:p.speed,gap:Math.hypot(p.tx-t.x,p.tz-t.z),distance:p.distance,impact:p.impact};
+        };
+        const maneuverInput=(rt,lt)=>{testPad.axes[0]=0;testPad.buttons[7].value=rt;testPad.buttons[6].value=lt;};
+        app.on('update',()=>{
+          const q=bjarteRun;if(!q||['done','blocked'].includes(q.phase))return;
+          const v=reversePose();q.last=v;
+          const abort=reason=>{q.reason=reason;q.phase='blocked';maneuverInput(0,0);};
+          if(!v||!v.coupled||v.kind!=='reverse'||paused||(performance.now()-q.started)>74000||v.distance-q.start.distance>32)return abort('lost active maneuver or exceeded bounds');
+          const dx=v.trailer.x-v.target.x,dz=v.trailer.z-v.target.z;
+          const along=dx*q.fx+dz*q.fz,cross=Math.abs(dx*q.fz-dz*q.fx);
+          if(q.phase==='align'){
+            if(along>3.7){q.phase='settle-forward';maneuverInput(.8,.8);}
+            else maneuverInput(clampTest(.19+(1.55-v.speed)*.28,.04,.61),0);
+          }else if(q.phase==='settle-forward'&&Math.abs(v.speed)<.025){
+            q.forwardStop=v;
+            if(cross>2.0||Math.abs(v.angle)>.14||along>5.7)return abort('approach needs different alignment');
+            q.phase='neutral';q.resume=performance.now()+350;maneuverInput(0,0);
+          }else if(q.phase==='neutral'&&performance.now()>=q.resume){
+            q.phase='reverse';maneuverInput(0,.5);
+          }else if(q.phase==='reverse'){
+            if(v.gear===-1&&v.reversed>=2.12&&v.gap<2.35){q.phase='settle-reverse';maneuverInput(.8,.8);}
+            else if(along<-.8||Math.abs(v.angle)>.4)return abort('missed straight reverse window');
+            else maneuverInput(0,clampTest(.32+(.85+v.speed)*.40,.14,.72));
+          }else if(q.phase==='settle-reverse'&&Math.abs(v.speed)<.035){
+            q.phase='done';maneuverInput(0,0);
+          }
+        });
         window.__roadRun=(mode,from,to)=>{
           if(mode==='handoff')return {focus:document.hasFocus(),activeElement:document.activeElement?.id||document.activeElement?.tagName,panel:padPanel()?.[0]??null,paused,lock:padState.lock,device:padState.deviceId,neutralPolls,padGas:padState.control.gas,rawGas:rawInput.gas,appliedGas:actualInput.gas};
           if(mode==='bindNeutral'){bindRoadPad();return true;}
 
           if(mode==='status')return roadStatus();
           if(mode==='chapterCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
-          if(mode==='reverseCheckpoint'){
-            const step=current(cityJob),t=step?.target;
-            return t&&{kind:step.kind,target:{x:t.x,z:t.z},car:{x:p.x,z:p.z,yaw:p.yaw},trailer:{x:p.tx,z:p.tz,yaw:p.tyaw},angle:p.articulation,gear:p.gear,reversed:cityJob.reverse,cargo:cityJob.cargo,coupled:homeState.coupled};
+          if(mode==='reverseCheckpoint')return reversePose();
+          if(mode==='bjarteManeuver'){
+            if(from==='start'){
+              qaRoad=null;maneuverInput(0,0);
+              const v=reversePose(),fx=Math.sin(v.car.yaw),fz=Math.cos(v.car.yaw);
+              const dx=v.trailer.x-v.target.x,dz=v.trailer.z-v.target.z;
+              const suitable=v.kind==='reverse'&&v.gear===1&&v.coupled&&v.reversed<.2&&dx*fx+dz*fz<-4&&Math.abs(dx*fz-dz*fx)<2;
+              bjarteRun={phase:suitable?'align':'blocked',started:performance.now(),fx,fz,start:v,reason:suitable?null:'incoming pose unsuitable for straight pull-up'};
+            }else if(from==='clear')maneuverInput(0,0);
+            return bjarteRun;
           }
           if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}

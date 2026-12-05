@@ -374,3 +374,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47539514851](https://github.com/tibraxTIMB/GtanjA/actions/runs/47539514851), `abf5310`, 4/5 nettlesargrupper. Dei seks første kapitla var førehandssette. Vogntoget køyrde 589,20 m utan posisjonsplassering frå ordinær SafeHouse-start til StropShop og stoppa 5,38 m frå målet. Bjarte si Presisjonsbrief opna og godtok begge svara. Testen venta på det interne stadnamnet «Tanja sin heimebase» i den spelarsynlege navigasjonen, som viser «SafeHouse». Han stoppa før neste køyreetappe. Retta testen til å venta på «SafeHouse» og logga last og mål separat. Ingen rygging eller levering stadfesta; dette er ikkje ein påvist spelstopp.
 - SafeHouse lokal frigjering, BTau, plassert kampanje og oppstart/oppdrag bestod også.
+
+## Bjarte: køyrd heilt fram til ryggjeplassen (5. desember)
+
+- [Køyring 47542329775](https://github.com/tibraxTIMB/GtanjA/actions/runs/47542329775), `b9f0d68`, 5/5 nettlesargrupper. Med seks kapittel førehandssette og ordinær SafeHouse-start køyrde testen 587,26 m til StropShop, svarte rett på begge spørsmåla og køyrde 588,53 m til SafeHouse med synleg stroppesett, kopla hengar og utan posisjonsplassering. Ved stopp var bilen 5,63 m frå målet og hengaren 10,33 m frå markeringa; ryggjegodkjenning var sperra. Ingen rygging eller returlevering i denne køyringa.
+- SafeHouse-frigjering, BTau-ryggjesikt, kampanje med plasserte stopp og oppstart/oppdrag bestod. Neste prøve trekkjer fram, stoppar og ryggar med ordinær simulert kontroll før returleveringa, utan å endra spelreglar eller fysikk.
