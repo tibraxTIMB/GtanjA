@@ -441,6 +441,47 @@ try {
                           const complete=await page.evaluate(()=>window.lightningDiagnostics());
                           assert(!complete.cityActivity&&complete.load.cargo===0&&complete.homeState.coupled);
                           console.log('COLD CAMPAIGN KVIST CHAPTER COMPLETE',JSON.stringify({loadedLeg:atBir.distance,delivered,exits:end.exits,path:end.distance}));
+                          const chapterAfterKari = process.env.COLD_AFTER_KVIST;
+                          if(chapterAfterKari==='reload'||chapterAfterKari==='per'){
+                            const parked=complete.position;
+                            if(chapterAfterKari==='reload'){
+                              await page.waitForTimeout(3500);
+                              await page.reload({waitUntil:'domcontentloaded'});
+                              await page.locator('#titleContinue').click({timeout:90000});
+                              await page.waitForFunction(()=>window.lightningDiagnostics()?.homeState.coupled&&document.querySelector('#titleScreen').hidden,null,{timeout:45000});
+                              const resumed=await page.evaluate(()=>window.lightningDiagnostics());
+                              const drift=Math.hypot(resumed.position.x-parked.x,resumed.position.z-parked.z);
+                              assert(drift<1.2&&!resumed.cityActivity&&resumed.load.cargo===0&&resumed.homeState.coupled,JSON.stringify({drift,cargo:resumed.load.cargo,activity:resumed.cityActivity}));
+                              console.log('COLD CAMPAIGN KVIST RELOAD RESTORED',JSON.stringify({drift,coupled:true,empty:true}));
+                            }
+                            await page.locator('#activityOpen').click();
+                            await page.locator('#activityBoard').waitFor({state:'visible',timeout:15000});
+                            assert.match(await page.locator('#featuredTitle').textContent(),/Grillrista som forsvann/i);
+                            assert.match(await page.locator('#featuredInfo').textContent(),/Pratesjuke Per.*Bensinstasjonen/i);
+                            if(chapterAfterKari==='reload'){
+                              await page.locator('#activityClose').click();
+                              console.log('COLD CAMPAIGN KVIST RELOAD PASSED: Grillrista som forsvann unlocked');
+                            }else{
+                              await page.locator('#featuredStart').click();
+                              await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
+                              await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
+                              await page.locator('#navGo').click();
+                              await page.locator('#cityMap').waitFor({state:'hidden'});
+                              const visit=await page.evaluate(()=>window.__roadRun('begin'));
+                              assert(visit?.label==='Bensinstasjonen'&&visit.total>50&&Math.hypot(visit.x-parked.x,visit.z-parked.z)<.18,JSON.stringify(visit));
+                              try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+                              finally{console.log('COLD CAMPAIGN PER APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+                              const reached=await page.evaluate(()=>window.__roadRun('status'));
+                              assert(reached.distance>50&&reached.arrival<=7.2&&reached.jump<5&&reached.coupled&&Math.abs(reached.speed)<.12);
+                              await page.locator('#activityOpen').click();
+                              await page.locator('#featuredStart').click();
+                              await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
+                              await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:per',null,{timeout:15000});
+                              assert.match(await page.locator('#storyTitle').textContent(),/Grillrista som forsvann/i);
+                              assert.match(await page.locator('#storyPrompt').textContent(),/^Per:.*grillrista/);
+                              console.log('COLD CAMPAIGN PER CHAPTER OPENED',JSON.stringify({distance:reached.distance,arrival:reached.arrival,noPoseWrites:true}));
+                            }
+                          }
                         }
                       }
                     }
