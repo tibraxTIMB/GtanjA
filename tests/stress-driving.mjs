@@ -280,6 +280,31 @@ try {
                 const done=await page.evaluate(()=>window.lightningDiagnostics());
                 assert(!done.cityActivity&&done.load.cargo===0&&done.homeState.coupled);
                 console.log('COLD CAMPAIGN BERIT CHAPTER COMPLETE',JSON.stringify({deliveries,exits:outside.exits,path:outside.distance}));
+                if(process.env.COLD_CAMPAIGN_NEXT_CHAPTER==='1'){
+                  await page.waitForFunction(()=>Math.abs(window.lightningDiagnostics().position.speed)<.12,null,{timeout:15000});
+                  const from=await page.evaluate(()=>window.lightningDiagnostics());
+                  await page.locator('#activityOpen').click();
+                  await page.locator('#activityBoard').waitFor({state:'visible'});
+                  assert.match(await page.locator('#featuredTitle').textContent(),/Hagebonanza/i);
+                  assert.match(await page.locator('#featuredInfo').textContent(),/Kvist-Kari.*Hagesenteret/);
+                  await page.locator('#featuredStart').click();
+                  await page.locator('#cityMap').waitFor({state:'visible',timeout:15000});
+                  await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Hagesenteret',null,{timeout:15000});
+                  await page.locator('#navGo').click();
+                  await page.locator('#cityMap').waitFor({state:'hidden'});
+                  const garden=await page.evaluate(()=>window.__roadRun('begin'));
+                  assert(garden?.label==='Hagesenteret'&&garden.total>50&&Math.hypot(garden.x-from.position.x,garden.z-from.position.z)<.15);
+                  try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+                  finally{console.log('COLD CAMPAIGN KVIST APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+                  const arrived=await page.evaluate(()=>window.__roadRun('status'));
+                  assert(arrived.distance>50&&arrived.arrival<=7.2&&arrived.jump<5&&arrived.coupled&&Math.abs(arrived.speed)<.12);
+                  await page.locator('#activityOpen').click();
+                  await page.locator('#featuredStart').click();
+                  await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
+                  await page.waitForFunction(()=>window.lightningDiagnostics().cityActivity==='story:kvist',null,{timeout:15000});
+                  assert.match(await page.locator('#storyTitle').textContent(),/Hagebonanza/i);
+                  console.log('COLD CAMPAIGN KVIST CHAPTER OPENED',JSON.stringify({distance:arrived.distance,arrival:arrived.arrival,noPoseWrites:true}));
+                }
               }
             }
           }
