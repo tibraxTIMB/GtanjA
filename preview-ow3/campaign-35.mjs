@@ -180,11 +180,14 @@ export const campaign=[
   [
    "Vaffelstova",
    "Lever fangsten",
-   "unload"
+   "unload",
+   "Lever fiskekassane"
   ],
   [
    "Hamna",
-   "Få forklaringa"
+   "Få forklaringa",
+   "stop",
+   "Høyr forklaringa"
   ]
  ],
  [
