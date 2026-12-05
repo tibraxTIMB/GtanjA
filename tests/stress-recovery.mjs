@@ -147,6 +147,10 @@ try {
       assert(final.valid);
       assert(final.hitchGap<.20, kind+' disconnected visible rig');
       if(kind==='mission') assert.equal(final.activity,'tour');
+      if(kind==='home'&&process.env.EXPECT_HOME_LOCAL_RELEASE==='1'){
+        assert(after.stuck>=.8&&releaseSucceeded&&releaseDelta<12&&final.inHome,JSON.stringify({after,final,releaseDelta,releaseSucceeded}));
+        console.log('SAFEHOUSE LOCAL RELEASE PASSED',JSON.stringify({releaseDelta,coupled:final.coupled,stuck:final.stuck}));
+      }
       if(kind==='rail'){
         assert(!inputBudgetExpired&&after.shoreHits===0&&after.peakImpact>.015&&after.railDistance<2.65&&after.distance>=1,JSON.stringify({place,after}));
         assert(reversed&&final.railDistance>after.railDistance+1.5,JSON.stringify({place,after,final}));
@@ -241,7 +245,7 @@ try {
     };
     window.__stressKinds=()=>h.obstacles.reduce((r,o)=>(r[o.kind]=(r[o.kind]??0)+1,r),{});
     window.__stressMission=()=>{cityJob=createJob(jobs.find(j=>j.id==='tour'),targets,hardanger.traffic);return cityJob?.def.id??null};
-    window.__stressStatus=()=>({kind:stressKind,x:p.x,z:p.z,tx:p.tx,tz:p.tz,speed:p.speed,distance:p.distance,stuck:stuckTime,boundary:p.boundaryBlocked,shoreHits:shoreGuardHits-hit0,impact:p.impact,peakImpact,railDistance:railObstacle?Math.hypot(p.x-railObstacle.x,p.z-railObstacle.z):null,soft:p.softContact,articulation:p.articulation,hitchGap:Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw)),valid:Number.isFinite(p.x+p.z+p.tx+p.tz+p.yaw),coupled:homeState.coupled,activity:cityJob?.def.id??null});
+    window.__stressStatus=()=>({kind:stressKind,x:p.x,z:p.z,tx:p.tx,tz:p.tz,inHome:rigInRecoveryArea(p,onHome),speed:p.speed,distance:p.distance,stuck:stuckTime,boundary:p.boundaryBlocked,shoreHits:shoreGuardHits-hit0,impact:p.impact,peakImpact,railDistance:railObstacle?Math.hypot(p.x-railObstacle.x,p.z-railObstacle.z):null,soft:p.softContact,articulation:p.articulation,hitchGap:Math.hypot(p.x-2.2*Math.sin(p.yaw)-p.tx-2.6*Math.sin(p.tyaw),p.z-2.2*Math.cos(p.yaw)-p.tz-2.6*Math.cos(p.tyaw)),valid:Number.isFinite(p.x+p.z+p.tx+p.tz+p.yaw),coupled:homeState.coupled,activity:cityJob?.def.id??null});
   `);
 } finally {
   await browser?.close();
