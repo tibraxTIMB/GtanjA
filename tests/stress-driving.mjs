@@ -233,7 +233,7 @@ try {
               try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:85000});}
               finally{console.log('COLD CAMPAIGN FIRST STATION APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
               const atStation=await page.evaluate(()=>window.__roadRun('gateState'));
-              assert(atStation.phase==='inside'&&atStation.carPublic&&atStation.trailerPublic&&atStation.coupled&&atStation.jump<5);
+              assert(atStation.phase==='inside'&&atStation.carPublic&&atStation.trailerPublic&&atStation.coupled&&atStation.jump<5&&atStation.stationBay&&Math.abs(atStation.speed)<.12,JSON.stringify(atStation));
               const item=page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first();
               await item.click({timeout:15000});
               await page.waitForFunction(()=>window.lightningDiagnostics().load.cargo===2,null,{timeout:12000});
@@ -382,7 +382,7 @@ try {
         const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
         const roundQA=v=>Number.isFinite(v)?Math.round(v*100)/100:null;
         const nearQA=(x,z)=>(hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',x:roundQA(o.x),z:roundQA(o.z),gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
-        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         let neutralPolls=0;
         const bindRoadPad=()=>{
@@ -414,7 +414,7 @@ try {
           if(!route)return null;
           const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
           const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
-          qaRoad={goal,tight,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
+          qaRoad={goal,tight,drop:mode==='station'&&hardanger.bir.stations.find(s=>s.id===goal.id),points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
           if(mode!=='loaded')bindRoadPad();
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
@@ -436,7 +436,10 @@ try {
           const target={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
           const angle=wrapTest(Math.atan2(target.x-p.x,target.z-p.z)-p.yaw);
           const remaining=Math.hypot(p.x-r.goal.x,p.z-r.goal.z);
-          const desired=r.tight?(remaining<2.3?0:Math.abs(angle)>.52?1.5:remaining<10?1.8:3.9):(remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5);
+          // Park in the real delivery bay before attempting to reach its map pin.
+          // Gate legs still drive to their original, stricter point.
+          const pullIn=r.drop&&remaining<5.4&&hardanger.bir.stationZone(r.drop,p.x,p.z);
+          const desired=r.tight?(pullIn||remaining<2.3?0:Math.abs(angle)>.52?1.5:remaining<10?1.8:3.9):(remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5);
           const now=performance.now();
           if(now>=r.nextSample){
             r.nextSample=now+2000;
