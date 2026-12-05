@@ -189,11 +189,11 @@ async function packAndApprove(frame,{pulse,focusViaPad},positions,net=false){
 }
 
 // The caller positions the city rig at the campaign stops; no cargo or cargo state is seeded.
-export async function playBeritWorkshop(page,frame){
+export async function playBeritWorkshop(page,frame,padID){
   await frame.waitForFunction(()=>!!window.gtanjaLoadPad&&window.loadDiagnostics?.().renderer,null,{timeout:45000});
   assert.equal(new URL(frame.url()).searchParams.get('mission'),'ombruk');
   assert.equal(new URL(frame.url()).searchParams.get('kind'),'job');
-  const pad=await setupPad(page);
+  const pad=await setupPad(page,padID);
   await pad.pulse(2); // Establish ownership without beginning the timed step.
   await pad.focusViaPad(frame,'body',{css:'#start'},true);
   await packAndApprove(frame,pad,[[-50,35],[0,35],[50,35]],true);

@@ -8,6 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {testLoadPad,playBeritWorkshop} from './load-pad-browser.mjs';
 
+const journeyPadID='Xbox Wireless Controller (Vendor: 045e Product: 0b13)';
+
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
@@ -187,14 +189,15 @@ try {
           if(process.env.COLD_CAMPAIGN_LOADED_RETURN==='1'){
             const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
             assert(frame,'Ombruksbutikken workshop iframe');
-            await playBeritWorkshop(page,frame);
+            // Preserve one Gamepad API identity through city, workshop and city again.
+            await playBeritWorkshop(page,frame,journeyPadID);
             const packed=await page.evaluate(()=>window.lightningDiagnostics());
             assert(Math.hypot(packed.position.x-atShop.x,packed.position.z-atShop.z)<.18,'Workshop return must not change driving position');
             assert(packed.homeState.coupled&&packed.load.cargo===3&&packed.load.mass===75&&packed.load.attached);
             await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR',null,{timeout:15000});
             await page.evaluate(()=>window.__roadRun('bindNeutral'));
             try{
-              await page.waitForFunction(()=>{const q=window.__roadRun('handoff');return q.focus&&!q.panel&&!q.paused&&!q.lock&&q.device==='Playwright standard controls'&&q.neutralPolls>=4},null,{timeout:10000});
+              await page.waitForFunction(id=>{const q=window.__roadRun('handoff');return q.focus&&!q.panel&&!q.paused&&!q.lock&&q.device===id&&q.neutralPolls>=4},journeyPadID,{timeout:10000});
             }finally{console.log('COLD CAMPAIGN DRIVE HANDOFF',JSON.stringify(await page.evaluate(()=>window.__roadRun('handoff'))))}
             const loaded=await page.evaluate(()=>window.__roadRun('loaded'));
             assert(loaded?.label==='BIR'&&loaded.total>400,JSON.stringify(loaded));
@@ -266,7 +269,7 @@ try {
     }, `
       let qaRoad=null;
       const makePad=()=>({connected:true,id:'Playwright standard controls',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
-        const testPad=makePad();
+        const testPad={...makePad(),id:${JSON.stringify(journeyPadID)}};
         const primary={...makePad(),id:'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'};
         const spare={...makePad(),id:'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)',index:1};
         window.__dualPad=(act,v)=>{

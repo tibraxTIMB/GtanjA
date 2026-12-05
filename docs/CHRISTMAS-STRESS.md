@@ -251,3 +251,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47461904213](https://github.com/tibraxTIMB/GtanjA/actions/runs/47461904213), `5110145`: 2/3. SafeHouse–BIR 524,59 m og BIR–Ombruksbutikken 728,24 m. Quizen og den synlege oppdragsknappen bestod. Tre kolli vart plasserte og sikra med simulert standardkontroll; 75 kg og same parkerte vogntog attende frå Load Master, utan posisjonsfikstur.
 - Ruta til BIR vart rekna ut til 720,84 m, men testbilen stod i ro då testkontrollen vart bytt etter verkstaden. Testloggen viste syntetisk gass, men målte ikkje det faktiske gasspådraget eller kontrollsperra. Inga køyring tilbake, og ikkje enno påvist ein speldefekt ved fysiske kontrollar. Neste test held styring og pedalar nøytrale til spelet stadfestar klar kontroll og loggar fokus, meny, reell gass og framdrift.
 - Kampanje med plasserte stopp og oppstart/oppdrag bestod. Ingen endring i publisering.
+
+
+## Sluttkontroll: årsaka til testkontrollstoppen
+
+- [Køyring 47464790632](https://github.com/tibraxTIMB/GtanjA/actions/runs/47464790632), `3c12c77`: 2/3. Første ombrukslass vart pakka og godkjent med simulert kontroll igjen. Etterpå viste diagnosen at spelet var på pause i innstillingane, med nøytral kontroll og null påført gass.
+- Testen bytte frå ID-en som verkstaden brukte, til eit anna kontrollnamn ved same Gamepad API-indeks. Spelet tolka det som fråkopling og sette korrekt på pause. Neste test beheld same kontrollidentitet i by og verkstad og krev ordinær nøytral sperre før ny gass. Ingen spelendring for denne testsituasjonen.
+- Regresjon med plasserte kampanjestopp og oppstart bestod. Returen er enno ikkje køyrd fullført.
