@@ -19,3 +19,9 @@ Sluttkandidaten skal identifiserast med commit og nettlesar-/maskinvarekontrolla
 - [Samanhengande lastretur](https://github.com/tibraxTIMB/GtanjA/actions/runs/47467823855): tre kolli pakka og sikra med simulert kontroll; 725 m tilbake til BIR med 75 kg. Innport, loss og utgang er ikkje stadfesta i same økt.
 
 - [Innport og første sortering med last](https://github.com/tibraxTIMB/GtanjA/actions/runs/47473612682): bil og hengar kryssa porten i same køyring; første kolli levert ved Gjenbruksbua. To kolli og utgangen stod att i denne prøva.
+
+
+## Første kampanjekapittel: samla bevis før utporten (5. desember)
+
+- [Automatisk godkjenning og utgangsrute](https://github.com/tibraxTIMB/GtanjA/actions/runs/47478990401): heile vegen frå den naturlege SafeHouse-starten gjennom quiz, Ombruksbutikken og retur med tre pakka/sikra kolli. Begge køyretøya kryssa innporten; alle tre kollia vart leverte og leveringa automatisk godkjend. Køyrde 238,69 m på utgangsruta før testfristen gjekk ut. Ved stopp av testen hadde vogntoget 37,38 m att og var framleis i rørsle. Ingenting tyder på spelstopp i den delen.
+- Attstår å verifisera i éi samanhengande økt: fysisk utport med begge køyretøya, resultatruta og at neste kapittel blir tilrådd. Kampanjeregresjon med plasserte stopp har breiare dekning, men beviser ikkje samanhengande køyring. Kontrollen var simulert; fysisk kontroll er framleis ikkje testa.
