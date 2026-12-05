@@ -480,6 +480,28 @@ try {
                               assert.match(await page.locator('#storyTitle').textContent(),/Grillrista som forsvann/i);
                               assert.match(await page.locator('#storyPrompt').textContent(),/^Per:.*grillrista/);
                               console.log('COLD CAMPAIGN PER CHAPTER OPENED',JSON.stringify({distance:reached.distance,arrival:reached.arrival,noPoseWrites:true}));
+                              await page.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+                              await page.locator('#storyPanel').waitFor({state:'hidden'});
+                              await clickCampaignAction('Pratesjuke Per’s Smalltalk Escape');
+                              const chat=page.locator('#storyPanel');
+                              await chat.waitFor({state:'visible',timeout:12000});
+                              assert.match(await page.locator('#storyTitle').textContent(),/Smalltalk Escape/);
+                              const prompt=page.locator('#storyPrompt');
+                              const first=await prompt.textContent();
+                              assert.match(first,/^1\/3.*grillrista/i);
+                              await chat.getByRole('button',{name:'Korleis var ferien i 1997?',exact:true}).click();
+                              assert.equal(await prompt.textContent(),first,'Off-topic answer must leave a path back to the first question');
+                              for(const answer of ['Kvar såg du ho sist?','Styr praten tilbake til ombruk','Eg må stikka, BIR stenger om 10 minutt']){
+                                await chat.getByRole('button',{name:answer,exact:true}).click();
+                              }
+                              assert.match(await prompt.textContent(),/Oppgåva godkjend/);
+                              assert.match(await page.locator('#storyFeedback').textContent(),/Feilforsøk:\s*1/);
+                              await chat.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+                              await chat.waitFor({state:'hidden'});
+                              await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Ombruksbutikken',null,{timeout:12000});
+                              const nextPer=await page.evaluate(()=>window.lightningDiagnostics());
+                              assert(nextPer.cityActivity==='story:per'&&nextPer.homeState.coupled&&Math.hypot(nextPer.position.x-reached.x,nextPer.position.z-reached.z)<.18);
+                              console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true}));
                             }
                           }
                         }
