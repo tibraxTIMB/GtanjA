@@ -132,8 +132,14 @@ try {
       await film.waitFor({state:'hidden'});
       if(await page.locator('#academyTools').isVisible()) await page.locator('#academyToolsClose').tap();
       await page.waitForFunction(()=>document.querySelector('#academyCoach').textContent.startsWith('Tanja: '));
+      // Change page metrics, not the outer window: the mobile entry may already be fullscreen.
+      const cdp=await page.context().newCDPSession(page);
       for(const [width,height] of [[852,393],[640,360],[568,320],[1280,720],[852,393]]){
-        await page.setViewportSize({width,height});
+        await cdp.send('Emulation.setDeviceMetricsOverride',{
+          width,height,deviceScaleFactor:1,mobile:false,
+          screenWidth:width,screenHeight:height,screenOrientation:{type:'landscapePrimary',angle:90}
+        });
+        await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height],{timeout:8000});
         const panel=await page.locator('#parkingPanel').boundingBox();
         const toolButton=await menu.boundingBox();
         const wheel=await page.locator('#left').boundingBox();
@@ -148,6 +154,7 @@ try {
         console.log('ACADEMY LANDSCAPE HUD',JSON.stringify({width,height,panel}));
       }
       if(process.env.ACADEMY_SCREENSHOT) await page.screenshot({path:process.env.ACADEMY_SCREENSHOT});
+      await cdp.detach();
       // Continue into the normal Rett bak run below, not a layout-only test.
     }
     if(process.env.ACADEMY_CASE==='blind'){
