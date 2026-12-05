@@ -258,3 +258,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47464790632](https://github.com/tibraxTIMB/GtanjA/actions/runs/47464790632), `3c12c77`: 2/3. Første ombrukslass vart pakka og godkjent med simulert kontroll igjen. Etterpå viste diagnosen at spelet var på pause i innstillingane, med nøytral kontroll og null påført gass.
 - Testen bytte frå ID-en som verkstaden brukte, til eit anna kontrollnamn ved same Gamepad API-indeks. Spelet tolka det som fråkopling og sette korrekt på pause. Neste test beheld same kontrollidentitet i by og verkstad og krev ordinær nøytral sperre før ny gass. Ingen spelendring for denne testsituasjonen.
 - Regresjon med plasserte kampanjestopp og oppstart bestod. Returen er enno ikkje køyrd fullført.
+
+
+## Sluttkontroll: same kontroll og fullført retur med last
+
+- [Køyring 47467823855](https://github.com/tibraxTIMB/GtanjA/actions/runs/47467823855), `d9858fc`: 3/3, slutt 03.51.01 norsk tid. Same simulerte Xbox-identitet heldt fram frå by til verkstad og ut att. Ingen pause, nøytral sperre sleppte som venta. Ingen spelkode endra for testbytet.
+- 524,00 m frå naturleg start til BIR, quiz, 727,46 m til Ombruksbutikken, pakka og sikra tre kolli (75 kg), og køyrde 724,57 m med same last tilbake til BIR. Om lag 1,976 km totalt, ingen posisjonsfikstur. Stod 5,35 m frå rutemålet, Tanja kopla, tre kolli framleis sikra, kapittelsteget for lossing aktivt. Vanlege klikk i delar av UI, simulert pad for faktisk køyring/pakking. Innport og lossing ikkje del av denne prøva.
+- Full kampanjeregresjon med plasserte stopp og oppstarts-/oppdragsregresjon bestod.
