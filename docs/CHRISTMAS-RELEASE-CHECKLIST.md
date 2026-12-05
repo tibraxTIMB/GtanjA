@@ -17,3 +17,5 @@ Sluttkandidaten skal identifiserast med commit og nettlesar-/maskinvarekontrolla
 - [Verifisert samanhengande kampanjestart](https://github.com/tibraxTIMB/GtanjA/actions/runs/47454709010): 524 m til BIR, quiz med vanlege klikk og 726 m vidare til Ombruksbutikken, der rett lasteverkstad opna. Inga testplassering. Retur, lossing og exit er framleis ikkje verifiserte i same køyreøkt.
 
 - [Samanhengande lastretur](https://github.com/tibraxTIMB/GtanjA/actions/runs/47467823855): tre kolli pakka og sikra med simulert kontroll; 725 m tilbake til BIR med 75 kg. Innport, loss og utgang er ikkje stadfesta i same økt.
+
+- [Innport og første sortering med last](https://github.com/tibraxTIMB/GtanjA/actions/runs/47473612682): bil og hengar kryssa porten i same køyring; første kolli levert ved Gjenbruksbua. To kolli og utgangen stod att i denne prøva.

@@ -271,3 +271,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 
 - [Køyring 47470899877](https://github.com/tibraxTIMB/GtanjA/actions/runs/47470899877), `046b778`, 2/3. BIR-quiz bestod etter 523,75 m. Den allereie verifiserte etappen frå BIR til Ombruksbutikken brukte meir tid på denne køyraren. Ved 250 s-grensa var vogntoget framleis i rørsle ved 7,47 m/s, hadde køyrt 606,64 m, Tanja var kopla, og `stuck=0`. Det var testen som stoppa, ikkje spelet. Køyringa nådde ikkje dette forsøket sin innport eller første sortering.
 - Første scenario får ein romslegare tidsfrist per vegstrekk utan å endre spel, framdriftskrav eller posisjonskrav. Kampanje med plasserte stopp og oppstart bestod. Ingen publisering.
+
+
+## Sluttkontroll: faktisk innport og fyrste mottak
+
+- [Køyring 47473612682](https://github.com/tibraxTIMB/GtanjA/actions/runs/47473612682), `05c986d`: 3/3, slutt 04.53.26 norsk tid. Om lag 1 976,55 m frå naturleg start via BIR og pakking, til lastreturen. Det same vogntoget køyrde deretter 31,04 m og både bil og hengar kryssa den faktiske BIR-porten utan testplassering.
+- Frå innporten køyrde vogntoget 127,54 m etter ruta til Gjenbruksbua, stoppa 1,90 m frå rutemålet og leverte rett kolli med eit vanleg klikk. To kolli igjen. Totalt om lag 2,135 km. Bilen hadde lett kontakt med vegkantobjekt ved mottaket, men ingen fastkøyring og hengaren var kopla. Dei to siste kollia, utporten og fullføringsseremonien er til neste prøve.
+- Kampanje med plasserte stopp og oppstarts-/oppdragsregresjonen bestod. Denne køyringa brukte ordinær rendering, ikkje reserve med redusert biletfrekvens.

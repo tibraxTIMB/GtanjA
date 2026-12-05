@@ -53,7 +53,7 @@ jobs:
           printf 'Candidate: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           node tests/load-pad-modality.mjs || failures=$((failures+1))
           node preview-ow3/quality-flow-q1-test.mjs || failures=$((failures+1))
-          run_case Continuous-campaign-through-first-BIR-sort 1440s env GTANJA_COLD_CAMPAIGN=1 COLD_CAMPAIGN_PICKUP=1 COLD_BIR_FEE_PRIORITY=1 COLD_CAMPAIGN_LOADED_RETURN=1 COLD_CAMPAIGN_GATE_AND_SORT=1 COLD_DRIVE_LEG_MS=385000 node tests/stress-driving.mjs
+          run_case Complete-first-campaign-chapter-from-natural-start 1680s env GTANJA_COLD_CAMPAIGN=1 COLD_CAMPAIGN_PICKUP=1 COLD_BIR_FEE_PRIORITY=1 COLD_CAMPAIGN_LOADED_RETURN=1 COLD_CAMPAIGN_GATE_AND_SORT=1 COLD_DRIVE_LEG_MS=385000 COLD_CAMPAIGN_COMPLETE_BERIT=1 node tests/stress-driving.mjs
           run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
