@@ -114,37 +114,87 @@ async function playPerConversation(page,parked,legTimeout,clickCampaignAction,pr
     console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true,progressSeeded}));
 }
 
-async function finishPerChapter(page,clickAction,legTimeout){
-    const drive=async(label)=>{
+async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20){
       const before=await page.evaluate(()=>window.lightningDiagnostics().position);
       const route=await page.evaluate(()=>window.__roadRun('begin'));
-      assert(route?.label===label&&route.total>50&&Math.hypot(route.x-before.x,route.z-before.z)<.18,JSON.stringify(route));
+      assert(route?.label===label&&route.total>minDistance&&Math.hypot(route.x-before.x,route.z-before.z)<.18,JSON.stringify(route));
       try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
-      finally{console.log('COLD CAMPAIGN PER LEG',label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+      finally{console.log('COLD CAMPAIGN LEG',chapter,label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
       const stop=await page.evaluate(()=>window.__roadRun('status'));
-      assert(stop.distance>50&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
+      assert(stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
       return stop;
-    };
-    const shop=await drive('Ombruksbutikken');
+}
+
+async function finishPerChapter(page,clickAction,legTimeout,nextVigdis=false){
+    const shop=await driveChapterLeg(page,'Per','Ombruksbutikken',legTimeout,50);
     await clickAction('Find Per’s grill rack',/Finn grillrista/i);
-    await page.waitForFunction(()=>window.__roadRun('perCargo')?.kind==='boxes'&&window.__roadRun('perCargo')?.visible&&window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
+    await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible&&window.lightningDiagnostics().navigation.goal==='Bensinstasjonen',null,{timeout:15000});
     const loaded=await page.evaluate(()=>window.lightningDiagnostics().position);
     assert(Math.hypot(loaded.x-shop.x,loaded.z-shop.z)<.18,'Picking up the rack must not move the rig');
-    const handoff=await drive('Bensinstasjonen');
-    assert.deepEqual(await page.evaluate(()=>window.__roadRun('perCargo')),{kind:'boxes',visible:true});
+    const handoff=await driveChapterLeg(page,'Per','Bensinstasjonen',legTimeout,50);
+    assert.deepEqual(await page.evaluate(()=>window.__roadRun('chapterCargo')),{kind:'boxes',visible:true});
     await clickAction('Return Per’s grill rack',/Returner grillrista/i);
     const result=page.locator('#storyPanel[data-phase=complete]');
     await result.waitFor({state:'visible',timeout:15000});
     assert.match(await result.locator('#storyTitle').textContent(),/Grillrista som forsvann/);
     assert.match(await result.locator('#storyPrompt').textContent(),/Der er grillrista! Takk/);
-    assert(await result.getByRole('button',{name:/Neste kapittel.*Vaffel-Vigdis/}).isVisible());
-    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    const next=result.getByRole('button',{name:/Neste kapittel.*Vaffel-Vigdis/});
+    assert(await next.isVisible());
+    if(nextVigdis)await next.click();
+    else await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
     await result.waitFor({state:'hidden'});
-    const end=await page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('perCargo')}));
+    const end=await page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('chapterCargo')}));
     assert(end.d.cityProgress.completed['story:per']===1&&end.d.cityProgress.stars['story:per']>=1);
     assert(end.d.cityActivity===null&&end.d.homeState.coupled&&end.cargo.kind===null&&!end.cargo.visible);
     assert(Math.hypot(end.d.position.x-handoff.x,end.d.position.z-handoff.z)<.18);
     console.log('COLD CAMPAIGN PER CHAPTER COMPLETE',JSON.stringify({shop:shop.distance,return:handoff.distance,stars:end.d.cityProgress.stars['story:per'],noPoseWrites:true}));
+}
+
+// After Per's completion card, follow the actual "Neste kapittel" route into chapter 4.
+async function finishVigdis(page,clickAction,legTimeout){
+    const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
+    const map=page.locator('#cityMap');
+    await map.waitFor({state:'visible',timeout:15000});
+    await goal('Vaffelstova');
+    await page.locator('#navGo').click();
+    await map.waitFor({state:'hidden'});
+    const arrived=await driveChapterLeg(page,'Vigdis','Vaffelstova',legTimeout,15);
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    const dialog=page.locator('#storyPanel');
+    await dialog.waitFor({state:'visible',timeout:15000});
+    assert.match(await dialog.locator('#storyTitle').textContent(),/Vaffelmeisterskapet/);
+    await dialog.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await clickAction('Collect the waffle crates',/Hent vaffelkassar/i);
+    await goal('Idrettsplass');
+    await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible);
+    const loaded=await page.evaluate(()=>window.lightningDiagnostics().position);
+    assert(Math.hypot(loaded.x-arrived.x,loaded.z-arrived.z)<.18);
+    const field=await driveChapterLeg(page,'Vigdis','Idrettsplass',legTimeout);
+    await clickAction('Vigdis cargo quiz',/Vaffelkasse-logistikk|Lever vaflane/i);
+    await dialog.waitFor({state:'visible',timeout:15000});
+    assert.match(await dialog.locator('#storyTitle').textContent(),/Vaffelkasse-logistikk/);
+    for(const name of ['Lågt og sentrert','Kassane merkte dommarbord','At lasta er sikra og stabil']){
+      await dialog.getByRole('button',{name,exact:true}).click();
+    }
+    assert.match(await dialog.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
+    await dialog.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await goal('Vaffelstova');
+    await page.waitForFunction(()=>!window.__roadRun('chapterCargo')?.kind&&!window.__roadRun('chapterCargo')?.visible);
+    const returned=await driveChapterLeg(page,'Vigdis','Vaffelstova',legTimeout);
+    await clickAction('Collect the waffle verdict',/Få resultatet/i);
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Vaffelmeisterskapet/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/Vigdis: Perfekt/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Post-Petra/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await page.evaluate(()=>window.lightningDiagnostics());
+    assert(end.cityProgress.completed['story:vigdis']===1&&end.cityProgress.stars['story:vigdis']>=1&&end.cityActivity===null&&end.homeState.coupled);
+    console.log('COLD CAMPAIGN VIGDIS CHAPTER COMPLETE',JSON.stringify({start:arrived.distance,loaded:field.distance,return:returned.distance,stars:end.cityProgress.stars['story:vigdis'],noPoseWrites:true,onlyFirstTwoChaptersSeeded:true}));
 }
 
 try {
@@ -207,7 +257,9 @@ try {
           }catch(e){console.error('CHECKPOINT CAMPAIGN ACTION BLOCKED',label,await page.locator('#activityHud').textContent());throw e}
         };
         await playPerConversation(page,opened.position,385000,clickAction,true);
-        if(process.env.GTANJA_PER_FINISH==='1')await finishPerChapter(page,clickAction,385000);
+        const nextVigdis=process.env.GTANJA_NEXT_VIGDIS==='1';
+        if(process.env.GTANJA_PER_FINISH==='1'||nextVigdis)await finishPerChapter(page,clickAction,385000,nextVigdis);
+        if(nextVigdis)await finishVigdis(page,clickAction,385000);
         return;
       }
       if(process.env.GTANJA_COLD_CAMPAIGN==='1'){
@@ -653,7 +705,7 @@ try {
           if(mode==='bindNeutral'){bindRoadPad();return true;}
 
           if(mode==='status')return roadStatus();
-          if(mode==='perCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
+          if(mode==='chapterCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
           if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
           if(mode==='prepare'){
