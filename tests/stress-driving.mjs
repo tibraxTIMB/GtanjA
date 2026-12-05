@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {testLoadPad} from './load-pad-browser.mjs';
+import {testLoadPad,playBeritWorkshop} from './load-pad-browser.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
@@ -184,6 +184,26 @@ try {
           await page.locator('#loadOverlay').waitFor({state:'visible'});
           await page.waitForFunction(()=>window.lightningDiagnostics().load.active==='ombruk');
           console.log('COLD CAMPAIGN PICKUP PASSED no pose writes, BIR quiz and shop load opened',JSON.stringify({first:end.distance,second:atShop.distance,arrival:atShop.arrival}));
+          if(process.env.COLD_CAMPAIGN_LOADED_RETURN==='1'){
+            const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
+            assert(frame,'Ombruksbutikken workshop iframe');
+            await playBeritWorkshop(page,frame);
+            const packed=await page.evaluate(()=>window.lightningDiagnostics());
+            assert(Math.hypot(packed.position.x-atShop.x,packed.position.z-atShop.z)<.18,'Workshop return must not change driving position');
+            assert(packed.homeState.coupled&&packed.load.cargo===3&&packed.load.mass===75&&packed.load.attached);
+            await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR',null,{timeout:15000});
+            const loaded=await page.evaluate(()=>window.__roadRun('begin'));
+            assert(loaded?.label==='BIR'&&loaded.total>400,JSON.stringify(loaded));
+            assert(Math.hypot(loaded.x-atShop.x,loaded.z-atShop.z)<.18,'Loaded route must begin at the original workshop position');
+            console.log('COLD CAMPAIGN LOADED RETURN ROUTE',JSON.stringify({distance:loaded.total,cargo:packed.load.cargo,mass:packed.load.mass}));
+            try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
+            finally{console.log('COLD CAMPAIGN LOADED RETURN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+            const returned=await page.evaluate(()=>window.__roadRun('status'));
+            const atBir=await page.evaluate(()=>window.lightningDiagnostics());
+            assert(returned.distance>400&&returned.arrival<=7.2&&returned.jump<5&&returned.coupled&&Math.abs(returned.speed)<.12,JSON.stringify(returned));
+            assert(atBir.cityActivity==='story:berit'&&atBir.load.step===2&&atBir.load.cargo===3&&atBir.load.mass===75&&atBir.load.attached,JSON.stringify(atBir.load));
+            console.log('COLD CAMPAIGN LOADED RETURN PASSED',JSON.stringify({first:end.distance,outbound:atShop.distance,loaded:returned.distance,arrival:returned.arrival,cargo:atBir.load.cargo,mass:atBir.load.mass}));
+          }
         }
         return;
       }
