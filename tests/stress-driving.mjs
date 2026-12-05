@@ -381,7 +381,19 @@ try {
         const clampTest=(v,l,h)=>Math.min(h,Math.max(l,v));
         const wrapTest=v=>Math.atan2(Math.sin(v),Math.cos(v));
         const roundQA=v=>Number.isFinite(v)?Math.round(v*100)/100:null;
-        const nearQA=(x,z)=>(hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',x:roundQA(o.x),z:roundQA(o.z),gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
+        const nearbySources=(x,z)=>{
+          const sources=[
+            ['traffic',hardanger.traffic],['staff',hardanger.birStaff],
+            ['wildlife',hardanger.wildlife],['town-event',hardanger.life],
+          ].map(([kind,system])=>[kind,system?.obstacles?.(x,z)??[]]);
+          sources.push(['static',(hardanger.obstacles??[]).filter(o=>Math.abs(x-o.x)<(o.hx??0)+10&&Math.abs(z-o.z)<(o.hz??0)+10)]);
+          return sources;
+        };
+        const sourceQA=(sources,o)=>sources.find(([,items])=>items.some(q=>q.x===o.x&&q.z===o.z&&q.hx===o.hx&&q.hz===o.hz))?.[0]??'other-world-obstacle';
+        const nearQA=(x,z)=>{
+          const sources=nearbySources(x,z);
+          return (hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',source:sourceQA(sources,o),x:roundQA(o.x),z:roundQA(o.z),halfSize:[roundQA(o.hx),roundQA(o.hz)],gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
+        };
         const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         let neutralPolls=0;
@@ -446,7 +458,7 @@ try {
             const road=hardanger.nearest?.(p.x,p.z);
             r.recent.push({x:roundQA(p.x),z:roundQA(p.z),tx:roundQA(p.tx),tz:roundQA(p.tz),
               progress:roundQA(r.progress),gap:roundQA(best?.error),target:[roundQA(target.x),roundQA(target.z)],
-              speed:roundQA(p.speed),desired,angle:roundQA(angle),surface:p.surface,impact:roundQA(p.impact),
+              speed:roundQA(p.speed),desired,episode:hardanger.life.current()?.id??null,angle:roundQA(angle),surface:p.surface,impact:roundQA(p.impact),
               sliding:p.sliding,gate:p.gateBlocked,shore:p.shoreBlocked,roadOffset:roundQA(road?.d),
               carObstacles:nearQA(p.x,p.z),trailerObstacles:nearQA(p.tx,p.tz)});
             if(r.recent.length>8)r.recent.shift();
