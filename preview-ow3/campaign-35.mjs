@@ -271,7 +271,8 @@ export const campaign=[
   [
    "Skule",
    "Hent demonstrasjonsutstyr",
-   "boxes"
+   "boxes",
+   "Hent forsøksutstyret"
   ],
   [
    "Byggjevarehuset",
@@ -279,13 +280,14 @@ export const campaign=[
   ],
   [
    "Tanja sin heimebase",
-   "Rygg presist med last",
+   "Rygg minst 2 m mot markeringa med hengaren rett. Stopp når Tanja er på plass.",
    "reverse"
   ],
   [
    "Skule",
-   "Lever forsøket",
-   "unload"
+   "Lever forsøksutstyret på skulen",
+   "unload",
+   "Lever forsøksutstyret"
   ]
  ],
  [

@@ -58,7 +58,7 @@ jobs:
           node tests/load-pad-modality.mjs || failures=$((failures+1))
           node preview-ow3/quality-flow-q1-test.mjs || failures=$((failures+1))
           run_case BTau-landscape-clearance-and-return 360s env ACADEMY_CASE=landscape-hud node tests/stress-academy-drive.mjs
-          run_case Camilla-real-driving-and-camping-return 1750s env GTANJA_CAMILLA_FROM_CHECKPOINT=1 node tests/stress-driving.mjs
+          run_case Professor-real-reverse-and-school-return 1850s env GTANJA_PROFESSOR_FROM_CHECKPOINT=1 node tests/stress-driving.mjs
           run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
           node tests/load-pad-model.mjs || failures=$((failures+1))
           node tests/load-pad-pause.mjs || failures=$((failures+1))
