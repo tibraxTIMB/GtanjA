@@ -203,6 +203,27 @@ try {
             assert(returned.distance>400&&returned.arrival<=7.2&&returned.jump<5&&returned.coupled&&Math.abs(returned.speed)<.12,JSON.stringify(returned));
             assert(atBir.cityActivity==='story:berit'&&atBir.load.step===2&&atBir.load.cargo===3&&atBir.load.mass===75&&atBir.load.attached,JSON.stringify(atBir.load));
             console.log('COLD CAMPAIGN LOADED RETURN PASSED',JSON.stringify({first:end.distance,outbound:atShop.distance,loaded:returned.distance,arrival:returned.arrival,cargo:atBir.load.cargo,mass:atBir.load.mass}));
+            if(process.env.COLD_CAMPAIGN_GATE_AND_SORT==='1'){
+              const gate0=await page.evaluate(()=>window.__roadRun('gateState'));
+              assert.equal(gate0.entries,0);
+              const entry=await page.evaluate(()=>window.__roadRun('enterGate'));
+              assert(entry?.total>10&&Math.hypot(entry.x-returned.x,entry.z-returned.z)<.15,'Gate driving starts at the loaded arrival pose');
+              try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:65000});}
+              finally{console.log('COLD CAMPAIGN GATE APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+              const inside=await page.evaluate(()=>window.__roadRun('gateState'));
+              assert(inside.phase==='inside'&&inside.entries===1&&inside.carPublic&&inside.trailerPublic&&inside.coupled&&inside.jump<5,JSON.stringify(inside));
+              console.log('COLD CAMPAIGN GATE ENTRY PASSED',JSON.stringify(inside));
+              const station=await page.evaluate(()=>window.__roadRun('station'));
+              assert(station&&station.total>5,JSON.stringify(station));
+              try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:85000});}
+              finally{console.log('COLD CAMPAIGN FIRST STATION APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+              const atStation=await page.evaluate(()=>window.__roadRun('gateState'));
+              assert(atStation.phase==='inside'&&atStation.carPublic&&atStation.trailerPublic&&atStation.coupled&&atStation.jump<5);
+              const item=page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first();
+              await item.click({timeout:15000});
+              await page.waitForFunction(()=>window.lightningDiagnostics().load.cargo===2,null,{timeout:12000});
+              console.log('COLD CAMPAIGN FIRST BIR SORT PASSED',JSON.stringify({station:station.label,remaining:2,distance:atStation.distance}));
+            }
           }
         }
         return;
@@ -255,6 +276,7 @@ try {
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         window.__roadRun=(mode,from,to)=>{
           if(mode==='status')return roadStatus();
+          if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
           if(mode==='prepare'){
             if(qaRoad){qaRoad.done=true;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0}
@@ -264,11 +286,13 @@ try {
             p.reset(a.x,a.z,Math.atan2(b.x-a.x,b.z-a.z)); clear(); navCache=null; mapGoal=null;
             return {x:a.x,z:a.z,offset:Math.hypot(a.x-origin.x,a.z-origin.z)};
           }
-          const goal=navigationGoal(), route=goal&&roadRoute(goal);
+          const entry=mode==='enterGate',tight=entry||mode==='station';
+          const goal=entry?{x:birExitGoal.x,z:birExitGoal.z-27,label:'BIR · Innkøyring'}:navigationGoal();
+          const route=entry?{points:[{x:birExitGoal.x,z:birExitGoal.z-8},{x:goal.x,z:goal.z}]}:goal&&roadRoute(goal);
           if(!route)return null;
           const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
           const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
-          qaRoad={goal,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
+          qaRoad={goal,tight,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
           Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[testPad]});
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
@@ -290,7 +314,7 @@ try {
           const target={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
           const angle=wrapTest(Math.atan2(target.x-p.x,target.z-p.z)-p.yaw);
           const remaining=Math.hypot(p.x-r.goal.x,p.z-r.goal.z);
-          const desired=remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5;
+          const desired=r.tight?(remaining<2.3?0:Math.abs(angle)>.52?1.5:remaining<10?1.8:3.9):(remaining<7?0:Math.abs(angle)>.52?2.4:remaining<18?3.4:7.5);
           const now=performance.now();
           if(now>=r.nextSample){
             r.nextSample=now+2000;
