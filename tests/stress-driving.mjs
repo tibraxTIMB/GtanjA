@@ -323,7 +323,14 @@ async function reachBjarteReverseFromCheckpoint(page){
     assert.match(await panel.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
     await panel.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
     await panel.waitFor({state:'hidden'});
-    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Tanja sin heimebase'&&window.__roadRun('chapterCargo').visible);
+    try{
+      await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='SafeHouse'&&window.__roadRun('chapterCargo').visible,null,{timeout:15000});
+    }finally{
+      console.log('COLD CAMPAIGN BJARTE BRIEF HANDOFF',JSON.stringify(await page.evaluate(()=>({
+        goal:window.lightningDiagnostics().navigation.goal,
+        cargo:window.__roadRun('chapterCargo'),target:window.__roadRun('reverseCheckpoint')
+      }))));
+    }
     const loaded=await diag();
     assert(Math.hypot(loaded.position.x-shop.x,loaded.position.z-shop.z)<.18);
     const home=await driveChapterLeg(page,'Bjarte','Tanja sin heimebase',385000,20);
