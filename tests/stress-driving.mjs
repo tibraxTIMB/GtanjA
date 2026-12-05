@@ -375,6 +375,73 @@ try {
                         const next=await page.evaluate(()=>window.lightningDiagnostics());
                         assert(next.cityActivity==='story:kvist'&&next.load.cargo===4&&next.load.mass===123&&next.homeState.coupled&&Math.hypot(next.position.x-atHome.x,next.position.z-atHome.z)<.18);
                         console.log('COLD CAMPAIGN KVIST HOME QUIZ PASSED',JSON.stringify({distance:atHome.distance,arrival:atHome.arrival,cargo:4,mass:123}));
+                        if(process.env.COLD_KVIST_COMPLETE==='1'){
+                          const previousGate=await page.evaluate(()=>window.__roadRun('gateState'));
+                          assert(!previousGate.carPublic&&!previousGate.trailerPublic&&previousGate.coupled);
+                          const leg=await page.evaluate(()=>window.__roadRun('loaded'));
+                          assert(leg?.label==='BIR'&&leg.total>50&&Math.hypot(leg.x-next.position.x,leg.z-next.position.z)<.18);
+                          try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+                          finally{console.log('COLD CAMPAIGN KVIST BIR APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+                          const atBir=await page.evaluate(()=>window.__roadRun('gateState'));
+                          assert(atBir.distance>50&&atBir.arrival<=7.2&&atBir.jump<5&&atBir.coupled&&Math.abs(atBir.speed)<.12);
+                          const cargoNow=await page.evaluate(()=>window.lightningDiagnostics());
+                          assert(cargoNow.load.cargo===4&&cargoNow.load.mass===123);
+                          const entry=await page.evaluate(()=>window.__roadRun('enterGate'));
+                          assert(entry?.total>10&&Math.hypot(entry.x-atBir.x,entry.z-atBir.z)<.18);
+                          try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:75000});}
+                          finally{console.log('COLD CAMPAIGN KVIST GATE ENTRY',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+                          const inside=await page.evaluate(()=>window.__roadRun('gateState'));
+                          assert(inside.phase==='inside'&&inside.entries===previousGate.entries+1&&inside.carPublic&&inside.trailerPublic&&inside.coupled&&inside.jump<5);
+                          const delivered=[];
+                          let currentStation=null;
+                          for(const remaining of [3,2,1,0]){
+                            const button=page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first();
+                            if(!await button.isVisible()||currentStation===null){
+                              const last=await page.evaluate(()=>window.lightningDiagnostics());
+                              const stop=await page.evaluate(()=>window.__roadRun('station'));
+                              assert(stop?.label&&['Stein','Hageavfall'].includes(stop.label)&&stop.total>2&&Math.hypot(stop.x-last.position.x,stop.z-last.position.z)<.18,JSON.stringify(stop));
+                              try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:180000});}
+                              finally{console.log('COLD CAMPAIGN KVIST STATION APPROACH',stop.label,JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+                              const bay=await page.evaluate(()=>window.__roadRun('gateState'));
+                              assert(bay.stationBay&&bay.carPublic&&bay.trailerPublic&&bay.coupled&&bay.jump<5&&Math.abs(bay.speed)<.12);
+                              currentStation=stop.label;
+                            }
+                            await button.waitFor({state:'visible',timeout:12000});
+                            const cargo=await button.getAttribute('data-cargo-id');
+                            assert(cargo&&(/^(soil|soil2)$/.test(cargo)?currentStation==='Stein':/^(twig|leaves)$/.test(cargo)&&currentStation==='Hageavfall'),JSON.stringify({cargo,currentStation}));
+                            await button.click({timeout:12000});
+                            await page.waitForFunction(n=>window.lightningDiagnostics().load.cargo===n,remaining,{timeout:12000});
+                            delivered.push({cargo,station:currentStation,remaining});
+                            console.log('COLD CAMPAIGN KVIST DELIVERY',JSON.stringify(delivered.at(-1)));
+                          }
+                          assert.equal(new Set(delivered.map(x=>x.station)).size,2);
+                          const exitTarget=()=>page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR · Utgang',null,{timeout:7500});
+                          try{await exitTarget();}
+                          catch(error){
+                            if(error.name!=='TimeoutError')throw error;
+                            const finish=page.getByRole('button',{name:'Fullfør levering',exact:true});
+                            if(await finish.isVisible())try{await finish.click({timeout:4000});}catch(clickError){if(clickError.name!=='TimeoutError')throw clickError;}
+                            await exitTarget();
+                          }
+                          const last=await page.evaluate(()=>window.lightningDiagnostics());
+                          const exit=await page.evaluate(()=>window.__roadRun('station'));
+                          assert(exit?.total>8&&exit.label==='BIR · Utgang'&&Math.hypot(exit.x-last.position.x,exit.z-last.position.z)<.18);
+                          try{
+                            await page.waitForFunction(count=>{const q=window.__roadRun('gateState');return q.done||(q.exits===count&&Math.abs(q.speed)<.45&&!document.querySelector('#storyPanel').hidden);},previousGate.exits+1,{timeout:200000});
+                          }finally{console.log('COLD CAMPAIGN KVIST BIR EXIT',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
+                          const end=await page.evaluate(()=>window.__roadRun('gateState'));
+                          assert(end.exits===previousGate.exits+1&&!end.carPublic&&!end.trailerPublic&&end.coupled&&end.jump<5);
+                          await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
+                          assert.match(await page.locator('#storyTitle').textContent(),/Hagebonanza/);
+                          assert.match(await page.locator('#storySpeaker').textContent(),/OPPDRAG FULLFØRT/);
+                          assert.match(await page.locator('#storyPrompt').textContent(),/^Kari:.*hekken/);
+                          await page.evaluate(()=>window.__roadRun('clear'));
+                          await page.getByRole('button',{name:'Køyr vidare',exact:true}).click();
+                          await page.locator('#storyPanel').waitFor({state:'hidden'});
+                          const complete=await page.evaluate(()=>window.lightningDiagnostics());
+                          assert(!complete.cityActivity&&complete.load.cargo===0&&complete.homeState.coupled);
+                          console.log('COLD CAMPAIGN KVIST CHAPTER COMPLETE',JSON.stringify({loadedLeg:atBir.distance,delivered,exits:end.exits,path:end.distance}));
+                        }
                       }
                     }
                   }
