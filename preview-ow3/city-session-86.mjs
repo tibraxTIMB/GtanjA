@@ -1,7 +1,7 @@
 import {resumableFree,validCeremony} from './quality-pass-q21.mjs';
 import {playState} from './world-play-gr2.mjs?v=gr12';
 import {sideSnapshot,validSorted} from './gameplay-revival-gr1.mjs';
-import {normalizeExitReport} from './bir-portal-flow-309.mjs';
+import {normalizeExitReport} from './bir-portal-flow-309.mjs?v=outro1';
 import {restoreGateFee} from './bir-cashier-306.mjs';
 import {restoreDelivery} from './bir-delivery-304.mjs?v=birfix1';
 // A single local record commits the job, credits and XP together. No live NPC/traffic object references.

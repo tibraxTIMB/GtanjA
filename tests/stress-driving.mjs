@@ -283,6 +283,7 @@ try {
                 await page.locator('#storyPanel').waitFor({state:'visible',timeout:15000});
                 assert.match(await page.locator('#storyTitle').textContent(),/Sorteringsdebut/);
                 assert.match(await page.locator('#storySpeaker').textContent(),/OPPDRAG FULLFØRT/);
+                assert.match(await page.locator('#storyPrompt').textContent(),/^Berit:.*sortera/);
                 await page.evaluate(()=>window.__roadRun('clear'));
                 await page.getByRole('button',{name:'Køyr vidare',exact:true}).click();
                 await page.locator('#storyPanel').waitFor({state:'hidden'});

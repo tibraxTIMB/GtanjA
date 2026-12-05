@@ -220,6 +220,8 @@ try {
         }
         await loc('#storyPanel').waitFor({state:'visible',timeout:12000});
         const e=await dbg('status');assert.equal(e.completed[chapter.id],1,JSON.stringify(e));
+        if(chapter.id==='story:berit')assert.match(await loc('#storyPrompt').textContent(),/^Berit:.*sortera/);
+        if(chapter.id==='story:kvist')assert.match(await loc('#storyPrompt').textContent(),/^Kari:.*hekken/);
         evidence.chapters.push({id:chapter.id,stars:e.stars[chapter.id],text:await loc('#storyPanel').innerText()});
         console.log('CHAPTER',ch+1,chapter.id,e.stars[chapter.id]);
         if(ch===19){
