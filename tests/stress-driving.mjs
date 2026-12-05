@@ -42,12 +42,12 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const checkpoint=process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+  const checkpoint=process.env.GTANJA_TOR_FROM_CHECKPOINT==='1'?10:process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
     :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
   if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode'].slice(0,count);
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode','story:svein'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
@@ -204,6 +204,12 @@ async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false,nex
 }
 
 const deliveryCheckpoint={
+  tor:{driver:'Tor',id:'story:tor',title:/Kortesjen som aldri tok slutt/,featured:/Traktor-Tor.*Gardane/,
+    pickup:'Gardane',intro:/Traktor er ikkje eit transportmiddel/,take:/Last gjerde og trevirke/i,quizLocation:'Sagbruket',
+    quizAction:/Byt materialar|Gjerdeverkstaden/i,quizTitle:/Gjerdeverkstaden/,wrong:'Tving henne på skrå',
+    answers:['Planlegg lovleg og forsvarleg transport','Tunge, stabile materialar','Sikring, plassering og eventuell merking'],
+    drop:'Gardane',deliver:/Lever det nye gjerdet/i,outro:/Tor: Eg innrømmer at ein tilhengjar/,
+    next:/Neste kapittel.*Camping-Camilla/,seeded:10,exactHandoffs:true,cargo:'wood'},
   svein:{driver:'Svein',id:'story:svein',title:/Tour de Tanja/,featured:/Sykkel-Svein.*Idrettsplass/,
     pickup:'Idrettsplass',intro:/liten sykkelklubb/,take:/Hent sykkelutstyret/i,quizLocation:'Bilverkstaden',
     quizAction:/Hent reservedelar|Servicepunkt/i,quizTitle:/Servicepunkt/,wrong:'Kaffikopp',
@@ -224,6 +230,7 @@ const deliveryCheckpoint={
 };
 
 async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,seeded=cfg.seeded}={}){
+    const cargoKind=cfg.cargo??'boxes';
     const state=()=>page.evaluate(()=>window.lightningDiagnostics());
     const goal=(label)=>page.waitForFunction(value=>window.lightningDiagnostics().navigation.goal===value,label,{timeout:15000});
     const cargo=()=>page.evaluate(()=>window.__roadRun('chapterCargo'));
@@ -260,7 +267,7 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
     await dialog.waitFor({state:'hidden'});
     await press(cfg.take);
     await goal(cfg.quizLocation);
-    await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible);
+    await page.waitForFunction(kind=>window.__roadRun('chapterCargo')?.kind===kind&&window.__roadRun('chapterCargo')?.visible,cargoKind,{timeout:15000});
     const loaded=await state();
     assert(Math.hypot(loaded.position.x-terminal.x,loaded.position.z-terminal.z)<.18);
     const council=await driveChapterLeg(page,cfg.driver,cfg.quizLocation,385000,15);
@@ -280,7 +287,7 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
     await dialog.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
     await goal(cfg.drop);
-    assert.deepEqual(await cargo(),{kind:'boxes',visible:true});
+    assert.deepEqual(await cargo(),{kind:cargoKind,visible:true});
     const hospital=await driveChapterLeg(page,cfg.driver,cfg.drop,385000,15);
     await press(cfg.deliver);
     const result=page.locator('#storyPanel[data-phase=complete]');
@@ -556,6 +563,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_TOR_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.tor);
       if(process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.svein);
       if(process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1')return playFrodeCheckpoint(page);
       if(process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1')return playSisselCheckpoint(page);

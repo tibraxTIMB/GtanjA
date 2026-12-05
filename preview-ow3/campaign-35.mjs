@@ -220,7 +220,8 @@ export const campaign=[
   [
    "Gardane",
    "Last gjerde og trevirke",
-   "wood"
+   "wood",
+   "Last gjerde og trevirke"
   ],
   [
    "Sagbruket",
@@ -228,8 +229,9 @@ export const campaign=[
   ],
   [
    "Gardane",
-   "Lever nytt gjerde",
-   "unload"
+   "Lever det nye gjerdet på Gardane",
+   "unload",
+   "Lever det nye gjerdet"
   ]
  ],
  [
