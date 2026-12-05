@@ -42,12 +42,12 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const checkpoint=process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+  const checkpoint=process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
     :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
   if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre'].slice(0,count);
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
@@ -204,6 +204,12 @@ async function finishVigdis(page,clickAction,legTimeout,progressSeeded=false,nex
 }
 
 const deliveryCheckpoint={
+  svein:{driver:'Svein',id:'story:svein',title:/Tour de Tanja/,featured:/Sykkel-Svein.*Idrettsplass/,
+    pickup:'Idrettsplass',intro:/liten sykkelklubb/,take:/Hent sykkelutstyret/i,quizLocation:'Bilverkstaden',
+    quizAction:/Hent reservedelar|Servicepunkt/i,quizTitle:/Servicepunkt/,wrong:'Kaffikopp',
+    answers:['Pumpe og lappesaker','Fest han med eigna sikring','Vent til trygg passering'],
+    drop:'Idrettsplass',deliver:/Lever sykkelutstyret/i,outro:/Svein: No har me både pumpe/,
+    next:/Neste kapittel.*Traktor-Tor/,seeded:9,exactHandoffs:true},
   petra:{driver:'Petra',id:'story:post',title:/Pakke utan adresse/,featured:/Post-Petra.*Postterminalen/,
     pickup:'Postterminalen',intro:/grøne dør/,take:/Hent pakka/i,quizLocation:'Rådhuset',
     quizAction:/Finn rett adressat|Adressejakt/i,quizTitle:/Adressejakt/,
@@ -226,6 +232,7 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
       try{
         await action.waitFor({state:'visible',timeout:12000});
         assert.match(await page.locator('#activityHud').textContent(),expected);
+        if(cfg.exactHandoffs)assert.match(await action.textContent(),expected);
         await action.click({timeout:12000});
       }catch(error){console.error(cfg.driver+' ACTION BLOCKED',expected,await page.locator('#activityHud').textContent());throw error}
     };
@@ -549,6 +556,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.svein);
       if(process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1')return playFrodeCheckpoint(page);
       if(process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1')return playSisselCheckpoint(page);
       if(process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1')return reachBjarteReverseFromCheckpoint(page);

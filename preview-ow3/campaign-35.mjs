@@ -197,8 +197,9 @@ export const campaign=[
   "Tour de Tanja",
   [
    "Idrettsplass",
-   "Hent serviceutstyr",
-   "boxes"
+   "Hent sykkelutstyret på Idrettsplassen",
+   "boxes",
+   "Hent sykkelutstyret"
   ],
   [
    "Bilverkstaden",
@@ -206,8 +207,9 @@ export const campaign=[
   ],
   [
    "Idrettsplass",
-   "Lever utstyret",
-   "unload"
+   "Lever sykkelutstyret på Idrettsplassen",
+   "unload",
+   "Lever sykkelutstyret"
   ]
  ],
  [
