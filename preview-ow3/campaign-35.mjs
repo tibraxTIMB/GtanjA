@@ -133,7 +133,7 @@ export const campaign=[
   ],
   [
    "Tanja sin heimebase",
-   "Rygg presist inn",
+   "Rygg minst 2 m mot markeringa med hengaren rett. Stopp når Tanja er på plass.",
    "reverse"
   ],
   [

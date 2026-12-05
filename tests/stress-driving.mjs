@@ -42,12 +42,12 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const checkpoint=process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+  const checkpoint=process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
     :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
   if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post'].slice(0,count);
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
@@ -292,6 +292,50 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
     console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:seeded,noPoseWrites:true}));
 }
 
+async function reachBjarteReverseFromCheckpoint(page){
+    const diag=()=>page.evaluate(()=>window.lightningDiagnostics());
+    const state=await diag();
+    assert(state.homeState.coupled&&state.position.distance<.01&&Math.abs(state.position.speed)<.03);
+    await page.locator('#activityOpen').click();
+    await page.locator('#activityBoard').waitFor({state:'visible'});
+    assert.match(await page.locator('#featuredTitle').textContent(),/Eksperten tek feil/);
+    assert.match(await page.locator('#featuredInfo').textContent(),/Betrevitar-Bjarte.*StropShop/);
+    await page.locator('#featuredStart').click();
+    const map=page.locator('#cityMap');
+    await map.waitFor({state:'visible'});
+    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='StropShop');
+    await page.locator('#navGo').click();
+    await map.waitFor({state:'hidden'});
+    const shop=await driveChapterLeg(page,'Bjarte','StropShop',385000,20);
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    const panel=page.locator('#storyPanel');
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyPrompt').textContent(),/aldri rygga med hengar/);
+    await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await panel.waitFor({state:'hidden'});
+    await page.locator('#activityAction:not(:disabled)').click({timeout:15000});
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyTitle').textContent(),/Presisjonsbrief/);
+    for(const name of ['Sjekk fri plass og sikt','Stopp og rett opp ved å køyra fram']){
+      await panel.getByRole('button',{name,exact:true}).click();
+    }
+    assert.match(await panel.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
+    await panel.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    await panel.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Tanja sin heimebase'&&window.__roadRun('chapterCargo').visible);
+    const loaded=await diag();
+    assert(Math.hypot(loaded.position.x-shop.x,loaded.position.z-shop.z)<.18);
+    const home=await driveChapterLeg(page,'Bjarte','Tanja sin heimebase',385000,20);
+    const reverse=await page.evaluate(()=>window.__roadRun('reverseCheckpoint'));
+    assert(reverse?.kind==='reverse'&&reverse.reversed>=0&&reverse.reversed<2&&reverse.coupled&&reverse.cargo==='boxes',JSON.stringify(reverse));
+    const hud=page.locator('#activityHud');
+    await hud.waitFor({state:'visible',timeout:15000});
+    assert.match(await hud.textContent(),/Rygg minst 2 m/i);
+    assert(await page.locator('#activityAction').isDisabled(),'Parking cannot be approved without the reverse step');
+    console.log('COLD CAMPAIGN BJARTE REVERSE CHECKPOINT',JSON.stringify({shop:shop.distance,home:home.distance,reverse,previousChaptersSeeded:6,noPoseWrites:true}));
+}
+
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check(process.env.GTANJA_LOAD_PAD==='1'?'Heile TanjaTetris med berre kontrollar':'Samanhengande køyring i fleire delar av kartet', '/christmas-preview.html', '/preview-ow3/weltbau.html',
@@ -333,6 +377,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1')return reachBjarteReverseFromCheckpoint(page);
       if(process.env.GTANJA_NILS_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.nils);
       if(process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.petra);
       if(process.env.GTANJA_PER_FROM_CHECKPOINT==='1'){
@@ -817,6 +862,10 @@ try {
 
           if(mode==='status')return roadStatus();
           if(mode==='chapterCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
+          if(mode==='reverseCheckpoint'){
+            const step=current(cityJob),t=step?.target;
+            return t&&{kind:step.kind,target:{x:t.x,z:t.z},car:{x:p.x,z:p.z,yaw:p.yaw},trailer:{x:p.tx,z:p.tz,yaw:p.tyaw},angle:p.articulation,gear:p.gear,reversed:cityJob.reverse,cargo:cityJob.cargo,coupled:homeState.coupled};
+          }
           if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
           if(mode==='prepare'){
