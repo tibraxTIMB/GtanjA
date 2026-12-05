@@ -121,6 +121,13 @@ try {
         finally{console.log('COLD CAMPAIGN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
         const end=await page.evaluate(()=>window.__roadRun('status'));
         assert(end.distance>100&&end.arrival<=7.2&&end.jump<5&&end.coupled&&Math.abs(end.speed)<.12);
+        const checkBirFeePriority=process.env.COLD_BIR_FEE_PRIORITY==='1';
+        if(checkBirFeePriority){
+          const gate=page.locator('#birFeeChoices button:not(:disabled)').first();
+          await gate.waitFor({state:'visible',timeout:10000});
+          await gate.click({trial:true,timeout:10000}); // A real player could chat here when no mission action is ready.
+          console.log('COLD CAMPAIGN GATE CHAT AVAILABLE',JSON.stringify({distance:end.arrival,focus:await page.locator('body').getAttribute('data-mission-focus')}));
+        }
         await page.locator('#activityOpen').click();
         await page.locator('#featuredStart').click();
         await page.locator('#storyPanel').waitFor({state:'visible'});
@@ -149,9 +156,19 @@ try {
           };
           await page.locator('#storyChoices button').first().click();
           await page.locator('#storyPanel').waitFor({state:'hidden'});
+          const observedGateFocus=!checkBirFeePriority||await page.waitForFunction(()=>{
+            const hud=document.querySelector('#activityHud'),fee=document.querySelector('#birFeePanel');
+            return document.body.dataset.missionFocus==='city'&&fee&&!fee.hidden&&hud?.dataset.phase==='ready';
+          },null,{timeout:8000}).then(()=>true,()=>false);
           await clickCampaignAction('BIR quiz');
           await page.locator('#storyPanel').waitFor({state:'visible'});
+          if(checkBirFeePriority){
+            assert(observedGateFocus,'The quiz must be available at the same stop as the optional gate conversation');
+            await page.waitForFunction(()=>document.querySelector('#storyPrompt')?.textContent.startsWith('1/3'),null,{timeout:10000});
+            console.log('COLD CAMPAIGN GATE-TO-QUIZ PASSED via a normal visible click');
+          }
           for(const index of [1,2,3])await page.locator('#storyChoices button:nth-of-type('+index+')').click();
+          assert.match(await page.locator('#storyPrompt').textContent(),/Oppgåva godkjend/);
           await page.locator('#storyChoices button').first().click();
           await page.locator('#storyPanel').waitFor({state:'hidden'});
           await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='Ombruksbutikken',null,{timeout:15000});
