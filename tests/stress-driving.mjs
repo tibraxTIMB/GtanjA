@@ -125,7 +125,7 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20){
       try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
       finally{console.log('COLD CAMPAIGN LEG',chapter,label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
       const stop=await page.evaluate(()=>window.__roadRun('status'));
-      assert(stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
+      assert(!stop.recoveryFailed&&stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
       return stop;
 }
 
@@ -882,7 +882,7 @@ try {
           const sources=nearbySources(x,z);
           return (hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',source:sourceQA(sources,o),x:roundQA(o.x),z:roundQA(o.z),halfSize:[roundQA(o.hx),roundQA(o.hz)],gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
         };
-        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent,trafficRecovery:qaRoad.trafficRecovery,recoveryFailed:qaRoad.recoveryFailed??false});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         let neutralPolls=0;
         const bindRoadPad=()=>{
@@ -955,7 +955,7 @@ try {
           if(!route)return null;
           const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
           const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
-          qaRoad={goal,tight,drop:mode==='station'&&hardanger.bir.stations.find(s=>s.id===goal.id),points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
+          qaRoad={goal,tight,drop:mode==='station'&&hardanger.bir.stations.find(s=>s.id===goal.id),points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0,trafficRecovery:[],obstructionSince:0,recovery:null};
           if(mode!=='loaded')bindRoadPad();
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
@@ -991,6 +991,51 @@ try {
               sliding:p.sliding,gate:p.gateBlocked,shore:p.shoreBlocked,roadOffset:roundQA(road?.d),
               carObstacles:nearQA(p.x,p.z),trailerObstacles:nearQA(p.tx,p.tz)});
             if(r.recent.length>8)r.recent.shift();
+          }
+          // Test-only fallback for a single observed route. Use the live traffic and standard controls.
+          if(${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes'){
+            const ahead=()=>hardanger.traffic.obstacles(p.x,p.z).some(o=>{
+              const dx=o.x-p.x,dz=o.z-p.z,f=dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw),side=Math.abs(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw));
+              return f>=0&&f<=10&&side<(o.hz??2)+1.3;
+            });
+            if(!r.recovery&&r.trafficRecovery.length<2&&desired>=2.4&&p.speed>=0&&p.speed<1.15&&p.sliding&&(p.impact??0)>.009){
+              r.obstructionSince ||= now;
+              if(now-r.obstructionSince>2100&&ahead()){
+                const event={before:{x:p.x,z:p.z,progress:r.progress,obstacles:nearQA(p.x,p.z)},outcome:'braking',backed:0};
+                r.trafficRecovery.push(event);
+                r.recovery={event,phase:'brake',at:now,x:p.x,z:p.z,distance:p.distance};
+              }
+            }else if(!r.recovery)r.obstructionSince=0;
+            const q=r.recovery;
+            if(q){
+              const stop=()=>maneuverInput(.8,.8);
+              const neutral=()=>maneuverInput(0,0);
+              const phase=value=>{q.phase=value;q.at=now;};
+              const log=(outcome)=>{q.event.outcome=outcome;q.event.after={x:p.x,z:p.z,speed:p.speed,coupled:homeState.coupled,gear:p.gear,obstacles:nearQA(p.x,p.z)};console.log('PER TRAFFIC RECOVERY',JSON.stringify(q.event));};
+              if(!homeState.coupled||Math.abs(p.articulation)>.55||p.shoreBlocked||p.boundaryBlocked){
+                log('aborted: safety bounds');stop();r.recoveryFailed=true;r.done=true;return;
+              }
+              if(q.phase==='brake'){
+                stop();if(Math.abs(p.speed)<.03){neutral();phase('neutral');}
+              }else if(q.phase==='neutral'){
+                neutral();if(now-q.at>350){q.x=p.x;q.z=p.z;q.distance=p.distance;phase('reverse');}
+              }else if(q.phase==='reverse'){
+                q.event.backed=Math.hypot(p.x-q.x,p.z-q.z);
+                if(q.event.backed>=4||p.distance-q.distance>=5||now-q.at>10500){stop();phase('halt');}
+                else maneuverInput(0,.55);
+              }else if(q.phase==='halt'){
+                stop();if(Math.abs(p.speed)<.03){neutral();phase('wait');}
+              }else if(q.phase==='wait'){
+                neutral();
+                if(now-q.at>850&&!ahead()){
+                  log(q.event.backed>=2?'backed up and traffic cleared':'traffic cleared with limited retreat');
+                  r.recovery=null;r.obstructionSince=0;r.progress=Math.max(0,r.progress-Math.min(5,q.event.backed+1));
+                }else if(now-q.at>16000){
+                  log('timed out waiting for clear path');r.recoveryFailed=true;r.done=true;
+                }
+              }
+              return;
+            }
           }
           const steer=clampTest(angle*1.7,-1,1);r.steer=steer;
           testPad.axes[0]=-Math.sign(steer)*(Math.abs(steer)<.015?0:.13+.87*Math.abs(steer));
