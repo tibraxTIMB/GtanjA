@@ -192,12 +192,21 @@ try {
             assert(Math.hypot(packed.position.x-atShop.x,packed.position.z-atShop.z)<.18,'Workshop return must not change driving position');
             assert(packed.homeState.coupled&&packed.load.cargo===3&&packed.load.mass===75&&packed.load.attached);
             await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='BIR',null,{timeout:15000});
-            const loaded=await page.evaluate(()=>window.__roadRun('begin'));
+            await page.evaluate(()=>window.__roadRun('bindNeutral'));
+            try{
+              await page.waitForFunction(()=>{const q=window.__roadRun('handoff');return q.focus&&!q.panel&&!q.paused&&!q.lock&&q.device==='Playwright standard controls'&&q.neutralPolls>=4},null,{timeout:10000});
+            }finally{console.log('COLD CAMPAIGN DRIVE HANDOFF',JSON.stringify(await page.evaluate(()=>window.__roadRun('handoff'))))}
+            const loaded=await page.evaluate(()=>window.__roadRun('loaded'));
             assert(loaded?.label==='BIR'&&loaded.total>400,JSON.stringify(loaded));
             assert(Math.hypot(loaded.x-atShop.x,loaded.z-atShop.z)<.18,'Loaded route must begin at the original workshop position');
             console.log('COLD CAMPAIGN LOADED RETURN ROUTE',JSON.stringify({distance:loaded.total,cargo:packed.load.cargo,mass:packed.load.mass}));
-            try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});}
-            finally{console.log('COLD CAMPAIGN LOADED RETURN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
+            try{
+              await page.waitForFunction(()=>window.__roadRun('status')?.distance>.35,null,{timeout:15000});
+              await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:250000});
+            }finally{
+              console.log('COLD CAMPAIGN LOADED RETURN APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))));
+              console.log('COLD CAMPAIGN LOADED DRIVE INPUT',JSON.stringify(await page.evaluate(()=>window.__roadRun('handoff'))));
+            }
             const returned=await page.evaluate(()=>window.__roadRun('status'));
             const atBir=await page.evaluate(()=>window.lightningDiagnostics());
             assert(returned.distance>400&&returned.arrival<=7.2&&returned.jump<5&&returned.coupled&&Math.abs(returned.speed)<.12,JSON.stringify(returned));
@@ -274,7 +283,19 @@ try {
         const nearQA=(x,z)=>(hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',x:roundQA(o.x),z:roundQA(o.z),gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
         const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
+        let neutralPolls=0;
+        const bindRoadPad=()=>{
+          neutralPolls=0;
+          testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;
+          Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
+            if(!testPad.buttons[6].value&&!testPad.buttons[7].value&&Math.abs(testPad.axes[0])<.01)neutralPolls++;
+            return [testPad];
+          }});
+        };
         window.__roadRun=(mode,from,to)=>{
+          if(mode==='handoff')return {focus:document.hasFocus(),activeElement:document.activeElement?.id||document.activeElement?.tagName,panel:padPanel()?.[0]??null,paused,lock:padState.lock,device:padState.deviceId,neutralPolls,padGas:padState.control.gas,rawGas:rawInput.gas,appliedGas:actualInput.gas};
+          if(mode==='bindNeutral'){bindRoadPad();return true;}
+
           if(mode==='status')return roadStatus();
           if(mode==='gateState')return {...roadStatus(),phase:birGate.phase,entries:birGate.entries,exits:birGate.exits,carPublic:hardanger.bir.isPublic(p.x,p.z),trailerPublic:hardanger.bir.isPublic(p.tx,p.tz)};
           if(mode==='clear'){qaRoad=null;testPad.buttons[6].value=testPad.buttons[7].value=0;testPad.axes[0]=0;return null;}
@@ -293,7 +314,7 @@ try {
           const points=[{x:p.x,z:p.z},...route.points,goal].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z)>.1);
           const d=[0];for(let i=1;i<points.length;i++)d.push(d[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
           qaRoad={goal,tight,points,d,total:d.at(-1),progress:0,jump:0,last:{x:p.x,z:p.z},odometer:p.distance,armedAt:performance.now()+400,done:false,steer:0,recent:[],nextSample:0};
-          Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[testPad]});
+          if(mode!=='loaded')bindRoadPad();
           return {...roadStatus(),label:goal.label,points,total:qaRoad.total};
         };
         app.on('update',()=>{

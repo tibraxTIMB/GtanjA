@@ -244,3 +244,10 @@ Frå kl. 15.44 er målet tre minutt mellom nettlesartestane. Kandidat 04 fullfø
 - [Køyring 47458480210](https://github.com/tibraxTIMB/GtanjA/actions/runs/47458480210), `42d2081`: 4/4 nettlesargrupper bestod (02.24.20 norsk tid).
 - Etter éi testplassering køyrde bilen 1,77 m fram til fysisk kontakt med brurekkverket. Ingen inngrep frå vasskantsperra. Vogntoget rygga seg 2,09 m lenger frå stolpen med Tanja kopla, utan bergingsknapp eller posisjonsflytting. Dette er eit avgrensa stresscenario, ikkje ein test av alle rekkverk eller test av å vere fast over lengre tid.
 - BIR-rettinga og samanhengande tilkomst til lasteverkstaden bestod på nytt (523,76 + 728,90 m). Full kampanjeregresjon med plasserte stopp og oppstartsregresjon bestod. Neste prøve held fram med faktisk pakking, sikring og køyring attende med last.
+
+
+## Sluttkontroll: ombrukslasset er godkjent, køyrereturen står att
+
+- [Køyring 47461904213](https://github.com/tibraxTIMB/GtanjA/actions/runs/47461904213), `5110145`: 2/3. SafeHouse–BIR 524,59 m og BIR–Ombruksbutikken 728,24 m. Quizen og den synlege oppdragsknappen bestod. Tre kolli vart plasserte og sikra med simulert standardkontroll; 75 kg og same parkerte vogntog attende frå Load Master, utan posisjonsfikstur.
+- Ruta til BIR vart rekna ut til 720,84 m, men testbilen stod i ro då testkontrollen vart bytt etter verkstaden. Testloggen viste syntetisk gass, men målte ikkje det faktiske gasspådraget eller kontrollsperra. Inga køyring tilbake, og ikkje enno påvist ein speldefekt ved fysiske kontrollar. Neste test held styring og pedalar nøytrale til spelet stadfestar klar kontroll og loggar fokus, meny, reell gass og framdrift.
+- Kampanje med plasserte stopp og oppstart/oppdrag bestod. Ingen endring i publisering.
