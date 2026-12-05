@@ -421,3 +421,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47571649838](https://github.com/tibraxTIMB/GtanjA/actions/runs/47571649838), `daa72f9`, 4/5. Elleve kapittel førehandssette. Ordinær SafeHouse til Campingplassen med simulert kontroll: 732,02 m utan posisjonsplassering, stoppa 5,45 m frå målet med Tanja kopla. Opna Camilla-intro og klikka «Hent teltutstyret». Oppdraget rapporterte trelast vidare mot PimpMyTrailer, men den samtidige synlegheitssjekken viste enno ikkje last. Rute og lastmodell blir oppdaterte i ulike delar av spelet.
 - Neste prøve ventar på eit synleg lastobjekt og loggar om det faktisk kjem; ingen endra spelkode. Ingen påstand om at visinga var øydelagd eller reparert. Dei tre andre etappane, quiz og levering vart ikkje nådde. Dei andre nettlesargruppene bestod.
+
+## Camping-Camilla: synleg teltutstyr, trafikktreff før neste stopp (5.–6. desember)
+
+- [Køyring 47574538050](https://github.com/tibraxTIMB/GtanjA/actions/runs/47574538050), `14cc65b`, 4/5. Elleve kapittel førehandssette. Frå vanleg SafeHouse vart det køyrt 730,61 m til Campingplassen utan posisjonsplassering. «Hent teltutstyret» gav lasttypen wood og synleg last i nettlesaren før neste etappe. Førre test las for tidleg; ingen lastvisingsfeil er påvist.
+- Mot PimpMyTrailer hadde vogntoget køyrt 1 020,92 m totalt på den etappen då den automatiske sjåføren nådde 385 s-fristen. Han stod framleis 49,32 m frå målet, glidande sakte omkring `(-378,68,-0,94)` med gass og trafikk framfor, `stuck=0`, kopla. Den vanlege testføraren heldt same rutespor; brems, rygging eller ny trasé vart ikkje prøvd her. Ingen påstand om hardlås. Dei neste hentingane, Campingbygging og resultat er ikkje verifiserte utan testplassering. Dei andre gruppene bestod.
+- Pål si uavhengige prøve går vidare. Seinare test kan prøva kontrollert oppbremsing og avgrensa rygging i denne situasjonen med trafikken aktiv, utan flytting av spelobjekt.
