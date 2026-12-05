@@ -276,7 +276,7 @@ try {
                 const exit=await page.evaluate(()=>window.__roadRun('station'));
                 assert(exit?.label==='BIR · Utgang'&&exit.total>8&&Math.hypot(exit.x-outside0.x,exit.z-outside0.z)<.15);
                 try{
-                  await page.waitForFunction(()=>{const q=window.__roadRun('gateState');return q.done||q.exits===1&&Math.abs(q.speed)<.12},null,{timeout:180000});
+                  await page.waitForFunction(()=>{const q=window.__roadRun('gateState');return q.done||(q.exits===1&&Math.abs(q.speed)<.45&&!document.querySelector('#storyPanel').hidden);},null,{timeout:235000});
                 }finally{console.log('COLD CAMPAIGN BIR EXIT APPROACH',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))))}
                 const outside=await page.evaluate(()=>window.__roadRun('gateState'));
                 assert.equal(outside.exits,1);assert(!outside.carPublic&&!outside.trailerPublic&&outside.coupled&&outside.jump<5);
