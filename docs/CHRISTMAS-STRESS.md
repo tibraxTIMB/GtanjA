@@ -308,3 +308,7 @@ I [køyring 47486836964](https://github.com/tibraxTIMB/GtanjA/actions/runs/47486
 ## Hagebonanza: den rette lasteverkstaden opna (5. desember)
 
 I [køyring 47489292514](https://github.com/tibraxTIMB/GtanjA/actions/runs/47489292514) (`2a08358`) bestod 3 av 3 nettlesargrupper. Frå naturleg SafeHouse-start fullførte vogntoget Sorteringsdebut og køyrde 408,18 m vidare til Hagesenteret. Hagebonanza vart starta med ein vanleg knapp frå oppdragsintroen. Spelet opna den rette lasteverkstaden (`garden`) i oppdragsmodus, med Tanja kopla og 0 m endring i posisjon. Om lag 2,818 km totalt med simulert standardkontroll, utan testplassering. Lasting av hageavfallet og resten av Hagebonanza vart ikkje køyrt i denne prøva.
+
+## Hagebonanza: 123 kg, heimtur og quiz (5. desember)
+
+I [køyring 47491785630](https://github.com/tibraxTIMB/GtanjA/actions/runs/47491785630) (`d0b8f0e`) bestod alle tre nettlesargruppene. Sorteringsdebut vart fullført igjen. Etter 411,19 m vidare til Hagesenteret vart dei fire kollia til Hagebonanza (123 kg) lagde på planet og sikra med felles stropp og nett via simulert Xbox. Spelet godtok lasta utan posisjonsendring. Same kontrollar gjekk tilbake til køyring utan pause eller hengjande gass, og vogntoget køyrde 141,41 m heim. Alle tre svara i tryggleiksquizen gjekk gjennom. BIR vart neste rutemål med dei fire kollia framleis om bord. Om lag 2,964 km frå ordinær SafeHouse-start, utan testplassering. Turen til BIR med hageavfallet, dei to mottaka og fullføringa står att.
