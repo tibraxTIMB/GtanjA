@@ -357,7 +357,8 @@ async function reachBjarteReverseFromCheckpoint(page){
     await page.waitForFunction(()=>window.lightningDiagnostics().navigation.goal==='StropShop',null,{timeout:15000});
     const delivered=await driveChapterLeg(page,'Bjarte','StropShop',385000,20);
     assert.deepEqual(await page.evaluate(()=>window.__roadRun('chapterCargo')),{kind:'boxes',visible:true});
-    assert.match(await action.textContent(),/Lever lånt utstyr/i);
+    assert.match(await action.textContent(),/^Lever stroppesettet$/i);
+    assert.match(await hud.textContent(),/Lever stroppesettet/i);
     await action.click({timeout:12000});
     const result=page.locator('#storyPanel[data-phase=complete]');
     await result.waitFor({state:'visible',timeout:15000});

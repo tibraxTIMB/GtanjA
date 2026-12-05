@@ -139,7 +139,8 @@ export const campaign=[
   [
    "StropShop",
    "Lever lånt utstyr",
-   "unload"
+   "unload",
+   "Lever stroppesettet"
   ]
  ],
  [
