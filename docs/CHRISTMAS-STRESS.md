@@ -491,3 +491,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47608520870](https://github.com/tibraxTIMB/GtanjA/actions/runs/47608520870), `9d34558`, fokus 1/1 og modelltestane grøne. Dei 16 føregåande kapitla var førehandssette; ingen testplassering under kapittel 17.
 - Frå SafeHouse 639,62 m til Rådhuset, 859,53 m lasta til Postterminalen, 645,62 m til Politistasjonen og 205,00 m tilbake. Totalt 2,350 km med simulert Xbox. Den nye «Last saksdokumenta»-knappen vart verifisert og trykt, og dokumenta vart frakta og levert med vanleg spelhandling.
 - Eitt medvite feilval og tre rette i Dokumentkabalen, godkjend levering, éi stjerne og Ordførar-Odd som neste. Testen trong ikkje utløyse berging i denne runden, så han er ikkje ei ny bergingsstadfesting.
+
+### 6. desember kl. 06.31: Ordførar-Odd fullførte byfesten
+
+- [Actions 47611039985](https://github.com/tibraxTIMB/GtanjA/actions/runs/47611039985), `323f292`, full 5/5 og modelltestane grøne. Dei 17 føregåande kapitla var førehandssette. Normal SafeHouse-start og ingen testplassering i kapittel 18.
+- Fem etappar med simulert Xbox: 640,03 m til Rådhuset, 348,04 m til Idrettsplass med scene, 279,39 m til Vaffelstova, 264,66 m til Idrettsplass med vaflar og 348,91 m til Rådhuset. Totalt 1,881 km med verkeleg køyrefysikk.
+- Scene og vaflar lasta og lossa via spelgrensesnittet; medvite feilval og tre rette i Byfestlogistikk. Politisk støtte stadfesta, éi stjerne og Elgopaten opna. Ingen publisering eller fysisk kontrolltest.
