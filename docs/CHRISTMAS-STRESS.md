@@ -497,3 +497,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47611039985](https://github.com/tibraxTIMB/GtanjA/actions/runs/47611039985), `323f292`, full 5/5 og modelltestane grøne. Dei 17 føregåande kapitla var førehandssette. Normal SafeHouse-start og ingen testplassering i kapittel 18.
 - Fem etappar med simulert Xbox: 640,03 m til Rådhuset, 348,04 m til Idrettsplass med scene, 279,39 m til Vaffelstova, 264,66 m til Idrettsplass med vaflar og 348,91 m til Rådhuset. Totalt 1,881 km med verkeleg køyrefysikk.
 - Scene og vaflar lasta og lossa via spelgrensesnittet; medvite feilval og tre rette i Byfestlogistikk. Politisk støtte stadfesta, éi stjerne og Elgopaten opna. Ingen publisering eller fysisk kontrolltest.
+
+### 6. desember kl. 07.26: Elgopaten fekk konfirmasjonsbiletet tilbake
+
+- [Actions 47615661323](https://github.com/tibraxTIMB/GtanjA/actions/runs/47615661323), `8e677de`, fokus 0/1. Dei 18 føregåande kapitla var førehandssette; simulert Xbox og ingen testplassering i kapittel 19.
+- 639,69 m til Rådhuset, 698,84 m til Byggjevarehuset, 858,94 m til Gardane med biletet (sett på skiltet med synleg spelhandling), 1 076,86 m til Bensinstasjonen og synleg stadfesting der. Returen køyrde 978,54 m før timeout i stormtrafikk, 244,15 m frå Gardane. Kopla hengar, målt fart 1,03 m/s, inga stadfesta hardlås.
+- Totalt ca. 4,253 km. Forsoning og passasjertur ikkje verifiserte. Neste køyring testar aktiv brems og kontrollerer bakrom før eventuell rygging i den siste etappen. To generelle knappar er endra til «Last konfirmasjonsbiletet» og «Set biletet på elgskiltet», utan endring i oppdragskrava.

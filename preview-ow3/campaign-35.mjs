@@ -430,12 +430,14 @@ export const campaign=[
   [
    "Byggjevarehuset",
    "Hent Elgopaten sitt konfirmasjonsbilete",
-   "wood"
+   "wood",
+   "Last konfirmasjonsbiletet"
   ],
   [
    "Gardane",
    "Set konfirmasjonsbiletet tilbake på elgskiltet",
-   "unload"
+   "unload",
+   "Set biletet på elgskiltet"
   ],
   [
    "Bensinstasjonen",
