@@ -503,3 +503,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47615661323](https://github.com/tibraxTIMB/GtanjA/actions/runs/47615661323), `8e677de`, fokus 0/1. Dei 18 føregåande kapitla var førehandssette; simulert Xbox og ingen testplassering i kapittel 19.
 - 639,69 m til Rådhuset, 698,84 m til Byggjevarehuset, 858,94 m til Gardane med biletet (sett på skiltet med synleg spelhandling), 1 076,86 m til Bensinstasjonen og synleg stadfesting der. Returen køyrde 978,54 m før timeout i stormtrafikk, 244,15 m frå Gardane. Kopla hengar, målt fart 1,03 m/s, inga stadfesta hardlås.
 - Totalt ca. 4,253 km. Forsoning og passasjertur ikkje verifiserte. Neste køyring testar aktiv brems og kontrollerer bakrom før eventuell rygging i den siste etappen. To generelle knappar er endra til «Last konfirmasjonsbiletet» og «Set biletet på elgskiltet», utan endring i oppdragskrava.
+
+### 6. desember kl. 07.52: Dei tydelegare elgskilt-knappane er verifiserte
+
+- [Actions 47618398895](https://github.com/tibraxTIMB/GtanjA/actions/runs/47618398895), `f3a6bc7`, fokus 0/1. «Last konfirmasjonsbiletet» og «Set biletet på elgskiltet» viste rett og fungerte via vanlege UI-trykk, med synleg last og korrekt lossing.
+- 641,89 m Rådhuset, 698,74 m Byggjevarehuset, 855,39 m Gardane. Testen køyrde vidare 1 087,09 m mot Bensinstasjonen, men gjekk ut på tid 109,05 m unna, i sakte trafikk. Kopla, 0,89 m/s, inga stadfesta hardlås. Den ekstra trafikklogikken var avgrensa til siste etappe og vart ikkje nådd.
+- Ca. 3,283 km i denne runden, utan testplassering etter 18 førehandssette kapittel. Forsoning og passasjertur uverifiserte. Startar Rolf-finale som uavhengig test.
