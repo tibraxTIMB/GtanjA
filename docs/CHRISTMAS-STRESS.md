@@ -485,3 +485,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47606074509](https://github.com/tibraxTIMB/GtanjA/actions/runs/47606074509), `c5d5deb`, fokus 0/1. 640,43 m frå normal SafeHouse til Rådhuset med simulert Xbox og kapittel 1–16 førehandssette. Saksdokumenta vart lasta på Tanja via den synlege knappen.
 - 863,00 m køyrd lasta i retning Postterminalen; testen heldt gass i tett trafikk og gjekk ut på tid 118,23 m frå målet med hengaren framleis kopla. Ingen berging prøvd eller hardlås påvist i denne køyringa.
 - Neste kandidat nyttar den verifiserte bergingsprøva også ved Knut si lasta ferd. Første knapp er meir konkret: «Last saksdokumenta» i staden for «Last på Tanja». Ingen endring i last, rute eller krav.
+
+### 6. desember kl. 05.41: Kontor-Knut fullførte dokumentkjeda
+
+- [Actions 47608520870](https://github.com/tibraxTIMB/GtanjA/actions/runs/47608520870), `9d34558`, fokus 1/1 og modelltestane grøne. Dei 16 føregåande kapitla var førehandssette; ingen testplassering under kapittel 17.
+- Frå SafeHouse 639,62 m til Rådhuset, 859,53 m lasta til Postterminalen, 645,62 m til Politistasjonen og 205,00 m tilbake. Totalt 2,350 km med simulert Xbox. Den nye «Last saksdokumenta»-knappen vart verifisert og trykt, og dokumenta vart frakta og levert med vanleg spelhandling.
+- Eitt medvite feilval og tre rette i Dokumentkabalen, godkjend levering, éi stjerne og Ordførar-Odd som neste. Testen trong ikkje utløyse berging i denne runden, så han er ikkje ei ny bergingsstadfesting.
