@@ -515,3 +515,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47620660984](https://github.com/tibraxTIMB/GtanjA/actions/runs/47620660984), `e692121`, full 5/5 og modelltestane grøne. Dei 19 føregåande kapitla var førehandssette. Normal SafeHouse-start, ordinære stopp og simulert Xbox; peikaren vart brukt til vaskehald.
 - 640,47 m til Rådhuset, 529,27 m til Bil- og hengarvask, 230,49 m til BIR, 568,13 m til Politistasjonen, 415,53 m til Bensinstasjonen og 565,13 m tilbake til Rådhuset. Totalt 2,949 km.
 - Tanja vart vaska til synleg 100 %, miljø- og trafikkfråsegner vart stadfesta, Benzen si utgreiing og sluttbehandlinga vart godkjende. Handboka vart opna frå det faktiske sluttpanelet. Éi stjerne, inga neste oppgåve, tom og kopla hengar. Dette verifiserer finalekapittelet, ikkje ei samanhengande køyring av alle 20.
+
+### 6. desember kl. 09.11: Camilla-omprøva stoppa før teltutstyret
+
+- [Actions 47625606335](https://github.com/tibraxTIMB/GtanjA/actions/runs/47625606335), `77959b4`, fokus 0/1. Etter 798,03 m frå ordinær SafeHouse gjekk fyrste Campingplassen-etappe ut på tid, 72,86 m frå mål. Simulert Xbox, ingen testplassering etter 11 førehandssette kapittel.
+- I festivaltrafikken heldt testsjåføren gassen mot trafikk. Det var framleis kopling og målt fart 0,87 m/s, men framdrifta langs ruta stod. Denne runden nådde aldri lasta retur, så han endrar ikkje den verifiserte lasta berginga frå før.
+- Den forsiktige testsjåføren er no utvida til alle fire Camilla-etappane, også før første lasting, og begge tomme Elgopaten-etappane som tidlegare har gått ut på tid. Ingen endring i produksjonsfysikk.
