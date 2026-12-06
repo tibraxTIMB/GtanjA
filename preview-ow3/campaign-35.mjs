@@ -371,7 +371,8 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent saksdokumenta",
-   "boxes"
+   "boxes",
+   "Last saksdokumenta"
   ],
   [
    "Postterminalen",

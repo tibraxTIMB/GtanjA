@@ -127,7 +127,7 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allo
       finally{console.log('COLD CAMPAIGN LEG',chapter,label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
       const stop=await page.evaluate(()=>window.__roadRun('status'));
       if(stop.releaseRequested){
-        assert(allowRelease&&chapter==='Camilla'&&label==='PimpMyTrailer','A second release, or a release outside the target leg, needs investigation');
+        assert(allowRelease&&(chapter==='Camilla'&&label==='PimpMyTrailer'||chapter==='Knut'),'A second release, or a release outside the target leg, needs investigation');
         const snapshot=()=>page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('chapterCargo')}));
         const prior=await snapshot();
         const release=page.locator('#mf2Release');
@@ -136,15 +136,15 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allo
         const after=await snapshot();
         const moved=Math.hypot(after.d.position.x-prior.d.position.x,after.d.position.z-prior.d.position.z);
         const trailerMoved=Math.hypot(after.d.position.tx-prior.d.position.tx,after.d.position.tz-prior.d.position.tz);
-        console.log('CAMILLA LOCAL RELEASE',JSON.stringify({before:prior.d.position,after:after.d.position,moved,trailerMoved,cargo:after.cargo,goal:after.d.navigation.goal,coupled:after.d.homeState.coupled}));
+        console.log(chapter.toUpperCase()+' LOCAL RELEASE',JSON.stringify({label,before:prior.d.position,after:after.d.position,moved,trailerMoved,cargo:after.cargo,goal:after.d.navigation.goal,coupled:after.d.homeState.coupled}));
         // A valid game recovery can pivot the rig with no translation of the car.
         assert(Math.max(moved,trailerMoved)>.25&&Math.max(moved,trailerMoved)<=30,'The ordinary release must move or pivot the rig locally');
         assert(Math.abs(after.d.position.distance-prior.d.position.distance)<.2,'A game release must not count as driven distance');
         assert(after.d.homeState.coupled&&Math.abs(after.d.position.speed)<.12&&after.d.navigation.goal===label&&after.d.load.step===prior.d.load.step);
         assert.deepEqual(after.cargo,prior.cargo);
-        assert.deepEqual(after.cargo,{kind:'wood',visible:true});
+        assert.deepEqual(after.cargo,{kind:chapter==='Knut'?'boxes':'wood',visible:true});
         const resumed=await driveChapterLeg(page,chapter,label,legTimeout,10,false);
-        console.log('CAMILLA DROVE AFTER LOCAL RELEASE',JSON.stringify({beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved,trailerDisplacement:trailerMoved}));
+        console.log(chapter.toUpperCase()+' DROVE AFTER LOCAL RELEASE',JSON.stringify({label,beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved,trailerDisplacement:trailerMoved}));
         return {...resumed,distance:stop.distance+resumed.distance,usedLocalRelease:true};
       }
       assert(!stop.recoveryFailed&&stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
@@ -409,11 +409,12 @@ async function playKnutCheckpoint(page){
     const map=page.locator('#cityMap'),panel=page.locator('#storyPanel'),hud=page.locator('#activityHud');
     const route=name=>page.waitForFunction(n=>window.lightningDiagnostics().navigation.goal===n,name,{timeout:15000});
     const drive=async name=>{await route(name);return driveChapterLeg(page,'Knut',name,385000,20);};
-    const action=async expected=>{
+    const action=async (expected,expectedButton)=>{
       const button=page.locator('#activityAction:not(:disabled)');
       await button.waitFor({state:'visible',timeout:15000});
       const label=await button.textContent(),status=await hud.textContent();
       console.log('COLD CAMPAIGN KNUT ACTION',JSON.stringify({label,status}));
+      if(expectedButton)assert.equal(label,expectedButton);
       assert.match(status,expected);
       await button.click({timeout:12000});
     };
@@ -435,7 +436,7 @@ async function playKnutCheckpoint(page){
     assert.match(await panel.locator('#storyTitle').textContent(),/Vedlegg til vedlegget/);
     await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
     await panel.waitFor({state:'hidden'});
-    await action(/Hent saksdokumenta/i);
+    await action(/Hent saksdokumenta/i,'Last saksdokumenta');
     await requireLoad();
     const post=await drive('Postterminalen');
     await action(/Send kopi/i);
@@ -1630,7 +1631,9 @@ try {
           // Test-only fallback for a single observed route. Use the live traffic and standard controls.
           const perRetreat=${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes';
           const camillaRetreat=${process.env.GTANJA_CAMILLA_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:camilla'&&r.goal.label==='PimpMyTrailer'&&cityJob.cargo==='wood';
-          if(perRetreat||camillaRetreat){
+          const knutRetreat=${process.env.GTANJA_KNUT_FROM_CHECKPOINT==='1'}&&cityJob?.def.id==='story:knut'&&cityJob.cargo==='boxes';
+          const loadedRetreat=camillaRetreat||knutRetreat;
+          if(perRetreat||loadedRetreat){
             const inCorridor=(items,x,z,yaw,length,width)=>items.some(o=>{
               const dx=o.x-x,dz=o.z-z,sin=Math.sin(yaw),cos=Math.cos(yaw);
               const f=dx*sin+dz*cos,side=Math.abs(dx*cos-dz*sin);
@@ -1639,7 +1642,7 @@ try {
             });
             const ahead=()=>inCorridor(hardanger.traffic.obstacles(p.x,p.z),p.x,p.z,p.yaw,8,1.4);
             const behind=()=>inCorridor(hardanger.nearObstacles(p.tx,p.tz),p.tx,p.tz,p.tyaw+Math.PI,4,1.35);
-            const stuckInTraffic=camillaRetreat&&stuckTime>=.8&&Math.abs(p.speed)<.25;
+            const stuckInTraffic=loadedRetreat&&stuckTime>=.8&&Math.abs(p.speed)<.25;
             if(!r.recovery&&r.trafficRecovery.length<2&&desired>=2.4&&p.speed>=-.03&&p.speed<1.15&&(stuckInTraffic||p.sliding&&(p.impact??0)>.009)){
               r.obstructionSince ||= now;
               if(now-r.obstructionSince>(stuckInTraffic?700:2100)&&ahead()){
@@ -1653,7 +1656,7 @@ try {
               const stop=()=>maneuverInput(.8,.8);
               const neutral=()=>maneuverInput(0,0);
               const phase=value=>{q.phase=value;q.at=now;};
-              const log=(outcome)=>{q.event.outcome=outcome;q.event.after={x:p.x,z:p.z,speed:p.speed,coupled:homeState.coupled,gear:p.gear,obstacles:nearQA(p.x,p.z)};console.log(perRetreat?'PER TRAFFIC RECOVERY':'CAMILLA TRAFFIC RECOVERY',JSON.stringify(q.event));};
+              const log=(outcome)=>{q.event.outcome=outcome;q.event.after={x:p.x,z:p.z,speed:p.speed,coupled:homeState.coupled,gear:p.gear,obstacles:nearQA(p.x,p.z)};console.log(perRetreat?'PER TRAFFIC RECOVERY':knutRetreat?'KNUT TRAFFIC RECOVERY':'CAMILLA TRAFFIC RECOVERY',JSON.stringify(q.event));};
               if(!homeState.coupled||Math.abs(p.articulation)>.55||p.shoreBlocked||p.boundaryBlocked){
                 log('aborted: safety bounds');stop();r.recoveryFailed=true;r.done=true;return;
               }
@@ -1662,19 +1665,19 @@ try {
               }else if(q.phase==='neutral'){
                 neutral();
                 if(now-q.at>350){
-                  if(camillaRetreat&&behind()){q.event.rearHeld=true;phase('wait');}
+                  if(loadedRetreat&&behind()){q.event.rearHeld=true;phase('wait');}
                   else{q.x=p.x;q.z=p.z;q.distance=p.distance;phase('reverse');}
                 }
               }else if(q.phase==='reverse'){
                 q.event.backed=Math.hypot(p.x-q.x,p.z-q.z);
-                if(camillaRetreat&&behind()){q.event.rearHeld=true;stop();phase('halt');}
+                if(loadedRetreat&&behind()){q.event.rearHeld=true;stop();phase('halt');}
                 else if(q.event.backed>=4||p.distance-q.distance>=5||now-q.at>10500){stop();phase('halt');}
                 else maneuverInput(0,.55);
               }else if(q.phase==='halt'){
                 stop();if(Math.abs(p.speed)<.03){neutral();phase('wait');}
               }else if(q.phase==='wait'){
                 neutral();
-                if(now-q.at>850&&ahead()&&q.event.rearHeld&&stuckTime>=.8&&!document.getElementById('mf2Release').hidden&&${process.env.GTANJA_CAMILLA_CLICK_RELEASE==='1'}&&camillaRetreat){
+                if(now-q.at>850&&ahead()&&q.event.rearHeld&&stuckTime>=.8&&!document.getElementById('mf2Release').hidden&&(knutRetreat||${process.env.GTANJA_CAMILLA_CLICK_RELEASE==='1'}&&camillaRetreat)){
                   log('front and rear obstructed; requesting player-facing local release');r.releaseRequested=true;r.done=true;
                 }else if(now-q.at>850&&!ahead()){
                   log(q.event.backed>=2?'backed up and traffic cleared':'traffic cleared with limited retreat');

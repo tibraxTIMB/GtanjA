@@ -479,3 +479,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - Camilla: 749,11 m til Campingplassen med ordinær oppdragsstart og synleg teltutstyr. Deretter 97,02 m inn mot festivaltrafikk før stillstand. Den synlege «Manøvrer laus»-knappen flytta bilen 1,50 m og hengaren 1,93 m, utan å endra kopling, last, oppdrag, mål eller odometer. Etterpå køyrde vogntoget 733,05 m til PimpMyTrailer med vanleg simulert kontroll. Berginga si flytting er ikkje tald som køyrelengd.
 - Tok med teltstengene, køyrde 717,11 m til Møbelbutikken og lasta synleg madrass. På returen køyrde testen 541,54 m, men gjekk ut på tid i stormtrafikk 72,07 m frå Campingplassen. Det var framleis målt fart (0,87 m/s), så dette er ikkje ein påvist hardlås. Retur, Campingbygging og sluttskjerm er ikkje verifiserte utan plassering.
 - Samla 2,838 km utan testplassering i kapittelet. Kapittel 1–11 var førehandssette. Testen nytta simulert Xbox; ingen maskinvaretest eller publisering.
+
+### 6. desember kl. 05.14: Kontor-Knut, første lasting verifisert
+
+- [Actions 47606074509](https://github.com/tibraxTIMB/GtanjA/actions/runs/47606074509), `c5d5deb`, fokus 0/1. 640,43 m frå normal SafeHouse til Rådhuset med simulert Xbox og kapittel 1–16 førehandssette. Saksdokumenta vart lasta på Tanja via den synlege knappen.
+- 863,00 m køyrd lasta i retning Postterminalen; testen heldt gass i tett trafikk og gjekk ut på tid 118,23 m frå målet med hengaren framleis kopla. Ingen berging prøvd eller hardlås påvist i denne køyringa.
+- Neste kandidat nyttar den verifiserte bergingsprøva også ved Knut si lasta ferd. Første knapp er meir konkret: «Last saksdokumenta» i staden for «Last på Tanja». Ingen endring i last, rute eller krav.
