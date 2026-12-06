@@ -449,3 +449,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47588236584](https://github.com/tibraxTIMB/GtanjA/actions/runs/47588236584), `1795dc7`, fokus 1/1 og modelltestane grøne. Tretten kapittel førehandssette; ordinær SafeHouse-start. 587,92 m til StropShop, 375,27 m til Byggjevarehuset, Stroppduellen med eitt medvite feilval og tre rette, 310,48 m vidare til BIR, 31,19 m gjennom porten, 314,76 m til Restavfall. Kasserte stropper leverte ved rett mottak. Begge vogner kom ut porten, og 201,84 m retur til StropShop enda med sluttreplikk, éi stjerne, tom kopla Tanja og Tommy som neste. Ca. 1,822 km utan posisjonsplassering med simulert kontroll.
 - Nettlesarscenariet brukte ca. 8 minutt; fokusdelen med innleiande pause og modelltestar rundt 11 minutt. Ein ny full pakke vart ikkje køyrd her; førre fulltest bestod. Neste fokus prøver Tommy sin naturlege køyreveg og Blindside i same kapittel.
+
+## Tommy: naturlege etappar og Blindside i same økt (6. desember)
+
+- [Køyring 47590906552](https://github.com/tibraxTIMB/GtanjA/actions/runs/47590906552), `3f9f31e`, fokus 1/1 og modelltestane bestod; ikkje full nettlesarregresjon. Fjorten kapittel førehandssette, men ingen posisjonsplassering. 508,21 m SafeHouse til Bensinstasjonen; eitt feilval og to rette i Tysse-kontrollen, 789,85 m lasta til Hamna, levering, 499,41 m til SafeHouse.
+- Ordinær kampanjeinngang til Blindside: 17,60 m bakover, 0 framover, ingen treff, mål godkjent. Tilbake same stad i byen med 0 m avvik, Tanja kopla. 512,94 m til Bensinstasjonen, sluttreplikk, éi stjerne, Trine opna. Ca. 2,310 km på veg pluss prøva, simulert kontroll.
+- Neste uavhengige omprøve gjeld Camilla sin trafikkstans. Testføraren skil full stans frå gliding, sjekkar rommet bak hengaren før og under forsiktig rygging og ventar i ro når det er blokkert. Ingen endring i spelmekanikk eller trafikk. Dette er ikkje på førehand ei løysing på fastkøyringa.

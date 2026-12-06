@@ -1455,14 +1455,19 @@ try {
           const perRetreat=${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes';
           const camillaRetreat=${process.env.GTANJA_CAMILLA_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:camilla'&&r.goal.label==='PimpMyTrailer'&&cityJob.cargo==='wood';
           if(perRetreat||camillaRetreat){
-            const ahead=()=>hardanger.traffic.obstacles(p.x,p.z).some(o=>{
-              const dx=o.x-p.x,dz=o.z-p.z,f=dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw),side=Math.abs(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw));
-              return f>=0&&f<=10&&side<(o.hz??2)+1.3;
+            const inCorridor=(items,x,z,yaw,length,width)=>items.some(o=>{
+              const dx=o.x-x,dz=o.z-z,sin=Math.sin(yaw),cos=Math.cos(yaw);
+              const f=dx*sin+dz*cos,side=Math.abs(dx*cos-dz*sin);
+              const hx=o.hx??2,hz=o.hz??2,long=Math.abs(hx*sin)+Math.abs(hz*cos),lat=Math.abs(hx*cos)+Math.abs(hz*sin);
+              return f+long>.25&&f-long<length&&side<lat+width;
             });
-            if(!r.recovery&&r.trafficRecovery.length<2&&desired>=2.4&&p.speed>=0&&p.speed<1.15&&p.sliding&&(p.impact??0)>.009){
+            const ahead=()=>inCorridor(hardanger.traffic.obstacles(p.x,p.z),p.x,p.z,p.yaw,8,1.4);
+            const behind=()=>inCorridor(hardanger.nearObstacles(p.tx,p.tz),p.tx,p.tz,p.tyaw+Math.PI,4,1.35);
+            const stuckInTraffic=camillaRetreat&&stuckTime>=.8&&Math.abs(p.speed)<.25;
+            if(!r.recovery&&r.trafficRecovery.length<2&&desired>=2.4&&p.speed>=-.03&&p.speed<1.15&&(stuckInTraffic||p.sliding&&(p.impact??0)>.009)){
               r.obstructionSince ||= now;
-              if(now-r.obstructionSince>2100&&ahead()){
-                const event={chapter:cityJob.def.id,goal:r.goal.label,before:{x:p.x,z:p.z,progress:r.progress,obstacles:nearQA(p.x,p.z)},outcome:'braking',backed:0};
+              if(now-r.obstructionSince>(stuckInTraffic?700:2100)&&ahead()){
+                const event={chapter:cityJob.def.id,goal:r.goal.label,before:{x:p.x,z:p.z,progress:r.progress,obstacles:nearQA(p.x,p.z)},outcome:'braking',trigger:stuckInTraffic?'standstill':'sliding',backed:0};
                 r.trafficRecovery.push(event);
                 r.recovery={event,phase:'brake',at:now,x:p.x,z:p.z,distance:p.distance};
               }
@@ -1479,10 +1484,15 @@ try {
               if(q.phase==='brake'){
                 stop();if(Math.abs(p.speed)<.03){neutral();phase('neutral');}
               }else if(q.phase==='neutral'){
-                neutral();if(now-q.at>350){q.x=p.x;q.z=p.z;q.distance=p.distance;phase('reverse');}
+                neutral();
+                if(now-q.at>350){
+                  if(camillaRetreat&&behind()){q.event.rearHeld=true;phase('wait');}
+                  else{q.x=p.x;q.z=p.z;q.distance=p.distance;phase('reverse');}
+                }
               }else if(q.phase==='reverse'){
                 q.event.backed=Math.hypot(p.x-q.x,p.z-q.z);
-                if(q.event.backed>=4||p.distance-q.distance>=5||now-q.at>10500){stop();phase('halt');}
+                if(camillaRetreat&&behind()){q.event.rearHeld=true;stop();phase('halt');}
+                else if(q.event.backed>=4||p.distance-q.distance>=5||now-q.at>10500){stop();phase('halt');}
                 else maneuverInput(0,.55);
               }else if(q.phase==='halt'){
                 stop();if(Math.abs(p.speed)<.03){neutral();phase('wait');}
