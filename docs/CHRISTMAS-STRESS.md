@@ -472,3 +472,10 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47598615292](https://github.com/tibraxTIMB/GtanjA/actions/runs/47598615292), `7706641`. 750,32 m frå SafeHouse til Campingplassen, synleg teltutstyr, deretter 93,22 m i retning PimpMyTrailer til fram- og bakrom var sperra. Ingen testplassering i kapittel 12; dei elleve føregåande kapitla var førehandssette.
 - Ved stillstand vart den synlege «Manøvrer laus»-knappen trykt. Bilen stod på same punkt, men Tanja sitt midtpunkt flytta om lag 3,76 m med annan vinkel. Last, kopling, GPS-mål og køyrelengd var uendra. Dette var rørsle frå spelet si berging, ikkje køyrd distanse.
 - Fokus 0/1: testkravet feilaktig kravde at bilen flytta seg. Spelkoden tillèt å svinga vogntoget rundt bilen. Etterkontroll og vidare køyring vart derfor ikkje køyrde; ingen stadfesta flukt frå køa enno. Neste test godtek reell lokal rørsle i éin av dei to vognene og krev framleis vidare køyring.
+
+### 6. desember kl. 04.36: Camilla kom laus i festivaltrafikken, men returen står att
+
+- [Actions 47601045304](https://github.com/tibraxTIMB/GtanjA/actions/runs/47601045304), `a18c0f1`, full 4/5. SafeHouse-berging, BTau, kampanje-UI med plasserte stopp og oppstart/oppdrag var grøne.
+- Camilla: 749,11 m til Campingplassen med ordinær oppdragsstart og synleg teltutstyr. Deretter 97,02 m inn mot festivaltrafikk før stillstand. Den synlege «Manøvrer laus»-knappen flytta bilen 1,50 m og hengaren 1,93 m, utan å endra kopling, last, oppdrag, mål eller odometer. Etterpå køyrde vogntoget 733,05 m til PimpMyTrailer med vanleg simulert kontroll. Berginga si flytting er ikkje tald som køyrelengd.
+- Tok med teltstengene, køyrde 717,11 m til Møbelbutikken og lasta synleg madrass. På returen køyrde testen 541,54 m, men gjekk ut på tid i stormtrafikk 72,07 m frå Campingplassen. Det var framleis målt fart (0,87 m/s), så dette er ikkje ein påvist hardlås. Retur, Campingbygging og sluttskjerm er ikkje verifiserte utan plassering.
+- Samla 2,838 km utan testplassering i kapittelet. Kapittel 1–11 var førehandssette. Testen nytta simulert Xbox; ingen maskinvaretest eller publisering.
