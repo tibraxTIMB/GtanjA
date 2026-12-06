@@ -509,3 +509,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47618398895](https://github.com/tibraxTIMB/GtanjA/actions/runs/47618398895), `f3a6bc7`, fokus 0/1. «Last konfirmasjonsbiletet» og «Set biletet på elgskiltet» viste rett og fungerte via vanlege UI-trykk, med synleg last og korrekt lossing.
 - 641,89 m Rådhuset, 698,74 m Byggjevarehuset, 855,39 m Gardane. Testen køyrde vidare 1 087,09 m mot Bensinstasjonen, men gjekk ut på tid 109,05 m unna, i sakte trafikk. Kopla, 0,89 m/s, inga stadfesta hardlås. Den ekstra trafikklogikken var avgrensa til siste etappe og vart ikkje nådd.
 - Ca. 3,283 km i denne runden, utan testplassering etter 18 førehandssette kapittel. Forsoning og passasjertur uverifiserte. Startar Rolf-finale som uavhengig test.
+
+### 6. desember kl. 08.46: Rolf-finalen og spa-handboka bestod utan plasserte stopp
+
+- [Actions 47620660984](https://github.com/tibraxTIMB/GtanjA/actions/runs/47620660984), `e692121`, full 5/5 og modelltestane grøne. Dei 19 føregåande kapitla var førehandssette. Normal SafeHouse-start, ordinære stopp og simulert Xbox; peikaren vart brukt til vaskehald.
+- 640,47 m til Rådhuset, 529,27 m til Bil- og hengarvask, 230,49 m til BIR, 568,13 m til Politistasjonen, 415,53 m til Bensinstasjonen og 565,13 m tilbake til Rådhuset. Totalt 2,949 km.
+- Tanja vart vaska til synleg 100 %, miljø- og trafikkfråsegner vart stadfesta, Benzen si utgreiing og sluttbehandlinga vart godkjende. Handboka vart opna frå det faktiske sluttpanelet. Éi stjerne, inga neste oppgåve, tom og kopla hengar. Dette verifiserer finalekapittelet, ikkje ei samanhengande køyring av alle 20.
