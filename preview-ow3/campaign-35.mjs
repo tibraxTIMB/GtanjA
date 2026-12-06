@@ -396,17 +396,20 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent scenemateriala",
-   "wood"
+   "wood",
+   "Last scenemateriala"
   ],
   [
    "Idrettsplass",
    "Lever scena",
-   "unload"
+   "unload",
+   "Lever scena"
   ],
   [
    "Vaffelstova",
    "Hent vaflar",
-   "boxes"
+   "boxes",
+   "Last vaflane"
   ],
   [
    "Idrettsplass",
@@ -415,7 +418,9 @@ export const campaign=[
   ],
   [
    "Rådhuset",
-   "Motta politisk støtte til vaskesaka"
+   "Motta politisk støtte til vaskesaka",
+   "stop",
+   "Stadfest støtta"
   ]
  ],
  [
@@ -456,7 +461,8 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent mandat til kommunal handbok for påboden vask og spa",
-   "boxes"
+   "boxes",
+   "Last saksmandatet"
   ],
   [
    "Bil- og hengarvask",
@@ -465,11 +471,15 @@ export const campaign=[
   ],
   [
    "BIR",
-   "Få Berit si miljøfråsegn om vaskevatn"
+   "Få Berit si miljøfråsegn om vaskevatn",
+   "stop",
+   "Ta imot miljøfråsegna"
   ],
   [
    "Politistasjonen",
-   "Få trafikkfråsegn om tilkomst til tilhengjarspa"
+   "Få trafikkfråsegn om tilkomst til tilhengjarspa",
+   "stop",
+   "Ta imot trafikkfråsegna"
   ],
   [
    "Bensinstasjonen",

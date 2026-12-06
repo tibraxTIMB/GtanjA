@@ -164,6 +164,13 @@ try {
             }
           }else{
             if(step.spray){const b=loc('#activitySpray');await b.waitFor({state:'visible'});const rect=await b.boundingBox();await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);await page.mouse.down();try{await page.waitForFunction(()=>window.__campaign('status').spray>=5,undefined,{timeout:45000})}finally{await page.mouse.up()}}
+            const expected=process.env.CAMPAIGN_CLEAR_ACTION_LABELS==='1'?({"story:mayor":{"0":"Last scenemateriala","1":"Lever scena","2":"Last vaflane","4":"Stadfest støtta"},"story:rolf":{"0":"Last saksmandatet","2":"Ta imot miljøfråsegna","3":"Ta imot trafikkfråsegna"}})[chapter.id]?.[i]:null;
+            if(expected){
+              const label=loc('#activityAction:not(:disabled)').first();
+              await label.waitFor({state:'visible',timeout:15000});
+              assert.equal((await label.textContent()).trim(),expected);
+              console.log('CAMPAIGN CLEAR ACTION',chapter.id,i+1,expected);
+            }
             if(step.kind==='talk')await click('#activityTalk');else await click('#activityAction:not(:disabled)');
             if(step.task){
               for(let j=0;j<step.task.length;j++){
