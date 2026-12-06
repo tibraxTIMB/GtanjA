@@ -444,3 +444,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47585468010](https://github.com/tibraxTIMB/GtanjA/actions/runs/47585468010), `395a10a`, full modus, 5/5. Tretten kapittel førehandssette. Ordinær SafeHouse-start og ingen posisjonsplassering. Køyrde 588,49 m til StropShop, henta synleg stroppkasse, 376,02 m til Byggjevarehuset, eitt medvite feilval og tre rette i Stroppduellen, 310,39 m til BIR, deretter 30,98 m inn. Begge vogner gjennom porten, roleg stopp og kopla Tanja. Ca. 1,306 km.
 - Oppdraget var framleis aktivt, og sortering, utport og retur vart ikkje prøvd. Dei fire grunnkontrollane bestod. Neste runde prøver heile denne løypa vidare via Restavfall og fysisk utport til StropShop. Dette er den første planlagde fokusrunda, ikkje ein ny full regresjon.
+
+## Gunnar: sortering på Restavfall og retur komplett (6. desember)
+
+- [Køyring 47588236584](https://github.com/tibraxTIMB/GtanjA/actions/runs/47588236584), `1795dc7`, fokus 1/1 og modelltestane grøne. Tretten kapittel førehandssette; ordinær SafeHouse-start. 587,92 m til StropShop, 375,27 m til Byggjevarehuset, Stroppduellen med eitt medvite feilval og tre rette, 310,48 m vidare til BIR, 31,19 m gjennom porten, 314,76 m til Restavfall. Kasserte stropper leverte ved rett mottak. Begge vogner kom ut porten, og 201,84 m retur til StropShop enda med sluttreplikk, éi stjerne, tom kopla Tanja og Tommy som neste. Ca. 1,822 km utan posisjonsplassering med simulert kontroll.
+- Nettlesarscenariet brukte ca. 8 minutt; fokusdelen med innleiande pause og modelltestar rundt 11 minutt. Ein ny full pakke vart ikkje køyrd her; førre fulltest bestod. Neste fokus prøver Tommy sin naturlege køyreveg og Blindside i same kapittel.
