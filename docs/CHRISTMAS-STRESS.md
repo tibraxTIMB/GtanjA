@@ -521,3 +521,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47625606335](https://github.com/tibraxTIMB/GtanjA/actions/runs/47625606335), `77959b4`, fokus 0/1. Etter 798,03 m frå ordinær SafeHouse gjekk fyrste Campingplassen-etappe ut på tid, 72,86 m frå mål. Simulert Xbox, ingen testplassering etter 11 førehandssette kapittel.
 - I festivaltrafikken heldt testsjåføren gassen mot trafikk. Det var framleis kopling og målt fart 0,87 m/s, men framdrifta langs ruta stod. Denne runden nådde aldri lasta retur, så han endrar ikkje den verifiserte lasta berginga frå før.
 - Den forsiktige testsjåføren er no utvida til alle fire Camilla-etappane, også før første lasting, og begge tomme Elgopaten-etappane som tidlegare har gått ut på tid. Ingen endring i produksjonsfysikk.
+
+### 6. desember kl. 09.48: Elgopaten, kontrollert rygging i tett trafikk
+
+- [Actions 47628423797](https://github.com/tibraxTIMB/GtanjA/actions/runs/47628423797), `5ecd0a1`, fokus 0/1. 643,33 m til Rådhuset, 698,44 m til Byggjevarehuset, 856,26 m til Gardane med biletet. Dei to nye knappane bestod igjen.
+- Køyrde 840,86 m av etappen mot Bensinstasjonen. Testen bremsa ved kontakt, sjekka bakrom, rygga kontrollert 4,28 m og venta på fri veg. Han stoppa med hengaren kopla 113,31 m frå målet då korridoren framleis var oppteken etter ventebudsjettet. Ingen hardlås påvist. Forsoning og passasjertur står att.
+- Totalt ca. 3,039 km, vanleg spelstart, 18 kapittel førehandssette, simulert Xbox og ingen testplassering. Neste køyring prøver Camilla sjølvstendig med den utvida trafikkprøva.
