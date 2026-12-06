@@ -361,6 +361,30 @@ async function reachGunnarBirCheckpoint(page){
     finally{console.log('COLD CAMPAIGN GUNNAR BIR GATE',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))));}
     const inside=await page.evaluate(()=>window.__roadRun('gateState'));
     assert(inside.phase==='inside'&&inside.entries===gate0.entries+1&&inside.carPublic&&inside.trailerPublic&&inside.coupled&&inside.jump<5&&Math.abs(inside.speed)<.12);
+    const station=await page.evaluate(()=>window.__roadRun('station'));
+    assert(station?.total>5&&/Restavfall/i.test(station.label),JSON.stringify(station));
+    try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:165000});}
+    finally{console.log('COLD CAMPAIGN GUNNAR RESIDUAL STOP',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))));}
+    const atStation=await page.evaluate(()=>window.__roadRun('gateState'));
+    assert(atStation.phase==='inside'&&atStation.coupled&&atStation.stationBay&&Math.abs(atStation.speed)<.12);
+    const item=page.locator('#birDeliveryItems').getByRole('button',{name:/Lever kasserte stropper/i});
+    await item.click({timeout:15000});
+    await page.waitForFunction(()=>{const d=window.lightningDiagnostics();return d.load.step===3&&!d.load.fallbackVisible&&d.navigation.goal==='StropShop';},null,{timeout:15000});
+    console.log('COLD CAMPAIGN GUNNAR STRAPS SORTED',JSON.stringify({station:station.label,metres:atStation.distance,entries:atStation.entries}));
+    const returned=await drive('StropShop');
+    const outside=await page.evaluate(()=>window.__roadRun('gateState'));
+    assert(outside.exits===inside.exits+1&&!outside.carPublic&&!outside.trailerPublic&&outside.coupled,JSON.stringify(outside));
+    await act(/Meld resultatet/i);
+    const result=page.locator('#storyPanel[data-phase=complete]');
+    await result.waitFor({state:'visible',timeout:15000});
+    assert.match(await result.locator('#storyTitle').textContent(),/Gaupen sitt stroppemysterium/);
+    assert.match(await result.locator('#storyPrompt').textContent(),/Ikkje skriv det på Facebook/);
+    assert(await result.getByRole('button',{name:/Neste kapittel.*Tommy Tysse/}).isVisible());
+    await result.getByRole('button',{name:'Tilbake til Fjordbyen',exact:true}).click();
+    await result.waitFor({state:'hidden'});
+    const end=await diag();
+    assert(end.cityProgress.completed['story:gunnar']===1&&end.cityProgress.stars['story:gunnar']>=1&&!end.cityActivity&&end.homeState.coupled&&!end.load.fallbackVisible);
+    console.log('COLD CAMPAIGN GUNNAR CHAPTER COMPLETE',JSON.stringify({shop:shop.distance,warehouse:warehouse.distance,bir:bir.distance,gate:inside.distance,station:atStation.distance,returned:returned.distance,exits:outside.exits,stars:end.cityProgress.stars['story:gunnar'],previousChaptersSeeded:13,noPoseWrites:true}));
 }
 
 async function playProfessorCheckpoint(page){
