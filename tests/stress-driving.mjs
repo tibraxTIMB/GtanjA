@@ -42,12 +42,12 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  const checkpoint=process.env.GTANJA_PROFESSOR_FROM_CHECKPOINT==='1'?12:process.env.GTANJA_CAMILLA_FROM_CHECKPOINT==='1'?11:process.env.GTANJA_TOR_FROM_CHECKPOINT==='1'?10:process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
+  const checkpoint=process.env.GTANJA_GUNNAR_FROM_CHECKPOINT==='1'?13:process.env.GTANJA_PROFESSOR_FROM_CHECKPOINT==='1'?12:process.env.GTANJA_CAMILLA_FROM_CHECKPOINT==='1'?11:process.env.GTANJA_TOR_FROM_CHECKPOINT==='1'?10:process.env.GTANJA_SVEIN_FROM_CHECKPOINT==='1'?9:process.env.GTANJA_FRODE_FROM_CHECKPOINT==='1'?8:process.env.GTANJA_SISSEL_FROM_CHECKPOINT==='1'?7:process.env.GTANJA_BJARTE_FROM_CHECKPOINT==='1'?6:process.env.GTANJA_NILS_FROM_CHECKPOINT==='1'?5
     :process.env.GTANJA_PETRA_FROM_CHECKPOINT==='1'?4:process.env.GTANJA_PER_FROM_CHECKPOINT==='1'?2:0;
   if(checkpoint)await page.addInitScript(count=>{
     const url=new URL(location.href);
     if(window!==window.top||url.pathname!=='/preview-ow3/weltbau.html'||url.searchParams.get('release')!=='christmas')return;
-    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode','story:svein','story:tor','story:camilla'].slice(0,count);
+    const ids=['story:berit','story:kvist','story:per','story:vigdis','story:post','story:fool','story:bjarte','story:sladre','story:frode','story:svein','story:tor','story:camilla','story:professor'].slice(0,count);
     localStorage.setItem('gtanja.release.christmas:gtanja.cityjobs.v1',JSON.stringify({
       completed:Object.fromEntries(ids.map(id=>[id,1])),
       stars:Object.fromEntries(ids.map(id=>[id,2]))
@@ -304,6 +304,63 @@ async function playDeliveryCheckpoint(page,cfg,{fromResult=false,openNext=false,
     assert(end.cityActivity===null&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
     console.log('COLD CAMPAIGN '+cfg.driver.toUpperCase()+' CHAPTER COMPLETE',JSON.stringify({pickup:terminal.distance,quiz:council.distance,drop:hospital.distance,stars:end.cityProgress.stars[cfg.id],wrongTurns:cfg.wrong?1:0,previousChaptersSeeded:seeded,noPoseWrites:true}));
+}
+
+async function reachGunnarBirCheckpoint(page){
+    const diag=()=>page.evaluate(()=>window.lightningDiagnostics());
+    const map=page.locator('#cityMap'),panel=page.locator('#storyPanel'),hud=page.locator('#activityHud');
+    const route=name=>page.waitForFunction(n=>window.lightningDiagnostics().navigation.goal===n,name,{timeout:15000});
+    const drive=async name=>{await route(name);return driveChapterLeg(page,'Gunnar',name,385000,20);};
+    const act=async expected=>{
+      const b=page.locator('#activityAction:not(:disabled)');
+      await b.waitFor({state:'visible',timeout:15000});
+      assert.match(await hud.textContent(),expected);
+      await b.click({timeout:12000});
+    };
+    const start=await diag();
+    assert(start.position.distance<.01&&start.homeState.coupled&&start.campaign.next==='story:gunnar');
+    await page.locator('#activityOpen').click();
+    await page.locator('#activityBoard').waitFor({state:'visible'});
+    assert.match(await page.locator('#featuredTitle').textContent(),/Gaupen sitt stroppemysterium/);
+    await page.locator('#featuredStart').click();
+    await map.waitFor({state:'visible'});
+    await route('StropShop');
+    await page.locator('#navGo').click();
+    await map.waitFor({state:'hidden'});
+    const shop=await drive('StropShop');
+    await page.locator('#activityOpen').click();
+    await page.locator('#featuredStart').click();
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyPrompt').textContent(),/Gaupen treng ikkje så mange stropper/);
+    await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+    await panel.waitFor({state:'hidden'});
+    await act(/Hent den forbytte stroppkassa/i);
+    await page.waitForFunction(()=>window.__roadRun('chapterCargo')?.kind==='boxes'&&window.__roadRun('chapterCargo')?.visible,null,{timeout:15000});
+    const warehouse=await drive('Byggjevarehuset');
+    await act(/Finn rett pall|Stroppduellen/i);
+    await panel.waitFor({state:'visible',timeout:15000});
+    assert.match(await panel.locator('#storyTitle').textContent(),/Stroppduellen/);
+    const prompt=panel.locator('#storyPrompt'),first=await prompt.textContent();
+    await panel.getByRole('button',{name:'Frynsa stropp',exact:true}).click();
+    assert.equal(await prompt.textContent(),first);
+    for(const answer of ['Stropp med rett kapasitet','Eigna festepunkt på hengaren','Bruk kantvern eller endra føring']){
+      await panel.getByRole('button',{name:answer,exact:true}).click();
+    }
+    assert.match(await prompt.textContent(),/Oppgåva godkjend/);
+    await panel.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+    await panel.waitFor({state:'hidden'});
+    const bir=await drive('BIR');
+    const before=await diag();
+    assert(before.cityActivity==='story:gunnar'&&before.load.step===2&&before.homeState.coupled);
+    assert.match(await hud.textContent(),/Lever kasserte stropper/i);
+    const gate0=await page.evaluate(()=>window.__roadRun('gateState'));
+    console.log('COLD CAMPAIGN GUNNAR BIR APPROACH',JSON.stringify({shop:shop.distance,warehouse:warehouse.distance,bir:bir.distance,arrival:bir.arrival,previousChaptersSeeded:13,noPoseWrites:true}));
+    const entry=await page.evaluate(()=>window.__roadRun('enterGate'));
+    assert(entry?.total>10&&Math.hypot(entry.x-bir.x,entry.z-bir.z)<.18);
+    try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:75000});}
+    finally{console.log('COLD CAMPAIGN GUNNAR BIR GATE',JSON.stringify(await page.evaluate(()=>window.__roadRun('gateState'))));}
+    const inside=await page.evaluate(()=>window.__roadRun('gateState'));
+    assert(inside.phase==='inside'&&inside.entries===gate0.entries+1&&inside.carPublic&&inside.trailerPublic&&inside.coupled&&inside.jump<5&&Math.abs(inside.speed)<.12);
 }
 
 async function playProfessorCheckpoint(page){
@@ -708,6 +765,7 @@ try {
       }
       await page.locator('#titleContinue').click({noWaitAfter:true,timeout:90000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(process.env.GTANJA_GUNNAR_FROM_CHECKPOINT==='1')return reachGunnarBirCheckpoint(page);
       if(process.env.GTANJA_PROFESSOR_FROM_CHECKPOINT==='1')return playProfessorCheckpoint(page);
       if(process.env.GTANJA_CAMILLA_FROM_CHECKPOINT==='1')return playCamillaCheckpoint(page);
       if(process.env.GTANJA_TOR_FROM_CHECKPOINT==='1')return playDeliveryCheckpoint(page,deliveryCheckpoint.tor);
