@@ -538,3 +538,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Actions 47636234262](https://github.com/tibraxTIMB/GtanjA/actions/runs/47636234262), `e21b514`, fokus 1/1 og modellsjekk grønt. Faktisk synlege og brukte knappar: «Last scenemateriala», «Lever scena», «Last vaflane», «Stadfest støtta», «Last saksmandatet», «Ta imot miljøfråsegna», «Ta imot trafikkfråsegna».
 - Kapittel 18–20 fullførte med ekte nettlesarklikk og testplasserte stopp. Vask og handbok bestod. Dette er ein målretta UI-regresjon, ikkje naturleg gjennomkøyring av Elgopaten eller ei ny fysisk kontrollprøve.
+
+### 6. desember kl. 11.37: Elgopaten-forsoning bestod, påstiging står att
+
+- [Actions 47638746422](https://github.com/tibraxTIMB/GtanjA/actions/runs/47638746422), `8d263d0`, fokus 0/1. Kapittel 19 vart fullført med to stjerner via verkelege klikk ved plasserte stopp. Venskap vart ikkje førehandssett.
+- Testen plasserte vogntoget éin gong ved den levande elgen, fann og trykte den synlege invitasjonen. Han såg ikkje «Avslutt tur» innan fristen. Inga verifisert påstiging, køyring eller avstiging. Ny prøve loggar verkelege pekarhendingar, fart, avstand, boardingstatus og eventuelle nettlesarfeil for å skilja speldefekt frå testplassering.

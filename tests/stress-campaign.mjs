@@ -40,7 +40,7 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
   const page = await browser.newPage(options);
   await page.addInitScript(() => { window.getRawStorageForTest = () => raw; const raw = window.localStorage; });
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => {errors.push(error.message);console.error('CAMPAIGN PAGE ERROR',error.stack??error.message);});
   await page.route(cdn + '**', async route => {
     const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
     if (!file.startsWith(engine + sep)) return route.abort();
@@ -242,7 +242,20 @@ try {
           assert(dock?.placed,JSON.stringify(dock));
           evidence.staged.push(dock);
           const invite=page.getByRole('button',{name:'Bli med, Elgopaten!',exact:true});
+          await page.waitForFunction(()=>window.__campaign('elkRide')?.allowed===true,undefined,{timeout:15000});
+          const pre=await dbg('elkRide');
+          const events=[];
+          await page.exposeFunction('recordElkClick',value=>events.push(value));
+          await invite.evaluate(button=>{
+            for(const type of ['pointerdown','click'])button.addEventListener(type,e=>{
+              window.recordElkClick({type,phase:'before',trusted:e.isTrusted,state:window.__campaign('elkRide')});
+              if(type==='click')queueMicrotask(()=>window.recordElkClick({type,phase:'after',trusted:e.isTrusted,state:window.__campaign('elkRide')}));
+            },{capture:true});
+          });
           await invite.click({timeout:15000});
+          evidence.clicks++;
+          try{await page.waitForFunction(()=>window.__campaign('elkRide')?.riding===true,undefined,{timeout:10000});}
+          finally{console.log('ELGOPATEN BOARDING TRACE',JSON.stringify({pre,post:await dbg('elkRide'),events}));}
           const ride=page.getByRole('button',{name:'Avslutt tur',exact:true});
           await ride.waitFor({state:'visible',timeout:12000});
           const before=await dbg('elkRide');
@@ -278,13 +291,14 @@ try {
       if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
       if(action==='elkRide'){
         const e=hardanger.elk;
-        return {visible:e.visible,riding:e.riding,friend:e.friend,coupled:homeState.coupled,cargo:!!(cityJob?.cargo||loadedProfile),distance:p.distance,speed:p.speed,x:p.x,z:p.z};
+        const button=$('elkRideAction');
+        return {visible:e.visible,riding:e.riding,friend:e.friend,coupled:homeState.coupled,cargo:!!(cityJob?.cargo||loadedProfile),distance:p.distance,speed:p.speed,x:p.x,z:p.z,allowed:elkInviteAllowed(),available:elkRideAvailable(),paused,floor:tanja.bed?.floor,insideBir:birWorld,button:button.textContent,hidden:$('elkRidePanel').hidden,disabled:button.disabled,parent:e.entity.parent?.name,elkGap:Math.min(Math.hypot(p.x-e.x,p.z-e.z),Math.hypot(p.tx-e.x,p.tz-e.z))};
       }
       if(action==='elkDock'){
         const e=hardanger.elk,b=hardanger.bounds;
         if(!e.friend||!e.visible||e.riding||cityJob||!homeState.coupled)return null;
         const clearPoint=(x,z)=>x>b.minX+4&&x<b.maxX-4&&z>b.minZ+4&&z<b.maxZ-4&&!hardanger.bir.isPublic(x,z)&&!(hardanger.nearObstacles(x,z).some(o=>Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz))<2.7));
-        for(const radius of [15,18,21])for(let i=0;i<24;i++){
+        for(const radius of [20,22,24,18])for(let i=0;i<24;i++){
           const yaw=i*Math.PI/12,dx=Math.sin(yaw),dz=Math.cos(yaw),x=e.x+dx*radius,z=e.z+dz*radius;
           const ground=hardanger.height(x,z);
           if(![-5,0,3,6,9,12].every(d=>clearPoint(x+dx*d,z+dz*d)&&Math.abs(hardanger.height(x+dx*d,z+dz*d)-ground)<1.25))continue;
