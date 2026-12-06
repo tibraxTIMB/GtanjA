@@ -460,3 +460,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 
 - [Køyring 47593509505](https://github.com/tibraxTIMB/GtanjA/actions/runs/47593509505), `f92d80d`, full 4/5. Elleve kapittel førehandssette. 752,64 m frå ordinær SafeHouse til Campingplassen utan poseplassering, synleg teltutstyr. Deretter 96,72 m på neste etappe før ny stopp nær `(158,26,135,28)`. Trafikk registrert rundt vogntoget, fart 0 og hengar kopla. Denne gongen vart full stans fanga opp; kontrollen sleppte gassen og valde å ikkje rygga med blokkert bane bak hengaren. Etter 16 sekund utan registrert fri veg avslutta forsøket. Returdistanse 0 m. Dette er ikkje bevis på at ordinær spelarberging ikkje fungerer.
 - Ingen trafikkflytting eller spelmekanikk endra. Dei fire andre kontrollgruppene bestod. Camilla er ikkje komplett utan testplassering. Ein målretta seinare test bør prøva den ordinære spelarhandlingen for å manøvrera seg laus, utan å endra trafikken. Trine går vidare uavhengig.
+
+### 6. desember kl. 03.10: Trine Tredal, to separate mottak på BIR
+
+- [Actions 47595878546](https://github.com/tibraxTIMB/GtanjA/actions/runs/47595878546), `7ab9199`, fokus 1/1 og modelltestane grøne. Kapittel 1–15 var førehandssette; posisjonen starta ordinært på SafeHouse. Ingen testplassering under kapittelet; simulert Xbox.
+- 559,19 m til PimpMyTrailer, 269,24 m til Industriparken, 230,79 m til BIR, 30,37 m gjennom innporten, 123,07 m til Gjenbruksbua med demonstrasjonsutstyr og 55,74 m vidare til Papp / papir med emballasje. 304,71 m attende til PimpMyTrailer med registrert utport. Ca. 1,573 km til saman.
+- Begge leveringar gjekk via synlege knappar ved ulike mottak. Sluttresultat med éi stjerne og Kontor-Knut som neste. Denne køyringa er ikkje ein full regresjon eller éi samanhengande køyring av kapittel 1–16.

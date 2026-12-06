@@ -119,13 +119,31 @@ async function playPerConversation(page,parked,legTimeout,clickCampaignAction,pr
     console.log('COLD CAMPAIGN PER CHAT PASSED',JSON.stringify({dialogue:'Smalltalk Escape',wrongTurns:1,next:'Ombruksbutikken',distance:reached.distance,noPoseWrites:true,progressSeeded}));
 }
 
-async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20){
+async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allowRelease=true){
       const before=await page.evaluate(()=>window.lightningDiagnostics().position);
       const route=await page.evaluate(()=>window.__roadRun('begin'));
       assert(route?.label===label&&route.total>minDistance&&Math.hypot(route.x-before.x,route.z-before.z)<.18,JSON.stringify(route));
-      try{await page.waitForFunction(()=>window.__roadRun('status')?.done,null,{timeout:legTimeout});}
+      try{await page.waitForFunction(()=>{const state=window.__roadRun('status');return state?.done||state?.releaseRequested;},null,{timeout:legTimeout});}
       finally{console.log('COLD CAMPAIGN LEG',chapter,label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
       const stop=await page.evaluate(()=>window.__roadRun('status'));
+      if(stop.releaseRequested){
+        assert(allowRelease&&chapter==='Camilla'&&label==='PimpMyTrailer','A second release, or a release outside the target leg, needs investigation');
+        const snapshot=()=>page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('chapterCargo')}));
+        const prior=await snapshot();
+        const release=page.locator('#mf2Release');
+        assert.match(await release.textContent(),/Manøvrer laus/i);
+        await release.click({timeout:8000});
+        const after=await snapshot();
+        const moved=Math.hypot(after.d.position.x-prior.d.position.x,after.d.position.z-prior.d.position.z);
+        console.log('CAMILLA LOCAL RELEASE',JSON.stringify({before:prior.d.position,after:after.d.position,moved,cargo:after.cargo,goal:after.d.navigation.goal,coupled:after.d.homeState.coupled}));
+        assert(moved>.25&&moved<=30,'The ordinary release action must make a bounded local move');
+        assert(after.d.homeState.coupled&&Math.abs(after.d.position.speed)<.12&&after.d.navigation.goal===label&&after.d.load.step===prior.d.load.step);
+        assert.deepEqual(after.cargo,prior.cargo);
+        assert.deepEqual(after.cargo,{kind:'wood',visible:true});
+        const resumed=await driveChapterLeg(page,chapter,label,legTimeout,10,false);
+        console.log('CAMILLA DROVE AFTER LOCAL RELEASE',JSON.stringify({beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved}));
+        return {...resumed,distance:stop.distance+resumed.distance,usedLocalRelease:true};
+      }
       assert(!stop.recoveryFailed&&stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));
       return stop;
 }
@@ -1429,7 +1447,7 @@ try {
           const sources=nearbySources(x,z);
           return (hardanger.nearObstacles?.(x,z)??[]).map(o=>({kind:o.kind??'scenery',source:sourceQA(sources,o),x:roundQA(o.x),z:roundQA(o.z),halfSize:[roundQA(o.hx),roundQA(o.hz)],gap:roundQA(Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz)))})).filter(o=>o.gap!==null&&o.gap<5).sort((a,b)=>a.gap-b.gap).slice(0,4);
         };
-        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent,trafficRecovery:qaRoad.trafficRecovery,recoveryFailed:qaRoad.recoveryFailed??false});
+        const roadStatus=()=>qaRoad&&({x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,steer:qaRoad.steer,gas:testPad.buttons[7].value,progress:qaRoad.progress,arrival:Math.hypot(p.x-qaRoad.goal.x,p.z-qaRoad.goal.z),distance:p.distance-qaRoad.odometer,stationBay:!!qaRoad.drop&&hardanger.bir.stationZone(qaRoad.drop,p.x,p.z),coupled:homeState.coupled,done:qaRoad.done,jump:qaRoad.jump,stuck:stuckTime,gear:p.gear,recent:qaRoad.recent,trafficRecovery:qaRoad.trafficRecovery,recoveryFailed:qaRoad.recoveryFailed??false,releaseRequested:qaRoad.releaseRequested??false});
         const navForStress=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
         let neutralPolls=0;
         const bindRoadPad=()=>{
@@ -1586,7 +1604,9 @@ try {
                 stop();if(Math.abs(p.speed)<.03){neutral();phase('wait');}
               }else if(q.phase==='wait'){
                 neutral();
-                if(now-q.at>850&&!ahead()){
+                if(now-q.at>850&&ahead()&&q.event.rearHeld&&stuckTime>=.8&&!document.getElementById('mf2Release').hidden&&${process.env.GTANJA_CAMILLA_CLICK_RELEASE==='1'}&&camillaRetreat){
+                  log('front and rear obstructed; requesting player-facing local release');r.releaseRequested=true;r.done=true;
+                }else if(now-q.at>850&&!ahead()){
                   log(q.event.backed>=2?'backed up and traffic cleared':'traffic cleared with limited retreat');
                   r.recovery=null;r.obstructionSince=0;r.progress=Math.max(0,r.progress-Math.min(5,q.event.backed+1));
                 }else if(now-q.at>16000){
