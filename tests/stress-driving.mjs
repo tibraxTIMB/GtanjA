@@ -127,7 +127,7 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allo
       finally{console.log('COLD CAMPAIGN LEG',chapter,label,JSON.stringify(await page.evaluate(()=>window.__roadRun('status'))))}
       const stop=await page.evaluate(()=>window.__roadRun('status'));
       if(stop.releaseRequested){
-        assert(allowRelease&&(chapter==='Camilla'&&label==='PimpMyTrailer'||chapter==='Knut'||chapter==='Elgopaten'&&label==='Gardane'),'A second release, or a release outside the target leg, needs investigation');
+        assert(allowRelease&&(chapter==='Camilla'&&(label==='PimpMyTrailer'||label==='Campingplassen')||chapter==='Knut'||chapter==='Elgopaten'&&label==='Gardane'),'A second release, or a release outside the target leg, needs investigation');
         const snapshot=()=>page.evaluate(()=>({d:window.lightningDiagnostics(),cargo:window.__roadRun('chapterCargo')}));
         const prior=await snapshot();
         const release=page.locator('#mf2Release');
@@ -142,7 +142,7 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allo
         assert(Math.abs(after.d.position.distance-prior.d.position.distance)<.2,'A game release must not count as driven distance');
         assert(after.d.homeState.coupled&&Math.abs(after.d.position.speed)<.12&&after.d.navigation.goal===label&&after.d.load.step===prior.d.load.step);
         assert.deepEqual(after.cargo,prior.cargo);
-        const expectedCargo=chapter==='Knut'?'boxes':chapter==='Camilla'?'wood':null;
+        const expectedCargo=chapter==='Knut'?'boxes':chapter==='Camilla'?(label==='Campingplassen'?'boxes':'wood'):null;
         assert.deepEqual(after.cargo,{kind:expectedCargo,visible:Boolean(expectedCargo)});
         const resumed=await driveChapterLeg(page,chapter,label,legTimeout,10,false);
         console.log(chapter.toUpperCase()+' DROVE AFTER LOCAL RELEASE',JSON.stringify({label,beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved,trailerDisplacement:trailerMoved}));
@@ -994,7 +994,7 @@ async function playCamillaCheckpoint(page){
     const end=await diag();
     assert(end.cityProgress.completed['story:camilla']===1&&end.cityProgress.stars['story:camilla']>=1&&!end.cityActivity&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
-    console.log('COLD CAMPAIGN CAMILLA CHAPTER COMPLETE',JSON.stringify({campsite:campsite.distance,poles:poles.distance,mattress:mattress.distance,returned:returned.distance,stars:end.cityProgress.stars['story:camilla'],wrongChoices:1,previousChaptersSeeded:11,noPoseWrites:true}));
+    console.log('COLD CAMPAIGN CAMILLA CHAPTER COMPLETE',JSON.stringify({campsite:campsite.distance,poles:poles.distance,mattress:mattress.distance,returned:returned.distance,releases:{outbound:!!poles.usedLocalRelease,inbound:!!returned.usedLocalRelease},stars:end.cityProgress.stars['story:camilla'],wrongChoices:1,previousChaptersSeeded:11,noPoseWrites:true}));
 }
 
 async function playFrodeCheckpoint(page){
@@ -1847,7 +1847,7 @@ try {
           }
           // Test-only fallback for a single observed route. Use the live traffic and standard controls.
           const perRetreat=${process.env.GTANJA_PER_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:per'&&r.goal.label==='Bensinstasjonen'&&cityJob.cargo==='boxes';
-          const camillaRetreat=${process.env.GTANJA_CAMILLA_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:camilla'&&r.goal.label==='PimpMyTrailer'&&cityJob.cargo==='wood';
+          const camillaRetreat=${process.env.GTANJA_CAMILLA_TRAFFIC_RECOVERY==='1'}&&cityJob?.def.id==='story:camilla'&&(r.goal.label==='PimpMyTrailer'&&cityJob.i===1&&cityJob.cargo==='wood'||r.goal.label==='Campingplassen'&&cityJob.i===3&&cityJob.cargo==='boxes');
           const knutRetreat=${process.env.GTANJA_KNUT_FROM_CHECKPOINT==='1'}&&cityJob?.def.id==='story:knut'&&cityJob.cargo==='boxes';
           const elkRetreat=${process.env.GTANJA_ELK_FROM_CHECKPOINT==='1'}&&cityJob?.def.id==='story:elk'&&cityJob.i===4&&r.goal.label==='Gardane'&&!cityJob.cargo;
           const guardedRetreat=camillaRetreat||knutRetreat||elkRetreat;
