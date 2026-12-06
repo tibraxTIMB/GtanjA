@@ -533,3 +533,8 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47630751876](https://github.com/tibraxTIMB/GtanjA/actions/runs/47630751876), `8e597f1`, full 4/5 og modellsjekkane bestod. SafeHouse-berging, BTau, kampanjehandlingar med plasserte stopp og oppstart/oppdrag bestod.
 - Camilla: 750,32 m til Campingplassen, 97,86 m vidare med last til stillstand. Synleg «Manøvrer laus» vart trykt og flytta bilen 1,50 m og hengaren 1,76 m. Last, kopling, steg, mål og odometer var uendra. Deretter 734,29 m faktisk køyrt til PimpMyTrailer og 721,25 m til Møbelbutikken. Madrassen vart lasta via ordinært spelgrensesnitt.
 - På returen køyrde testen 233,44 m, men avbraut bergingsforsøket ved sine tryggleiksgrenser 77,02 m frå campingplassen. Hengaren var kopla og vogntoget var ikkje påvist hardlåst. Totalt 2,537 km utan testplassering, 11 kapittel førehandssette og simulert Xbox. Campingbygging og sluttresultat er framleis ikkje verifiserte utan plasserte stopp.
+
+### 6. desember kl. 11.06: Sju tydelegare knappar bestod
+
+- [Actions 47636234262](https://github.com/tibraxTIMB/GtanjA/actions/runs/47636234262), `e21b514`, fokus 1/1 og modellsjekk grønt. Faktisk synlege og brukte knappar: «Last scenemateriala», «Lever scena», «Last vaflane», «Stadfest støtta», «Last saksmandatet», «Ta imot miljøfråsegna», «Ta imot trafikkfråsegna».
+- Kapittel 18–20 fullførte med ekte nettlesarklikk og testplasserte stopp. Vask og handbok bestod. Dette er ein målretta UI-regresjon, ikkje naturleg gjennomkøyring av Elgopaten eller ei ny fysisk kontrollprøve.

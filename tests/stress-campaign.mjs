@@ -236,6 +236,33 @@ try {
           if(await handbook.count()){await handbook.first().click();evidence.clicks++;assert((await loc('#storyPanel').innerText()).length>300);}
         }
         await click('#storyClose');
+        if(chapter.id==='story:elk'&&process.env.CAMPAIGN_ELK_RIDE==='1'){
+          await page.waitForFunction(()=>window.__campaign('elkRide')?.visible,undefined,{timeout:15000});
+          const dock=await dbg('elkDock');
+          assert(dock?.placed,JSON.stringify(dock));
+          evidence.staged.push(dock);
+          const invite=page.getByRole('button',{name:'Bli med, Elgopaten!',exact:true});
+          await invite.click({timeout:15000});
+          const ride=page.getByRole('button',{name:'Avslutt tur',exact:true});
+          await ride.waitFor({state:'visible',timeout:12000});
+          const before=await dbg('elkRide');
+          assert(before.friend&&before.riding&&before.coupled&&!before.cargo);
+          await page.keyboard.down('ArrowUp');
+          try{
+            await page.waitForFunction(start=>{const v=window.__campaign('elkRide'); return v.riding&&v.coupled&&v.distance-start>=7&&Math.abs(v.speed)>.2;},before.distance,{timeout:26000});
+            assert(!(await ride.isEnabled()),'Dismount must be disabled while moving');
+          }finally{await page.keyboard.up('ArrowUp');}
+          await page.keyboard.down('Space');
+          try{await page.waitForFunction(()=>Math.abs(window.__campaign('elkRide').speed)<=.055,undefined,{timeout:12000});}
+          finally{await page.keyboard.up('Space');}
+          const atStop=await dbg('elkRide');
+          assert(atStop.riding&&atStop.coupled&&Math.hypot(atStop.x-before.x,atStop.z-before.z)>=6);
+          await ride.click({timeout:12000});
+          await page.waitForFunction(()=>!window.__campaign('elkRide').riding,undefined,{timeout:12000});
+          const end=await dbg('elkRide');
+          assert(end.friend&&end.coupled&&!end.riding&&!end.cargo&&end.visible);
+          console.log('ELGOPATEN RIDE COMPLETE',JSON.stringify({placedAtStart:true,drove:atStop.distance-before.distance,displacement:Math.hypot(atStop.x-before.x,atStop.z-before.z),dismountBlockedWhileMoving:true,friend:end.friend,coupled:end.coupled}));
+        }
       }catch(error){console.error('CAMPAIGN FAILURE', JSON.stringify({ch:ch+1,chapter,step,state:await dbg('status'),body:(await page.locator('body').innerText()).slice(-3300)}),error.message);throw error}
     }
     assert.equal(evidence.chapters.length,run-first);
@@ -249,6 +276,23 @@ try {
       if(action==='logicOnly'){app.autoRender=false;return true;}
       if(action==='campaign')return campaign.map(v=>({id:v.id,title:v.title,steps:v.steps.length}));
       if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
+      if(action==='elkRide'){
+        const e=hardanger.elk;
+        return {visible:e.visible,riding:e.riding,friend:e.friend,coupled:homeState.coupled,cargo:!!(cityJob?.cargo||loadedProfile),distance:p.distance,speed:p.speed,x:p.x,z:p.z};
+      }
+      if(action==='elkDock'){
+        const e=hardanger.elk,b=hardanger.bounds;
+        if(!e.friend||!e.visible||e.riding||cityJob||!homeState.coupled)return null;
+        const clearPoint=(x,z)=>x>b.minX+4&&x<b.maxX-4&&z>b.minZ+4&&z<b.maxZ-4&&!hardanger.bir.isPublic(x,z)&&!(hardanger.nearObstacles(x,z).some(o=>Math.hypot(Math.max(0,Math.abs(x-o.x)-o.hx),Math.max(0,Math.abs(z-o.z)-o.hz))<2.7));
+        for(const radius of [15,18,21])for(let i=0;i<24;i++){
+          const yaw=i*Math.PI/12,dx=Math.sin(yaw),dz=Math.cos(yaw),x=e.x+dx*radius,z=e.z+dz*radius;
+          const ground=hardanger.height(x,z);
+          if(![-5,0,3,6,9,12].every(d=>clearPoint(x+dx*d,z+dz*d)&&Math.abs(hardanger.height(x+dx*d,z+dz*d)-ground)<1.25))continue;
+          auditPlace({x,z},yaw);
+          return {placed:true,type:'ride start placement beside live elk',x,z,elkX:e.x,elkZ:e.z};
+        }
+        return null;
+      }
       if(action==='seed'){
         cityProgress.stars??={};
         for(const chapter of campaign.slice(0,id)){cityProgress.completed[chapter.id]=1;cityProgress.stars[chapter.id]=3;}
