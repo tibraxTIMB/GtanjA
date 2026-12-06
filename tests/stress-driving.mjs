@@ -135,13 +135,16 @@ async function driveChapterLeg(page,chapter,label,legTimeout,minDistance=20,allo
         await release.click({timeout:8000});
         const after=await snapshot();
         const moved=Math.hypot(after.d.position.x-prior.d.position.x,after.d.position.z-prior.d.position.z);
-        console.log('CAMILLA LOCAL RELEASE',JSON.stringify({before:prior.d.position,after:after.d.position,moved,cargo:after.cargo,goal:after.d.navigation.goal,coupled:after.d.homeState.coupled}));
-        assert(moved>.25&&moved<=30,'The ordinary release action must make a bounded local move');
+        const trailerMoved=Math.hypot(after.d.position.tx-prior.d.position.tx,after.d.position.tz-prior.d.position.tz);
+        console.log('CAMILLA LOCAL RELEASE',JSON.stringify({before:prior.d.position,after:after.d.position,moved,trailerMoved,cargo:after.cargo,goal:after.d.navigation.goal,coupled:after.d.homeState.coupled}));
+        // A valid game recovery can pivot the rig with no translation of the car.
+        assert(Math.max(moved,trailerMoved)>.25&&Math.max(moved,trailerMoved)<=30,'The ordinary release must move or pivot the rig locally');
+        assert(Math.abs(after.d.position.distance-prior.d.position.distance)<.2,'A game release must not count as driven distance');
         assert(after.d.homeState.coupled&&Math.abs(after.d.position.speed)<.12&&after.d.navigation.goal===label&&after.d.load.step===prior.d.load.step);
         assert.deepEqual(after.cargo,prior.cargo);
         assert.deepEqual(after.cargo,{kind:'wood',visible:true});
         const resumed=await driveChapterLeg(page,chapter,label,legTimeout,10,false);
-        console.log('CAMILLA DROVE AFTER LOCAL RELEASE',JSON.stringify({beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved}));
+        console.log('CAMILLA DROVE AFTER LOCAL RELEASE',JSON.stringify({beforeRelease:stop.distance,afterRelease:resumed.distance,releaseDisplacement:moved,trailerDisplacement:trailerMoved}));
         return {...resumed,distance:stop.distance+resumed.distance,usedLocalRelease:true};
       }
       assert(!stop.recoveryFailed&&stop.distance>minDistance&&stop.arrival<=7.2&&stop.jump<5&&stop.coupled&&Math.abs(stop.speed)<.12,JSON.stringify(stop));

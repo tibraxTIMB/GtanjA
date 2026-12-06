@@ -466,3 +466,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47595878546](https://github.com/tibraxTIMB/GtanjA/actions/runs/47595878546), `7ab9199`, fokus 1/1 og modelltestane grøne. Kapittel 1–15 var førehandssette; posisjonen starta ordinært på SafeHouse. Ingen testplassering under kapittelet; simulert Xbox.
 - 559,19 m til PimpMyTrailer, 269,24 m til Industriparken, 230,79 m til BIR, 30,37 m gjennom innporten, 123,07 m til Gjenbruksbua med demonstrasjonsutstyr og 55,74 m vidare til Papp / papir med emballasje. 304,71 m attende til PimpMyTrailer med registrert utport. Ca. 1,573 km til saman.
 - Begge leveringar gjekk via synlege knappar ved ulike mottak. Sluttresultat med éi stjerne og Kontor-Knut som neste. Denne køyringa er ikkje ein full regresjon eller éi samanhengande køyring av kapittel 1–16.
+
+### 6. desember kl. 03.39: Camilla, «Manøvrer laus» flytta hengaren
+
+- [Actions 47598615292](https://github.com/tibraxTIMB/GtanjA/actions/runs/47598615292), `7706641`. 750,32 m frå SafeHouse til Campingplassen, synleg teltutstyr, deretter 93,22 m i retning PimpMyTrailer til fram- og bakrom var sperra. Ingen testplassering i kapittel 12; dei elleve føregåande kapitla var førehandssette.
+- Ved stillstand vart den synlege «Manøvrer laus»-knappen trykt. Bilen stod på same punkt, men Tanja sitt midtpunkt flytta om lag 3,76 m med annan vinkel. Last, kopling, GPS-mål og køyrelengd var uendra. Dette var rørsle frå spelet si berging, ikkje køyrd distanse.
+- Fokus 0/1: testkravet feilaktig kravde at bilen flytta seg. Spelkoden tillèt å svinga vogntoget rundt bilen. Etterkontroll og vidare køyring vart derfor ikkje køyrde; ingen stadfesta flukt frå køa enno. Neste test godtek reell lokal rørsle i éin av dei to vognene og krev framleis vidare køyring.
