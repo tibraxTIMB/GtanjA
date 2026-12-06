@@ -527,3 +527,9 @@ I [køyring 47494389401](https://github.com/tibraxTIMB/GtanjA/actions/runs/47494
 - [Actions 47628423797](https://github.com/tibraxTIMB/GtanjA/actions/runs/47628423797), `5ecd0a1`, fokus 0/1. 643,33 m til Rådhuset, 698,44 m til Byggjevarehuset, 856,26 m til Gardane med biletet. Dei to nye knappane bestod igjen.
 - Køyrde 840,86 m av etappen mot Bensinstasjonen. Testen bremsa ved kontakt, sjekka bakrom, rygga kontrollert 4,28 m og venta på fri veg. Han stoppa med hengaren kopla 113,31 m frå målet då korridoren framleis var oppteken etter ventebudsjettet. Ingen hardlås påvist. Forsoning og passasjertur står att.
 - Totalt ca. 3,039 km, vanleg spelstart, 18 kapittel førehandssette, simulert Xbox og ingen testplassering. Neste køyring prøver Camilla sjølvstendig med den utvida trafikkprøva.
+
+### 6. desember kl. 10.43: Camilla kom laus med last for andre gong
+
+- [Actions 47630751876](https://github.com/tibraxTIMB/GtanjA/actions/runs/47630751876), `8e597f1`, full 4/5 og modellsjekkane bestod. SafeHouse-berging, BTau, kampanjehandlingar med plasserte stopp og oppstart/oppdrag bestod.
+- Camilla: 750,32 m til Campingplassen, 97,86 m vidare med last til stillstand. Synleg «Manøvrer laus» vart trykt og flytta bilen 1,50 m og hengaren 1,76 m. Last, kopling, steg, mål og odometer var uendra. Deretter 734,29 m faktisk køyrt til PimpMyTrailer og 721,25 m til Møbelbutikken. Madrassen vart lasta via ordinært spelgrensesnitt.
+- På returen køyrde testen 233,44 m, men avbraut bergingsforsøket ved sine tryggleiksgrenser 77,02 m frå campingplassen. Hengaren var kopla og vogntoget var ikkje påvist hardlåst. Totalt 2,537 km utan testplassering, 11 kapittel førehandssette og simulert Xbox. Campingbygging og sluttresultat er framleis ikkje verifiserte utan plasserte stopp.
