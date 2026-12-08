@@ -1,0 +1,26 @@
+name: Physical QA quick checks
+on:
+  push:
+    branches: [physical-qa-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and model regression
+        run: |
+          for f in preview-ow3/{main-33,parking-academy-37,hitch-engine-14,hitch-ui-18,hitch-render-18}.mjs; do node --check "$f" || exit 1; done
+          node preview-ow3/btau-speed-test-205.mjs
+          node preview-ow3/physical-lock-test.mjs
+          node preview-ow3/hitch-jack-test-14.mjs
+          node preview-ow3/hitch-mechanics-test-14.mjs
+          node preview-ow3/hitch-release-test-14.mjs
+          node preview-ow3/quality-pass-q41-test.mjs
