@@ -16,3 +16,9 @@ As of 8 December 2026, `bir-city-development` is the active integration branch. 
 5. Run source/model checks and real browser regressions before staging. Clearly label PC/browser emulation, simulated gamepad and actual device evidence. Report specific unchecked cases instead of a percentage or claim of completion.
 
 Use zero-budget tooling, short reversible branches, narrowly scoped fixes and separate GTanjA documentation/test environments. Copy no TinyWerk or GarasjeGym assets, configuration, data or source. Completion and publication require documented acceptance and owner approval.
+
+## Initial regression evidence · 8 December 2026
+
+A separate clean QA02 checkout at `9c7925e8a643341c3178a21e97a71a55f67d6d53` ran the full existing physical-qa.yml model command block locally on Node 24.22.3 (the workflow specifies Node 22). Five syntax checks passed. All seven suites passed: touch-drive-td1-test, btau-speed-test-205, physical-lock-test, hitch-jack-test-14, hitch-mechanics-test-14, hitch-release-test-14 and quality-pass-q41-test. This tests mobile steering logic, BTau speed and precision, simulated lock constraints and Plug & Pray mechanics, not device interaction or on-screen appearance. The gameplay tree is unchanged from that tested source.
+
+No browser result: the existing Chromium launcher pointed to a missing binary and Playwright had no installed browser. No extra tools or paid CI were used. Physical mobile/PC/TV checks, visual sightline validation, and natural campaign completion remain open. First browser run when available: cold start, portrait and wide mobile steering with clear sightlines, and early campaign in a fresh save.
