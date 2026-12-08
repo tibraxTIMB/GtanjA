@@ -18,6 +18,7 @@ jobs:
       - name: Syntax and model regression
         run: |
           for f in preview-ow3/{main-33,parking-academy-37,hitch-engine-14,hitch-ui-18,hitch-render-18}.mjs; do node --check "$f" || exit 1; done
+          node preview-ow3/touch-drive-td1-test.mjs
           node preview-ow3/btau-speed-test-205.mjs
           node preview-ow3/physical-lock-test.mjs
           node preview-ow3/hitch-jack-test-14.mjs
