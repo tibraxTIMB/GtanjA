@@ -1,0 +1,29 @@
+# GTanjA 6 – BIR CITY: lokal speltest
+
+Dette er ikkje ei ny utgåve. Testgrunnlag: `7b5636afa2a1595205f57f2ca48de24b6d6ac2a6` frå `bir-city-development`. Den tidlegare QA02-førehandsvisinga på `main` er ikkje denne revisjonen.
+
+## Køyr frå ei separat mappe
+
+```sh
+git clone --branch bir-city-development https://github.com/tibraxTIMB/GtanjA.git gtanja-speltest
+cd gtanja-speltest
+git switch --detach 7b5636afa2a1595205f57f2ca48de24b6d6ac2a6
+git rev-parse HEAD
+python3 -m http.server 8743 --bind 127.0.0.1
+```
+
+På Windows med Git og Python 3 kan siste kommando køyrast som `py -3 -m http.server 8743 --bind 127.0.0.1`. Opna [den lokale spelmenyen](http://127.0.0.1:8743/preview-ow3/weltbau.html?entry=menu) i ein nettlesar med WebGL, på same maskin som serveren. For TV, bruk PC-en med TV som skjerm. For fysisk telefon må ein ha ein godkjend lokal serverveg til PC-en; telefonen si loopback-adresse når ikkje PC-en. Ikkje legg testen ut offentleg.
+
+Spelfilene ligg i arbeidskopien, men 3D-oppstart hentar PlayCanvas 2.8.0 frå jsDelivr eller unpkg. Lagring er knytt til nettlesarprofil og adresse/port. Bruk ein eigen testprofil, og hald adressa fast for omstartstesten. Bruk denne menyinngangen, ikkje rotadressa, `christmas-preview.html` eller `release=christmas`. Test verkstadane frå spelet når last og retur skal kontrollerast.
+
+## Test i denne rekkjefølgja
+
+1. **Oppstart og fri køyring:** Frå ny lagring, køyr ut frå SafeHouse, sving og stopp. Du skal kunna køyra utan eit påtvinga BIR-oppdrag. Lukk og opna på same adresse; framdrifta skal vera bevart. Vel så eit kort oppdrag og kontroller ruta, parkeringa og ferdigmeldinga.
+2. **Mobil i landskap:** Hald og slepp styrepilene og prøv både framover og rygging. Veg og ryggjebane skal vera synlege utan at ruta blir uforståeleg. Prøv telefonen i rørsle og ved stopp.
+3. **BTau, Plug & Pray og Load Master:** Rygg inn i øvingsruta med vanleg fart og presisjonsfart. Sveiv, klem, kople på kula og stadfest låsekontrollen med OK. Plasser og sikre last i Load Master; øvingslast skal ikkje endra byframdrifta, medan godkjend oppdragslast skal følgja oppdraget.
+4. **To fysiske handkontrollar:** Med PC/TV, kople frå den aktive kontrollen under køyring og i ei tidsstyrt lasteøkt medan reservekontrollen står tilkopla. Køyring og lastetid skal pausa, og lasta liggja som før. Halden gass eller stadfesting på reservekontrollen skal ikkje ta over. Fortset med eit nytt medvite val.
+5. **Kampanje utan testplassering:** For Camilla, hent teltutstyr, stenger og madrass, køyr tilbake og fullfør Campingbygging. Om du stoppar opp, noter stad, fart og trafikk; prøv brems/rygging eller «Manøvrer laus» ved stopp, og sjekk at last og oppdrag blir bevarte. For Elgopaten, fullfør forsoninga, køyr til elgen, ta han med, køyr vidare, stopp og prøv «Avslutt tur». Stadfest at elgen faktisk stig av. Eldre nettlesarevidens viser påstiging og minst 7 meter køyring etter testplassering, ikkje naturleg forsoning eller avstiging.
+
+**Noter:** commit, eining og nettlesar, styring, ny/eksisterande lagring, første feilpunkt, forventa og faktisk resultat, eventuelt skjermbilete. Merk modelltest, faktisk nettlesar eller fysisk handkontroll; merk all testplassering og førehandssett framdrift.
+
+**Sjekka i førebuinga:** Den feste revisjonen gav HTTP 200 for inngang, spelmodul, motorlastar, mobil-CSS og verkstadfiler. `node preview-ow3/playcanvas-runtime-test-249.mjs` bestod med testdoblar. Windows-kommandoen, 3D-oppstart, mobil, TV og fysisk handkontroll vart ikkje testa i denne runda.
