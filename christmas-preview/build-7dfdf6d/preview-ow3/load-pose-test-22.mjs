@@ -1,0 +1,5 @@
+import * as E from './load-engine-22.mjs';
+let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++};const near=(a,b)=>Math.abs(a-b)<1e-8;
+for(const item of E.catalog){const s=E.makeGame();E.addItem(s,item.id);const o=s.items[0];for(const [pose,w,l,h] of [['upright',item.w,item.l,item.h],['side',item.h,item.l,item.w],['end',item.w,item.h,item.l],['upright',item.w,item.l,item.h]]){ck(E.setPose(s,o.id,pose),'pose');ck(near(o.w,w)&&near(o.l,l)&&near(o.h,h),'dimensions');ck(near(o.w*o.l*o.h,item.w*item.l*item.h)&&o.kg===item.kg,'mass volume');ck(E.rotate(s,o.id)&&E.rotate(s,o.id),'yaw');const before=JSON.stringify(s.items),placed=E.place(s,o.id,0,Math.max(o.l/2,1));if(placed){ck(E.remove(s,o.id),'remove')}else ck(JSON.stringify(s.items)===before,'atomic invalid')}} 
+{const s=E.makeGame();E.addItem(s,'movingbox');const a=s.items[0];ck(E.place(s,a.id,0,1),'base');E.addItem(s,'movingbox');ck(E.place(s,s.items[1].id,0,1),'top');const before=JSON.stringify(s.items);ck(!E.setPose(s,a.id,'end')&&JSON.stringify(s.items)===before,'blocked base')}
+console.log('RC5 pose checks:',checks);

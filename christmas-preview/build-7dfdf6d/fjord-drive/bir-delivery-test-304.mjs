@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import {createDelivery,deliveryAction,deliveryManifest,remainingStops,remainingCargo,remainingPhysics,deliverySummary,restoreDelivery} from './bir-delivery-304.mjs';import {stations} from './bir-20.mjs';import {massProperties} from './load-dynamics-17.mjs';import {trailerMassParts,spec} from './load-engine-22.mjs';
+const item=(id,kg,sort,supports=[],y=.5625)=>({id,name:id,kind:'box',kg,sort,x:0,z:1.8,y,w:.4,l:.5,h:.3,rot:0,secured:true,routes:[],supports});
+const equipment={gate:{position:'closed',left:true,right:true},extensions:{},groupRig:[],net:true};
+const cargo=[item('wood',70,'wood'),item('bike',16,'reuse',['wood'],.8625),item('garden',20,'garden'),item('washer',72,'ee')];
+const base=trailerMassParts({gate:equipment.gate,extensions:{},items:[]},[]);
+const profile={schema:'gtanja.load.v1',approved:true,mission:'mixed-test',equipment,cargo,massProperties:massProperties([...base,...cargo.map(o=>({...o,y:o.y+o.h/2}))],spec.axle)};
+const original=JSON.stringify(profile);let state=createDelivery(profile,'test-1');assert(state);assert.deepEqual(remainingStops(profile,state).map(s=>s.id),['reuse','ee','wood','garden']);
+const ctx=(id,speed=0)=>{const s=stations.find(s=>s.id===id);return {station:id,phase:'inside',roadReady:true,player:{x:s.x,z:s.z,tx:s.x,tz:s.z,speed}}};
+const act=(type,id,station='wood',speed=0)=>{const r=deliveryAction(profile,state,{type,id},ctx(station,speed));state=r.state;return r};
+assert(!act('open-gate',null,'wood',1).ok);assert(!act('open-gate').ok,'Net must be released first');assert(act('release-net').ok);assert(act('open-gate').ok);assert(act('release-item','wood').ok);assert(!act('deliver','wood').ok,'support cannot be removed');assert(act('release-item','bike','reuse').ok);assert(!act('deliver','bike','wood').ok);assert.equal(deliverySummary(state).kjeft,1);assert(!act('deliver','bike','wood').ok);assert.equal(deliverySummary(state).kjeft,1,'double tap dedup');
+assert(act('deliver','bike','reuse').ok);assert.equal(remainingCargo(profile,state).length,3);assert.equal(remainingPhysics(profile,state).properties.mass,profile.massProperties.mass-16);assert.equal(remainingPhysics(profile,state).roadApproved,false);assert(!act('deliver','bike','reuse').ok);
+assert(act('deliver','wood','wood').ok);assert(act('release-item','garden','garden').ok);assert(act('deliver','garden','garden').ok);assert(act('release-item','washer','ee').ok);assert(act('deliver','washer','ee').ok);assert.equal(state.complete,true);assert.equal(deliverySummary(state).kg,178);assert.equal(deliverySummary(state).remainingKg,0);assert.equal(deliverySummary(state).score,365);assert.deepEqual(restoreDelivery(profile,'test-1',state.events),state);assert.equal(JSON.stringify(profile),original);
+assert.equal(restoreDelivery(profile,'test-1',[{kind:'deliver',id:'bike',station:'reuse'}]),null);
+assert.equal(createDelivery({...profile,cargo:[item('glass',2,'glass')]},'unknown'),null,'unmapped fraction must not silently become residual');
+assert.equal(deliveryManifest({...profile,cargo:[item('a',2,'wood',['b']),item('b',2,'wood',['a'])]}),null);
+console.log('BOS DELIVERY 304: gate/stop, restraint, support order, wrong station, idempotency, mass, ledger replay PASS');

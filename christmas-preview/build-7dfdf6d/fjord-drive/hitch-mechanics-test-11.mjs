@@ -1,0 +1,10 @@
+import * as E from './hitch-engine-11.mjs';
+import * as P from './hitch-physics-09.mjs';
+let checks=0;function ck(v,m){if(!v)throw Error(m);checks++}
+function full(level){const s=E.newGame(level);ck(s.z===-300&&P.safe(s),'start');E.move(s,0,210);ck(E.stage(s)==='wire','approach');E.attachWire(s,1);ck(E.stage(s)==='align','wire');E.crank(s,360*40);E.move(s,-s.x,-s.z);ck(Math.hypot(s.x,s.z)<1e-6,'align');E.crank(s,-360*40);ck(s.latched&&P.safe(s),'seat');E.crank(s,360);ck(s.liftTest,'lift');E.crank(s,-360*20);ck(s.retract===1,'retract');E.clampJack(s,0);E.raiseWheel(s,1);E.clampJack(s,1);ck(E.stage(s)==='plug','jack');E.openLid(s,1);E.twist(s,-s.angle);E.push(s,1);E.twist(s,45);E.push(s,1);ck(s.angle===45,'repeat insertion preserves angle');E.twist(s,45);ck(s.locked,'lock');for(const [id] of E.required(s))E.test(s,id);if(s.fault){E.repair(s,s.fault);for(const [id] of E.required(s))E.test(s,id)}ck(E.ready(s),'ready');ck(!!E.complete(s),'complete');ck(E.beginRelease(s),'release');E.twist(s,-90);E.push(s,0);E.clampJack(s,0);E.raiseWheel(s,0);E.clampJack(s,1);E.crank(s,360*20);ck(E.stage(s)==='release','supported');E.lever(s,1);E.crank(s,360*30);ck(s.separated&&P.safe(s),'free');E.attachWire(s,0);ck(s.done&&E.stage(s)==='detached','detached')}
+for(const l of E.levels)full(l);
+let seed=2026;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+for(let j=0;j<100;j++){const s=E.newGame(E.levels[j%3]);E.move(s,0,210);E.attachWire(s,1);for(let i=0;i<120;i++){if(s.latched)break;if(rnd()<.5)E.move(s,(rnd()-.5)*140,(rnd()-.5)*140);else E.crank(s,(rnd()-.5)*2000);ck(P.safe(s),'random safe '+JSON.stringify(s));ck(P.clearance(s).bumper>=P.G.bumperClearance,'bumper')}}
+for(const l of E.levels){const s=E.newGame(l);E.move(s,0,210);E.attachWire(s,1);const before=JSON.stringify(s);for(const fn of [()=>E.move(s,NaN,2),()=>E.crank(s,Infinity),()=>E.attachWire(s,NaN),()=>E.twist(s,NaN),()=>E.push(s,NaN),()=>E.raiseWheel(s,NaN)])fn();ck(JSON.stringify(s)===before,'nonfinite no mutation')}
+
+console.log('PLUG & PRAY mechanical QA:',checks,'checks passed');
