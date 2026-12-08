@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {makeNetwork,nodes,destinations} from './town-plan-19.mjs';
+import {makeLanes} from './junctions-10.mjs';
+import {makeRivalRoute} from './rival-routes-25.mjs';
+import {raceRoutes,makeCourse,projectRace,raceRanking,raceScore} from './trailer-race-ow03.mjs';
+import {category,offers,readPhone,savePhone,chooseOffer,declineOffer} from './tanja-phone-ow02.mjs';
+import {freshWorld,fault,advanceWorld,recordCompletion,purchase,grandJobs} from './open-world-ow04-10.mjs';
+import {campaign,awardStory} from './campaign-35.mjs';
+import {jobs,createJob,ready} from './activities-31.mjs';
+const net=makeNetwork({engineering:true,junctionEngineering:true}),lanes=makeLanes(net,nodes);
+for(const def of raceRoutes){const route=makeRivalRoute(lanes,def.nodes,false,true),origin=destinations.find(x=>x.label===def.origin);assert(origin,def.origin);const course=makeCourse(def,route,origin,lanes.target);assert(route.open);assert(route.lengths.every((d,i)=>i===0||d>route.lengths[i-1]));assert(course.checkpoints.length>=2);assert(course.checkpoints.every((q,i)=>i===0||q.raceD>course.checkpoints[i-1].raceD));const d=jobs.find(d=>d.id===def.id),j=createJob(d,destinations,{raceCourse:()=>course});assert(j&&j.def.race);assert(j.steps.every(s=>!['boxes','wood','unload'].includes(s.kind)));j.i=1;const cp=j.steps[1].target;assert(ready(j,{x:cp.x,z:cp.z,tx:cp.x,tz:cp.z,speed:10}));assert(!ready(j,{x:9999,z:9999,tx:9999,tz:9999,speed:10}));assert.equal(raceRanking(course,cp,[{id:'r1',name:'Gunnar',d:cp.raceD+30}])[0].id,'r1');console.log(def.title,'distance',Math.round(course.distance),'m');}
+assert.equal(raceScore(90,2),100);
+const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},story=campaign[0],side=jobs.find(d=>!d.race),race=jobs.find(d=>d.race);assert.equal(category(story),'main');assert.equal(category(side),'side');assert.equal(category(race),'activity');const list=offers({next:story,jobs:[side,side,race],dispatch:null,live:null,progress:{completed:{}}});assert.equal(list.length,3);let p=chooseOffer(readPhone(storage),side);assert(savePhone(storage,p));assert.equal(readPhone(storage).accepted,side.id);assert.equal(declineOffer(p,side).accepted,null);assert(!declineOffer(p,story).declined.includes(story.id));assert.equal(awardStory({stars:{}},{def:race}),0);
+const w=freshWorld(),progress={credits:500};for(let i=0;i<9;i++)fault(w);assert.equal(w.kjeft,5);advanceWorld(w,90);assert.equal(w.kjeft,4);assert(purchase(w,progress,'lights'));assert(!purchase(w,progress,'lights'));assert.equal(progress.credits,300);recordCompletion(w,story,0);assert(w.badges.includes('Første oppdrag'));assert(grandJobs.every(d=>category(d)==='side'));console.log('OPEN WORLD QA: course geometry, mission isolation, phone state, economy and conduct passed');

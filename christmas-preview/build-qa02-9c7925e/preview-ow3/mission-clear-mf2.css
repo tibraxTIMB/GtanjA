@@ -1,0 +1,126 @@
+/* Clear the driving sightline: mission controls live in the top band, not over the rig. */
+#mf2Release[hidden]{display:none!important}
+#mf2Release{position:fixed;bottom:max(7px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:14;min-height:44px;padding:7px 14px;border:1px solid #e9bf71;border-radius:9px;color:#fff1c8;background:#273d31;font-weight:750;font-size:13px}
+body.phoneModalOpen #mf2Release,body.titleHeroLive #mf2Release{display:none}
+body.mf2Mission #parkingNow{display:none!important}
+body.mf2Mission #missionArrival{display:none!important}
+body.mf2Mission #birGame button:disabled,body.mf2Mission #birDeliveryItems button:disabled{display:none!important}
+body.mf2Mission #birGame #birCancel{min-height:30px!important;flex:0 0 30px!important}
+body.mf2Mission #birGame #birProgress{font-weight:800;font-size:12px!important;line-height:1.25}
+body.mf2Mission #birGame #birAction:not(:disabled){min-height:40px!important;background:#98dcad!important;color:#13291b!important;font-weight:850}
+body.mf2Mission #birGame #birDeliveryItems button:not(:disabled){min-height:40px!important}
+body.mf2Mission #birManifest{display:none}
+body.mf2Mission #gameplayContext #facilityPanel,body.mf2Mission #gameplayContext #staffPanel{display:none!important}
+body.mf2Mission #gameplayContext #notice{font-size:10px!important;line-height:1.15!important;padding:3px 5px!important;max-width:100%!important}
+body.mf2Mission #npcJobPanel:not([hidden]){width:100%!important;padding:5px 7px!important;gap:2px 5px!important}
+body.mf2Mission #npcJobPanel #npcJobText{font-size:11px!important}
+body.mf2Mission #npcJobPanel #npcJobHint,body.mf2Mission #npcJobPanel #npcJobGoal{font-size:11px!important}
+body.mf2Mission #npcJobComplete{min-height:40px!important}
+@media(orientation:landscape){
+ body.gameplayHUD.mf2Mission:not(.bzCockpit) #gameplayContext,body.gameplayHUD.mf2Mission:not(.bzCockpit):has(#navMini:not([hidden])) #gameplayContext{position:fixed!important;top:max(5px,env(safe-area-inset-top))!important;left:21vw!important;right:39vw!important;bottom:auto!important;max-width:none!important;width:auto!important;margin:0!important;transform:none!important;max-height:min(112px,34dvh)!important;overflow-y:auto!important;z-index:12;gap:3px!important}
+ body.playerFirst.mf2Mission #activityHud:not([hidden]){top:max(5px,env(safe-area-inset-top))!important;left:21vw!important;right:39vw!important;transform:none!important;width:auto!important;max-height:min(112px,34dvh)!important;z-index:13;gap:3px!important;padding:5px 7px!important}
+ body.playerFirst.mf2Mission #activityHud #activityNext{font-size:12px!important;line-height:1.2!important}
+ body.playerFirst.mf2Mission #activityHud #activityTitle{display:none!important}
+ body.playerFirst.mf2Mission #activityHud #activityProgress{display:none!important}
+ body.playerFirst.mf2Mission #activityHud #pfDetails{min-width:30px!important;min-height:30px!important}
+ body.gameplayHUD.birWorld.mf2Mission:not(.bzCockpit) #navMini{position:fixed!important;left:auto!important;right:var(--hud-right,12px)!important;top:calc(var(--hud-top,52px) + var(--map-width,96px) + 9px)!important;width:min(20vw,160px)!important;max-width:none!important;transform:none!important;margin:0!important;padding:3px 5px!important}
+ body.gameplayHUD.mf2Mission #navMiniTarget{display:none}
+ body.gameplayHUD.mf2Mission #navMiniInstruction{font-size:10px!important;line-height:1.15}
+ body.gameplayHUD.mf2Near.mf2Mission #navMini{visibility:hidden;pointer-events:none}
+ body.gameplayHUD.mf2Mission #gameplayContext #birGame{padding:5px 7px!important;gap:3px!important}
+ body.gameplayHUD.mf2Mission #birGame #birProgress{flex:1 1 100%;font-size:12px!important}
+ body.gameplayHUD.mf2Mission #birGame #birDeliveryPanel{padding:3px!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #notice:not(:empty):not([data-priority=critical]):not([data-priority=maneuver]){display:none!important} body.gameplayHUD.mf2Mission #gameplayContext #notice[data-priority=critical]:not(:empty){order:-1;color:#ffe5c0!important;border-left-color:#f4a66d!important}
+}
+#storyPanel[data-phase=complete]{background:radial-gradient(ellipse at 50% 0%,#405b37 0%,#182b30 52%,#102127 100%)!important;border:2px solid #d8c17d!important;box-shadow:0 0 0 1px #ceb46d44,0 18px 70px #0009!important;text-align:center}
+#storyPanel[data-phase=complete] #storySpeaker{font-size:clamp(13px,2.2vw,21px);color:#f6dda0!important;letter-spacing:.13em}
+#storyPanel[data-phase=complete] #storyTitle{font-size:clamp(20px,3.5vw,37px)}
+#storyPanel[data-phase=complete] #storyPrompt{color:#e7eedc}
+#storyPanel[data-phase=complete] .missionResultCard{position:relative;display:grid;grid-template-columns:auto 1fr;gap:9px;padding:12px 0;overflow:hidden}
+.mf2Ribbon{grid-column:1/-1;text-align:center;font-size:11px;letter-spacing:.21em;color:#e6ce8f;font-weight:900;animation:mf2Reveal .5s both}
+#storyPanel[data-phase=complete] .missionResultMark{border:2px solid #d7c17c;border-radius:50%;width:clamp(58px,10vw,100px);height:clamp(58px,10vw,100px);display:grid;place-items:center;background:radial-gradient(#e2c77333,#7d8e5333);font-size:clamp(20px,4vw,43px);animation:mf2Medal .7s cubic-bezier(.2,.9,.25,1.25) both;box-shadow:0 0 24px #e6c96d33;white-space:nowrap}
+#storyPanel[data-phase=complete] .missionResultStats{align-items:center;text-align:center;animation:mf2Reveal .55s .2s both}
+@keyframes mf2Medal{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes mf2Reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mf2Ribbon,#storyPanel[data-phase=complete] .missionResultMark,#storyPanel[data-phase=complete] .missionResultStats{animation:none!important}}
+
+#storyPanel[data-phase=complete] .missionResultCard[data-stars=true] .missionResultMark{font-size:clamp(15px,2.5vw,29px)}
+
+/* Q1: only one action panel in the driving HUD; keep BIR gate interaction available. */
+@media(orientation:landscape){
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext #birGame,body.gameplayHUD[data-mission-focus=npc] #gameplayContext #birGame{display:none!important}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext #npcJobPanel{display:none!important}
+ body.gameplayHUD[data-mission-focus=fee] #activityHud,body.gameplayHUD[data-mission-focus=bir] #activityHud,body.gameplayHUD[data-mission-focus=fee] #npcJobPanel,body.gameplayHUD[data-mission-focus=bir] #npcJobPanel{display:none!important}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice[data-priority=critical]:not(:empty)),body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice[data-priority=maneuver]:not(:empty)){top:auto!important;bottom:6px!important;left:30vw!important;right:30vw!important;max-height:38px!important;z-index:11;pointer-events:none}
+ body.gameplayHUD[data-mission-focus=city] #gameplayContext:has(> #notice:not(:empty)) #notice:not([data-priority=critical]):not([data-priority=maneuver]){display:none!important}
+ body.gameplayHUD.mf2Mission #birGame #birCancel{position:absolute;right:5px;top:4px}
+ body.gameplayHUD.mf2Mission #birGame:has(#birCancel:not([hidden])) #birProgress{padding-right:32px}
+ body.gameplayHUD.mf2Mission #birGame{position:relative}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobGoal{color:#f2d99b}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobHint{font-weight:650}
+ body.gameplayHUD.mf2Mission #activityHud #activityNext{font-size:clamp(11px,1.8vw,15px)!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #birPortalToast:not([hidden]),body.gameplayHUD.mf2Mission #gameplayContext #birReportPanel:not([hidden]){order:3;font-size:10px!important}
+ body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryScore{font-size:10px!important;line-height:1.2}
+}
+
+/* Q10: keep the top task band narrow, and show route direction without a second instruction block. */
+@media(orientation:landscape){
+body.gameplayHUD.mf2Mission #gameplayContext,body.gameplayHUD.mf2Mission #activityHud:not([hidden]){max-height:min(100px,31dvh)!important;scrollbar-width:thin}
+body.gameplayHUD.mf2Mission #activityHud #pfDetails{opacity:.8}
+body.gameplayHUD.mf2Mission #activityHud[data-phase=ready] #activityNext{color:#aff2c4!important}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems{max-height:70px;overflow-y:auto;display:flex;gap:4px;flex-wrap:wrap}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button{flex:1 1 42%;font-size:11px!important;white-space:normal}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button:disabled{display:none!important}
+body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems:has(button:not(:disabled)){padding-top:3px}
+body.gameplayHUD.mf2Mission #npcJobCancel{opacity:.75}
+}
+#storyPanel[data-phase=complete] .missionResultStats{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:10px}
+#storyPanel[data-phase=complete] #storyChoices button:last-child{background:#c8e2bb;color:#183322;font-weight:850;border-color:#e4ebcd}
+#storyPanel[data-phase=complete] .missionResultCard{animation:mf2Reveal .35s both}
+@media(prefers-reduced-motion:reduce){#storyPanel[data-phase=complete] .missionResultCard{animation:none}}
+
+/* Q20: action emphasis, readable progress, no competing red/green decorations. */
+body.mf2Mission #activityHud #activityAction:disabled{display:none!important}
+body.mf2Mission #npcJobPanel #npcJobComplete:not([hidden]),body.mf2Mission #activityHud #activityAction:not(:disabled){font-weight:800;letter-spacing:.015em}
+body.mf2Mission #birDeliveryItems button[data-correct=true]:not(:disabled){background:#b9e4c0!important;color:#163721!important;border-color:#d0eed4!important}
+body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){background:#263a3b!important;color:#e1cda2!important}
+@media(orientation:landscape){body.gameplayHUD.mf2Mission #activityHud #activityNext{overflow-wrap:anywhere}body.gameplayHUD.mf2Mission #gameplayContext #birDeliveryItems button{min-height:40px!important}body.gameplayHUD.mf2Mission #activityHud[data-phase=ready]{border-color:#8fcf9f!important}}
+#storyPanel[data-phase=complete] .missionResultStats small{line-height:1.25}
+#storyPanel[data-phase=complete] #storyPrompt{line-height:1.45}
+
+/* Q22–Q31: understand, see, play. Maintain sightline and explicit interaction. */
+@media(orientation:landscape){
+ body.playerFirst.mf2Mission #activityHud:not([hidden]){max-height:min(124px,35dvh)!important;overflow-y:auto}
+ body.playerFirst.mf2Mission #activityHud #activityProgress{display:flex!important;min-height:3px;max-height:4px;margin:0}
+ body.playerFirst.mf2Mission #activityHud[data-phase=ready] #activityAction:not(:disabled){min-height:40px!important;background:#b7e7bf!important;color:#17311e!important}
+ body.playerFirst.mf2Mission #activityHud.pfExpanded #activityTitle{display:block!important;font-size:11px!important}
+ body.gameplayHUD.mf2Mission #npcJobPanel #npcJobHint{color:#fff!important}
+ body.gameplayHUD:not(.mf2Mission).gameplayMoving #gameplayContext #notice[data-priority=social]{font-size:11px;max-width:32vw;line-height:1.2}
+}
+#storyPanel[data-phase=complete] #storyChoices button:last-child{min-height:44px}
+#storyPanel[data-phase=complete] .mf2Ribbon{letter-spacing:.14em}
+
+/* Q39–Q40: activity and navigation readability at phone and TV sizes. */
+@media(orientation:landscape){
+ body.playerFirst #activityHud[data-kind=activity]:not([hidden]) #activityNext{font-size:clamp(12px,2vw,18px)!important;font-weight:850}
+ body.playerFirst #activityHud[data-kind=activity] #activityProgress i{height:4px}
+ body.playerFirst.gameplayMoving #activityHud:not(.pfExpanded) #activityDetail{display:none!important}
+ body.playerFirst #activityHud #activityProgress i.done{background:#9be4ad}
+ body.playerFirst #activityHud #activityProgress i.current{background:#ffce71}
+}
+@media(min-width:1000px) and (orientation:landscape){
+ body.playerFirst.mf2Mission #activityHud:not([hidden]) #activityNext{font-size:clamp(16px,1.6vw,24px)!important}
+ body.playerFirst.mf2Mission #activityHud #activityProgress{max-height:6px}
+ body.playerFirst.mf2Mission #activityHud #activityProgress i{height:5px}
+ body.playerFirst.mf2Mission #activityHud #activityAction:not(:disabled){font-size:clamp(15px,1.3vw,20px)}
+}
+
+
+/* Keep only the immediate instruction and controls while rolling backwards.
+   Warnings, navigation, reversal controls and actionable buttons stay mounted. */
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityTitle,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityDetail,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityProgress,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #pfParkingCheck{
+ display:none!important;
+}
