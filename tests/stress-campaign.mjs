@@ -257,19 +257,32 @@ try {
           try{await page.waitForFunction(()=>window.__campaign('elkRide')?.riding===true,undefined,{timeout:10000});}
           finally{console.log('ELGOPATEN BOARDING TRACE',JSON.stringify({pre,post:await dbg('elkRide'),events}));}
           const ride=page.getByRole('button',{name:'Avslutt tur',exact:true});
+          const rideButton=page.locator('#elkRideAction');
           await ride.waitFor({state:'visible',timeout:12000});
           const before=await dbg('elkRide');
           assert(before.friend&&before.riding&&before.coupled&&!before.cargo);
           await page.keyboard.down('ArrowUp');
           try{
             await page.waitForFunction(start=>{const v=window.__campaign('elkRide'); return v.riding&&v.coupled&&v.distance-start>=7&&Math.abs(v.speed)>.2;},before.distance,{timeout:26000});
-            assert(!(await ride.isEnabled()),'Dismount must be disabled while moving');
+            await page.waitForFunction(()=>{
+              const v=window.__campaign('elkRide');
+              return v.riding&&Math.abs(v.speed)>.055&&document.getElementById('elkRideAction').disabled;
+            },undefined,{timeout:5000});
+            const movingHud=await rideButton.evaluate(button=>({
+              disabled:button.disabled,
+              sightline:document.body.matches('.playerFirst.gameplayMoving'),
+              panelDisplay:getComputedStyle(document.getElementById('elkRidePanel')).display
+            }));
+            assert(movingHud.disabled,'Dismount must be disabled while moving');
+            if(movingHud.sightline)assert.equal(movingHud.panelDisplay,'none','Keep sightlines clear while driving');
           }finally{await page.keyboard.up('ArrowUp');}
           await page.keyboard.down('Space');
           try{await page.waitForFunction(()=>Math.abs(window.__campaign('elkRide').speed)<=.055,undefined,{timeout:12000});}
           finally{await page.keyboard.up('Space');}
           const atStop=await dbg('elkRide');
           assert(atStop.riding&&atStop.coupled&&Math.hypot(atStop.x-before.x,atStop.z-before.z)>=6);
+          await ride.waitFor({state:'visible',timeout:12000});
+          await page.waitForFunction(()=>!document.getElementById('elkRideAction').disabled,undefined,{timeout:5000});
           await ride.click({timeout:12000});
           await page.waitForFunction(()=>!window.__campaign('elkRide').riding,undefined,{timeout:12000});
           const end=await dbg('elkRide');
