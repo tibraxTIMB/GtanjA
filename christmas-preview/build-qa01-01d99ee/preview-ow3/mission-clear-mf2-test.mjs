@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {birZone,stationApproach,releasePose,stuckSeconds} from './mission-clear-mf2.mjs';import {stations,stationZone} from './bir-20.mjs';for(const s of stations){const q=stationApproach(s);assert(stationZone(s,q.x,q.z));assert.equal(birZone(s).width,13.8)}assert.equal(stuckSeconds(0,1,1,0,0),1);assert.equal(stuckSeconds(1,1,1,.2,2),0);assert.equal(stuckSeconds(1,1,0,0,0),1);console.log('MF2 BIR zones and recovery PASS');
+const {rearSightline}=await import('./mission-clear-mf2.mjs');
+assert(!rearSightline(false,{speed:0}));
+assert(!rearSightline(false,{speed:-.15}));
+assert(rearSightline(false,{speed:-.21}));
+assert(rearSightline(true,{speed:-.08}));
+assert(!rearSightline(true,{speed:-.05}));
+assert(!rearSightline(true,{speed:1}));
+assert(!rearSightline(true,{speed:-2,active:false}));
+assert(!rearSightline(true,{speed:NaN}));
+console.log('Reverse HUD hysteresis and stop/pause restore PASS');

@@ -1,0 +1,7 @@
+import * as E from './load-engine-18.mjs';
+let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++};
+for(let i=0;i<100;i++){const s=E.makeGame();E.addItem(s,'leaves');const o=s.items[0];ck(E.place(s,o.id,0,o.l/2+.12),'place');E.toggleNet(s);const before=JSON.stringify(s.items),p=E.prepareTrial(s);ck(JSON.stringify(s.items)===before,'preview no mutation');ck(p.ok&&p.moves.length===1,'safe settle '+JSON.stringify(E.issues(s)));ck(E.commitTrial(s,p),'commit');ck(Math.abs(o.z-o.l/2)<1e-8&&o.settledCompression>0,'settled');ck(!E.commitTrial(s,p),'stale trial');ck(E.metrics(s).load===o.kg&&!E.issues(s).length,'mass and safety')}
+for(let i=0;i<200;i++){const s=E.makeGame('random','practice',()=>i/200);ck(!s.mission.free&&s.playMode==='practice','random');E.start(s);E.tick(s,500);ck(!s.expired&&E.active(s),'untimed');const t=E.makeGame(s.mission.id,'timed');E.start(t);E.tick(t,500);ck(t.expired,'timed')}
+ck(E.catalog.length===200,'catalog');ck(new Set(E.catalog.map(o=>o.id)).size===200,'unique');for(const o of E.catalog){ck([o.kg,o.w,o.l,o.h].every(v=>Number.isFinite(v)&&v>0),'dimensions');if(o.units)ck(o.units>=1&&typeof o.sort==='string','sorting metadata')}
+for(const m of E.missions)ck(m.items.every(o=>o&&o.name&&o.kg>0),'mission references');
+console.log('B10–B14 checks:',checks,'catalog:',E.catalog.length,'missions:',E.missions.length);

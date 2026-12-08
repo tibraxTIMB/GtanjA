@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {playDefs,playText,playState,playTick,playTarget} from './world-play-gr2.mjs';
+import {noticeDecision} from './notice-priority-302.mjs';
+const job=(id,play={})=>({def:playDefs.find(x=>x.id===id),play,steps:[{kind:'play'}],i:0,hits:0});
+assert.equal(playText(job('play:byisen')),'Køyr gjennom port 1/9');
+assert.equal(playText(job('play:offroad',{gate:3})),'Køyr gjennom port 4/5');
+assert.equal(playText(job('play:ice-stop')),'Stopp i sone 1/3');
+assert.equal(playText(job('play:ice-stop',{hold:.5})),'Hald ro · 50 %');
+assert.equal(playText(job('play:drift',{drift:2.5})),'Sladd på isen · 2,5/8 s');
+assert.equal(playText(job('play:byisen',{gate:9})),'Målet nådd! Stopp og fullfør');
+assert.equal(playTarget(job('play:byisen',{gate:9})),null);
+const prev=noticeDecision(null,'Tanja 1',0,'social');
+assert.equal(noticeDecision(prev,'Tanja 2',100,'social'),null);
+assert.ok(noticeDecision(prev,'Oppdrag',100,'mission'));
+assert.ok(noticeDecision(prev,'Tanja 2',6000,'social'));
+console.log('Q41: 10 assertions passed');

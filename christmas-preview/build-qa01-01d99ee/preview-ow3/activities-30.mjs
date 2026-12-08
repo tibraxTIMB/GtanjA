@@ -1,0 +1,33 @@
+export const jobs=[
+['clowns','Klovnekaravanen',280,[['Vaffelstova','Last ti vaksne sirkusartistar','crowd'],['Idrettsplass','Lever truppen','unload']]],
+['sheep','Sau på avvegar',240,[['Gardane','Last rømlingsauen i transportbur','goat'],['Hagesenteret','Hent nytt gjerde'],['Gardane','Returner sauen','unload']]],
+['bureau','Kommunal papirkrise',190,[['Rådhuset','Last søknadspapir','boxes'],['Postterminalen','Send søknad om ny søknad'],['Rådhuset','Returner kopi','unload']]],
+['bike','Tour de Tanja',220,[['Bilverkstaden','Last reservedelar','boxes'],['Fjordbrua','Lever til sykkelklubben','unload']]],
+['cow','Kua på kaffitur',210,[['Gardane','Hent fôr','wood'],['Vaffelstova','Lok kua heimover'],['Gardane','Lever fôret','unload']]],
+['bos','Bosruta',240,[['Hagesenteret','Hent kvist','wood'],['Sagbruket','Hent trevirke','wood'],['Entreprenørfirmaet','Hent byggjeavfall','boxes'],['BIR','Lever lasta','unload']]],
+['vaffel','Vaffel-ekspressen',150,[['Vaffelstova','Hent vaflar','boxes'],['Idrettsplass','Lever vaflar','unload']]],
+['post','Postruta',220,[['Postterminalen','Hent post','boxes'],['Rådhuset','Lever post'],['Helsesenter','Lever post'],['Ombruksbutikken','Lever siste pakke','unload']]],
+['tour','Grand Tour',300,[['Fossen','Sjekk inn'],['Fjordbrua','Sjekk inn'],['Utsikta','Sjekk inn'],['Gardane','Sjekk inn']]],
+['precision','Presisjonsmeister',260,[['Tanja sin heimebase','Rygg inn','reverse'],['Byggjevarehuset','Rygg inn','reverse'],['Tilhengjarsenteret','Rygg inn','reverse']]],
+['camp','Campingkrisa',180,[['Byggjevarehuset','Hent utstyr','boxes'],['Campingplassen','Lever utstyr','unload']]],
+['rival','Trailer Wars',350,[['BIR','Start'],['Industriparken','Gunnar sitt mål'],['Hamna','Tommy sitt mål'],['Fjordbrua','Trine sitt mål'],['BIR','Fullfør']]],
+['talk','Smalltalk Escape',90,[['Sentrum','Avslutt småpraten','talk'],['Vaffelstova','Kom deg vidare']]],
+['clean','Tanja på stell',120,[['Bensinstasjonen','Fyll tanken','fuel'],['Bil- og hengarvask','Vask Tanja','wash'],['Bilverkstaden','Teknisk kontroll','repair']]]
+].map(([id,title,reward,steps])=>({id,title,reward,steps}));
+export const incidents=[
+['busfail','bus','Tanja kollektivtransport','Bussen har havarert. Ti vaksne passasjerar skal på Tanja.',420,[['@unit','Last alle ti passasjerane','crowd'],['Bussterminalen','Lever alle ti','unload']]],
+['buswaffle','bus','Vaffelbussen','Bussjåføren har låst seg ute med ti passasjerar.',390,[['@unit','Last ti passasjerar','crowd'],['Vaffelstova','Lever reisefølgjet','unload']]],
+['patient','ambulance','Tanja Ambulance Service','Ambulansen har punktert. Båra må over på Tanja.',320,[['@unit','Last pasient på Tanja','patient'],['Helsesenter','Lever pasienten','unload']]],
+['waffle','ambulance','Vaffelkatastrofen','Ambulansedøra har fått vaffelrøre i låsen.',300,[['@unit','Last båra på Tanja','patient'],['Helsesenter','Lever pasienten','unload']]],
+['fire','firetruck','Campingbrannen','Brannbilen har motorstopp. Eit tomt skur brenn.',350,[['@unit','Last sløkkjeutstyr','water'],['Campingplassen','Sløkk brannen','fire'],['Brannstasjonen','Returner utstyret','unload']]],
+['chase','police','Tanja Pursuit Unit','Politibilen har elektronikkfeil. Følg den mistenkte varebilen.',360,[['@unit','Last sporingsutstyr','tracker'],['@suspect','Følg varebilen','chase'],['Politistasjonen','Lever sporingsloggen','unload']]],
+['goat','police','Operasjon geit','Ei geit har stole politinøkkelen.',260,[['@unit','Last geita i bur','goat'],['Gardane','Lever geita','unload']]],
+['tow','firetruck','Bergingspatruljen','Brannbilen har flatt batteri.',230,[['Bilverkstaden','Last bergingsutstyr','boxes'],['@unit','Lever reserveutstyr','unload']]],
+['cone','police','Kjeglekaos','Politiet har mista trafikkjeglene.',210,[['@unit','Last øydelagde kjegler','boxes'],['BIR','Lever dei','unload']]]
+].map(([id,unit,title,reason,reward,steps])=>({id,unit,title,reason,reward,steps}));
+export const fresh=()=>({credits:0,completed:{},best:{},discovered:{}});
+export function createJob(def,targets,traffic){const steps=def.steps.map(([label,text,kind='stop'])=>({target:label==='@unit'?traffic.incidentTarget():label==='@suspect'?traffic.suspect:targets.find(t=>t.label===label),text,kind}));return steps.some(s=>!s.target)?null:{def,steps,i:0,time:0,hits:0,cool:0,reverse:0,follow:0,spray:0,talk:0,cargo:null}}
+export const current=j=>j?.steps[j.i]??null;
+export function tick(j,p,dt,holding){const s=current(j);if(!s)return;dt=Math.min(.1,Math.max(0,dt));j.time+=dt;if(j.cargo==='crowd'||j.cargo==='patient'){j.comfort=Math.max(0,(j.comfort??100)-dt*(Math.abs(p.speed)>10?1.8:0)-dt*(Math.abs(p.articulation??0)>.4?2.5:0))}j.cool=Math.max(0,j.cool-dt);if(p.impact>.1&&!j.cool){j.hits++;j.cool=1.5}const d=Math.hypot(p.x-s.target.x,p.z-s.target.z),td=Math.hypot(p.tx-s.target.x,p.tz-s.target.z);if(s.kind==='reverse'&&p.gear===-1&&td<15)j.reverse+=Math.abs(p.speed)*dt;if(s.kind==='chase'){if(d>=9&&d<42&&Math.abs(p.speed)>1.5)j.follow+=dt;else j.follow=Math.max(0,j.follow-dt*.3)}if(s.kind==='fire'&&holding&&td<10&&Math.abs(p.speed)<.45)j.spray+=dt}
+export function ready(j,p){const s=current(j);if(!s)return false;const d=Math.hypot(p.x-s.target.x,p.z-s.target.z),td=Math.hypot(p.tx-s.target.x,p.tz-s.target.z);if(s.kind==='chase')return j.follow>=18;if(Math.abs(p.speed)>.45)return false;if(s.kind==='reverse')return j.reverse>=2&&p.gear===-1&&td<3&&Math.abs(p.articulation??0)<.28;if(s.kind==='fire')return td<10&&j.spray>=5;return Math.min(d,td)<10}
+export function finish(j,p,progress,answer){if(!ready(j,p))return {ok:false};const s=current(j);if(s.kind==='talk'&&answer!==1){j.talk++;return {ok:false,talk:true}}if(['patient','water','wood','boxes','tracker','goat','crowd'].includes(s.kind))j.cargo=s.kind;if(s.kind==='unload')j.cargo=null;j.i++;j.reverse=0;j.follow=0;j.spray=0;if(j.i<j.steps.length)return {ok:true,kind:s.kind};const reward=Math.max(20,Math.round(j.def.reward-j.hits*25-Math.round((100-(j.comfort??100))*.7)));progress.credits+=reward;progress.completed[j.def.id]=(progress.completed[j.def.id]||0)+1;const best=progress.best[j.def.id];if(!best||j.time<best.time)progress.best[j.def.id]={time:j.time,reward,hits:j.hits};return {ok:true,done:true,reward,kind:s.kind}}

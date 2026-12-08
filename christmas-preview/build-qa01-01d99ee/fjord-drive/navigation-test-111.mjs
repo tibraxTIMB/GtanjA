@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {buildRouteGraph,directions,distanceText,timeText,poiKind} from './navigation-111.mjs';
+import {makeNetwork,destinations,spawn} from './town-plan-19.mjs';
+const road=(points,type='road')=>({points,type});
+const a=buildRouteGraph([road([[0,0],[0,40],[40,40]])],()=>10);
+const r=a.route({x:0,z:10},{x:30,z:40});assert(r);assert.equal(r.distance,60);assert.equal(r.seconds,7.5);assert.deepEqual(r.points[0],{x:0,z:10});assert.deepEqual(r.points.at(-1),{x:30,z:40});assert.equal(directions(r,0).symbol,'↰');assert.equal(directions(r,Math.PI).symbol,'↶');
+const right=a.route({x:30,z:40},{x:0,z:10});assert.equal(directions(right,-Math.PI/2).symbol,'↱');
+const one=buildRouteGraph([road([[0,0],[0,20]],'bir')],()=>10);assert(one.route({x:0,z:2},{x:0,z:18}));assert.equal(one.route({x:0,z:18},{x:0,z:2}),null);
+const ring=buildRouteGraph([road([[0,0],[10,0],[10,10],[0,10],[0,0]],'ring')],()=>10);assert.equal(ring.route({x:2,z:0},{x:8,z:0}).distance,34);
+assert.equal(distanceText(1250),'1,3 km');assert.equal(timeText(61),'2 min');assert.equal(poiKind({label:'StropShop'}),'service');
+const net=makeNetwork({engineering:true,junctionEngineering:true}),g=buildRouteGraph(net.paths,net.speedLimit);
+for(const label of ['Sentrum','Hamna','BIR','Industriparken','Fjordbrua','Fossen']){const goal=destinations.find(d=>d.label===label),result=g.route(spawn,goal);assert(result,'Missing real-network route to '+label);assert(result.distance+1e-6>=Math.hypot(spawn.x-goal.x,spawn.z-goal.z));assert(result.seconds>0);console.log('NAV REAL ROUTE',label,Math.round(result.distance),Math.round(result.seconds))}
+console.log('NAVIGATION TEST PASS');
+
+const closeTurn=a.route({x:0,z:36},{x:30,z:40});assert.equal(directions(closeTurn,0).symbol,'↰');assert.equal(directions(closeTurn,0).distance,4);console.log('NAV near-turn regression PASS');
