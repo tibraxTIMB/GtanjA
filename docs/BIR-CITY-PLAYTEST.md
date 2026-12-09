@@ -27,3 +27,27 @@ Spelfilene ligg i arbeidskopien, men 3D-oppstart hentar PlayCanvas 2.8.0 frå js
 **Noter:** commit, eining og nettlesar, styring, ny/eksisterande lagring, første feilpunkt, forventa og faktisk resultat, eventuelt skjermbilete. Merk modelltest, faktisk nettlesar eller fysisk handkontroll; merk all testplassering og førehandssett framdrift.
 
 **Sjekka i førebuinga:** Den feste revisjonen gav HTTP 200 for inngang, spelmodul, motorlastar, mobil-CSS og verkstadfiler. `node preview-ow3/playcanvas-runtime-test-249.mjs` bestod med testdoblar. Windows-kommandoen, 3D-oppstart, mobil, TV og fysisk handkontroll vart ikkje testa i denne runda.
+
+### Lokal nettlesarregresjon for mobil
+
+Køyr `tests/bir-city-mobile-browser.mjs` frå eit separat, reint arbeidstre med
+Node, Playwright 1.56.1, PlayCanvas 2.8.0 og ein lokal Chromium. Installer
+testpakkane lokalt med `npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1 playcanvas@2.8.0`.
+Set `CHROMIUM_PATH` til den faktiske Chromium-binærfila og køyr
+`node tests/bir-city-mobile-browser.mjs`. Testen brukar lokal HTTP,
+ein ny nettlesarprofil og den uendra PlayCanvas-pakken i staden for CDN-trafikk.
+
+På spelkoden `e00648be30d2b3e754ae7ae7e6ec592c3426e8e1` starta den direkte
+BIR CITY-inngangen i Chromium 143 med programvare-WebGL. Kartet heldt seg ope
+ved rotasjon frå 393×852 til 852×393; lukkeknappen kunne trykkjast og
+biltoget flytta seg ikkje i kartet. Berøringskøyring fungerte før og etter
+rotasjon, avbroten gassberøring gjekk tilbake til null, og hengaren sat på.
+Dette er berre ein nettlesartest med simulert mobilskjerm og berøring, ikkje
+fysisk telefon, kontroller, TV eller ein full kampanjegjennomgang.
+
+På same spelkode bestod òg nettlesartesten for Elgopaten:
+`CAMPAIGN_START=19 CAMPAIGN_STOP=19 CAMPAIGN_TRUSTED=1 CAMPAIGN_ELK_RIDE=1 node tests/stress-campaign.mjs`.
+Testen førehandsutfylte kapittelprogresjonen og brukte testplassering ved
+stoppa og ved påstiging. Den ekte invitasjonsknappen festa elgen på Tanja;
+etter 16,57 meter køyring med tastatur var avstiging sperra i fart og fungerte
+etter stopp. Dette stadfestar ikkje naturleg køyring gjennom heile oppdraget.
