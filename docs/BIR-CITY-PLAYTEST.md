@@ -51,3 +51,12 @@ Testen førehandsutfylte kapittelprogresjonen og brukte testplassering ved
 stoppa og ved påstiging. Den ekte invitasjonsknappen festa elgen på Tanja;
 etter 16,57 meter køyring med tastatur var avstiging sperra i fart og fungerte
 etter stopp. Dette stadfestar ikkje naturleg køyring gjennom heile oppdraget.
+
+`node tests/bir-city-hitch-browser.mjs` prøver integrert Plug & Pray frå
+startmenyen med simulert 852×393-skjerm og tastatur i Chromium. På
+spelrevisjonen `92a3e494adb13742138a4a5ab434f6f2edaee51f` forsvann
+rettleiing og sjekkliste frå nettlesarvisinga medan bilen rygga.
+Avstandsvising og kamera-/lukkekontrollar vart ikkje skjulte, og
+koplingsknappen var sperra i rørsle. Rettleiinga kom att ved stopp.
+Testen brukte faktiske brukarhandlingar og ingen poseplassering; han
+dekkjer ikkje eit heilt koplingsforløp eller fysisk mobilbetening.
