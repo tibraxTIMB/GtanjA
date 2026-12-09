@@ -946,29 +946,37 @@ async function playCamillaCheckpoint(page){
     };
     const start=await diag();
     assert(start.position.distance<.01&&start.homeState.coupled&&start.campaign.next==='story:camilla');
-    await page.locator('#activityOpen').click();
-    await page.locator('#activityBoard').waitFor({state:'visible'});
-    assert.match(await page.locator('#featuredTitle').textContent(),/Teltstonga som vart flaggstong/);
-    await page.locator('#featuredStart').click();
-    await map.waitFor({state:'visible'});
-    await route('Campingplassen');
-    await page.locator('#navGo').click();
-    await map.waitFor({state:'hidden'});
-    const campsite=await drive('Campingplassen');
-    await page.locator('#activityOpen').click();
-    await page.locator('#featuredStart').click();
-    await panel.waitFor({state:'visible',timeout:15000});
-    assert.match(await panel.locator('#storyPrompt').textContent(),/kommunal flaggstong/);
-    await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
-    await panel.waitFor({state:'hidden'});
-    await act('Hent teltutstyret');
-    await route('PimpMyTrailer');
-    await waitCargo('wood');
-    const poles=await drive('PimpMyTrailer');
-    await act('Ta med teltstengene');
-    await route('Møbelbutikken');
-    await waitCargo('wood');
-    const mattress=await drive('Møbelbutikken');
+    const returnFixture=process.env.GTANJA_CAMILLA_RETURN_FIXTURE==='1';
+    let campsite={distance:null},poles={distance:null},mattress={distance:null};
+    if(returnFixture){
+      const staged=await page.evaluate(()=>window.__roadRun('camillaReturnCheckpoint'));
+      assert(staged?.kind==='wood'&&staged.next==='Møbelbutikken'&&staged.coupled,JSON.stringify(staged));
+      await waitCargo('wood');
+    }else{
+      await page.locator('#activityOpen').click();
+      await page.locator('#activityBoard').waitFor({state:'visible'});
+      assert.match(await page.locator('#featuredTitle').textContent(),/Teltstonga som vart flaggstong/);
+      await page.locator('#featuredStart').click();
+      await map.waitFor({state:'visible'});
+      await route('Campingplassen');
+      await page.locator('#navGo').click();
+      await map.waitFor({state:'hidden'});
+      campsite=await drive('Campingplassen');
+      await page.locator('#activityOpen').click();
+      await page.locator('#featuredStart').click();
+      await panel.waitFor({state:'visible',timeout:15000});
+      assert.match(await panel.locator('#storyPrompt').textContent(),/kommunal flaggstong/);
+      await panel.getByRole('button',{name:'Start oppdraget',exact:true}).click();
+      await panel.waitFor({state:'hidden'});
+      await act('Hent teltutstyret');
+      await route('PimpMyTrailer');
+      await waitCargo('wood');
+      poles=await drive('PimpMyTrailer');
+      await act('Ta med teltstengene');
+      await route('Møbelbutikken');
+      await waitCargo('wood');
+      mattress=await drive('Møbelbutikken');
+    }
     await act('Hent madrassen');
     await route('Campingplassen');
     await waitCargo('boxes');
@@ -994,7 +1002,7 @@ async function playCamillaCheckpoint(page){
     const end=await diag();
     assert(end.cityProgress.completed['story:camilla']===1&&end.cityProgress.stars['story:camilla']>=1&&!end.cityActivity&&end.homeState.coupled);
     assert.deepEqual(await cargo(),{kind:null,visible:false});
-    console.log('COLD CAMPAIGN CAMILLA CHAPTER COMPLETE',JSON.stringify({campsite:campsite.distance,poles:poles.distance,mattress:mattress.distance,returned:returned.distance,releases:{outbound:!!poles.usedLocalRelease,inbound:!!returned.usedLocalRelease},stars:end.cityProgress.stars['story:camilla'],wrongChoices:1,previousChaptersSeeded:11,noPoseWrites:true}));
+    console.log('COLD CAMPAIGN CAMILLA CHAPTER COMPLETE',JSON.stringify({campsite:campsite.distance,poles:poles.distance,mattress:mattress.distance,returned:returned.distance,releases:{outbound:!!poles.usedLocalRelease,inbound:!!returned.usedLocalRelease},stars:end.cityProgress.stars['story:camilla'],wrongChoices:1,previousChaptersSeeded:11,noPoseWrites:!returnFixture,...(returnFixture?{testPlacementBeforeMadrass:true,noFurtherPoseWrites:true}:{})}));
 }
 
 async function playFrodeCheckpoint(page){
@@ -1780,6 +1788,18 @@ try {
           if(mode==='bindNeutral'){bindRoadPad();return true;}
 
           if(mode==='status')return roadStatus();
+          if(mode==='camillaReturnCheckpoint'){
+            if(!${process.env.GTANJA_CAMILLA_RETURN_FIXTURE==='1'}||cityJob||!roadReady(homeState))return null;
+            const def=campaign.find(q=>q.id==='story:camilla');
+            const job=def&&createJob(def,targets,hardanger.traffic);
+            if(!job)return null;
+            job.i=2;job.cargo='wood';
+            const pickup=current(job).target, goal=job.steps[3].target;
+            const route=navForStress.route(pickup,goal), a=route?.points?.[0], b=route?.points?.[1];
+            const yaw=a&&b?Math.atan2(b.x-a.x,b.z-a.z):pickup.parking?.yaw??0;
+            p.reset(pickup.x,pickup.z,yaw);clear();navCache=null;
+            cityJob=job;return {kind:job.cargo,next:pickup.label,coupled:roadReady(homeState),x:p.x,z:p.z};
+          }
           if(mode==='chapterCargo')return {kind:cityJob?.cargo??null,visible:cargoRoot.enabled};
           if(mode==='reverseCheckpoint')return reversePose();
           if(mode==='bjarteManeuver'){

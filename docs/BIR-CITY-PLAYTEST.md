@@ -61,7 +61,7 @@ koplingsknappen var sperra i rørsle. Rettleiinga kom att ved stopp.
 Testen brukte faktiske brukarhandlingar og ingen poseplassering; han
 dekkjer ikkje eit heilt koplingsforløp eller fysisk mobilbetening.
 
-**Camping-Camilla, delresultat med samanhengande køyring:** Stock
+**Camping-Camilla, delresultat med samanhengande køyring:** Den vanlege
 `stress-driving.mjs` med `GTANJA_CAMILLA_FROM_CHECKPOINT=1`,
 `GTANJA_CAMILLA_TRAFFIC_RECOVERY=1` og `GTANJA_CAMILLA_CLICK_RELEASE=1`
 førehandsutfylte dei 11 førre kapitla, men brukte ingen poseplassering frå
@@ -73,3 +73,12 @@ bilen eller auka teljaren for køyrd distanse; last, kopling og mål vart
 bevarte. Vogntoget køyrde deretter 741,16 m til PimpMyTrailer og tok med
 teltstengene. Testføraren styrer med spelet sin motor og køyrerute;
 dette delresultatet åleine stadfestar ikkje siste last, retur eller fullføring.
+
+**Camping-Camilla, isolert returtest:** Set dessutan
+`GTANJA_CAMILLA_RETURN_FIXTURE=1` for å prøva returen utan å køyra dei førre
+etappane om att. Startpunkt og oppdragssteg før madrasshenting blir då sette
+av testen. I Chromium vart madrassen henta med den vanlege knappen.
+Vogntoget køyrde 312,59 m til Campingplassen utan vidare testplassering
+eller berging. Feil svar vart avvist; rett rekkjefølgje fullførte oppdraget,
+leverte lasta og opna Professor Pål. Dette supplerer den samanhengande
+utreisa ovanfor; det er ikkje bevis for heile kapittelet i éi køyring.
