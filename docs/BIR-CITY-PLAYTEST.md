@@ -82,3 +82,16 @@ Vogntoget køyrde 312,59 m til Campingplassen utan vidare testplassering
 eller berging. Feil svar vart avvist; rett rekkjefølgje fullførte oppdraget,
 leverte lasta og opna Professor Pål. Dette supplerer den samanhengande
 utreisa ovanfor; det er ikkje bevis for heile kapittelet i éi køyring.
+
+**Load Master, TV-layout med simulert Xbox-handkontroll:** Chromium 143
+med programvarerendering køyrde `tests/stress-driving.mjs` på
+`a963e1e149fadeee9d6f5547c11ce6853501108e` med
+`GTANJA_LOAD_PAD=1 GTANJA_TV_LAYOUT=1` (1280 × 720).
+Frå tittelskjermen opna handkontrollen TanjaTetris utan mus eller tastatur.
+Alle sju gjenstandane vart plasserte og lasset godkjent (965 poeng);
+returen til Fjordbyen bevarte startposisjonen og koplinga.
+
+Med `GTANJA_LOAD_PAD_TIMED=1` i ei eiga køyring fraus klokka då
+handkontrollen vart kopla frå. Tilkopling med A halde inne starta ikkje
+klokka; slepp og eit nytt A-trykk heldt fram øvinga. Begge køyringane
+gjekk ut med kode 0. Fysisk handkontroll og TV er framleis ikkje testa.
