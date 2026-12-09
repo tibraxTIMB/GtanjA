@@ -298,3 +298,11 @@ body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;
   white-space:normal;
  }
 }
+
+/* Mobile Plug & Pray: usable targets at rest; no inert lock action over
+   the manoeuvre while reversing. Distance, camera and exit stay on screen. */
+@media (orientation:portrait) and (pointer:coarse){
+ #hitchDock{top:max(90px,calc(env(safe-area-inset-top) + 48px))}
+ #hitchDock button{min-height:44px;min-width:44px}
+ #hitchDock[data-moving] #hitchNext:disabled{display:none}
+}
