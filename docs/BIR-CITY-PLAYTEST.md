@@ -95,3 +95,14 @@ Med `GTANJA_LOAD_PAD_TIMED=1` i ei eiga køyring fraus klokka då
 handkontrollen vart kopla frå. Tilkopling med A halde inne starta ikkje
 klokka; slepp og eit nytt A-trykk heldt fram øvinga. Begge køyringane
 gjekk ut med kode 0. Fysisk handkontroll og TV er framleis ikkje testa.
+
+**Plug & Pray, alle manuelle steg:** På `cc267811038ed74addc7fe65a51be6bf73664194`
+bestod `GTANJA_HITCH_FULL=1 node tests/bir-city-hitch-browser.mjs` i
+Chromium 143 (852 × 393, simulert berøringsskjerm). Frå tittelskjermen
+var låsing sperra før innretting. Den lokale testhjelparen køyrde den
+verkelege fysikken i faste tidsteg, utan å flytta vogntoget direkte.
+Ved 2,76 cm avstand vart kopling, wire, straum og nasehjul fullførte
+med dei vanlege trykkflatene. Første fråkoplingstrykk heldt koplinga
+intakt, lukking avbraut stadfestinga, og to nye trykk kopla frå.
+Den ordinære sikttesten bestod òg. Manuell innretting med handkontroll
+eller fysisk mobil og sveiva i den separate verkstaden er ikkje testa her.

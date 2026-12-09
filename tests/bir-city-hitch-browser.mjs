@@ -57,7 +57,7 @@ async function check(name, entry, expectedPath, options, run) {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check('BIR CITY: fri sikt når ein ryggjer i Plug & Pray', '/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
+  if(process.env.GTANJA_HITCH_FULL!=='1')await check('BIR CITY: fri sikt når ein ryggjer i Plug & Pray', '/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
     {viewport:{width:852,height:393},isMobile:true,hasTouch:true},async page=>{
       const visible=id=>page.locator('#'+id).isVisible();
       const state=()=>page.evaluate(()=>({labels:['hitchCoach','hitchChecklist','hitchDistance','hitchAlign','hitchCabin','hitchClose'].map(id=>[id,getComputedStyle(document.getElementById(id)).display]),
@@ -86,6 +86,54 @@ try {
       await page.locator('#hitchClose').tap();
       await page.locator('#hitchDock').waitFor({state:'hidden'});
       console.log('HITCH SIGHTLINE PASSED',JSON.stringify({start,stopped:await state()}));
+    });
+  else await check('BIR CITY: manuell til- og fråkopling frå tittelskjermen',
+    '/preview-ow3/weltbau.html?entry=menu&qa=manual','/preview-ow3/weltbau.html',
+    {viewport:{width:852,height:393},isMobile:true,hasTouch:true},async page=>{
+      const next=page.locator('#hitchNext'), dock=page.locator('#hitchDock');
+      const state=()=>page.evaluate(()=>window.lightningDiagnostics().homeState);
+      const empty={coupled:false,wire:false,plug:false,jack:false};
+      await page.locator('#titleQuickManual').tap();
+      await dock.waitFor({state:'visible'});
+      assert(await next.isDisabled(),'Lock must be unavailable before alignment');
+      assert.deepEqual(await state(),empty);
+      // Loopback helper steps actual coupling physics at 60Hz. It does not set a pose or click a control.
+      const approach=await page.evaluate(()=>{
+        let h;
+        for(let i=0;i<130;i++){h=window.qaManualHitch(0,.12,10);if(h.forward<=.038)break}
+        const stopped=window.qaManualHitch(1,0,60);
+        window.qaManualHitch(0,0,1);
+        return stopped;
+      });
+      assert(approach.ready,'Physical alignment '+JSON.stringify(approach));
+      const expected={...empty};
+      for(const [label,field] of [['Lås kopling','coupled'],['Fest wire','wire'],['Kopla straum','plug'],['Hev nasehjul','jack']]){
+        assert.equal(await next.textContent(),label);
+        assert(await next.isEnabled());
+        await next.tap();
+        expected[field]=true;
+        await page.waitForFunction(target=>Object.entries(target).every(([key,value])=>window.lightningDiagnostics().homeState[key]===value),expected);
+        assert.deepEqual(await state(),expected);
+      }
+      await dock.waitFor({state:'hidden'});
+      await page.locator('#homeDepart').waitFor({state:'visible'});
+      await page.locator('#facilityAction').tap();
+      await dock.waitFor({state:'visible'});
+      assert.equal(await next.textContent(),'Kopla frå');
+      await next.tap();
+      assert.equal(await next.textContent(),'Stadfest fråkopling');
+      assert.deepEqual(await state(),expected,'First tap does not detach');
+      await page.locator('#hitchClose').tap();
+      await dock.waitFor({state:'hidden'});
+      assert.deepEqual(await state(),expected,'Closing cancels pending detachment');
+      await page.locator('#facilityAction').tap();
+      await dock.waitFor({state:'visible'});
+      assert.equal(await next.textContent(),'Kopla frå');
+      await next.tap();
+      await next.tap();
+      assert.deepEqual(await state(),empty);
+      assert(await next.isEnabled(),'Parked rig can be coupled again if still aligned');
+      console.log('HITCH COMPLETE PASSED',JSON.stringify({gap:approach.gap,ready:true,detached:await state()}));
     });
 } finally {
   if(browser)await browser.close();
