@@ -283,3 +283,18 @@ body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;
 @media (orientation:landscape) and (max-height:380px){
  body.parking:not(.bzCockpit):has(#academyTools[hidden]) #parkingPanel > #academyCoach{display:none!important}
 }
+
+/* Keep both BTAU actions inside the stationary portrait panel; a fixed
+   Return button to its left falls off narrow phones. While moving, the
+   existing compact sightline HUD still takes precedence. */
+@media (orientation:portrait){
+ body.parking:not(.bzCockpit):not(.sightMoving) #parkingPanel{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:stretch;
+ }
+ body.parking:not(.bzCockpit):not(.sightMoving) #parkingPanel > :not(#academyMenu):not(#academyReturn){grid-column:1/-1}
+ body.parking:not(.bzCockpit):not(.sightMoving) #parkingPanel > #academyMenu,
+ body.parking:not(.bzCockpit):not(.sightMoving) #parkingPanel > #academyReturn:not([hidden]){
+  position:static;width:100%;max-width:none;min-height:44px!important;margin:0;
+  white-space:normal;
+ }
+}

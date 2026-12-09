@@ -66,7 +66,8 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 // Start at the natural first Academy spawn. The fixture only reads physics; no state override.
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
+  const hudCase=['portrait-hud','landscape-hud'].includes(process.env.ACADEMY_CASE);
+  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':process.env.ACADEMY_CASE==='portrait-hud'?'Rett bak: usable portrait controls and exit':'Rett bak: Academy reverse without pose changes',hudCase?'/preview-ow3/weltbau.html?entry=menu':'/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:process.env.ACADEMY_CASE==='portrait-hud'?{width:360,height:640}:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:hudCase,acceptDownloads:true},async page=>{
     if(process.env.ACADEMY_CASE==='pad-roundtrip'){
       const pad=await setupPad(page);
       const state=()=>page.evaluate(()=>window.academyRoadState());
@@ -118,6 +119,29 @@ try {
     await page.locator('#titleBtau').click();
     const state=()=>page.evaluate(()=>window.academyRoadState());
     await page.waitForFunction(()=>window.academyRoadState().active);
+    if(process.env.ACADEMY_CASE==='portrait-hud'){
+      await page.locator('#camera').tap();
+      await page.getByRole('button',{name:/Utvendig/,exact:false}).tap();
+      await page.locator('#cameraChoices').waitFor({state:'hidden'});
+      const back=page.locator('#academyReturn'), menu=page.locator('#academyMenu');
+      for(const [width,height] of [[360,640],[320,568],[393,852]]){
+        await page.setViewportSize({width,height});
+        const panel=await page.locator('#parkingPanel').boundingBox();
+        const ret=await back.boundingBox(), tools=await menu.boundingBox();
+        console.log('ACADEMY PORTRAIT HUD',JSON.stringify({width,height,panel,ret,tools}));
+        assert(ret&&ret.x>=0&&ret.x+ret.width<=width&&ret.height>=44,'Return must be fully on screen and a usable touch target');
+        assert(tools&&tools.height>=44,'Tools needs a usable touch target');
+        await back.tap({trial:true});
+        await menu.tap({trial:true});
+      }
+      await menu.tap();
+      await page.locator('#academyTools').waitFor({state:'visible'});
+      await page.locator('#academyToolsClose').tap();
+      await page.locator('#academyTools').waitFor({state:'hidden'});
+      await back.tap();
+      await page.waitForFunction(()=>!window.academyRoadState().active);
+      return;
+    }
     if(process.env.ACADEMY_CASE==='landscape-hud'){
       const menu=page.locator('#academyMenu');
       await page.locator('#camera').tap();
@@ -148,7 +172,8 @@ try {
         assert(toolButton&&toolButton.height>=44,'Tools remain a usable touch target');
         assert(await page.locator('#academyExplain').isHidden(),'No duplicate tutorial button over the scene');
         assert(await page.locator('#academyReturn').isVisible(),'Return stays available');
-        await page.locator('#centerWheel').tap({trial:true});
+        assert(await page.locator('#centerWheel').isHidden(),'Arrow steering has no redundant wheel reset');
+        await page.locator('#left').tap({trial:true});
         await menu.tap({trial:true});
         await page.locator('#academyReturn').tap({trial:true});
         console.log('ACADEMY LANDSCAPE HUD',JSON.stringify({width,height,panel}));
