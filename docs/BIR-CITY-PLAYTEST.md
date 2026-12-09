@@ -60,3 +60,16 @@ Avstandsvising og kamera-/lukkekontrollar vart ikkje skjulte, og
 koplingsknappen var sperra i rørsle. Rettleiinga kom att ved stopp.
 Testen brukte faktiske brukarhandlingar og ingen poseplassering; han
 dekkjer ikkje eit heilt koplingsforløp eller fysisk mobilbetening.
+
+**Camping-Camilla, delresultat med samanhengande køyring:** Stock
+`stress-driving.mjs` med `GTANJA_CAMILLA_FROM_CHECKPOINT=1`,
+`GTANJA_CAMILLA_TRAFFIC_RECOVERY=1` og `GTANJA_CAMILLA_CLICK_RELEASE=1`
+førehandsutfylte dei 11 førre kapitla, men brukte ingen poseplassering frå
+SafeHouse eller under køyreetappane. Same spelkode som `92a3e494` nådde
+Campingplassen etter 751,89 m og lasta teltutstyret via oppdragsknappen.
+Festivaltrafikk blokkerte bilen både framme og bak etter 95,13 m på veg
+til PimpMyTrailer. «Manøvrer laus» svinga hengaren 3,82 m utan å flytta
+bilen eller auka teljaren for køyrd distanse; last, kopling og mål vart
+bevarte. Vogntoget køyrde deretter 741,16 m til PimpMyTrailer og tok med
+teltstengene. Testføraren styrer med spelet sin motor og køyrerute;
+dette delresultatet åleine stadfestar ikkje siste last, retur eller fullføring.
