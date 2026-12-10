@@ -5,6 +5,12 @@ import * as E from '../preview-ow3/load-engine-22.mjs';
 const s=E.makeGame('tanjatetris','practice');
 assert(s.mission.noAssist);
 E.start(s);
+assert.match(s.message,/utan tidsfrist/);
+const timed=E.makeGame('tanjatetris','timed');
+assert(E.start(timed));
+assert.match(timed.message,/før tida går ut/);
+assert(E.tick(timed,timed.mission.seconds));
+assert(timed.expired);
 let point={x:0,z:E.spec.l/2};
 const path=[[-.30,.60],[.45,.60],[-.45,1.60],[.30,1.60],[-.30,.60],[.45,.60],[.30,1.60]];
 for(const [i,[x,z]] of path.entries()){
