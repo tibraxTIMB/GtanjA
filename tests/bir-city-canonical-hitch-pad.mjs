@@ -131,6 +131,7 @@ async function fullCoupling(page){
  const frame=await (await page.locator('#hitchPracticeFrame').elementHandle()).contentFrame();
  await frame.waitForFunction(()=>window.hitchDiagnostics?.().renderer,null,{timeout:60000});
  assert.equal(new URL(frame.url()).pathname,'/fjord-drive/hitch.html');
+ const electrical=process.env.GTANJA_HITCH_ELECTRICAL==='1';
  const diag=()=>frame.evaluate(()=>window.hitchDiagnostics());
  const x=()=>pad.pulse(2), b=()=>pad.pulse(1);
  async function hold(button,field,op,goal,label){
@@ -157,6 +158,17 @@ async function fullCoupling(page){
   throw new Error('Focus did not settle: '+target);
  }
  async function change(target){await b();await pick(target);await x();}
+ if(electrical){
+  await pad.pulse(0);
+  assert.equal(await frame.evaluate(()=>document.activeElement?.id),'level');
+  await pad.setButton(15,1);
+  try{await frame.waitForFunction(()=>document.querySelector('#level').value==='blink',null,{timeout:stageWait})}
+  finally{await pad.setButton(15,0)}
+  const selected=await diag();
+  assert.equal(selected.stage,'plug');assert.equal(selected.state.fault,'right');
+  console.log('Selected the built-in Blinklysmysteriet with the controller');
+  await x();
+ }else{
  assert.equal((await diag()).stage,'approach');
  await x();
  await hold(12,'stage','eq','wire','Approach');
@@ -174,10 +186,20 @@ async function fullCoupling(page){
  await hold(12,'wheel','ge',.999,'Raise tube');
  await change('Skru klemma');
  await hold(15,'stage','eq','plug','Secure tube');
+ }
  await hold(12,'lid','ge',.999,'Lid');
  await hold(15,'angle','eq',0,'Orient');
  await hold(12,'insert','ge',.999,'Insert');
  await hold(15,'stage','eq','lights','Lock');
+ if(electrical){
+  await pick('Høgre blink');
+  await frame.waitForFunction(()=>!document.querySelector('#reportFail').disabled,null,{timeout:90000});
+  await pick('#reportFail');
+  assert((await diag()).state.failed.includes('right'));
+  await pick('Utbetra høgre blink');
+  assert.equal((await diag()).state.fault,null);
+  console.log('Observed and repaired faulty right indicator');
+ }
  for(const circuit of ['Venstre blink','Høgre blink','Køyrelys','Bremselys']){
   await pick(circuit);
   await frame.locator('#reportOK').waitFor({state:'visible'});
@@ -216,9 +238,9 @@ async function touchAndKeyboard(page){
 }
 try {
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- if(process.env.GTANJA_HITCH_FULL==='1')await check('Canonical Plug & Pray full controller coupling', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},fullCoupling);
+ if(process.env.GTANJA_HITCH_FULL==='1'||process.env.GTANJA_HITCH_ELECTRICAL==='1')await check(process.env.GTANJA_HITCH_ELECTRICAL==='1'?'Canonical Plug & Pray controller electrical scenario':'Canonical Plug & Pray full controller coupling', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},fullCoupling);
  else if(process.env.GTANJA_HITCH_INPUT_ONLY!=='1')await check('Canonical Plug & Pray', '/','/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
- if(process.env.GTANJA_HITCH_FULL!=='1')await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
+ if(process.env.GTANJA_HITCH_FULL!=='1'&&process.env.GTANJA_HITCH_ELECTRICAL!=='1')await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
 } finally {
  if(browser)await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
