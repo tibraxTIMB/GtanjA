@@ -1,9 +1,10 @@
+import {directionIndex,padLayout} from '../preview-ow3/gamepad-tv-gp1.mjs?v=tv3';
 import {lampState} from './hitch-lighting-13.mjs';
 import * as E from './hitch-engine-14.mjs';
 import {createFeedback,snapshot,events} from './hitch-feedback-15.mjs';
 import * as M from './hitch-missions-16.mjs';
 import {elapsedForeground} from './hitch-quality-17.mjs';
-const $=id=>document.getElementById(id),canvas=$('work'),ctx=canvas.getContext('2d'),level=$('level');let environment='day',brightness=.8;try{const saved=JSON.parse(localStorage.getItem('gtanja.hitch.lighting')||'null');if(saved){environment=saved.environment==='evening'?'evening':'day';brightness=E.clamp(Number(saved.brightness)||0,0,1)}}catch{}let lastContact=null;let hold=null,lastPlug='',lastHold=0;let run=M.makeMission('free'),s=run.s,clockStarted=false,savedOutcome=false,view=null,renderer=null,mode='align',pointer=null,lastStage='',frame=0,previous=performance.now(),result=null;const modes=['approach','wire','align','lift','retract','jack','plug','lights'],names=['Dra fram','Løkke','Posisjon og høgd','Løfteprøve','Sveiv opp','Lås nasehjul','Støpsel','Lys'],labels={approach:'Dra Tanja nærare bilen',align:'Finjuster koplingshovudet',lift:'Kontroller mekanisk lås',wire:'Før løkka rundt kroken',retract:'Sveiv nasehjulet heilt opp',jack:'Hev nasehjulet',unplug:'Kople frå straumen',drop:'Senk nasehjulsrøyret',support:'Sveiv nasehjulet ned',release:'Frigjer låsen og sveiv opp',unwire:'Ta av sikringsløkka',retreat:'Dra Tanja 30 cm tilbake',detached:'Tanja er fråkopla',plug:'Elektrisk tilkopling',lights:'Kontroller lyskrinsane'},viewFor={approach:'approach',align:'coupler',lift:'jack',wire:'coupler',retract:'jack',jack:'jack',plug:'socket',lights:'lights',unplug:'socket',drop:'jack',support:'jack',release:'coupler',unwire:'coupler',retreat:'approach',detached:'overview'};
+const $=id=>document.getElementById(id),canvas=$('work'),ctx=canvas.getContext('2d'),level=$('level');let environment='day',brightness=.8;try{const saved=JSON.parse(localStorage.getItem('gtanja.hitch.lighting')||'null');if(saved){environment=saved.environment==='evening'?'evening':'day';brightness=E.clamp(Number(saved.brightness)||0,0,1)}}catch{}let padPaused=false;let lastContact=null;let hold=null,lastPlug='',lastHold=0;let run=M.makeMission('free'),s=run.s,clockStarted=false,savedOutcome=false,view=null,renderer=null,mode='align',pointer=null,lastStage='',frame=0,previous=performance.now(),result=null;const modes=['approach','wire','align','lift','retract','jack','plug','lights'],names=['Dra fram','Løkke','Posisjon og høgd','Løfteprøve','Sveiv opp','Lås nasehjul','Støpsel','Lys'],labels={approach:'Dra Tanja nærare bilen',align:'Finjuster koplingshovudet',lift:'Kontroller mekanisk lås',wire:'Før løkka rundt kroken',retract:'Sveiv nasehjulet heilt opp',jack:'Hev nasehjulet',unplug:'Kople frå straumen',drop:'Senk nasehjulsrøyret',support:'Sveiv nasehjulet ned',release:'Frigjer låsen og sveiv opp',unwire:'Ta av sikringsløkka',retreat:'Dra Tanja 30 cm tilbake',detached:'Tanja er fråkopla',plug:'Elektrisk tilkopling',lights:'Kontroller lyskrinsane'},viewFor={approach:'approach',align:'coupler',lift:'jack',wire:'coupler',retract:'jack',jack:'jack',plug:'socket',lights:'lights',unplug:'socket',drop:'jack',support:'jack',release:'coupler',unwire:'coupler',retreat:'approach',detached:'overview'};
 let soundOn=true,hapticOn=true;try{const saved=JSON.parse(localStorage.getItem('gtanja.hitch.feedback')||'null');if(saved){soundOn=saved.audio!==false;hapticOn=saved.haptic!==false}}catch{}
 const feedback=createFeedback({audio:soundOn,haptic:hapticOn});let priorFeedback=null,visualUntil=0;
 function syncFeedback(){ $('soundToggle').textContent=soundOn?'Lyd på':'Lyd av';$('soundToggle').setAttribute('aria-pressed',String(soundOn));$('hapticToggle').textContent=hapticOn?'Vibr. på':'Vibr. av';$('hapticToggle').setAttribute('aria-pressed',String(hapticOn));feedback.set(soundOn,hapticOn);try{localStorage.setItem('gtanja.hitch.feedback',JSON.stringify({audio:soundOn,haptic:hapticOn}))}catch{}}
@@ -21,7 +22,6 @@ function reset(){feedback.reset();priorFeedback=null;lastContact=null;renderer?.
 level.onchange=reset;$('reset').onclick=reset;$('again').onclick=reset;for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;renderer?.setView(view);markView()};
 function beginClock(){if(!s.done&&!clockStarted){clockStarted=true;previous=performance.now();missionHUD()}}
 for(const id of ['work','controls','turnControls','testlist','observe','diagnose','finish','disconnect'])$(id).addEventListener('pointerdown',beginClock,{capture:true,passive:true});
-window.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))beginClock()});
 function markView(){for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('active',b.dataset.view===view)}
 function action(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{beginClock();fn();refresh(true)};$('controls').append(b)}
 function changeMode(m){mode=m;refresh(true)}
@@ -43,13 +43,87 @@ function radiusDead(){return Math.max(6,Math.min(W,H)*.12)}function pos(e){const
 canvas.onpointerdown=e=>{if(s.done||mode==='lights')return;e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=pos(e);pointer={id:e.pointerId,p,angle:angle(p),mode};if(!s.release&&mode==='push'&&s.insert<.08&&(s.lid<.95||Math.abs(s.angle)>s.level.angle)){E.push(s,0);pointer=null;refresh(true)}};
 canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId||s.done||pointer.mode!==mode)return;const p=pos(e),dx=p.x-pointer.p.x,dy=p.y-pointer.p.y;let f;if(mode==='approach'){const k=Math.max(.08,Math.min((H-65)/360,W/400));E.move(s,dx/k,-dy/k)}else if(mode==='align')E.move(s,dx*340/Math.min(W,H),-dy*340/Math.min(W,H));else if(['crank','twist','clamp'].includes(mode)){const a=angle(p),d=E.wrap(a-pointer.angle),rad=Math.hypot(p.x-W/2,p.y-H/2),prevRad=Math.hypot(pointer.p.x-W/2,pointer.p.y-H/2);if(rad>Math.min(19,radiusDead())&&prevRad>Math.min(19,radiusDead())&&Math.abs(d)<110){const fn=mode==='crank'?E.crank:mode==='clamp'?E.rotateClamp:E.twist;fn(s,d)}pointer.angle=a}else if(['handle','wheel','lid'].includes(mode)){f=E.clamp(({handle:s.handle,wheel:s.wheel,lid:s.lid}[mode])-dy/Math.max(45,H-84),0,1);({handle:E.lever,wheel:E.raiseWheel,lid:E.openLid}[mode])(s,f)}else{f=E.clamp(({wire:s.wire,clamp:1-s.clamp,push:s.insert}[mode])+dx/Math.max(60,W-72),0,1);if(mode==='wire')E.attachWire(s,f);if(mode==='clamp')E.clampJack(s,1-f);if(mode==='push')E.push(s,f)}pointer.p=p;refresh()};
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>{pointer=null;refresh(true)});
-window.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName)||s.done)return;const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();if(mode==='approach'||mode==='align'){const k=mode==='approach'?5:1;E.move(s,e.key==='ArrowLeft'||e.key==='ArrowRight'?d*k:0,e.key==='ArrowUp'||e.key==='ArrowDown'?d*k:0)}else if(mode==='crank')E.crank(s,d*30);else if(mode==='twist')E.twist(s,d*2);else if(mode==='handle')E.lever(s,s.handle+d*.05);else if(mode==='wire')E.attachWire(s,s.wire+d*.05);else if(mode==='clamp')E.rotateClamp(s,d*45);else if(mode==='wheel')E.raiseWheel(s,s.wheel+d*.05);else if(mode==='lid')E.openLid(s,s.lid+d*.05);else if(mode==='push')E.push(s,s.insert+d*.05);refresh(true)});
+function adjustWork(direction){
+ if(s.done||mode==='lights')return false;
+ const d=direction==='left'||direction==='down'?-1:1;
+ const k=mode==='approach'?5:1;
+ beginClock();
+ if(mode==='approach'||mode==='align'){const horizontal=direction==='left'||direction==='right';E.move(s,horizontal?d*k:0,horizontal?0:d*k)}
+ else if(mode==='crank')E.crank(s,d*30);
+ else if(mode==='twist')E.twist(s,d*2);
+ else if(mode==='handle')E.lever(s,s.handle+d*.05);
+ else if(mode==='wire')E.attachWire(s,s.wire+d*.05);
+ else if(mode==='clamp')E.rotateClamp(s,d*45);
+ else if(mode==='wheel')E.raiseWheel(s,s.wheel+d*.05);
+ else if(mode==='lid')E.openLid(s,s.lid+d*.05);
+ else if(mode==='push')E.push(s,s.insert+d*.05);
+ refresh(true);
+ return true;
+}
+window.addEventListener('keydown',e=>{
+ if(padPaused||['INPUT','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;
+ const dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];
+ if(dir&&adjustWork(dir))e.preventDefault();
+});
+if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'){
+ let working=false,focus=null,layout=padLayout();
+ const hint=document.createElement('small');
+ hint.id='hitchPadHint';hint.hidden=true;
+ $('work').after(hint);
+ function clearFocus(){focus?.classList.remove('hitchPadFocus');focus=null}
+ function showHint(){
+  hint.hidden=false;
+  hint.textContent=working?'Retning: juster · '+layout.back+': meny':
+   'Opp/ned: meny · '+(layout.family==='playstation'?'□':'X')+': juster · '+layout.ok+': vel';
+ }
+ document.addEventListener('pointerdown',()=>{working=false;clearFocus();hint.hidden=true},{capture:true,passive:true});
+ const dialog=document.createElement('dialog');
+ dialog.id='hitchPadPaused';dialog.setAttribute('aria-labelledby','hitchPadPauseTitle');
+ dialog.innerHTML='<strong id="hitchPadPauseTitle">Kontrollen blei kopla frå</strong><p>Klokka er stoppa.</p><button autofocus type="button">Hald fram</button>';
+ document.body.append(dialog);
+ function resume(){padPaused=false;previous=performance.now();dialog.close()}
+ dialog.querySelector('button').onclick=resume;
+ dialog.oncancel=e=>e.preventDefault();
+ window.gtanjaHitchPadLost=()=>{
+  if(padPaused)return;
+  padPaused=true;hold=null;pointer=null;renderer?.cancelDirect();dialog.showModal();missionHUD();
+ };
+ window.gtanjaHitchPad=report=>{
+  const edges=report.edges??[];layout=padLayout(report.id);
+  if(padPaused){if(edges.includes(0))resume();return true}
+  if(edges.includes(9))return false;
+  if(edges.includes(1)){if(!working)return false;working=false;showHint();return true}
+  if(edges.includes(2)&&!s.done&&mode!=='lights'){working=!working;if(working)clearFocus();showHint();return true}
+  if(working&&(s.done||mode==='lights'))working=false;
+  if(!edges.length&&!report.nav)return true;
+  showHint();
+  if(working){if(report.nav)adjustWork(report.nav);return true}
+  const entries=[...document.querySelectorAll('button,select,input:not([type=hidden])')].filter(e=>!e.disabled&&!e.closest('[hidden],[inert],dialog:not([open])')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+  if(!entries.length)return true;
+  let el=entries.includes(focus)?focus:entries.includes(document.activeElement)?document.activeElement:entries[0];
+  if(report.nav==='left'||report.nav==='right'){
+   if(el.tagName==='SELECT'||el.type==='range'){
+    const forward=report.nav==='right';
+    if(el.tagName==='SELECT')el.selectedIndex=E.clamp(el.selectedIndex+(forward?1:-1),0,el.options.length-1);
+    else if(forward)el.stepUp();else el.stepDown();
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+   }else el=moveFocus(entries,el,report.nav);
+  }else if(report.nav)el=entries[(entries.indexOf(el)+(report.nav==='down'?1:-1)+entries.length)%entries.length];
+  clearFocus();focus=el;el.classList.add('hitchPadFocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(edges.includes(0)&&el.tagName==='BUTTON'){if(el.closest('#controls,#turnControls,#testlist,#observe,#diagnose')||el.id==='finish'||el.id==='disconnect')beginClock();el.click()}
+  return true;
+ };
+ function moveFocus(entries,el,direction){
+  const points=entries.map(e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+  return entries[directionIndex(points,entries.indexOf(el),direction)]??el;
+ }
+}
 const env=$('environment'),dim=$('roomLight');env.value=environment;dim.value=Math.round(brightness*100);
 function applyLighting(){environment=env.value;brightness=Number(dim.value)/100;$('roomLightValue').textContent=dim.value+'%';renderer?.setLighting(environment,brightness);try{localStorage.setItem('gtanja.hitch.lighting',JSON.stringify({environment,brightness}))}catch{}}
 env.onchange=()=>{dim.value=env.value==='evening'?25:85;applyLighting()};dim.oninput=applyLighting;applyLighting();
 let cm='direct';for(const q of document.querySelectorAll('[data-camera]'))q.onclick=()=>{cm=q.dataset.camera;renderer?.camMode(cm);for(const b of document.querySelectorAll('[data-camera]'))b.classList.toggle('active',b.dataset.camera===cm)};$('zoomIn').onclick=()=>renderer?.zoom(.8);$('zoomOut').onclick=()=>renderer?.zoom(1.25);$('disconnect').onclick=()=>{if(E.beginRelease(s)){clockStarted=true;lastStage='';refresh(true)}};
 function turnBy(d){if(mode==='crank')return E.crank(s,d);if(mode==='clamp')return E.rotateClamp(s,d);return false}
 for(const [id,d] of [['turnMinus',-1],['turnPlus',1]]){const btn=$(id);btn.onpointerdown=ev=>{ev.preventDefault();btn.setPointerCapture(ev.pointerId);hold={dir:d,mode,start:performance.now(),pointer:ev.pointerId};turnBy(d*(mode==='clamp'?18:12));refresh()};for(const event of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(event,()=>{hold=null;refresh(true)});btn.onclick=ev=>{if(ev.detail===0){turnBy(d*12);refresh(true)}}}window.addEventListener('blur',()=>{hold=null;pointer=null;renderer?.cancelDirect()});document.addEventListener('visibilitychange',()=>{previous=performance.now();if(document.hidden){hold=null;pointer=null;renderer?.cancelDirect()}});
-function loop(now){const dt=Math.max(0,Math.min(.1,(now-previous)/1000));s.time+=elapsedForeground(now,previous,clockStarted&&!s.done&&!document.hidden);previous=now;if(Math.floor(s.time)!==frame){frame=Math.floor(s.time);missionHUD()}if(hold&&!s.done&&!document.hidden&&hold.mode===mode){const elapsed=(now-hold.start)/1000,rate=E.holdRate(s,mode,elapsed);const h=hold;const ok=turnBy(h.dir*rate*dt);if(!ok&&s.contact)hold=null;refresh()}if(!document.hidden&&E.inspectLight(s,dt))refresh(true);const lamps=lampState(s,now/1000);renderer?.setLights(lamps);feedbackFrame(now,lamps);paint();requestAnimationFrame(loop)}missionHUD();refresh(true);requestAnimationFrame(loop);
+function loop(now){const dt=Math.max(0,Math.min(.1,(now-previous)/1000));s.time+=elapsedForeground(now,previous,clockStarted&&!s.done&&!document.hidden&&!padPaused);previous=now;if(Math.floor(s.time)!==frame){frame=Math.floor(s.time);missionHUD()}if(hold&&!s.done&&!document.hidden&&hold.mode===mode){const elapsed=(now-hold.start)/1000,rate=E.holdRate(s,mode,elapsed);const h=hold;const ok=turnBy(h.dir*rate*dt);if(!ok&&s.contact)hold=null;refresh()}if(!document.hidden&&!padPaused&&E.inspectLight(s,dt))refresh(true);const lamps=lampState(s,now/1000);renderer?.setLights(lamps);feedbackFrame(now,lamps);paint();requestAnimationFrame(loop)}missionHUD();refresh(true);requestAnimationFrame(loop);
 import('./hitch-render-18.mjs').then(({makeWorkbench})=>{renderer=makeWorkbench($('scene'));renderer.setView(view??'overview');renderer.update(s);renderer.setLighting(environment,brightness);renderer.onManual(()=>{view='free';markView()});renderer.camMode(cm);renderer.bindDirect({stage:()=>E.stage(s),plugStep:()=>E.plugStep(s),begin:m=>{beginClock();hold=null;pointer=null;mode=m;refresh(true)},apply:(m,d,dx,dz)=>{if(s.done)return;if(m==='approach'||m==='align')E.move(s,dx,dz);else if(m==='crank')E.crank(s,d);else if(m==='clamp')E.rotateClamp(s,d);else if(m==='twist')E.twist(s,d);else if(m==='wire')E.attachWire(s,s.wire+d);else if(m==='wheel')E.raiseWheel(s,s.wheel+d);else if(m==='handle')E.lever(s,s.handle+d);else if(m==='lid')E.openLid(s,s.lid+d);else if(m==='push')E.push(s,s.insert+d);refresh()},end:()=>refresh(true)})}).catch(err=>{$('sceneStatus').classList.add('fallback');$('sceneStatus').textContent='3D ikkje tilgjengeleg – bruk presisjonspanelet';console.warn(err)});
 window.hitchDiagnostics=()=>({stage:E.stage(s),state:{...s},result,renderer:!!renderer});

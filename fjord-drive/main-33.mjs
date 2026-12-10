@@ -441,11 +441,13 @@ function pollCanonicalPad(){
  const report=padState.update(selectStandardPad(pads,padState),paused||!!panel||!focused,performance.now());
  if(report.lost){
   if(loadTicket)$('loadFrame').contentWindow?.gtanjaLoadPadLost?.();
+  if(panel?.[0]==='hitchPractice')$('hitchPracticeFrame').contentWindow?.gtanjaHitchPadLost?.();
   if(!paused){p.speed=0;p.slip=0;menu(true);$('resume').focus();notice('Kontrollen er fråkopla. Spelet er sett på pause.','critical')}
   return;
  }
  if(!report.used||!focused)return;
  if(panel){
+  if(panel[0]==='hitchPractice'&&$('hitchPracticeFrame').contentWindow?.gtanjaHitchPad?.(report))return;
   if(panel[0]==='loadOverlay'&&loadTicket&&$('loadFrame').contentWindow?.gtanjaLoadPad?.(report))return;
   padMenu(panel,report);return
  }
