@@ -62,9 +62,10 @@ function installPad() {
   const axes=[0,0,0,0];
   window.qaSetXbox=(button,pressed)=>pressed?held.add(button):held.delete(button);
   window.qaPadCalls=0;
+  window.qaPadConnected=true;
   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
     window.qaPadCalls++;
-    return [{id:'Xbox One Controller',mapping:'standard',connected:true,index:0,
+    return !window.qaPadConnected?[{id:'Xbox Spare',mapping:'standard',connected:true,index:1,timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({pressed:i===7&&held.has(7),touched:false,value:i===7&&held.has(7)?1:0}))}]:[{id:'Xbox One Controller',mapping:'standard',connected:true,index:0,
       timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({
         pressed:held.has(i),touched:held.has(i),value:held.has(i)?1:0
       }))}];
@@ -73,7 +74,7 @@ function installPad() {
 const get=page=>page.evaluate(()=>({calls:window.qaPadCalls,diagnostics:window.lightningDiagnostics()}));
 const toggle=(page,n,on)=>page.evaluate(([i,v])=>window.qaSetXbox(i,v),[n,on]);
 
-async function probeController(page, supported) {
+async function probeController(page, supported, disconnect=false) {
   const initial=await get(page);
   await toggle(page,0,true);
   let remained;
@@ -115,6 +116,31 @@ async function probeController(page, supported) {
     try{await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.5,start,{timeout:23000});}
     finally{await page.keyboard.up('ArrowUp');}
   }
+  if(disconnect){
+    await toggle(page,7,true);
+    await page.waitForFunction(()=>window.lightningDiagnostics().position.speed>.4);
+    await page.evaluate(()=>window.qaPadConnected=false);
+    await page.locator('#settings').waitFor({state:'visible'});
+    const paused=(await get(page)).diagnostics;
+    assert.equal(paused.position.speed,0);
+    assert.equal(paused.controls.gas,0);
+    await page.waitForTimeout(200);
+    assert.equal((await get(page)).diagnostics.position.distance,paused.position.distance,'Held spare input must not silently take over');
+    await toggle(page,7,false);
+    await page.evaluate(()=>window.qaPadConnected=true);
+    await page.waitForFunction(()=>window.qaPadCalls>0);
+    const ticks=(await get(page)).calls;
+    await page.waitForFunction(ticks=>window.qaPadCalls>ticks+2,ticks);
+    await toggle(page,0,true);
+    try{await page.locator('#settings').waitFor({state:'hidden'});}
+    finally{await toggle(page,0,false);}
+    const resumed=(await get(page)).diagnostics;
+    assert.equal(resumed.position.distance,paused.position.distance);
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.5,resumed.position.distance,{timeout:23000});}
+    finally{await page.keyboard.up('ArrowUp');}
+    console.log('CANONICAL CONTROLLER RECOVERY: active controller loss stops and pauses despite held spare; fresh reconnect and confirm resume; keyboard still drives');
+  }
   console.log('CONTROLLER ENTRY',JSON.stringify({entry:page.url(),supported,titleStayedOpen:remained,
     gamepadPolls:measured.calls,controllerDistance:driven,keyboardFallback:!supported}));
 }
@@ -122,7 +148,7 @@ async function probeController(page, supported) {
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const options={viewport:{width:1280,height:720}};
-  await check('Canonical BIR CITY known controller gap and keyboard fallback','/','/fjord-drive/weltbau.html',options,page=>probeController(page,false),installPad);
+  await check('Canonical BIR CITY controller and keyboard recovery','/','/fjord-drive/weltbau.html',options,page=>probeController(page,true,true),installPad);
   await check('Comparison with separately routed Open World preview','/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',options,page=>probeController(page,true),installPad);
 } finally {
   if(browser)await browser.close();

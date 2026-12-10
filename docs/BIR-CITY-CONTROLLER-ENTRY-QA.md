@@ -30,3 +30,15 @@ redirect as a shortcut: preserve and test the canonical fixes, existing saves
 and open tabs, regular keyboard/mobile startup, pause on active-controller
 disconnect, and the full Academy/Load Master return before considering one
 canonical entry.
+
+## Canonical controller candidate
+
+The follow-up candidate now shares GTanjA's existing standard-controller input
+state machine, adds an adapter to the root runtime and leaves the entrypoint
+and save keys unchanged. A/✕ activates the selected menu button, D-pad moves
+focus, triggers drive/brake, left stick steers, and Menu/Options pauses. The
+controller test above now requires the normal entry **and** comparison preview
+to respond, and checks safe active-device loss and a desktop keyboard fallback.
+The baseline table above remains historical evidence for the original defect.
+Embedded Load Master and Plug & Pray, real console controllers, full TV-only
+workflow and full campaign are not certified by this focused fix.
