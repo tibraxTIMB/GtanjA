@@ -306,3 +306,11 @@ body.playerFirst.gameplayMoving #dashAssist.laneActive{display:inline!important;
  #hitchDock button{min-height:44px;min-width:44px}
  #hitchDock[data-moving] #hitchNext:disabled{display:none}
 }
+
+/* A short landscape display puts the handbrake beside this dock. Keep the
+   whole right-hand driving zone free, including with larger touch buttons. */
+@media (orientation:landscape) and (pointer:coarse){
+ #hitchDock{left:calc(50% - 52px)}
+ #hitchDock button{min-height:44px;min-width:44px}
+ #hitchDock[data-moving] #hitchNext:disabled{display:none}
+}

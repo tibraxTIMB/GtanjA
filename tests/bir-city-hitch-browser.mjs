@@ -58,6 +58,7 @@ async function check(name, entry, expectedPath, options, run) {
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const portrait=process.env.GTANJA_HITCH_PORTRAIT==='1';
+  const compactLandscape=process.env.GTANJA_HITCH_LANDSCAPE==='1';
   if(process.env.GTANJA_HITCH_FULL!=='1')await check('BIR CITY: fri sikt når ein ryggjer i Plug & Pray', '/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
     {viewport:portrait?{width:320,height:568}:{width:852,height:393},isMobile:true,hasTouch:true},async page=>{
       const visible=id=>page.locator('#'+id).isVisible();
@@ -68,22 +69,25 @@ try {
       await page.locator('#titleQuickManual').tap({timeout:20000});
       await page.locator('#hitchDock').waitFor({state:'visible',timeout:20000});
       assert(await visible('hitchCoach')&&await visible('hitchChecklist'));
-      if(portrait){
-        for(const [width,height] of [[320,568],[360,640],[393,852]]){
+      if(portrait||compactLandscape){
+        const sizes=portrait?[[320,568],[360,640],[393,852]]:[[852,393],[640,360],[568,320]];
+        for(const [width,height] of sizes){
           await page.setViewportSize({width,height});
-          const bounds=await page.evaluate(()=>Object.fromEntries(['hitchClose','hitchCabin','hitchNext','hitchDock','brake','gas','hand','left'].map(id=>{
+          const bounds=await page.evaluate(()=>Object.fromEntries(['hitchClose','hitchAlign','hitchCabin','hitchNext','hitchDock','brake','gas','hand','left'].map(id=>{
             const {x,y,width,height}=document.getElementById(id).getBoundingClientRect();
             return [id,{x,y,width,height}];
           })));
-          console.log('HITCH PORTRAIT',JSON.stringify({width,height,bounds}));
+          console.log('HITCH MOBILE',JSON.stringify({width,height,bounds}));
           assert(bounds.hitchClose.width>=44&&bounds.hitchClose.height>=44,'Close needs a usable touch target');
           assert(bounds.hitchCabin.height>=44&&bounds.hitchNext.height>=44,'Camera and lock need usable touch targets');
-          assert(bounds.hitchDock.y+bounds.hitchDock.height<=Math.min(bounds.gas.y,bounds.hand.y),'Stopped dock cannot cover the driving controls');
+          const overlaps=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+          for(const id of ['gas','brake','hand','left']) assert(!overlaps(bounds.hitchDock,bounds[id]),'Stopped dock cannot cover '+id);
+          assert(bounds.hitchAlign.height>=44&&bounds.hitchAlign.width>=44,'Alignment camera needs a usable touch target');
           for(const id of ['hitchClose','hitchCabin','gas','brake','hand','left']) await page.locator('#'+id).tap({trial:true});
         }
       }
       const start=await state();
-      const cdp=portrait?await page.context().newCDPSession(page):null;
+      const cdp=(portrait||compactLandscape)?await page.context().newCDPSession(page):null;
       const touchStart=async id=>{
         const p=await page.locator('#'+id).boundingBox();
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x+p.width/2,y:p.y+p.height/2,id:1}]});
@@ -97,7 +101,7 @@ try {
         assert.equal(labels.hitchCoach,'none');assert.equal(labels.hitchChecklist,'none');
         for(const id of ['hitchDistance','hitchAlign','hitchCabin','hitchClose'])assert.notEqual(labels[id],'none');
         assert(moving.next&&moving.moving);
-        if(portrait)assert(await page.locator('#hitchNext').isHidden(),'Disabled lock does not occupy driving space');
+        if(portrait||compactLandscape)assert(await page.locator('#hitchNext').isHidden(),'Disabled lock does not occupy driving space');
         await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.1,start.distance,{timeout:16000});
       }finally{
         if(cdp)await touchEnd();
@@ -109,7 +113,8 @@ try {
         if(cdp){await touchEnd();await cdp.detach();}
         else await page.keyboard.up('Space');
       }
-      assert(await visible('hitchCoach')&&await visible('hitchChecklist'));
+      assert(await visible('hitchCoach'));
+      if(!compactLandscape)assert(await visible('hitchChecklist'));
       assert(await visible('hitchDistance'));
       assert(await visible('hitchNext'),'Lock prompt returns after stopping');
       await page.locator('#hitchClose').tap();
