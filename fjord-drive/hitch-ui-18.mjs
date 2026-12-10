@@ -1,3 +1,4 @@
+import {hitchPadHold} from './hitch-pad-hold.mjs?v=1';
 import {directionIndex,padLayout} from '../preview-ow3/gamepad-tv-gp1.mjs?v=tv3';
 import {lampState} from './hitch-lighting-13.mjs';
 import * as E from './hitch-engine-14.mjs';
@@ -67,6 +68,10 @@ window.addEventListener('keydown',e=>{
 });
 if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'){
  let working=false,focus=null,layout=padLayout();
+ const workHold=hitchPadHold({
+  stage:()=>E.stage(s),mode:()=>mode,adjust:adjustWork,rate:(action,elapsed)=>E.holdRate(s,action,elapsed),
+  turn:degrees=>{beginClock();turnBy(degrees);refresh(true)}
+ });
  const hint=document.createElement('small');
  hint.id='hitchPadHint';hint.hidden=true;
  $('work').after(hint);
@@ -76,28 +81,30 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')=
   hint.textContent=working?'Retning: juster · '+layout.back+': meny':
    'Opp/ned: meny · '+(layout.family==='playstation'?'□':'X')+': juster · '+layout.ok+': vel';
  }
- document.addEventListener('pointerdown',()=>{working=false;clearFocus();hint.hidden=true},{capture:true,passive:true});
+ document.addEventListener('pointerdown',()=>{working=false;workHold.reset();clearFocus();hint.hidden=true},{capture:true,passive:true});
  const dialog=document.createElement('dialog');
  dialog.id='hitchPadPaused';dialog.setAttribute('aria-labelledby','hitchPadPauseTitle');
  dialog.innerHTML='<strong id="hitchPadPauseTitle">Kontrollen blei kopla frå</strong><p>Klokka er stoppa.</p><button autofocus type="button">Hald fram</button>';
  document.body.append(dialog);
+ window.addEventListener('blur',workHold.cancel);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)workHold.cancel()});
  function resume(){padPaused=false;previous=performance.now();dialog.close()}
  dialog.querySelector('button').onclick=resume;
  dialog.oncancel=e=>e.preventDefault();
  window.gtanjaHitchPadLost=()=>{
   if(padPaused)return;
-  padPaused=true;hold=null;pointer=null;renderer?.cancelDirect();dialog.showModal();missionHUD();
+  padPaused=true;workHold.cancel();hold=null;pointer=null;renderer?.cancelDirect();dialog.showModal();missionHUD();
  };
  window.gtanjaHitchPad=report=>{
   const edges=report.edges??[];layout=padLayout(report.id);
   if(padPaused){if(edges.includes(0))resume();return true}
   if(edges.includes(9))return false;
-  if(edges.includes(1)){if(!working)return false;working=false;showHint();return true}
-  if(edges.includes(2)&&!s.done&&mode!=='lights'){working=!working;if(working)clearFocus();showHint();return true}
-  if(working&&(s.done||mode==='lights'))working=false;
+  if(edges.includes(1)){if(!working)return false;working=false;workHold.reset();showHint();return true}
+  if(edges.includes(2)&&!s.done&&mode!=='lights'){working=!working;workHold.reset();if(working)clearFocus();showHint();return true}
+  if(working&&(s.done||mode==='lights')){working=false;workHold.reset();showHint()}
+  if(working){workHold.step(report,performance.now());return true}
   if(!edges.length&&!report.nav)return true;
   showHint();
-  if(working){if(report.nav)adjustWork(report.nav);return true}
   const entries=[...document.querySelectorAll('button,select,input:not([type=hidden])')].filter(e=>!e.disabled&&!e.closest('[hidden],[inert],dialog:not([open])')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
   if(!entries.length)return true;
   let el=entries.includes(focus)?focus:entries.includes(document.activeElement)?document.activeElement:entries[0];
