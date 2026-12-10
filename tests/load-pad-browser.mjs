@@ -150,7 +150,9 @@ export async function testLoadPad(page){
     console.log('LOAD PAD TIMED PASSED reconnect with held A, frozen clock, deliberate resume');
     return;
   }
-  await packAndApprove(frame,{pulse,focusViaPad},steps);
+  // Group the placements by location, with bases before stacked items. This
+  // shortens the public D-pad route without changing the approved arrangement.
+  await packAndApprove(frame,{pulse,focusViaPad},steps,false,[2,3,6,1,5,0,4]);
   await page.locator('#loadOverlay').waitFor({state:'hidden'});
   await page.locator('#storyPanel').waitFor({state:'visible'});
   const result=await page.locator('#storyPanel').innerText();
@@ -164,19 +166,24 @@ export async function testLoadPad(page){
   console.log('LOAD PAD PASSED',JSON.stringify({result,position:end.position,coupled:end.homeState.coupled}));
 }
 
-async function packAndApprove(frame,{pulse,focusViaPad},positions,net=false){
+async function packAndApprove(frame,{pulse,focusViaPad},positions,net=false,order=positions.map((_,i)=>i)){
   const cursor=frame.locator('#loadPad output');
   await pulse(2); // Xbox X switches to the top-down cargo cursor.
   await cursor.waitFor({state:'visible'});
   assert.match(await frame.locator('#loadPad strong').textContent(),/XBOX.*Plassering/);
   let [cx,cz]=(await cursor.textContent()).match(/(-?\d+) \/ (\d+) cm$/).slice(1).map(Number);
-  for(const [i,[x,z]] of positions.entries()){
+  let selected=0;
+  for(const [i,item] of order.entries()){
+    const forward=(item-selected+positions.length)%positions.length;
+    const backward=(selected-item+positions.length)%positions.length;
+    for(let j=0;j<Math.min(forward,backward);j++)await pulse(forward<=backward?5:4);
+    selected=item;
+    const [x,z]=positions[item];
     while(cx!==x){await pulse(dpad[x<cx?'left':'right']);cx+=x<cx?-5:5}
     while(cz!==z){await pulse(dpad[z<cz?'down':'up']);cz+=z<cz?-5:5}
     assert.match(await cursor.textContent(),new RegExp(' · '+x+' / '+z+' cm$'));
     await pulse(0);
     assert.match(await frame.locator('#progressLabel').textContent(),new RegExp('^'+(i+1)+'/'+positions.length+' lasta'));
-    if(i<positions.length-1)await pulse(5); // RB selects the next object.
     console.log('LOAD PAD placement',i+1,x,z);
   }
   await pulse(1);

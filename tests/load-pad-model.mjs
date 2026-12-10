@@ -24,6 +24,23 @@ assert(E.finish(s),'The no-assist layout selected by 5 cm inputs must pass real 
 assert.deepEqual(moveBedCursor({x:E.spec.w/2,z:E.spec.l},'up',E.spec),{x:E.spec.w/2,z:E.spec.l});
 console.log('Controller grid can pack, secure and approve all seven TanjaTetris items without placement assist (model)');
 
+// The browser acceptance route visits each stack before crossing the bed again.
+const shorter=E.makeGame('tanjatetris','practice');
+E.start(shorter);
+let compactCursor={x:0,z:E.spec.l/2}, compactMoves=0;
+for(const i of [2,3,6,1,5,0,4]){
+ const [x,z]=path[i];
+ while(Math.abs(x-compactCursor.x)>.001){compactCursor=moveBedCursor(compactCursor,x<compactCursor.x?'left':'right',E.spec);compactMoves++}
+ while(Math.abs(z-compactCursor.z)>.001){compactCursor=moveBedCursor(compactCursor,z<compactCursor.z?'down':'up',E.spec);compactMoves++}
+ assert(E.place(shorter,shorter.items[i].id,compactCursor.x,compactCursor.z),shorter.message);
+}
+assert.equal(compactMoves,74);
+assert(E.toggleGroup(shorter),shorter.message);
+assert.deepEqual(E.issues(shorter),[]);
+assert(E.finish(shorter),'The shorter controller route keeps the same approved layout');
+console.log('Short browser route: 74 directional inputs, all seven TanjaTetris items secured (model)');
+
+
 const job=E.makeGame('ombruk','practice');
 E.start(job);
 for(const [i,x] of [-.5,0,.5].entries())assert(E.place(job,job.items[i].id,x,.35),job.message);
