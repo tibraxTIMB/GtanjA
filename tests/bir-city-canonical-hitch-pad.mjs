@@ -120,6 +120,81 @@ async function run(page) {
  assert.deepEqual(end.homeState,before.homeState);
  assert(Math.hypot(before.position.x-end.position.x,before.position.z-end.position.z)<.25);
 }
+async function fullCoupling(page){
+ const pad=await setupPad(page);
+ await mainNav(page,pad,'#titleScreen','#titleGames');
+ await page.locator('#titleAcademy').waitFor({state:'visible'});
+ const before=await page.evaluate(()=>window.lightningDiagnostics());
+ await mainNav(page,pad,'#titleScreen','#titleHitch');
+ await page.locator('#hitchPractice').waitFor({state:'visible'});
+ const frame=await (await page.locator('#hitchPracticeFrame').elementHandle()).contentFrame();
+ await frame.waitForFunction(()=>window.hitchDiagnostics?.().renderer,null,{timeout:60000});
+ assert.equal(new URL(frame.url()).pathname,'/fjord-drive/hitch.html');
+ const diag=()=>frame.evaluate(()=>window.hitchDiagnostics());
+ const x=()=>pad.pulse(2), b=()=>pad.pulse(1);
+ async function hold(button,field,op,goal,label){
+  await pad.setButton(button,1);
+  try{
+   await frame.waitForFunction(({field,op,goal})=>{
+    const d=window.hitchDiagnostics(),v=field==='stage'?d.stage:d.state[field];
+    return op==='ge'?v>=goal:op==='le'?v<=goal:v===goal;
+   },{field,op,goal},{timeout:110000});
+  }finally{await pad.setButton(button,0)}
+  const d=await diag(); console.log(label, JSON.stringify({stage:d.stage,x:d.state.x,z:d.state.z,time:Math.round(d.state.time),h:d.state.h,lift:d.state.liftTest,plug:d.state.angle}));
+ }
+ async function pick(target){
+  for(let j=0;j<20;j++){
+   const {count,goal,active}=await frame.evaluate(target=>{
+    const entries=[...document.querySelectorAll('button,select,input:not([type=hidden])')].filter(e=>!e.disabled&&!e.closest('[hidden],[inert],dialog:not([open])')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+    return {count:entries.length,goal:entries.findIndex(el=>target.startsWith('#')?el.matches(target):el.textContent.trim().replace(/ [✓×]$/,'')===target),active:entries.indexOf(document.activeElement)};
+   },target);
+   assert(goal>=0,'Action not reachable: '+target);
+   if(active===goal){await pad.pulse(0);return}
+   const i=Math.max(0,active),offset=(goal-i+count)%count;await pad.pulse(offset<=count/2?13:12);
+  }
+  throw new Error('Focus did not settle: '+target);
+ }
+ async function change(target){await b();await pick(target);await x();}
+ assert.equal((await diag()).stage,'approach');
+ await x();
+ await hold(12,'stage','eq','wire','Approach');
+ await hold(12,'stage','eq','align','Wire');
+ await change('Sveiv / høgd');
+ await hold(12,'h','ge',482,'Raise above envelope');
+ await change('Posisjon');
+ await hold(12,'z','ge',0,'Centre');
+ await change('Sveiv / høgd');
+ await hold(13,'stage','eq','lift','Seat');
+ await hold(12,'stage','eq','retract','Lift');
+ await hold(13,'stage','eq','jack','Retract');
+ await hold(14,'clamp','le',.01,'Open clamp');
+ await change('Nasehjul');
+ await hold(12,'wheel','ge',.999,'Raise tube');
+ await change('Skru klemma');
+ await hold(15,'stage','eq','plug','Secure tube');
+ await hold(12,'lid','ge',.999,'Lid');
+ await hold(15,'angle','eq',0,'Orient');
+ await hold(12,'insert','ge',.999,'Insert');
+ await hold(15,'stage','eq','lights','Lock');
+ for(const circuit of ['Venstre blink','Høgre blink','Køyrelys','Bremselys']){
+  await pick(circuit);
+  await frame.locator('#reportOK').waitFor({state:'visible'});
+  await frame.waitForFunction(()=>!document.querySelector('#reportOK').disabled,null,{timeout:30000});
+  await pick('#reportOK');
+  console.log('Verified circuit:',circuit);
+ }
+ await pick('#finish');
+ assert.equal(await frame.locator('#title').textContent(),'TANJA KLAR');
+ const endHitch=await diag();
+ assert.equal(endHitch.state.done,true);assert.equal(endHitch.state.tested.length,4);
+ await b();
+ await page.locator('#hitchPractice').waitFor({state:'hidden'});
+ const end=await page.evaluate(()=>window.lightningDiagnostics());
+ assert.equal(end.journey.paused,false);
+ assert.deepEqual(end.homeState,before.homeState);
+ assert(Math.hypot(before.position.x-end.position.x,before.position.z-end.position.z)<.25);
+ console.log('Coupling approved and city unchanged');
+}
 async function touchAndKeyboard(page){
  await page.locator('#titleGames').tap();
  await page.locator('#titleHitch').tap();
@@ -139,8 +214,9 @@ async function touchAndKeyboard(page){
 }
 try {
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- if(process.env.GTANJA_HITCH_INPUT_ONLY!=='1')await check('Canonical Plug & Pray', '/','/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
- await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
+ if(process.env.GTANJA_HITCH_FULL==='1')await check('Canonical Plug & Pray full controller coupling', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},fullCoupling);
+ else if(process.env.GTANJA_HITCH_INPUT_ONLY!=='1')await check('Canonical Plug & Pray', '/','/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
+ if(process.env.GTANJA_HITCH_FULL!=='1')await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
 } finally {
  if(browser)await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
