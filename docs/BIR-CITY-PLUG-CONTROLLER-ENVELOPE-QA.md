@@ -22,3 +22,24 @@ Open clamp {"stage":"jack","x":0,"z":0,"time":288,"h":430,"lift":true,"plug":-68
 The cloud computer restarted during the following wheel phase, not because a test assertion failed. Retained output verifies accepted alignment (14 mm, not exact zero), real latch, lift, retract and opening the clamp. The continuous free-workshop replay did **not** verify connector lock, lamps, finish or return. No hardware test or deploy.
 
 Separate optional built-in scenario, selected through the workshop's normal controller menu: `GTANJA_HITCH_ELECTRICAL=1`. It exercises Blinklysmysteriet, observation/repair, approval and city return. It cannot turn partial free-workshop evidence into a continuous finish. Results are recorded independently.
+
+## Independent electrical scenario: PASS
+
+An independent Chromium 143.0.7499.0 run on the exact same runtime finished with exit code 0. It started from ordinary `/` and chose the real built-in Blinklysmysteriet level with the simulated Xbox controller alone, with no app-state writes. The game intentionally starts this level with the mechanical stage already completed, so this is not one continuous free coupling across the computer reset. After the repair, all four circuits and the approved result were verified, and the controller returned to the same city location/home state, unpaused.
+
+```text
+Selected the built-in Blinklysmysteriet with the controller
+Lid {"stage":"plug","x":0,"z":0,"time":21,"h":430,"lift":true,"plug":-68}
+Orient {"stage":"plug","x":0,"z":0,"time":52,"h":430,"lift":true,"plug":0}
+Insert {"stage":"plug","x":0,"z":0,"time":74,"h":430,"lift":true,"plug":0}
+Lock {"stage":"lights","x":0,"z":0,"time":121,"h":430,"lift":true,"plug":90}
+Observed and repaired faulty right indicator
+Verified circuit: Venstre blink
+Verified circuit: Høgre blink
+Verified circuit: Køyrelys
+Verified circuit: Bremselys
+Coupling approved and city unchanged
+PASS Canonical Plug & Pray controller electrical scenario
+```
+
+Both traces together cover those stages separately. No physical controller, every workshop variant, or release claim.
