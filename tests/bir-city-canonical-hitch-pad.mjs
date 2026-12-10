@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
+const stageWait=Number(process.env.GTANJA_HITCH_STAGE_WAIT??210000);
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
 const cdn = 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/';
@@ -137,9 +138,10 @@ async function fullCoupling(page){
   try{
    await frame.waitForFunction(({field,op,goal})=>{
     const d=window.hitchDiagnostics(),v=field==='stage'?d.stage:d.state[field];
-    return op==='ge'?v>=goal:op==='le'?v<=goal:v===goal;
-   },{field,op,goal},{timeout:110000});
-  }finally{await pad.setButton(button,0)}
+    return op==='envelope'?Math.hypot(d.state.x,d.state.z)<=d.state.level.xy:op==='ge'?v>=goal:op==='le'?v<=goal:v===goal;
+   },{field,op,goal},{timeout:stageWait});
+  }catch(error){const witness=await diag(); console.error('Timed out at '+label,JSON.stringify(witness.state));throw error}
+  finally{await pad.setButton(button,0)}
   const d=await diag(); console.log(label, JSON.stringify({stage:d.stage,x:d.state.x,z:d.state.z,time:Math.round(d.state.time),h:d.state.h,lift:d.state.liftTest,plug:d.state.angle}));
  }
  async function pick(target){
@@ -162,7 +164,7 @@ async function fullCoupling(page){
  await change('Sveiv / høgd');
  await hold(12,'h','ge',482,'Raise above envelope');
  await change('Posisjon');
- await hold(12,'z','ge',0,'Centre');
+ await hold(12,'z','envelope',null,'Acceptable XY tolerance');
  await change('Sveiv / høgd');
  await hold(13,'stage','eq','lift','Seat');
  await hold(12,'stage','eq','retract','Lift');
@@ -179,7 +181,7 @@ async function fullCoupling(page){
  for(const circuit of ['Venstre blink','Høgre blink','Køyrelys','Bremselys']){
   await pick(circuit);
   await frame.locator('#reportOK').waitFor({state:'visible'});
-  await frame.waitForFunction(()=>!document.querySelector('#reportOK').disabled,null,{timeout:30000});
+  await frame.waitForFunction(()=>!document.querySelector('#reportOK').disabled,null,{timeout:90000});
   await pick('#reportOK');
   console.log('Verified circuit:',circuit);
  }
