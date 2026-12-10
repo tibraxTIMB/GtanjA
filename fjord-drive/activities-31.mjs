@@ -24,7 +24,7 @@ export const jobs=[
 ['clowns','Klovnekaravanen',280,[['Vaffelstova','Last ti vaksne sirkusartistar','crowd'],['Idrettsplass','Lever truppen','unload']]],
 ['sheep','Sau på avvegar',240,[['Gardane','Last rømlingsauen i transportbur','goat'],['Hagesenteret','Hent nytt gjerde'],['Gardane','Returner sauen','unload']]],
 ['bureau','Kommunal papirkrise',190,[['Rådhuset','Last søknadspapir','boxes'],['Postterminalen','Send søknad om ny søknad'],['Rådhuset','Returner kopi','unload']]],
-['bike','Tour de Tanja',220,[['Bilverkstaden','Last reservedelar','boxes'],['Fjordbrua','Lever til sykkelklubben','unload']]],
+['bike','Tour de Tanja: Reservedelane',220,[['Bilverkstaden','Hent reservedelane','boxes'],['Fjordbrua','Lever reservedelane til sykkelklubben','unload']]],
 ['cow','Kua på kaffitur',210,[['Gardane','Hent fôr','wood'],['Vaffelstova','Lok kua heimover'],['Gardane','Lever fôret','unload']]],
 ['bos','Bosruta',240,[['Hagesenteret','Hent kvist','wood'],['Sagbruket','Hent trevirke','wood'],['Entreprenørfirmaet','Hent byggjeavfall','boxes'],['BIR','Lever lasta','unload']]],
 ['vaffel','Vaffel-ekspressen',150,[['Vaffelstova','Hent vaflar','boxes'],['Idrettsplass','Lever vaflar','unload']]],
@@ -35,7 +35,14 @@ export const jobs=[
 ['rival','Trailer Wars',350,[['BIR','Start'],['Industriparken','Gunnar sitt mål'],['Hamna','Tommy sitt mål'],['Fjordbrua','Trine sitt mål'],['BIR','Fullfør']]],
 ['talk','Smalltalk Escape',90,[['Sentrum','Avslutt småpraten','talk'],['Vaffelstova','Kom deg vidare']]],
 ['clean','Tanja på stell',120,[['Bensinstasjonen','Fyll tanken','fuel'],['Bil- og hengarvask','Vask Tanja','wash'],['Bilverkstaden','Teknisk kontroll','repair']]]
-].map(([id,title,reward,steps])=>({id,title,reward,steps}));
+].map(([id,title,reward,steps])=>({
+  id,title,reward,steps,
+  ...(id==='bike'?{
+    reason:'Sykkel-Svein treng delar frå bilverkstaden',
+    intro:'Sykkel-Svein: Hent reservedelane på bilverkstaden og køyr dei til laget ved Fjordbrua. Stopp ved den turkise markøren på bakken ved begge stoppa.',
+    outro:'Sykkel-Svein: Reservedelane er framme. No kjem heile laget seg på tur. Takk, Tanja!'
+  }:{})
+}));
 export const incidents=[
 ['busfail','bus','Tanja kollektivtransport','Bussen har havarert. Ti vaksne passasjerar skal på Tanja.',420,[['@unit','Last alle ti passasjerane','crowd'],['Bussterminalen','Lever alle ti','unload']]],
 ['buswaffle','bus','Vaffelbussen','Bussjåføren har låst seg ute med ti passasjerar.',390,[['@unit','Last ti passasjerar','crowd'],['Vaffelstova','Lever reisefølgjet','unload']]],
