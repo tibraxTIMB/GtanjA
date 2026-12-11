@@ -34,7 +34,8 @@ export function directions(route,heading){
  const pts=route.points,steps=[];let total=0,last=0;
  const angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  for(let i=1;i<pts.length;i++){total+=dist(pts[i-1],pts[i]);if(i<pts.length-1&&(!steps.length||total-last>=12)){const a=pts[Math.max(0,i-3)],b=pts[Math.min(pts.length-1,i+3)],d=wrap(angle(pts[i],b)-angle(a,pts[i]));if(Math.abs(d)>.63){steps.push({symbol:d<0?'↱':'↰',text:d<0?'Ta til høgre':'Ta til venstre',distance:total});last=total}}}
- if(pts.length>1&&Math.abs(wrap(angle(pts[0],pts[Math.min(pts.length-1,4)])-heading))>2.25)return {symbol:'↶',text:'Snu når det er trygt',distance:0,steps};
+ const firstLeg=pts.slice(1).find(p=>dist(pts[0],p)>.04);
+ if(firstLeg&&Math.abs(wrap(angle(pts[0],firstLeg)-heading))>2.25)return {symbol:'↶',text:'Snu når det er trygt',distance:0,steps};
  const next=steps[0]??{symbol:'↑',text:'Følg vegen til målet',distance:route.distance};return {...next,steps};
 }
 export const distanceText=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m';

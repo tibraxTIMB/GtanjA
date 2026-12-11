@@ -13,3 +13,15 @@ for(const label of ['Sentrum','Hamna','BIR','Industriparken','Fjordbrua','Fossen
 console.log('NAVIGATION TEST PASS');
 
 const closeTurn=a.route({x:0,z:36},{x:30,z:40});assert.equal(directions(closeTurn,0).symbol,'↰');assert.equal(directions(closeTurn,0).distance,4);console.log('NAV near-turn regression PASS');
+
+// The first leg, not a chord across subsequent bends, decides whether to turn around.
+const hairpin=buildRouteGraph([road([[0,0],[0,8],[-12,8],[-12,-28]])],()=>10);
+const approaching=hairpin.route({x:0,z:6},{x:-12,z:-24});
+assert(approaching);
+assert.equal(directions(approaching,0).symbol,'↱','Approaching a tight bend in the correct direction must not ask for a U-turn');
+assert.equal(directions(approaching,0).distance,2,'A tight bend must still appear at its proper distance');
+assert.equal(directions(approaching,Math.PI).symbol,'↶','Driving the opposite way must still ask for a safe U-turn');
+const repeated={points:[{x:0,z:6},{x:0,z:6},{x:0,z:8}],distance:2};
+assert.equal(directions(repeated,0).symbol,'↑');
+assert.equal(directions(repeated,Math.PI).symbol,'↶');
+console.log('NAV heading follows the first usable leg, including a tight bend and a genuine wrong-way approach PASS');
