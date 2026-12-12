@@ -10,7 +10,7 @@ import {noticeDecision} from './notice-priority-302.mjs';
 import {driveFrameBudget,miniMapView,shouldRefreshMap} from './gameplay-view-250.mjs';
 import {roadFeel,chaseComposition,electricDriveMix} from './road-feel-231.mjs';
 import {installDiploma} from './academy-diploma-221.mjs';
-import {buildRouteGraph,directions,distanceText,timeText,poiKind,paintPin,paintLandscape,paintNavigation} from './navigation-111.mjs';
+import {buildRouteGraph,directions,distanceText,timeText,poiKind,paintPin,paintLandscape,paintNavigation} from './navigation-111.mjs?v=first-leg-corners';
 import {compileTowLoad} from './tow-load-88.mjs';
 import {snapshot,readSession,writeSession,restoreActive,restoreFree,stableJob,draftKeyFor,removeDrafts} from './city-session-86.mjs';
 import {cargoBed} from './cargo-bed-85.mjs';

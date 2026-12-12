@@ -23,7 +23,7 @@ import {noticeDecision} from './notice-priority-302.mjs?v=q41';
 import {driveFrameBudget,miniMapView,shouldRefreshMap} from './gameplay-view-250.mjs';
 import {roadFeel,chaseComposition,electricDriveMix} from './road-feel-231.mjs?v=rx5';
 import {installDiploma} from './academy-diploma-221.mjs';
-import {buildRouteGraph,approachDirections,offroadBearing,distanceText,timeText,poiKind,paintPin,paintLandscape,paintNavigation} from './navigation-111.mjs?v=christmas06-arrival';
+import {buildRouteGraph,approachDirections,offroadBearing,distanceText,timeText,poiKind,paintPin,paintLandscape,paintNavigation} from './navigation-111.mjs?v=first-leg-corners';
 import {compileTowLoad} from './tow-load-88.mjs';
 import {snapshot,readSession,writeSession,restoreActive,restoreFree,stableJob,draftKeyFor,removeDrafts} from './city-session-86.mjs?v=outro1';
 import {cargoBed} from './cargo-bed-85.mjs';

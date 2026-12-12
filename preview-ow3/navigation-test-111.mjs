@@ -36,3 +36,25 @@ const beforeRoute=g.route(before,camp);
 assert.deepEqual(approachDirections(beforeRoute,before,camp),directions(beforeRoute,before.yaw));
 assert.deepEqual(approachDirections(beforeRoute,before,roadEnd),directions(beforeRoute,before.yaw));
 console.log('NAV campsite gives a driveway cue only near the road end PASS');
+
+// The first leg, not a chord across subsequent bends, decides whether to turn around.
+const hairpin=buildRouteGraph([road([[0,0],[0,8],[-12,8],[-12,-28]])],()=>10);
+const approaching=hairpin.route({x:0,z:6},{x:-12,z:-24});
+assert(approaching);
+assert.equal(directions(approaching,0).symbol,'↱','Approaching a tight bend in the correct direction must not ask for a U-turn');
+assert.equal(directions(approaching,0).distance,2,'A tight bend must still appear at its proper distance');
+assert.equal(directions(approaching,Math.PI).symbol,'↶','Driving the opposite way must still ask for a safe U-turn');
+const repeated={points:[{x:0,z:6},{x:0,z:6},{x:0,z:8}],distance:2};
+assert.equal(directions(repeated,0).symbol,'↑');
+assert.equal(directions(repeated,Math.PI).symbol,'↶');
+console.log('NAV heading follows the first usable leg, including a tight bend and a genuine wrong-way approach PASS');
+
+// A sharp first bend must take priority over the chord across a close switchback.
+const switchback=buildRouteGraph([road([[0,0],[0,40],[4,40],[4,42],[-35,42]])],()=>10);
+const firstBend=switchback.route({x:0,z:36},{x:-30,z:42});
+assert(firstBend);
+assert.equal(directions(firstBend,0).symbol,'↰','First turn must be left, not the later switchback direction');
+assert.equal(directions(firstBend,0).distance,4);
+const gentle=buildRouteGraph([road([[0,0],[0,15],[4,29],[12,42],[25,52],[40,56]])],()=>10);
+assert.equal(directions(gentle.route({x:0,z:5},{x:39,z:56}),0).symbol,'↰','Gradual bends still receive preview guidance');
+console.log('NAV first-corner direction and gradual bend warning PASS');
