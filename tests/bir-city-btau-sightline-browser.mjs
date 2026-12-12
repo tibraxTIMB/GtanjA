@@ -5,6 +5,8 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {setupPad} from './load-pad-browser.mjs';
+import {directionIndex} from '../preview-ow3/gamepad-tv-gp1.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
@@ -77,6 +79,49 @@ window.qaBtauRigProjection=()=>{
   }
 }
 
+async function testBtauPad(page){
+ const pad=await setupPad(page,'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)');
+ const pulse={up:12,down:13,left:14,right:15};
+ async function navigate(root,selector){
+  for(let i=0;i<28;i++){
+   const {from,to,points}=await page.evaluate(([root,selector])=>{
+    const els=[...document.querySelector(root).querySelectorAll('button,select,input:not([type=hidden]),summary,a[href]')].filter(e=>!e.disabled&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+    return {from:els.indexOf(document.activeElement),to:els.findIndex(e=>e.matches(selector)),points:els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})};
+   },[root,selector]);
+   assert(to>=0,selector);
+   if(from===to){await pad.pulse(0);return;}
+   const queue=[[Math.max(0,from),[]]],seen=new Set();let route;
+   while(queue.length){
+    const [n,path]=queue.shift();
+    if(seen.has(n))continue;
+    if(n===to){route=path;break;}
+    seen.add(n);
+    for(const d of Object.keys(pulse))queue.push([directionIndex(points,n,d),[...path,d]]);
+   }
+   if(!route?.length){await pad.pulse(13);continue;}
+   await pad.pulse(pulse[route[0]]);
+  }
+  assert.fail('Not reachable: '+selector);
+ }
+ await navigate('#titleScreen','#titleGames');
+ await page.locator('#titleAcademy').waitFor({state:'visible'});
+ await navigate('#titleScreen','#titleBtau');
+ await page.waitForFunction(()=>document.body.classList.contains('parking'));
+ const position=()=>page.evaluate(()=>lightningDiagnostics().position);
+ const start=await position();
+ // L2 is the ordinary back pedal in automatic arcade controls.
+ await pad.setButton(6,.75);
+ try{
+  await page.waitForFunction(p=>{
+   const q=lightningDiagnostics().position;
+   return Math.hypot(q.x-p.x,q.z-p.z)>2;
+  },start,{timeout:28000});
+ }finally{await pad.setButton(6,0);}
+ const after=await position();
+ assert((after.x-start.x)*(start.tx-start.x)+(after.z-start.z)*(start.tz-start.z)>0);
+ await page.waitForFunction(()=>Math.abs(lightningDiagnostics().position.speed)<.05,null,{timeout:10000});
+ console.log('BTAU DUALSENSE',JSON.stringify({gamepad:true,actualReverse:Math.hypot(after.x-start.x,after.z-start.z)}));
+}
 async function testSightline(page){
  await page.locator('#titleGames').tap();
  await page.locator('#titleBtau').tap();
@@ -164,5 +209,6 @@ async function testSightline(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Ordinary BTAU exterior sightline and reverse','/','/fjord-drive/weltbau.html',{viewport:{width:852,height:393},hasTouch:true},testSightline);
+ if(process.env.GTANJA_BTAU_PS5==='1')await check('Simulated DualSense opens BTAU and reverses','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testBtauPad);
+ else await check('Ordinary BTAU exterior sightline and reverse','/','/fjord-drive/weltbau.html',{viewport:{width:852,height:393},hasTouch:true},testSightline);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
