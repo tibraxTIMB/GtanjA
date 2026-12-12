@@ -120,7 +120,7 @@ async function run(page) {
  assert.deepEqual(end.homeState,before.homeState);
  assert(Math.hypot(before.position.x-end.position.x,before.position.z-end.position.z)<.25);
 }
-async function fullCoupling(page){
+async function fullCoupling(page, releaseOnly = false){
  const pad=await setupPad(page);
  await mainNav(page,pad,'#titleScreen','#titleGames');
  await page.locator('#titleAcademy').waitFor({state:'visible'});
@@ -158,12 +158,53 @@ async function fullCoupling(page){
     return {count:entries.length,goal:entries.indexOf(candidates[0]),active:entries.indexOf(document.activeElement),matches:candidates.length};
    },{target,scope});
    assert.equal(matches,1,'Control must be unique: '+target);
-   if(active===goal){await pad.pulse(0);return}
+   if(active===goal){if(target!=='#level')await pad.pulse(0);return}
    const i=Math.max(0,active),offset=(goal-i+count)%count;await pad.pulse(offset<=count/2?13:12);
   }
   throw new Error('Focus did not settle: '+target);
  }
  async function change(target){await b();await pick(target,'#controls');await x();}
+ if(releaseOnly){
+  // Native player-selectable scenario; the game starts it coupled, not the test.
+  await pick('#level');
+  for(let i=0;i<10;i++)await pad.pulse(15);
+  assert.equal(await frame.locator('#level').inputValue(),'park');
+  assert.equal((await diag()).stage,'unplug');
+  await x();
+  await hold(13,'angle','eq',0,'Unlock plug');
+  await hold(13,'stage','eq','drop','Unplug');
+  await change('Senk nasehjul');
+  await pad.pulse(13);
+  const blocked=(await diag()).state;
+  assert.equal(blocked.contact,'clamp');
+  assert.equal(blocked.wheel,1);
+  assert(blocked.latched&&blocked.wire===1);
+  await change('Skru klemma');
+  await hold(14,'clamp','le',.01,'Open clamp');
+  await change('Senk nasehjul');
+  await hold(13,'wheel','eq',0,'Lower wheel');
+  await change('Skru klemma');
+  await hold(15,'stage','eq','support','Secure wheel');
+  await hold(12,'stage','eq','release','Support');
+  await change('Opne handtak');
+  await hold(12,'handle','ge',.95,'Open handle');
+  await change('Sveiv opp');
+  await hold(12,'stage','eq','unwire','Lift clear');
+  await hold(13,'stage','eq','retreat','Release wire');
+  await hold(13,'stage','eq','detached','Park');
+  const result=(await diag()).state;
+  assert(result.done&&result.parked&&result.separated&&!result.latched&&!result.locked);
+  assert.deepEqual([result.insert,result.wire,result.retract,result.wheel,result.clamp,result.z],[0,0,0,0,1,-300]);
+  assert(result.releaseResult&&result.blockedCount>result.releaseBlocks);
+  assert.equal(await frame.locator('#title').textContent(),'TANJA FRÅKOPLA');
+  await b();
+  await page.locator('#hitchPractice').waitFor({state:'hidden'});
+  const end=await page.evaluate(()=>window.lightningDiagnostics());
+  assert.equal(end.journey.paused,false);
+  assert.deepEqual(end.homeState,before.homeState);
+  assert(Math.hypot(before.position.x-end.position.x,before.position.z-end.position.z)<.25);
+  return;
+ }
  assert.equal((await diag()).stage,'approach');
  await x();
  await hold(12,'stage','eq','wire','Approach');
@@ -223,9 +264,10 @@ async function touchAndKeyboard(page){
 }
 try {
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- if(process.env.GTANJA_HITCH_FULL==='1')await check('Canonical Plug & Pray full controller coupling', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},fullCoupling);
+ if(process.env.GTANJA_HITCH_RELEASE==='1')await check('Canonical Plug & Pray full controller release', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},page=>fullCoupling(page,true));
+ else if(process.env.GTANJA_HITCH_FULL==='1')await check('Canonical Plug & Pray full controller coupling', '/','/fjord-drive/weltbau.html',{viewport:{width:840,height:480}},fullCoupling);
  else if(process.env.GTANJA_HITCH_INPUT_ONLY!=='1')await check('Canonical Plug & Pray', '/','/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
- if(process.env.GTANJA_HITCH_FULL!=='1')await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
+ if(process.env.GTANJA_HITCH_FULL!=='1'&&process.env.GTANJA_HITCH_RELEASE!=='1')await check('Canonical Plug & Pray touch and keyboard', '/','/fjord-drive/weltbau.html',{viewport:{width:390,height:844},hasTouch:true},touchAndKeyboard);
 } finally {
  if(browser)await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
