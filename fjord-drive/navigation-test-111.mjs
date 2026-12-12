@@ -25,3 +25,13 @@ const repeated={points:[{x:0,z:6},{x:0,z:6},{x:0,z:8}],distance:2};
 assert.equal(directions(repeated,0).symbol,'↑');
 assert.equal(directions(repeated,Math.PI).symbol,'↶');
 console.log('NAV heading follows the first usable leg, including a tight bend and a genuine wrong-way approach PASS');
+
+// A sharp first bend must take priority over the chord across a close switchback.
+const switchback=buildRouteGraph([road([[0,0],[0,40],[4,40],[4,42],[-35,42]])],()=>10);
+const firstBend=switchback.route({x:0,z:36},{x:-30,z:42});
+assert(firstBend);
+assert.equal(directions(firstBend,0).symbol,'↰','First turn must be left, not the later switchback direction');
+assert.equal(directions(firstBend,0).distance,4);
+const gentle=buildRouteGraph([road([[0,0],[0,15],[4,29],[12,42],[25,52],[40,56]])],()=>10);
+assert.equal(directions(gentle.route({x:0,z:5},{x:39,z:56}),0).symbol,'↰','Gradual bends still receive preview guidance');
+console.log('NAV first-corner direction and gradual bend warning PASS');
