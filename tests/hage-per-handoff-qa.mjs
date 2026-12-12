@@ -62,8 +62,48 @@ async function check(name, entry, expectedPath, options, run, init) {
 
 
 const roadProbe=String.raw`
+window.qaBjarteReverse=()=>{
+ const step=current(cityJob),target=step?.target;
+ if(!target||step.kind!=='reverse'||!homeState.coupled)return null;
+ const snap=()=>({pose:{x:p.x,z:p.z,yaw:p.yaw},tx:p.tx,tz:p.tz,gear:p.gear,
+  speed:p.speed,angle:p.articulation,distance:p.distance,cargo:cityJob?.cargo,
+  reversed:cityJob?.reverse,gap:Math.hypot(p.tx-target.x,p.tz-target.z),ready:ready(cityJob,p)});
+ const start=snap(),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),dx=p.tx-target.x,dz=p.tz-target.z;
+ const buttons=Array.from({length:17},()=>({pressed:false,touched:false,value:0}));
+ const pad={id:'Xbox One Controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons};
+ Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+ const manual=(gas,brake)=>{for(const [i,v] of [[7,gas],[6,brake]]){buttons[i].value=v;buttons[i].pressed=v>.5;}};
+ const cap=(n,a,b)=>Math.min(b,Math.max(a,n));
+ const started=performance.now();
+ let phase='align',why=null,until=started+450,travel=0,lastDistance=start.distance;
+ const stop=(mode,whyNot=null)=>{phase=mode;why=whyNot;manual(0,0);};
+ if(dx*fx+dz*fz>=-4||Math.abs(dx*fz-dz*fx)>=2||p.gear!==1)stop('blocked','straight approach needed');
+ window.qaBjarteReverseStatus=()=>({phase,why,start,actualReverseTravel:travel,...snap()});
+ app.on('update',()=>{
+  if(phase==='done'||phase==='blocked')return;
+  const now=performance.now(),v=snap();
+  if(v.gear===-1&&v.gap<15)travel+=Math.max(0,v.distance-lastDistance);
+  lastDistance=v.distance;
+  if(now-started>74000||v.distance-start.distance>32||!homeState.coupled||paused)return stop('blocked','maneuver bound');
+  if(now<until)return;
+  const a=(v.tx-target.x)*fx+(v.tz-target.z)*fz,cross=Math.abs((v.tx-target.x)*fz-(v.tz-target.z)*fx);
+  if(phase==='align'){
+   if(a>3.7){phase='settle-forward';manual(.8,.8);}
+   else manual(cap(.19+(1.55-v.speed)*.28,.04,.61),0);
+  }else if(phase==='settle-forward'&&Math.abs(v.speed)<.025){
+   if(cross>2||Math.abs(v.angle)>.14||a>5.7)return stop('blocked','approach alignment');
+   phase='neutral';until=now+450;manual(0,0);
+  }else if(phase==='neutral'){phase='reverse';manual(0,.5);}
+  else if(phase==='reverse'){
+   if(v.gear===-1&&v.reversed>=2.12&&v.gap<2.35){phase='settle-reverse';manual(.8,.8);}
+   else if(a< -1.8||Math.abs(v.angle)>.4)return stop('blocked','missed straight reverse window');
+   else manual(0,cap(.32+(.85+v.speed)*.40,.14,.72));
+  }else if(phase==='settle-reverse'&&Math.abs(v.speed)<.035)stop('done');
+ });
+ return window.qaBjarteReverseStatus();
+};
 window.qaHageRoad=(mode='home', kind='normal')=>{
- const per=mode==='per'||mode==='vigdis'||mode==='petra',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
+ const per=mode==='per'||mode==='vigdis'||mode==='petra'||mode==='reverse-approach',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
  const target=gate?{x:birExitGoal.x,z:birExitGoal.z-26,label:'BIR · Innkøyring'}:navigationGoal();
  const path=gate?{points:[{x:birExitGoal.x,z:birExitGoal.z-9}]}:roadRoute(target);
  if(!target||!path||!path.points.length)return null;
@@ -209,6 +249,76 @@ async function finishPer(page){
  await page.reload();
  await page.locator('#titleContinue').click({timeout:60000});
  assert.equal((await diag()).campaign.next,'story:vigdis');
+}
+async function finishBjarte(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ const diag=()=>page.evaluate(()=>lightningDiagnostics());
+ const mark=async name=>{if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,name+'.json'),JSON.stringify(await page.context().storageState()));};
+ const act=page.locator('#activityAction'), featured=page.locator('#featuredStart');
+ const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
+ const drive=async (goal,mode='per')=>{
+  const depart=await page.evaluate(mode=>qaHageRoad(mode),mode);
+  assert.equal(depart?.goal,goal);
+  console.log('BJARTE LEG DEPART',JSON.stringify(depart));
+  let arrived;
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:385000,polling:300});}
+  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('BJARTE LEG TRACE',JSON.stringify(arrived));}
+  assert.equal(arrived.reason,'arrived');
+  assert(arrived.driven>15&&arrived.coupled&&arrived.jump<3);
+ };
+ if(process.env.GTANJA_BJARTE_RESUME==='1'){
+  const saved=(await save()).active;
+  assert.equal(saved.id,'story:bjarte');assert.equal(saved.i,1);
+  await page.locator('#titleContinue').click({timeout:60000});
+  await page.locator('#titleScreen').waitFor({state:'hidden'});
+ }else{
+ assert.equal((await save()).progress.completed['story:fool'],1);
+ await page.locator('#titleJobs').click();
+ await featured.waitFor({state:'visible'});
+ assert.equal(await page.locator('#featuredInfo').textContent(),'Betrevitar-Bjarte · StropShop');
+ assert.equal(await featured.textContent(),'Vis rute til oppdrag');
+ await featured.click();
+ await page.locator('#mapClose').click({timeout:15000});
+ await drive('StropShop');
+ await mark('bjarte-at-station-browser');
+ await page.locator('#activityOpen').click({timeout:12000});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ assert.match(await page.locator('#storyPrompt').textContent(),/Bjarte: .*aldri rygga/);
+ await choose('Start køyring');
+ await act.click({timeout:12000});
+ await choose('Sjekk fri plass og sikt');
+ await choose('Stopp og rett opp ved å køyra fram');
+ await choose('Fortset oppdraget');
+ const started=(await save()).active;
+ assert.equal(started.id,'story:bjarte');assert.equal(started.i,1);assert.equal(started.cargo,'boxes');
+ await mark('bjarte-picked-browser');
+ await drive('SafeHouse','reverse-approach');
+ await mark('bjarte-before-reverse-browser');
+ }
+ assert(await act.isDisabled(),'Reached SafeHouse without doing reverse yet');
+ await page.evaluate(()=>qaBjarteReverse());
+ await page.waitForFunction(()=>['done','blocked'].includes(qaBjarteReverseStatus()?.phase),null,{timeout:85000,polling:250});
+ const park=await page.evaluate(()=>qaBjarteReverseStatus());
+ console.log('BJARTE REVERSE TRACE',JSON.stringify(park));
+ assert(park.phase==='done'&&park.ready&&park.gear===-1&&park.reversed>=2&&park.gap<3&&Math.abs(park.angle)<.28);
+ if(process.env.GTANJA_REVERSE_METER==='1'){assert(Math.abs(park.reversed-park.actualReverseTravel)<.03,'Displayed reverse distance must equal physical travel');}
+ await act.click({timeout:15000});
+ assert.equal((await save()).active.i,2);
+ await mark('bjarte-reverse-approved-browser');
+ if(process.env.GTANJA_REVERSE_METER==='1')return;
+ await drive('StropShop');
+ await act.click({timeout:12000});
+ await page.locator('#storyPanel').waitFor({state:'visible'});
+ assert.match(await page.locator('#storyPrompt').textContent(),/akkurat slik/);
+ const done=await save();
+ assert.equal(done.active,null);assert.equal(done.progress.completed['story:bjarte'],1);
+ assert.equal((await diag()).campaign.next,'story:sladre');
+ await mark('bjarte-completed-browser');
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ assert.equal((await diag()).campaign.next,'story:sladre');
+ console.log('BJARTE COMPLETE',JSON.stringify({reward:done.progress.best['story:bjarte'],stars:done.progress.stars['story:bjarte'],next:'story:sladre'}));
 }
 async function explainPetraScore(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
@@ -468,5 +578,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
