@@ -298,11 +298,51 @@ async function driveToSafeHouse(page,read,approved) {
  await page.locator('#storyPanel').waitFor({state:'visible'});
  assert.match(await page.locator('#storyTitle').textContent(),/last/i);
  console.log('HAGE SAFEHOUSE INSPECTION OPEN',await page.locator('#storyPrompt').textContent());
+ const prompt=page.locator('#storyPrompt');
+ const answers=page.locator('#storyChoices');
+ const questions=[
+  ['Kva kjem nedst?', 'Tunge greiner'],
+  ['Korleis legg du småkvist?', 'Jamnt mellom greinene'],
+  ['Kva sikrar det lause?', 'Nett og eigna sikring'],
+ ];
+ for(const [i,[question,answer]] of questions.entries()){
+  assert((await prompt.textContent()).includes((i+1)+'/3 · '+question));
+  await answers.getByRole('button',{name:answer,exact:true}).click();
+  const active=(await read()).active;
+  assert.equal(active.i,1, 'questions alone must not skip the inspection stage');
+  assert.equal(active.runId,approved.runId);
+ }
+ await answers.getByRole('button',{name:'Fortset oppdraget',exact:true}).click();
+ await page.locator('#storyPanel').waitFor({state:'hidden'});
+ const bir=(await read()).active;
+ assert.equal(bir.runId,approved.runId);
+ assert.equal(bir.i,2);
+ assert.deepEqual(bir.loadApproved,approved.loadApproved);
+ assert.deepEqual(bir.profile.cargo,approved.profile.cargo);
+ assert.equal(bir.storyTasks['1'].round,3);
+ assert.equal(bir.storyTasks['1'].mistakes,0);
+ assert.equal(bir.storyTasks['1'].done,true);
+ const goal=()=>page.evaluate(()=>lightningDiagnostics().navigation.goal);
+ assert.equal(await goal(),'BIR');
+ if(process.env.GTANJA_HAGE_BIR_SAVE)await writeFile(process.env.GTANJA_HAGE_BIR_SAVE,JSON.stringify(await page.context().storageState()));
+ console.log('HAGE ALL INSPECTION QUESTIONS PASSED; BIR NEXT',JSON.stringify({run:bir.runId,phase:bir.i,task:bir.storyTasks['1'],goal:await goal(),distance:road.driven}));
+ await page.reload();
+ await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+ await page.locator('#titleContinue').click();
+ await page.locator('#titleScreen').waitFor({state:'hidden'});
+ const resumed=(await read()).active;
+ assert.equal(resumed.runId,bir.runId);
+ assert.equal(resumed.i,2);
+ assert.deepEqual(resumed.storyTasks,bir.storyTasks);
+ assert.deepEqual(resumed.profile.cargo,bir.profile.cargo);
+ assert.equal(await goal(),'BIR');
+ console.log('HAGE BIR STAGE RESTORED',JSON.stringify({phase:resumed.i,goal:await goal(),cargo:resumed.profile.cargo.map(o=>o.kg)}));
+
 
 
 }
 
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Hagebonanza restored approved cargo physically arrives at SafeHouse','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testGardenSafety,seedHagesenteret);
+ await check('Hagebonanza drives to SafeHouse, passes inspection and preserves BIR stage','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testGardenSafety,seedHagesenteret);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
