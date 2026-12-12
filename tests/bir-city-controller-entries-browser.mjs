@@ -38,7 +38,7 @@ async function check(name, entry, expectedPath, options, run, init) {
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
   try {
-    if (init) await page.addInitScript(init);
+    if (init) await page.addInitScript(init,process.env.GTANJA_PS5==='1'?'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)':'Xbox One Controller');
     await page.goto(origin + entry);
     await page.waitForURL(url => url.pathname === expectedPath);
     await page.waitForFunction(() => {
@@ -57,7 +57,7 @@ async function check(name, entry, expectedPath, options, run, init) {
 }
 
 // A standard Gamepad API double, not physical hardware and not keyboard emulation.
-function installPad() {
+function installPad(deviceId) {
   const held = new Set();
   const axes=[0,0,0,0];
   window.qaSetXbox=(button,pressed)=>pressed?held.add(button):held.delete(button);
@@ -65,7 +65,7 @@ function installPad() {
   window.qaPadConnected=true;
   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
     window.qaPadCalls++;
-    return !window.qaPadConnected?[{id:'Xbox Spare',mapping:'standard',connected:true,index:1,timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({pressed:i===7&&held.has(7),touched:false,value:i===7&&held.has(7)?1:0}))}]:[{id:'Xbox One Controller',mapping:'standard',connected:true,index:0,
+    return !window.qaPadConnected?[{id:'Xbox Spare',mapping:'standard',connected:true,index:1,timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({pressed:i===7&&held.has(7),touched:false,value:i===7&&held.has(7)?1:0}))}]:[{id:deviceId,mapping:'standard',connected:true,index:0,
       timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({
         pressed:held.has(i),touched:held.has(i),value:held.has(i)?1:0
       }))}];
@@ -148,6 +148,7 @@ async function probeController(page, supported, disconnect=false) {
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const options={viewport:{width:1280,height:720}};
+  if(process.env.GTANJA_PS5==='1')console.log('Simulated standard-mapped DualSense (not physical hardware)');
   await check('Canonical BIR CITY controller and keyboard recovery','/','/fjord-drive/weltbau.html',options,page=>probeController(page,true,true),installPad);
   await check('Comparison with separately routed Open World preview','/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',options,page=>probeController(page,true),installPad);
 } finally {
