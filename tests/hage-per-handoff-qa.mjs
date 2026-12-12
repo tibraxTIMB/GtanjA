@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
@@ -33,6 +33,7 @@ async function check(name, entry, expectedPath, options, run, init) {
   for(const group of saved.origins)group.origin=origin;
   const page = await browser.newPage({...options,storageState:saved});
   const errors = [];
+  page.on('console',m=>{if(m.text().startsWith('HAGE '))console.log(m.text());});
   page.on('pageerror', error => errors.push(error.message));
   await page.route(cdn + '**', async route => {
     const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
@@ -62,7 +63,7 @@ async function check(name, entry, expectedPath, options, run, init) {
 
 const roadProbe=String.raw`
 window.qaHageRoad=(mode='home')=>{
- const exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
+ const per=mode==='per',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
  const target=gate?{x:birExitGoal.x,z:birExitGoal.z-26,label:'BIR · Innkøyring'}:navigationGoal();
  const path=gate?{points:[{x:birExitGoal.x,z:birExitGoal.z-9}]}:roadRoute(target);
  if(!target||!path||!path.points.length)return null;
@@ -111,7 +112,7 @@ window.qaHageRoad=(mode='home')=>{
    recoveryLog('released-both-pedals',{mode});
    neutralUntil=now+450;set(6,0);set(7,0);fake.axes[0]=0;return;
   }
-  function playableStop(){return exiting?!birWorld&&d<7.5:gate?birWorld&&d<7.5:station?!!drop&&hardanger.bir.atStation(p,drop):bir?d<8.2:ready(cityJob,p)}
+  function playableStop(){return exiting?!birWorld&&d<7.5:gate?birWorld&&d<7.5:station?!!drop&&hardanger.bir.atStation(p,drop):bir||per?d<8.2:ready(cityJob,p)}
   if(recovery){
    const elapsed=now-recovery.at, moved=Math.hypot(p.x-recovery.x,p.z-recovery.z);
    if(elapsed<450){set(6,0);set(7,0);fake.axes[0]=0;return;}
@@ -138,7 +139,7 @@ window.qaHageRoad=(mode='home')=>{
   if(performance.now()-lastSample>1500){lastSample=performance.now();samples.push(sample());if(samples.length>9)samples.shift();}
   const playable=playableStop();
   if(playable&&Math.abs(p.speed)<.20)nearRest++;else nearRest=0;
-  if(nearRest>3||performance.now()-started>(bir?370000:gate?90000:exiting?260000:station?175000:145000)||!homeState.coupled||paused){
+  if(nearRest>3||performance.now()-started>(bir||per?370000:gate?90000:exiting?260000:station?175000:145000)||!homeState.coupled||paused){
    stopReason=nearRest>3?'arrived':!homeState.coupled?'uncoupled':paused?'paused':'time-limit';set(6,0);set(7,0);fake.axes[0]=0;app.autoRender=true;return;
   }
   let closest=Infinity,best=progress;
@@ -163,6 +164,46 @@ window.qaHageRoad=(mode='home')=>{
 };
 `;
 
+async function finishPer(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ const diag=()=>page.evaluate(()=>lightningDiagnostics());
+ const active=(await save()).active;
+ assert.equal(active.id,'story:per');assert.equal(active.i,1);
+ assert.equal(active.storyTasks[0].done,true);
+ await page.locator('#titleContinue').click();
+ await page.locator('#titleScreen').waitFor({state:'hidden'});
+ const drive=async goal=>{
+  const depart=await page.evaluate(()=>qaHageRoad('per'));
+  assert.equal(depart?.goal,goal);
+  console.log('PER LEG DEPART',JSON.stringify(depart));
+  let arrived;
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:385000,polling:300});}
+  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('PER LEG TRACE',JSON.stringify(arrived));}
+  assert.equal(arrived.reason,'arrived');
+  assert(arrived.driven>20&&arrived.coupled&&arrived.jump<3);
+ };
+ await drive('Ombruksbutikken');
+ const action=page.locator('#activityAction');
+ await action.click({timeout:16000});
+ const found=(await save()).active;
+ assert.equal(found.i,2);assert.equal(found.cargo,'boxes');assert.equal(found.runId,active.runId);
+ assert.equal((await diag()).navigation.goal,'Bensinstasjonen');
+ if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,'per-found-grill-browser.json'),JSON.stringify(await page.context().storageState()));
+ console.log('PER PICKUP',{run:found.runId,cargo:found.cargo});
+ await drive('Bensinstasjonen');
+ await action.click({timeout:16000});
+ await page.locator('#storyPanel').waitFor({state:'visible',timeout:16000});
+ const done=await save();
+ assert.equal(done.active,null);
+ assert.equal(done.progress.completed['story:per'],1);
+ assert.equal(done.progress.completed['story:kvist'],1);
+ assert.equal((await diag()).campaign.next,'story:vigdis');
+ console.log('PER COMPLETE',JSON.stringify({best:done.progress.best['story:per'],stars:done.progress.stars['story:per'],next:(await diag()).campaign.next}));
+ if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,'per-completed-browser.json'),JSON.stringify(await page.context().storageState()));
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ assert.equal((await diag()).campaign.next,'story:vigdis');
+}
 async function routeToPer(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -193,9 +234,60 @@ async function routeToPer(page){
   assert.equal(report.nav,'Bensinstasjonen','Selected chapter route should continue after the mandatory BIR exit');
  }
  assert.equal((await save()).active,null,'Routing must not start the story before meeting Per');
+ if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,'per-from-gate-browser.json'),JSON.stringify(await page.context().storageState()));
+ const journey=await page.evaluate(()=>qaHageRoad('per'));
+ assert.equal(journey?.goal,'Bensinstasjonen');
+ console.log('PER ROAD DEPART',JSON.stringify(journey));
+ let arrived;
+ try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:385000,polling:300});}
+ finally{
+  arrived=await page.evaluate(()=>qaHageRoadStatus());
+  console.log('PER ROAD TRACE',JSON.stringify(arrived));
+ }
+ assert.equal(arrived.reason,'arrived');
+ assert(arrived.driven>20&&arrived.coupled&&arrived.jump<3);
+ if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,'per-at-station-browser.json'),JSON.stringify(await page.context().storageState()));
+ const board=page.locator('#activityOpen'),featured=page.locator('#featuredStart');
+ await board.click({timeout:12000});
+ await featured.waitFor({state:'visible'});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ await page.locator('#storyPanel').waitFor({state:'visible'});
+ assert.match(await page.locator('#storyPrompt').textContent(),/Per:.*1997/);
+ const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
+ await choose('Start køyring');
+ const action=page.locator('#activityAction');
+ await action.waitFor({state:'visible'});
+ await action.click();
+ assert.match(await page.locator('#storyPrompt').textContent(),/mista grillrista/);
+ await choose('Korleis var ferien i 1997?');
+ assert.match(await page.locator('#storyPrompt').textContent(),/mista grillrista/);
+ await choose('Kvar såg du ho sist?');
+ assert.match(await page.locator('#storyPrompt').textContent(),/ny historie/);
+ const mid=(await save()).active;
+ assert.equal(mid.id,'story:per');
+ assert.equal(mid.storyTasks[0].mistakes,1);
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ await page.locator('#titleScreen').waitFor({state:'hidden'});
+ await action.click({timeout:20000});
+ assert.match(await page.locator('#storyPrompt').textContent(),/ny historie/);
+ await choose('Styr praten tilbake til ombruk');
+ await choose('Eg må stikka, BIR stenger om 10 minutt');
+ await choose('Fortset oppdraget');
+ const next=(await save()).active;
+ assert.equal(next.id,'story:per');
+ assert.equal(next.runId,mid.runId);
+ assert.equal(next.i,1);
+ assert.equal(next.storyTasks[0].mistakes,1);
+ assert(next.storyTasks[0].done);
+ assert.equal((await diag()).navigation.goal,'Ombruksbutikken');
+ if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,'per-after-dialogue-browser.json'),JSON.stringify(await page.context().storageState()));
+ console.log('PER DIALOGUE PASS',JSON.stringify({run:next.runId,goal:'Ombruksbutikken',driven:arrived.driven,phase:next.i,mistakes:next.storyTasks[0].mistakes}));
+
  console.log('PER ROUTE',JSON.stringify({from:d.position,goal:d.navigation.goal,points:d.navigation.route.points.length}));
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Per listed and routed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},routeToPer);
+ await check('Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
