@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+import {extname, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+
+const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
+const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
+  '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
+const cdn = 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/';
+const engine = resolve(root, 'node_modules/playcanvas');
+const server = createServer(async (req, res) => {
+  try {
+    const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = resolve(root, '.' + (name.endsWith('/') ? name + 'index.html' : name));
+    if (!file.startsWith(root + sep)) throw new Error('Outside project');
+    const content = await readFile(file);
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    res.end(content);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+
+async function check(name, entry, expectedPath, options, run, init) {
+  const page = await browser.newPage(options);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(cdn + '**', async route => {
+    const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
+    if (!file.startsWith(engine + sep)) return route.abort();
+    await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
+  });
+  try {
+    if (init) await page.addInitScript(init);
+    await page.goto(origin + entry);
+    await page.waitForURL(url => url.pathname === expectedPath);
+    await page.waitForFunction(() => {
+      const loading = document.querySelector('#loading');
+      return loading?.hidden || loading?.textContent.includes('Oppstartsfeil');
+    }, null, {timeout: 60000});
+    assert.equal(await page.locator('#loading').isHidden(), true, await page.locator('#loading').textContent());
+    await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+    await page.waitForFunction(() => window.lightningDiagnostics?.().titleHero?.active, null, {timeout:60000});
+    if (run) await run(page);
+    assert.deepEqual(errors, [], 'Unhandled browser errors');
+    console.log('PASS ' + name);
+  } finally {
+    await page.close();
+  }
+}
+
+// A standard Gamepad API double, not physical hardware and not keyboard emulation.
+function installPad() {
+  const held = new Set();
+  const axes=[0,0,0,0];
+  window.qaSetXbox=(button,pressed)=>pressed?held.add(button):held.delete(button);
+  window.qaPadCalls=0;
+  window.qaPadConnected=true;
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
+    window.qaPadCalls++;
+    return !window.qaPadConnected?[{id:'Xbox Spare',mapping:'standard',connected:true,index:1,timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({pressed:i===7&&held.has(7),touched:false,value:i===7&&held.has(7)?1:0}))}]:[{id:'Xbox One Controller',mapping:'standard',connected:true,index:0,
+      timestamp:performance.now(),axes,buttons:Array.from({length:17},(_,i)=>({
+        pressed:held.has(i),touched:held.has(i),value:held.has(i)?1:0
+      }))}];
+  }});
+}
+const get=page=>page.evaluate(()=>({calls:window.qaPadCalls,diagnostics:window.lightningDiagnostics()}));
+const toggle=(page,n,on)=>page.evaluate(([i,v])=>window.qaSetXbox(i,v),[n,on]);
+
+async function probeController(page, supported, disconnect=false) {
+  const initial=await get(page);
+  await toggle(page,0,true);
+  let remained;
+  try {
+    if(supported) await page.locator('#titleScreen').waitFor({state:'hidden',timeout:18000});
+    else await page.evaluate(()=>new Promise(resolve=>{
+      let frames=0;function frame(){if(++frames===18)resolve();else requestAnimationFrame(frame)}requestAnimationFrame(frame);
+    }));
+    remained=await page.locator('#titleScreen').isVisible();
+  } finally { await toggle(page,0,false); }
+  const postTitle=await get(page);
+  if(supported){
+    assert(!remained);
+    assert(postTitle.calls>initial.calls);
+    await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+  }else{
+    assert(remained,'Canonical controller availability changed: update this known-gap test');
+    assert.equal(postTitle.calls,0,'No gamepad polling on the canonical game script');
+    await page.locator('#titleContinue').click();
+    await page.locator('#titleScreen').waitFor({state:'hidden'});
+  }
+  const start=(await get(page)).diagnostics.position.distance;
+  await toggle(page,7,true);
+  try{
+    if(supported){
+      await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.5,start,{timeout:23000});
+    }else{
+      await page.evaluate(()=>new Promise(resolve=>{
+        let frames=0;function frame(){if(++frames===18)resolve();else requestAnimationFrame(frame)}requestAnimationFrame(frame);
+      }));
+    }
+  }finally{await toggle(page,7,false);}
+  const measured=await get(page);
+  const driven=measured.diagnostics.position.distance-start;
+  if(!supported){
+    assert.equal(measured.calls,0);
+    assert(driven<.15,'Trigger should not be attributed to a functioning canonical controller');
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.5,start,{timeout:23000});}
+    finally{await page.keyboard.up('ArrowUp');}
+  }
+  if(disconnect){
+    await toggle(page,7,true);
+    await page.waitForFunction(()=>window.lightningDiagnostics().position.speed>.4);
+    await page.evaluate(()=>window.qaPadConnected=false);
+    await page.locator('#settings').waitFor({state:'visible'});
+    const paused=(await get(page)).diagnostics;
+    assert.equal(paused.position.speed,0);
+    assert.equal(paused.controls.gas,0);
+    await page.waitForTimeout(200);
+    assert.equal((await get(page)).diagnostics.position.distance,paused.position.distance,'Held spare input must not silently take over');
+    await toggle(page,7,false);
+    await page.evaluate(()=>window.qaPadConnected=true);
+    await page.waitForFunction(()=>window.qaPadCalls>0);
+    const ticks=(await get(page)).calls;
+    await page.waitForFunction(ticks=>window.qaPadCalls>ticks+2,ticks);
+    await toggle(page,0,true);
+    try{await page.locator('#settings').waitFor({state:'hidden'});}
+    finally{await toggle(page,0,false);}
+    const resumed=(await get(page)).diagnostics;
+    assert.equal(resumed.position.distance,paused.position.distance);
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(start=>window.lightningDiagnostics().position.distance>start+.5,resumed.position.distance,{timeout:23000});}
+    finally{await page.keyboard.up('ArrowUp');}
+    console.log('CANONICAL CONTROLLER RECOVERY: active controller loss stops and pauses despite held spare; fresh reconnect and confirm resume; keyboard still drives');
+  }
+  console.log('CONTROLLER ENTRY',JSON.stringify({entry:page.url(),supported,titleStayedOpen:remained,
+    gamepadPolls:measured.calls,controllerDistance:driven,keyboardFallback:!supported}));
+}
+
+try {
+  browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  const options={viewport:{width:1280,height:720}};
+  await check('Canonical BIR CITY controller and keyboard recovery','/','/fjord-drive/weltbau.html',options,page=>probeController(page,true,true),installPad);
+  await check('Comparison with separately routed Open World preview','/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',options,page=>probeController(page,true),installPad);
+} finally {
+  if(browser)await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+}
