@@ -1,4 +1,4 @@
-import {hitchPadHold} from './hitch-pad-hold.mjs?v=1';
+import {hitchPadHold} from './hitch-pad-hold.mjs?v=steady-align1';
 import {directionIndex,padLayout} from '../preview-ow3/gamepad-tv-gp1.mjs?v=tv3';
 import {lampState} from './hitch-lighting-13.mjs';
 import * as E from './hitch-engine-14.mjs';
@@ -70,6 +70,7 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embedded')=
  let working=false,focus=null,layout=padLayout();
  const workHold=hitchPadHold({
   stage:()=>E.stage(s),mode:()=>mode,adjust:adjustWork,rate:(action,elapsed)=>E.holdRate(s,action,elapsed),
+  translate:(dir,step)=>{beginClock();E.move(s,dir==='left'?-step:dir==='right'?step:0,dir==='down'?-step:dir==='up'?step:0);refresh(true)},
   turn:degrees=>{beginClock();turnBy(degrees);refresh(true)}
  });
  const hint=document.createElement('small');

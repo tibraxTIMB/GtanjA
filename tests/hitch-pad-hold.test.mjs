@@ -44,3 +44,18 @@ assert.deepEqual(degrees,[270],'A delayed frame can never apply more than 250 ms
 m='clamp';guard.step(pad('up'),5100);
 assert.deepEqual(degrees,[270],'Mode changes stop the held direction');
 console.log('HITCH PAD HOLD PASS: precision taps, real engine retract vs baseline, stage fence, neutral reconnect, delayed frame; retract '+(elapsed-300)+' ms simulated');
+
+const align=E.newGame();
+E.move(align,0,210);E.attachWire(align,1);E.crank(align,360*40);
+assert.equal(align.z,-90);
+const moveAlign=(dir,mm)=>E.move(align,dir==='left'?-mm:dir==='right'?mm:0,dir==='down'?-mm:dir==='up'?mm:0);
+const positionPad=hitchPadHold({stage:()=>E.stage(align),mode:()=>'align',
+ adjust:dir=>moveAlign(dir,1),translate:moveAlign,turn:()=>{},rate:()=>0});
+positionPad.step(pad('up'),0);
+positionPad.step({direction:'up',nav:null},140);
+assert.equal(align.z,-89,'Short position taps must stay at one millimetre');
+for(let t=250;t<=5000;t+=250)positionPad.step(pad('up'),t);
+assert(align.z>=0,'A held position input must cover the remaining alignment gap within five seconds');
+positionPad.cancel();
+const stopped=align.z;positionPad.step(pad('up'),8000);
+assert.equal(align.z,stopped,'Disconnect must not replay a held position input');

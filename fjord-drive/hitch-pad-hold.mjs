@@ -1,5 +1,5 @@
-// One precision nudge on a tap; the existing rotary hold curve on a sustained press.
-export function hitchPadHold({stage,mode,adjust,turn,rate}){
+// Precision on a tap; bounded, time-based motion on a sustained press.
+export function hitchPadHold({stage,mode,adjust,translate,turn,rate}){
  let held=null,waitNeutral=false;
  function reset(){held=null;waitNeutral=false}
  function cancel(){held=null;waitNeutral=true}
@@ -14,10 +14,12 @@ export function hitchPadHold({stage,mode,adjust,turn,rate}){
   }
   // A held direction must never fall through into a new operation.
   if(held.phase!==phase||held.action!==action)return;
-  if(action!=='crank'&&action!=='clamp'){if(nav)adjust(nav);return}
+  const aligning=action==='align'&&typeof translate==='function';
+  if(!aligning&&action!=='crank'&&action!=='clamp'){if(nav)adjust(nav);return}
   const elapsed=(now-held.since)/1000,dt=Math.min(.25,Math.max(0,(now-held.at)/1000));
   held.at=now;
   if(elapsed<.45||dt===0)return;
+  if(aligning){translate(direction,28*dt);return}
   const sign=direction==='left'||direction==='down'?-1:1;
   turn(sign*rate(action,elapsed)*dt);
  }
