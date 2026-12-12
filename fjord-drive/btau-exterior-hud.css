@@ -82,3 +82,76 @@
     grid-row: 1;
   }
 }
+
+/* Portrait: keep the common actions on one row above the pedals, not in the view. */
+@media (orientation: portrait) {
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+    text-align: left;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel > :not(button) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel > button {
+    min-height: 44px;
+    padding: 3px;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyMenu {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyReturn:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    margin: 0;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyHub {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel > #nextStage,
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel > #academyDiploma {
+    grid-column: 1 / -1;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel #academyQuality,
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel:has(> #academyTools[hidden]) #academyEngineering {
+    display: none;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel:has(> #academyLesson:not([hidden])) > #academyCoach {
+    display: none;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyCoach,
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyLesson:not([hidden]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #parkingPanel:has(#academyTools:not([hidden])) #academyEngineering {
+    position: fixed;
+    top: max(96px, calc(env(safe-area-inset-top) + 90px));
+    left: max(16px, env(safe-area-inset-left));
+    width: min(calc(100vw - 32px), 320px);
+    margin: 0;
+    z-index: 21;
+  }
+  body.parking:not(.bzCockpit):not(.mirrorFocus) #academyTools:not([hidden]) {
+    position: fixed;
+    top: max(88px, calc(env(safe-area-inset-top) + 82px));
+    bottom: auto;
+    left: max(8px, env(safe-area-inset-left));
+    width: min(calc(100vw - 16px), 336px);
+    max-height: min(58dvh, calc(100dvh - 156px));
+    padding-top: 49px;
+    overflow: auto;
+    transform: none;
+  }
+}

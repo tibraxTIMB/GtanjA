@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
@@ -36,6 +36,26 @@ async function check(name, entry, expectedPath, options, run, init) {
     const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
+  });
+  await page.route('**/fjord-drive/main-33.mjs*',async route=>{
+    const source=await readFile(resolve(root,'fjord-drive/main-33.mjs'),'utf8');
+    const projection=String.raw`
+window.qaBtauCameraAspect=()=>cam.camera.aspectRatio;
+window.qaBtauRigProjection=()=>{
+ if(!challenge||mode!==0)return null;
+ const canvas=document.getElementById('view').getBoundingClientRect();
+ const hull=(x,z,yaw,halfWidth,halfLength,height)=>{
+  const xs=[],ys=[];
+  for(const w of [-halfWidth,halfWidth])for(const l of [-halfLength,halfLength])for(const h of [0,height]){
+   const pt=cam.camera.camera.worldToScreen(new pc.Vec3(x+Math.cos(yaw)*w+Math.sin(yaw)*l,world.height(x,z)+h,z-Math.sin(yaw)*w+Math.cos(yaw)*l),canvas.width,canvas.height);
+   xs.push(canvas.x+pt.x);ys.push(canvas.y+pt.y);
+  }
+  return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+ };
+ return {car:hull(p.x,p.z,p.yaw,1.05,2.3,1.7),trailer:hull(p.tx,p.tz,p.tyaw,.90,1.45,1.3)};
+};
+`;
+    await route.fulfill({contentType:'text/javascript',body:source+'\n'+projection});
   });
   try {
     if(init)await page.addInitScript(init);
@@ -95,6 +115,33 @@ async function testSightline(page){
    await menu.tap();
   }
  }
+ const atPhone=process.env.GTANJA_BTAU_PORTRAIT==='1';
+ if(atPhone)for(const [width,height] of [[390,844],[360,640],[320,568]]){
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false,
+   screenWidth:width,screenHeight:height,screenOrientation:{type:'portraitPrimary',angle:0}});
+  await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height]);
+  await page.waitForFunction(([w,h])=>Math.abs(qaBtauCameraAspect()-w/h)<.025,[width,height],{timeout:18000});
+  await page.evaluate(()=>new Promise(done=>{let n=0;function frame(){if(++n===5)done();else requestAnimationFrame(frame)}requestAnimationFrame(frame)}));
+  const layout=await page.evaluate(()=>{
+   const box=id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return {id,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!el.getClientRects().length};};
+   return {projection:qaBtauRigProjection(),panel:box('parkingPanel'),cue:box('academyCoach'),wheel:box('left'),pedals:box('right'),menu:box('academyMenu'),back:box('academyReturn')};
+  });
+  console.log('PORTRAIT BTAU',JSON.stringify({width,height,...layout}));
+  if(process.env.GTANJA_BTAU_CAPTURE){const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(process.env.GTANJA_BTAU_CAPTURE+'/btau-'+width+'x'+height+'.png',Buffer.from(shot.data,'base64'));}
+  assert(layout.panel.h<=126,'Large portrait coach obstructs the reversing scene');
+  assert(layout.projection,'Missing exterior camera projection');
+  for(const rig of [layout.projection.car,layout.projection.trailer]){
+   assert(rig.bottom<=layout.panel.y-4,'Portrait dock overlaps the visible rig: '+JSON.stringify(layout));
+   assert(rig.left>=0&&rig.right<=width,'Portrait camera crops the rig: '+JSON.stringify(layout));
+  }
+  for(const key of ['menu','back'])assert(layout[key].h>=44&&layout[key].w>=44,'Small portrait hit area: '+key);
+  assert(layout.panel.y+layout.panel.h<=layout.wheel.y,'Portrait coach overlaps wheel');
+  assert(layout.panel.y+layout.panel.h<=layout.pedals.y,'Portrait coach overlaps pedals');
+  await menu.tap();
+  await page.locator('#academyPace').tap({trial:true});
+  await menu.tap();
+  await page.locator('#academyReturn').tap({trial:true});
+ }
  await cdp.detach();
  const position=()=>page.evaluate(()=>lightningDiagnostics().position);
  const before=await position();
@@ -104,6 +151,11 @@ async function testSightline(page){
   return Math.hypot(now.x-before.x,now.z-before.z)>2;
  },before,{timeout:25000});}finally{await page.keyboard.up('ArrowDown');}
  const after=await position();
+ if(atPhone){
+  const afterRig=await page.evaluate(()=>({rig:qaBtauRigProjection(),bottom:document.querySelector('#parkingPanel').getBoundingClientRect().top}));
+  assert(afterRig.rig.car.bottom<afterRig.bottom&&afterRig.rig.trailer.bottom<afterRig.bottom,'Portrait dock overlaps the rig after actual reversing');
+ }
+
  assert((after.x-before.x)*(before.tx-before.x)+(after.z-before.z)*(before.tz-before.z)>0,'Real input moved backwards towards the starting trailer');
  console.log('REAL REVERSE FROM ACADEMY SPAWN',JSON.stringify({before,after,metres:Math.hypot(after.x-before.x,after.z-before.z)}));
  await page.locator('#academyReturn').tap();
