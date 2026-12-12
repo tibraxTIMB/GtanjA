@@ -280,6 +280,63 @@ async function finishPer(page){
  await page.locator('#titleContinue').click({timeout:60000});
  assert.equal((await diag()).campaign.next,'story:vigdis');
 }
+async function finishFrode(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ const diag=()=>page.evaluate(()=>lightningDiagnostics());
+ const mark=async name=>{if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,name+'.json'),JSON.stringify(await page.context().storageState()));};
+ const act=page.locator('#activityAction'), featured=page.locator('#featuredStart');
+ const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
+ const drive=async goal=>{
+  const depart=await page.evaluate(()=>qaHageRoad('per'));
+  assert.equal(depart?.goal,goal);
+  console.log('FRODE LEG DEPART',JSON.stringify(depart));
+  let arrived;
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:385000,polling:300});}
+  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('FRODE LEG TRACE',JSON.stringify(arrived));}
+  assert.equal(arrived.reason,'arrived');
+  assert(arrived.driven>15&&arrived.coupled&&arrived.jump<3);
+ };
+ assert.equal((await save()).progress.completed['story:sladre'],1);
+ await page.locator('#titleJobs').click();
+ await featured.waitFor({state:'visible'});
+ assert.equal(await page.locator('#featuredInfo').textContent(),'Fiskar-Frode · Hamna');
+ assert.equal(await featured.textContent(),'Vis rute til oppdrag');
+ await featured.click();
+ await page.locator('#mapClose').click({timeout:15000});
+ await drive('Hamna');
+ await mark('frode-at-harbor-browser');
+ await page.locator('#activityOpen').click({timeout:12000});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ assert.match(await page.locator('#storyPrompt').textContent(),/Frode: .*så stor/);
+ await choose('Start køyring');
+ await act.click({timeout:12000});
+ await choose('Den tyngste kassa');
+ await choose('Sikra kassar og eigna stropp');
+ await choose('At lok og last er sikra');
+ await choose('Fortset oppdraget');
+ const picked=(await save()).active;
+ assert.equal(picked.id,'story:frode');assert.equal(picked.i,1);assert.equal(picked.cargo,'boxes');
+ assert.equal(picked.storyTasks[0].mistakes,0);
+ await mark('frode-loaded-browser');
+ await drive('Vaffelstova');
+ await act.click({timeout:12000});
+ const delivered=(await save()).active;
+ assert.equal(delivered.i,2);assert.equal(delivered.runId,picked.runId);assert.equal(delivered.cargo,null);
+ await mark('frode-delivered-browser');
+ await drive('Hamna');
+ await act.click({timeout:12000});
+ await page.locator('#storyPanel').waitFor({state:'visible'});
+ assert.match(await page.locator('#storyPrompt').textContent(),/større fisk før me målte/);
+ const done=await save();
+ assert.equal(done.active,null);assert.equal(done.progress.completed['story:frode'],1);
+ assert.equal((await diag()).campaign.next,'story:svein');
+ await mark('frode-completed-browser');
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ assert.equal((await diag()).campaign.next,'story:svein');
+ console.log('FRODE COMPLETE',JSON.stringify({reward:done.progress.best['story:frode'],stars:done.progress.stars['story:frode'],next:'story:svein'}));
+}
 async function finishSissel(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -677,5 +734,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_FRODE==='1'?'Fiskar-Frode from genuine Sissel completion':process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_FRODE==='1'?finishFrode:process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
