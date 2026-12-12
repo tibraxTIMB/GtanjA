@@ -108,7 +108,7 @@ export const scenes=Object.fromEntries([
      "options": [
       "Me tek ein kaffi til",
       "Fortel meir om naboen",
-      "Eg må stikka, BIR stenger om 10 minutt"
+      "Då sjekkar eg Ombruksbutikken."
      ],
      "correct": 2
     }

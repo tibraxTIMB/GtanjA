@@ -40,7 +40,7 @@ import {reverseProfile,tanjaReverse} from './reverse-profile-73.mjs';
 import {hitchStatus,hitchInstruction} from './hitch-guide-72.mjs';
 import {startChoices,clearPendingOffer} from './startup-flow-s1.mjs';
 import {daylight} from './culture-style-51.mjs';
-import {sceneFor,taskFor,newTask,answerTask,storyMistakes} from './story-play-36.mjs';
+import {sceneFor,taskFor,newTask,answerTask,storyMistakes} from './story-play-36.mjs?v=per-route1';
 import {campaign,unlocked,nextStory,awardStory,totalStars} from './campaign-35.mjs';
 import {population,backgroundPopulation,characterRoster,home,homeStart,onHome,freshHome,roadReady,hitchAction,quickCoupling,products,freshGarage,buy,campingReady} from './living-34.mjs';
 import {episodeJob,gameTime} from './town-life-31.mjs';

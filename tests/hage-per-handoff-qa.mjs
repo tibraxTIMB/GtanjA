@@ -354,6 +354,29 @@ async function finishVigdis(page){
  assert.equal((await diag()).campaign.next,'story:post');
  console.log('VIGDIS COMPLETE',JSON.stringify({best:done.progress.best['story:vigdis'],stars:done.progress.stars['story:vigdis'],next:'story:post'}));
 }
+async function verifyPerCopy(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ assert.equal((await save()).active,null);
+ assert.equal((await save()).progress.completed['story:kvist'],1);
+ await page.locator('#titleJobs').click();
+ const featured=page.locator('#featuredStart');
+ await featured.waitFor({state:'visible'});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ const choose=label=>page.locator('#storyChoices').getByRole('button',{name:label,exact:true}).click({timeout:15000});
+ await choose('Start køyring');
+ await page.locator('#activityAction').click({timeout:15000});
+ await choose('Kvar såg du ho sist?');
+ await choose('Styr praten tilbake til ombruk');
+ assert.doesNotMatch(await page.locator('#storyChoices').textContent(),/BIR/);
+ await choose('Då sjekkar eg Ombruksbutikken.');
+ await choose('Fortset oppdraget');
+ const state=(await save()).active;
+ assert.equal(state.id,'story:per');assert.equal(state.i,1);
+ assert.equal(state.storyTasks[0].mistakes,0);
+ assert.equal(await page.evaluate(()=>lightningDiagnostics().navigation.goal),'Ombruksbutikken');
+ console.log('PER COPY MATCHES LIVE DESTINATION');
+}
 async function routeToPer(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -423,7 +446,7 @@ async function routeToPer(page){
  await action.click({timeout:20000});
  assert.match(await page.locator('#storyPrompt').textContent(),/ny historie/);
  await choose('Styr praten tilbake til ombruk');
- await choose('Eg må stikka, BIR stenger om 10 minutt');
+ await choose('Då sjekkar eg Ombruksbutikken.');
  await choose('Fortset oppdraget');
  const next=(await save()).active;
  assert.equal(next.id,'story:per');
@@ -439,5 +462,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}

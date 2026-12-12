@@ -106,7 +106,7 @@ async function playPerConversation(page,parked,legTimeout,clickCampaignAction,pr
     assert.match(first,/^1\/3.*grillrista/i);
     await chat.getByRole('button',{name:'Korleis var ferien i 1997?',exact:true}).click();
     assert.equal(await prompt.textContent(),first,'Off-topic answer must leave a path back to the first question');
-    for(const answer of ['Kvar såg du ho sist?','Styr praten tilbake til ombruk','Eg må stikka, BIR stenger om 10 minutt']){
+    for(const answer of ['Kvar såg du ho sist?','Styr praten tilbake til ombruk','Då sjekkar eg Ombruksbutikken.']){
       await chat.getByRole('button',{name:answer,exact:true}).click();
     }
     assert.match(await prompt.textContent(),/Oppgåva godkjend/);
