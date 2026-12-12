@@ -139,6 +139,13 @@ window.qaHageRoad=(mode='home', kind='normal')=>{
  // a driver does, steering normally from the road endpoint to the marker.
  const start={x:p.x,z:p.z}, distance=p.distance;
  let route=path.points;
+ if(kind==='tor-farm-bypass'&&target.label==='Sagbruket'&&start.x< -325&&start.z>550){
+  // Drive around the stalled farm-lane traffic on the open north side of the bend.
+  const from=route.findIndex(point=>point.x> -282&&point.z>555&&point.z<600);
+  const to=from<0?-1:route.findIndex((point,i)=>i>from&&point.x> -241&&point.z>555&&point.z<600);
+  if(from>=0&&to>from)route=[...route.slice(0,from),{x:-282,z:582},{x:-274,z:584},{x:-246,z:584},{x:-240,z:581},...route.slice(to)];
+ }
+
  if(kind==='svein-via-west'&&target.label==='Bilverkstaden'){
   // The test driver chooses a different junction, still driving every metre.
   const graph=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));
@@ -164,7 +171,7 @@ window.qaHageRoad=(mode='home', kind='normal')=>{
  const lengths=[0];for(let i=1;i<points.length;i++)lengths[i]=lengths[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
  let progress=0,stopReason=null,nearRest=0,largestJump=0,last=start,nextMilestone=25,lastSample=0;
  const samples=[], recoveryEvents=[];
- let sweep=null,stallAt=0,recovery=null,attempt=0,neutralUntil=0,lastRecoveryDistance=0;
+ let sweep=null,stallAt=0,recovery=null,attempt=0,neutralUntil=0,lastRecoveryDistance=0,trafficPass=null;
  globalThis.qaHageSweep=data=>{sweep={...data,stamp:performance.now()};};
  const recentSweep=()=>sweep&&performance.now()-sweep.stamp<700?sweep:null;
  const recoveryLog=(name,extra={})=>{
@@ -237,11 +244,39 @@ window.qaHageRoad=(mode='home', kind='normal')=>{
    if(gap<closest){closest=gap;best=lengths[i-1]+t*Math.sqrt(len2);}
   }
   progress=Math.max(progress,best);
-  const toward=point(Math.min(lengths.at(-1),progress+Math.max(5,Math.abs(p.speed)*1.2)));
-  const aim=Math.atan2(toward.x-p.x,toward.z-p.z),err=Math.atan2(Math.sin(aim-p.yaw),Math.cos(aim-p.yaw));
+  let toward=point(Math.min(lengths.at(-1),progress+Math.max(5,Math.abs(p.speed)*1.2)));
+  const turnTo=where=>{const aim=Math.atan2(where.x-p.x,where.z-p.z);return Math.atan2(Math.sin(aim-p.yaw),Math.cos(aim-p.yaw));};
+  if(kind==='cautious-road'){
+   if(trafficPass&&(p.x-trafficPass.pivot.x)*trafficPass.fx+(p.z-trafficPass.pivot.z)*trafficPass.fz>6)trafficPass=null;
+   if(!trafficPass&&Math.abs(turnTo(toward))<.38&&d>22){
+    const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),rx=fz,rz=-fx;
+    const ranked=hardanger.traffic.cars.filter(c=>c.speed<3.5).map(c=>{
+     const dx=c.x-p.x,dz=c.z-p.z;
+     return {c,along:dx*fx+dz*fz,side:dx*rx+dz*rz};
+    }).filter(o=>o.along>5&&o.along<17&&Math.abs(o.side)<2.5).sort((a,b)=>a.along-b.along);
+    const lead=ranked[0];
+    if(lead){
+     for(const sign of [lead.side>=0?-1:1,lead.side>=0?1:-1]){
+      const lx=rx*sign*3.9,lz=rz*sign*3.9,pivot={x:lead.c.x+lx,z:lead.c.z+lz};
+      const entry={x:p.x+fx*4+lx,z:p.z+fz*4+lz};
+      const clear=at=>(hardanger.nearObstacles(at.x,at.z)??[]).every(o=>Math.hypot(Math.max(0,Math.abs(at.x-o.x)-(o.hx??0)),Math.max(0,Math.abs(at.z-o.z)-(o.hz??0)))>1.45);
+      if(clear(pivot)&&clear(entry)){
+       trafficPass={pivot,fx,fz,entry,stage:'entry'};
+       recoveryLog('chooses-visible-traffic-detour',{mode,lead:{x:lead.c.x,z:lead.c.z},entry,pivot});
+       break;
+      }
+     }
+    }
+   }
+   if(trafficPass){
+    if(trafficPass.stage==='entry'&&Math.hypot(p.x-trafficPass.entry.x,p.z-trafficPass.entry.z)<2.2)trafficPass.stage='pass';
+    toward=trafficPass.stage==='entry'?trafficPass.entry:{x:trafficPass.pivot.x+trafficPass.fx*7,z:trafficPass.pivot.z+trafficPass.fz*7};
+   }
+  }
+  const err=turnTo(toward);
   const steer=limit(err*1.7,-1,1);fake.axes[0]=-Math.sign(steer)*(Math.abs(steer)<.015?0:.13+.87*Math.abs(steer));
   const stop=exiting?2.5:station?3.4:gate?3.0:7.0;
-  const wanted=d<15?limit((d-stop)*.32,0,gate?2.7:2.1):Math.abs(err)>.55?2.1:gate?3.2:5.5;
+  const wanted=trafficPass?2.35:d<15?limit((d-stop)*.32,0,gate?2.7:2.1):Math.abs(err)>.55?2.1:gate?3.2:5.5;
   set(7,wanted>0?limit(.16+(wanted-p.speed)*.20,0,.72):0);
   set(6,wanted===0?.5:p.speed>wanted+1?.28:0);
   if(performance.now()-started<300){set(6,0);set(7,0);fake.axes[0]=0;}
@@ -512,8 +547,8 @@ async function explainPetraScore(page){
  assert.equal(done.progress.stars['story:post'],1);
  assert.match(summary,/\b[3-9] merknader til lastkøyringa\b/,'Explain why one star was awarded despite zero collisions and wrong answers');
 }
-async function finishPetra(page, nils=false, svein=false){
- const ch=svein?{id:"svein",prior:"frode",person:"Sykkel-Svein · Idrettsplass",first:"Idrettsplass",mid:"Bilverkstaden",last:"Idrettsplass",next:"tor",stem:"svein",opening:/Svein: .*32 av oss/,prompt:/Bakdekket er flatt/,answers:["Pumpe og lappesaker","Fest han med eigna sikring","Vent til trygg passering"],close:/reservepumpe til reservepumpa/}:nils?{id:"fool",prior:"post",person:"Noldusen Nils · Bilverkstaden",first:"Bilverkstaden",mid:"StropShop",last:"Bilverkstaden",next:"bjarte",stem:"nils",opening:/Nils: .*postkasse/,prompt:/Stroppa er skadd/,answers:["Ny uskadd stropp","Godkjende festepunkt","Kontroller last og sikring"],close:/snu teikninga opp ned/}:{id:"post",prior:"vigdis",person:"Post-Petra · Postterminalen",first:"Postterminalen",mid:"Rådhuset",last:"Helsesenter",next:"fool",stem:"petra",opening:/Petra: .*grøne døra/,prompt:/Helse, mottak 2/,answers:["Helsesenter","Sporingsnummeret","Lever til rett mottak"],close:/pakke som kom fram/};
+async function finishPetra(page, nils=false, svein=false, tor=false){
+ const ch=tor?{id:"tor",prior:"svein",person:"Traktor-Tor · Gardane",first:"Gardane",mid:"Sagbruket",last:"Gardane",next:"camilla",stem:"tor",cargo:"wood",opening:/Tor: .*livsstil/,prompt:/stonga er for lang/,answers:["Planlegg lovleg og forsvarleg transport","Tunge, stabile materialar","Sikring, plassering og eventuell merking"],close:/innrømmer at ein tilhengjar/}:svein?{id:"svein",prior:"frode",person:"Sykkel-Svein · Idrettsplass",first:"Idrettsplass",mid:"Bilverkstaden",last:"Idrettsplass",next:"tor",stem:"svein",opening:/Svein: .*32 av oss/,prompt:/Bakdekket er flatt/,answers:["Pumpe og lappesaker","Fest han med eigna sikring","Vent til trygg passering"],close:/reservepumpe til reservepumpa/}:nils?{id:"fool",prior:"post",person:"Noldusen Nils · Bilverkstaden",first:"Bilverkstaden",mid:"StropShop",last:"Bilverkstaden",next:"bjarte",stem:"nils",opening:/Nils: .*postkasse/,prompt:/Stroppa er skadd/,answers:["Ny uskadd stropp","Godkjende festepunkt","Kontroller last og sikring"],close:/snu teikninga opp ned/}:{id:"post",prior:"vigdis",person:"Post-Petra · Postterminalen",first:"Postterminalen",mid:"Rådhuset",last:"Helsesenter",next:"fool",stem:"petra",opening:/Petra: .*grøne døra/,prompt:/Helse, mottak 2/,answers:["Helsesenter","Sporingsnummeret","Lever til rett mottak"],close:/pakke som kom fram/};
  const sid="story:"+ch.id, nextId="story:"+ch.next;
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -521,19 +556,19 @@ async function finishPetra(page, nils=false, svein=false){
  const act=page.locator('#activityAction'), featured=page.locator('#featuredStart');
  const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
  const drive=async goal=>{
-  const depart=await page.evaluate(({kind,mode})=>qaHageRoad(mode,kind),{mode:svein?'long-road':'petra',kind:nils&&goal===ch.first&&process.env.GTANJA_NILS_DETOUR==='1'?'forecourt':svein&&goal===ch.mid&&process.env.GTANJA_SVEIN_VIA_WEST==='1'?'svein-via-west':'normal'});
+  const depart=await page.evaluate(({kind,mode})=>qaHageRoad(mode,kind),{mode:svein||tor?'long-road':'petra',kind:nils&&goal===ch.first&&process.env.GTANJA_NILS_DETOUR==='1'?'forecourt':svein&&goal===ch.mid&&process.env.GTANJA_SVEIN_VIA_WEST==='1'?'svein-via-west':tor&&process.env.GTANJA_TOR_CAUTIOUS==='1'?'cautious-road':tor&&goal===ch.mid&&process.env.GTANJA_TOR_BYPASS==='1'?'tor-farm-bypass':'normal'});
   assert.equal(depart?.goal,goal);
   console.log(ch.stem.toUpperCase()+' LEG DEPART',JSON.stringify(depart));
   let arrived;
-  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:svein?570000:390000,polling:300});}
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:svein||tor?570000:390000,polling:300});}
   finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log(ch.stem.toUpperCase()+' LEG TRACE',JSON.stringify(arrived));}
   assert.equal(arrived.reason,'arrived');
   assert(arrived.driven>10&&arrived.coupled&&arrived.jump<3);
  };
  let picked;
- if(svein&&process.env.GTANJA_SVEIN_RESUME==='1'){
+ if(svein&&process.env.GTANJA_SVEIN_RESUME==='1'||tor&&process.env.GTANJA_TOR_RESUME==='1'){
   picked=(await save()).active;
-  assert.equal(picked.id,sid);assert([1,2].includes(picked.i));assert.equal(picked.cargo,'boxes');
+  assert.equal(picked.id,sid);assert([1,2].includes(picked.i));assert.equal(picked.cargo,ch.cargo??'boxes');
   await page.locator('#titleContinue').click({timeout:60000});
   await page.locator('#titleScreen').waitFor({state:'hidden'});
  }else{
@@ -554,7 +589,7 @@ async function finishPetra(page, nils=false, svein=false){
  await act.click({timeout:12000});
  picked=(await save()).active;
  assert.equal(picked.id,sid);
- assert.equal(picked.i,1);assert.equal(picked.cargo,'boxes');
+ assert.equal(picked.i,1);assert.equal(picked.cargo,ch.cargo??'boxes');
  await mark(ch.stem+'-picked-browser');
  }
  if(picked.i===1){
@@ -567,7 +602,7 @@ async function finishPetra(page, nils=false, svein=false){
  assert.equal(resolved.runId,picked.runId);
  assert.equal(resolved.i,2);
  assert.equal(resolved.storyTasks[1].mistakes,0);
- assert.equal(resolved.cargo,'boxes');
+ assert.equal(resolved.cargo,ch.cargo??'boxes');
  await mark(ch.stem+'-midway-browser');
  }
  await drive(ch.last);
@@ -754,5 +789,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_SVEIN==='1'?'Sykkel-Svein from genuine Frode completion':process.env.GTANJA_FRODE==='1'?'Fiskar-Frode from genuine Sissel completion':process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion',preview?'/preview-ow3/weltbau.html?entry=menu':'/','/'+entryDir+'/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_SVEIN==='1'?page=>finishPetra(page,false,true):process.env.GTANJA_FRODE==='1'?finishFrode:process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_TOR==='1'?'Traktor-Tor from genuine Svein completion':process.env.GTANJA_SVEIN==='1'?'Sykkel-Svein from genuine Frode completion':process.env.GTANJA_FRODE==='1'?'Fiskar-Frode from genuine Sissel completion':process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion',preview?'/preview-ow3/weltbau.html?entry=menu':'/','/'+entryDir+'/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_TOR==='1'?page=>finishPetra(page,false,false,true):process.env.GTANJA_SVEIN==='1'?page=>finishPetra(page,false,true):process.env.GTANJA_FRODE==='1'?finishFrode:process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
