@@ -2,7 +2,7 @@ import {PadState,directionIndex,selectStandardPad} from '../preview-ow3/gamepad-
 import {odometerStep,meterText} from './drive-instruments-318.mjs';
 import {handbook,handbookUnlocked} from './tanja-spa-312.mjs';
 import {elkLine,canInviteElk,rideLines} from './elgopaten-310.mjs';
-import {birExitGoal,approachingPortal,zoneBlend,normalizeExitReport,exitReportText} from './bir-portal-flow-309.mjs';
+import {birExitGoal,approachingPortal,zoneBlend,normalizeExitReport,exitReportText,resumeCityWaypoint} from './bir-portal-flow-309.mjs?v=exit-waypoint1';
 import {beginGateFee,chooseGateFee,gateFeeChoices,restoreGateFee} from './bir-cashier-306.mjs';
 import {deliveryManifest,remainingStops,deliverySummary,createDelivery,quickDeliver,availableCargo,nextDeliveryStation,deliveryVisualProfile,remainingCargo,completedAtStation} from './bir-delivery-304.mjs';
 import {newGateState,gateStep} from './bir-gate-301.mjs';
@@ -156,7 +156,7 @@ function updateBirWorld(){
   portalToast('BIR WORLD','Miljøparken · Følg pila rundt hallen');
  }
  if(birGate.exits>previous.exits){
-  const report=birExitReport;birFee=null;birExitReport=null;birReportUntil=0;mapGoal=null;navCache=null;persistCity();
+  const report=birExitReport;birFee=null;birExitReport=null;birReportUntil=0;mapGoal=resumeCityWaypoint(mapGoal);navCache=null;persistCity();
   portalToast('FJORDBYEN',report?exitReportText(report):'Velkomen ut att');if(!report)notice('Velkomen ut att','mission');
  }
  paintBirFee();
