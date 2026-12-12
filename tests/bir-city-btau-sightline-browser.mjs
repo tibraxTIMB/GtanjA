@@ -121,6 +121,11 @@ async function testBtauPad(page){
  assert((after.x-start.x)*(start.tx-start.x)+(after.z-start.z)*(start.tz-start.z)>0);
  await page.waitForFunction(()=>Math.abs(lightningDiagnostics().position.speed)<.05,null,{timeout:10000});
  console.log('BTAU DUALSENSE',JSON.stringify({gamepad:true,actualReverse:Math.hypot(after.x-start.x,after.z-start.z)}));
+ assert.equal(await page.locator('#academyReturn').textContent(),'Til startmenyen');
+ await pad.pulse(0);
+ await page.locator('#titleScreen').waitFor({state:'visible',timeout:12000});
+ assert(!(await page.evaluate(()=>document.body.classList.contains('parking'))));
+ console.log('DUALSENSE returned to title without keyboard or mouse');
 }
 async function testSightline(page){
  await page.locator('#titleGames').tap();
