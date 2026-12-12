@@ -32,6 +32,7 @@ async function check(name, entry, expectedPath, options, run, init) {
   const page = await browser.newPage(options);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', msg=>{if(msg.text().startsWith('BERIT ROAD MILESTONE'))console.log(msg.text());});
   await page.route(cdn + '**', async route => {
     const file = resolve(engine, new URL(route.request().url()).pathname.split('playcanvas@2.8.0/')[1]);
     if (!file.startsWith(engine + sep)) return route.abort();
@@ -63,13 +64,15 @@ const roadProbe=String.raw`
 window.qaBeritRoad=()=>{
  const target=navigationGoal(),path=roadRoute(target);
  if(!target||!path||path.points.length<2)return null;
- const points=path.points, start={x:p.x,z:p.z}, distance=p.distance;
+ // Navigation graph ends on the public road. Take the final site approach as
+ // a driver does, steering normally from the road endpoint to the marker.
+ const points=[...path.points,{x:target.x,z:target.z}], start={x:p.x,z:p.z}, distance=p.distance;
  const buttons=Array.from({length:17},()=>({pressed:false,touched:false,value:0}));
  const fake={id:'Xbox One Controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons};
  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[fake]});
  const started=performance.now();
  const lengths=[0];for(let i=1;i<points.length;i++)lengths[i]=lengths[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
- let progress=0,stopReason=null,nearRest=0,largestJump=0,last=start;
+ let progress=0,stopReason=null,nearRest=0,largestJump=0,last=start,nextMilestone=100;
  app.autoRender=false;
  const set=(i,v)=>{buttons[i].value=v;buttons[i].pressed=v>.5;};
  const limit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -80,9 +83,10 @@ window.qaBeritRoad=()=>{
   if(stopReason)return;
   largestJump=Math.max(largestJump,Math.hypot(p.x-last.x,p.z-last.z));last={x:p.x,z:p.z};
   const d=Math.hypot(p.x-target.x,p.z-target.z);
+  if(p.distance-distance>=nextMilestone){console.log('BERIT ROAD MILESTONE '+JSON.stringify(state()));nextMilestone+=100;}
   if(d<7.5&&Math.abs(p.speed)<.38)nearRest++;else nearRest=0;
-  if(nearRest>3||performance.now()-started>135000||!homeState.coupled||paused){
-   stopReason=nearRest>3?'arrived':'bounded';set(6,0);set(7,0);fake.axes[0]=0;app.autoRender=true;return;
+  if(nearRest>3||performance.now()-started>260000||!homeState.coupled||paused){
+   stopReason=nearRest>3?'arrived':!homeState.coupled?'uncoupled':paused?'paused':'time-limit';set(6,0);set(7,0);fake.axes[0]=0;app.autoRender=true;return;
   }
   let closest=Infinity,best=progress;
   for(let i=1;i<points.length;i++){
@@ -101,7 +105,7 @@ window.qaBeritRoad=()=>{
   set(6,wanted===0?.5:p.speed>wanted+1?.28:0);
   if(performance.now()-started<300){set(6,0);set(7,0);fake.axes[0]=0;}
  });
- return {start,heading:p.yaw,target:{x:target.x,z:target.z},points:points.slice(0,4),total:lengths.at(-1)};
+ return {start,heading:p.yaw,target:{x:target.x,z:target.z},points:points.slice(0,4),roadEnd:path.points.at(-1),total:lengths.at(-1)};
 };
 `;
 
@@ -157,17 +161,25 @@ async function firstChapterContinuity(page){
   const plan=await page.evaluate(()=>window.qaBeritRoad());
   assert(plan?.total>300);
   console.log('BERIT ROAD PLAN',JSON.stringify(plan));
-  try{await page.waitForFunction(()=>window.qaBeritRoadStatus().reason,null,{timeout:150000});}
+  try{await page.waitForFunction(()=>window.qaBeritRoadStatus().reason,null,{timeout:275000});}
   finally{console.log('BERIT ROAD RESULT',JSON.stringify(await page.evaluate(()=>window.qaBeritRoadStatus())));}
   const driven=await page.evaluate(()=>window.qaBeritRoadStatus());
-  assert(driven.coupled&&driven.jump<5&&driven.driven>=25&&driven.progress>=20,JSON.stringify(driven));
+  assert(driven.coupled&&driven.jump<5&&driven.driven>620&&driven.remaining<7.5&&driven.reason==='arrived',JSON.stringify(driven));
   assert.equal((await save()).active.runId,mid.active.runId);
   assert.equal(await goal(),'Ombruksbutikken');
-  if(driven.reason==='arrived'){
-    await page.locator('#activityAction').click({timeout:10000});
-    await page.locator('#loadOverlay').waitFor({state:'visible',timeout:10000});
-    console.log('OMBRUK ARRIVAL: ordinary Load Master opened via mission action');
-  }
+  await page.locator('#activityAction').click({timeout:15000});
+  await page.locator('#loadOverlay').waitFor({state:'visible',timeout:15000});
+  const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
+  await frame.waitForFunction(()=>window.loadDiagnostics?.()?.renderer===true,null,{timeout:45000});
+  const workshop=await frame.evaluate(()=>({mission:window.loadDiagnostics().state.mission.id,cargo:window.loadDiagnostics().state.items.length}));
+  assert.deepEqual(workshop,{mission:'ombruk',cargo:3});
+  await page.locator('#loadClose').click();
+  await page.locator('#loadOverlay').waitFor({state:'hidden'});
+  const returned=await save();
+  assert.equal(returned.active.runId,mid.active.runId);
+  assert.equal(returned.active.i,1,'Opening and leaving Load Master without approval does not advance the campaign');
+  assert.equal(await goal(),'Ombruksbutikken');
+  console.log('OMBRUK ARRIVAL: ordinary Load Master launched and closed; three expected crates, same active campaign leg');
 
 }
 try{
