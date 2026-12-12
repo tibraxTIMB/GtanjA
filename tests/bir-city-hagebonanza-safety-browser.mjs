@@ -37,6 +37,13 @@ async function check(name, entry, expectedPath, options, run, init) {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
+  // Read-only pointer aim instrumentation; placement remains real mouse input.
+  await page.route('**/fjord-drive/load-render-22.mjs', async route=>{
+    let js=await readFile(resolve(root,'fjord-drive/load-render-22.mjs'),'utf8');
+    const hit='events.select(item.id);return}}';assert(js.includes(hit));
+    js=js.replace(hit,'window.qaDragPlane=()=>({y:grab?.planeY,offset:grab?.offset});'+hit);
+    await route.fulfill({contentType:'text/javascript',body:js});
+  });
   try {
     if(init)await page.addInitScript(init);
     await page.goto(origin + entry);
@@ -95,7 +102,7 @@ async function testGardenSafety(page){
  assert.deepEqual((await status(frame)).items,[]);
  await frame.locator('#start').click();
  const before=(await read()).active;
- const reject=async(label)=>{
+ const reject=async(label,frame)=>{
   await frame.locator('[data-step=check]').click();
   assert(await frame.locator('#finish').isEnabled());
   await frame.locator('#finish').click();
@@ -108,7 +115,7 @@ async function testGardenSafety(page){
   return reason;
  };
  // Broken/unsafe actions use only player-facing mouse controls.
- assert.match(await reject('empty load'),/tomt|gjenstand/);
+ assert.match(await reject('empty load',frame),/tomt|gjenstand/);
  for(let i=0;i<4;i++){
   await frame.locator('[data-step=load]').click();
   await frame.locator('#objectMenuOpen').click();
@@ -116,10 +123,10 @@ async function testGardenSafety(page){
   if(await frame.locator('#objectClose').isVisible())await frame.locator('#objectClose').click();
   const current=await status(frame);
   assert.equal(current.items.length,i+1,JSON.stringify(current));
-  if(i===0)assert.match(await reject('one of four loaded'),/Alle gjenstandane/);
+  if(i===0)assert.match(await reject('one of four loaded',frame),/Alle gjenstandane/);
   if(i<3)await frame.locator('#next').click();
  }
- assert.match(await reject('four loaded but unsecured'),/Sikra den stabla lasta/);
+ assert.match(await reject('four loaded but unsecured',frame),/Sikra den stabla lasta/);
  assert.equal((await read()).progress.completed['story:berit'],1);
  const packed=await status(frame);
  assert.equal(packed.items.reduce((mass,item)=>mass+item.kg,0),123);
@@ -133,9 +140,80 @@ async function testGardenSafety(page){
  assert.equal((await read()).active.i,0);
  console.log('GARDEN REJECTED DRAFT RESTORED',JSON.stringify(packed));
 
+ const itemLabel=reopened.locator('#objectMenuOpen');
+ await reopened.locator('[data-step=load]').click();
+ for(let i=0;i<4&&!/Jordsekk 2/.test(await itemLabel.textContent());i++)await reopened.locator('#next').click();
+ assert.match(await itemLabel.textContent(),/Jordsekk 2/);
+ await itemLabel.click();
+ await reopened.locator('#rotate').click();
+ await reopened.locator('#objectClose').click();
+ assert.equal((await status(reopened)).items.find(o=>o.id==='soil2').rot,0);
+ await reopened.locator('#cameraOpen').click();
+ await reopened.locator('[data-view=top]:visible').click();
+ const box=await page.locator('#loadFrame').boundingBox();
+ const from=await reopened.evaluate(()=>loadDiagnostics().point('soil2'));
+ assert(box&&from);
+ await page.mouse.move(box.x+from.x,box.y+from.y);
+ await page.mouse.down();
+ try{
+  const target=await reopened.evaluate(()=>{
+   const {y,offset}=qaDragPlane();
+   return loadDiagnostics().point('soil2',[-.45-offset[0],y,-.94-.85-offset[1]]);
+  });
+  await page.mouse.move(box.x+target.x,box.y+target.y,{steps:14});
+  assert.equal(await reopened.locator('#dropHint').getAttribute('data-state'),'valid');
+ }finally{await page.mouse.up();}
+ const rearranged=await status(reopened);
+ assert.equal(rearranged.items.length,4);
+ const moved=rearranged.items.find(o=>o.id==='soil2');
+ assert.equal(moved.x,-.45);assert.equal(moved.z,.85);
+ await reopened.locator('[data-step=rig]').click();
+ await reopened.locator('#groupRig').click();
+ assert.equal(await reopened.locator('#groupRig').textContent(),'Løys felles');
+ assert.match(await reject('group straps, net still missing',reopened),/Sikra den stabla lasta/);
+ await reopened.locator('[data-step=rig]').click();
+ await reopened.locator('#autoNet').click();
+ await reopened.locator('[data-step=check]').click();
+ const safe=await status(reopened);
+ assert(safe.net);
+ assert.deepEqual(safe.issues,[]);
+ const approval=reopened.locator('#finish');
+ await approval.click();
+ await page.locator('#loadOverlay').waitFor({state:'hidden',timeout:20000});
+ const approved=(await read()).active;
+ assert.equal(approved.id,'story:kvist');
+ assert.equal(approved.runId,before.runId);
+ assert.equal(approved.i,1);
+ assert.equal(approved.profile.cargo.length,4);
+ assert.equal(approved.profile.cargo.reduce((mass,item)=>mass+item.kg,0),123);
+ assert.deepEqual(Object.keys(approved.loadApproved),['0']);
+ const goal=()=>page.evaluate(()=>lightningDiagnostics().navigation.goal);
+ assert.match(await goal(),/heim|safe/i);
+ await page.reload();
+ await page.locator('#titleScreen').waitFor({state:'visible',timeout:60000});
+ await page.locator('#titleContinue').click();
+ await page.locator('#titleScreen').waitFor({state:'hidden'});
+ const resumed=(await read()).active;
+ assert.equal(resumed.runId,approved.runId);
+ assert.equal(resumed.i,1);
+ assert.deepEqual(resumed.loadApproved,approved.loadApproved);
+ assert.deepEqual(resumed.profile.cargo,approved.profile.cargo);
+ assert.match(await goal(),/heim|safe/i);
+ const p0=await page.evaluate(()=>lightningDiagnostics().position);
+ await page.keyboard.down('ArrowUp');
+ try{
+  await page.waitForFunction(position=>Math.hypot(lightningDiagnostics().position.x-position.x,lightningDiagnostics().position.z-position.z)>1,p0,{timeout:20000});
+ }finally{await page.keyboard.up('ArrowUp');}
+ const p1=await page.evaluate(()=>lightningDiagnostics().position);
+ const afterDrive=(await read()).active;
+ assert.equal(afterDrive.i,1);
+ assert.deepEqual(afterDrive.loadApproved,approved.loadApproved);
+ console.log('GARDEN APPROVED ONCE',JSON.stringify({goal:await goal(),run:resumed.runId,phase:resumed.i,approvedKeys:Object.keys(resumed.loadApproved),cargo:resumed.profile.cargo.map(x=>x.kg),driven:Math.hypot(p1.x-p0.x,p1.z-p0.z)}));
+
+
 }
 
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Hagebonanza rejects empty, incomplete and unsecured loads without losing the draft','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testGardenSafety,seedHagesenteret);
+ await check('Hagebonanza unsafe draft recovery, correct approval and once-only drive phase','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testGardenSafety,seedHagesenteret);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
