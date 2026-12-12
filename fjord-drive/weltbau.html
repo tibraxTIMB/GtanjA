@@ -402,7 +402,18 @@ body.gameplayHUD:not(.bzCockpit) #autoGearState[data-state="normal"]{opacity:0;p
 body.gameplayHUD:not(.bzCockpit) #autoGearState[data-state="release"]{background:#502b1b;color:#ffdeb0;border-color:#ffb875}
 body.gameplayHUD:not(.bzCockpit) #birGame.birMovingIdle #birAction,body.gameplayHUD:not(.bzCockpit) #birGame.birMovingIdle #birCancel,body.gameplayHUD:not(.bzCockpit) #birGame.birMovingIdle #birManifest{display:none!important}
 body.gameplayHUD:not(.bzCockpit) #birGame.birMovingIdle{padding:3px 6px!important}
-body.gameplayHUD:not(.bzCockpit) #gameplayContext:has(> #activityHud:not([hidden])) > #staffPanel{display:none}
+/* Keep conversation available when parked with an active job, without a second large card. */
+body.gameplayHUD:not(.bzCockpit):not(.gameplayMoving) #gameplayContext:has(> #activityHud:not([hidden])) > #staffPanel{padding:3px 5px}
+body.gameplayHUD:not(.bzCockpit):not(.gameplayMoving) #gameplayContext:has(> #activityHud:not([hidden])) > #staffPanel header{gap:4px;flex-wrap:nowrap}
+body.gameplayHUD:not(.bzCockpit):not(.gameplayMoving) #gameplayContext:has(> #activityHud:not([hidden])) > #staffPanel #staffName{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+body.gameplayHUD:not(.bzCockpit) #gameplayContext:has(> #activityHud:not([hidden])) > #staffPanel #staffJob:disabled{display:none}
+@media(max-width:370px) and (orientation:portrait){
+ body.gameplayHUD:not(.bzCockpit):not(.gameplayMoving) #gameplayContext:has(> #activityHud:not([hidden]) #activityAction:disabled) > #staffPanel{order:-1}
+}
+@media(pointer:coarse){
+ body.gameplayHUD:not(.bzCockpit) #gameplayContext #staffPanel #staffTalk,
+ body.gameplayHUD:not(.bzCockpit) #gameplayContext #staffPanel #staffJob{min-height:44px}
+}
 body.gameplayHUD:not(.bzCockpit) #navMini{box-sizing:border-box}
 body.gameplayHUD:not(.bzCockpit) #gameplayContext button:focus-visible{outline:2px solid #ffc784;outline-offset:-2px}
 @media(max-height:370px) and (orientation:landscape){
