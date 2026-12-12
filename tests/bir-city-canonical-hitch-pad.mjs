@@ -139,22 +139,31 @@ async function fullCoupling(page){
     const d=window.hitchDiagnostics(),v=field==='stage'?d.stage:d.state[field];
     return op==='ge'?v>=goal:op==='le'?v<=goal:v===goal;
    },{field,op,goal},{timeout:110000});
+  }catch(error){
+   console.error('HOLD STALLED',label,JSON.stringify(await frame.evaluate(()=>{
+    const {stage,state:s}=window.hitchDiagnostics();
+    return {stage,z:s.z,h:s.h,wheel:s.wheel,clamp:s.clamp,plug:s.angle,insert:s.insert,
+      contact:s.contact,message:s.message,rotaryVisible:!document.querySelector('#turnControls').hidden,
+      hint:document.querySelector('#hitchPadHint')?.textContent};
+   })));
+   throw error;
   }finally{await pad.setButton(button,0)}
   const d=await diag(); console.log(label, JSON.stringify({stage:d.stage,x:d.state.x,z:d.state.z,time:Math.round(d.state.time),h:d.state.h,lift:d.state.liftTest,plug:d.state.angle}));
  }
- async function pick(target){
+ async function pick(target,scope){
   for(let j=0;j<20;j++){
-   const {count,goal,active}=await frame.evaluate(target=>{
+   const {count,goal,active,matches}=await frame.evaluate(({target,scope})=>{
     const entries=[...document.querySelectorAll('button,select,input:not([type=hidden])')].filter(e=>!e.disabled&&!e.closest('[hidden],[inert],dialog:not([open])')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
-    return {count:entries.length,goal:entries.findIndex(el=>target.startsWith('#')?el.matches(target):el.textContent.trim().replace(/ [✓×]$/,'')===target),active:entries.indexOf(document.activeElement)};
-   },target);
-   assert(goal>=0,'Action not reachable: '+target);
+    const candidates=entries.filter(el=>(!scope||el.closest(scope))&&(target.startsWith('#')?el.matches(target):el.textContent.trim().replace(/ [✓×]$/,'')===target));
+    return {count:entries.length,goal:entries.indexOf(candidates[0]),active:entries.indexOf(document.activeElement),matches:candidates.length};
+   },{target,scope});
+   assert.equal(matches,1,'Control must be unique: '+target);
    if(active===goal){await pad.pulse(0);return}
    const i=Math.max(0,active),offset=(goal-i+count)%count;await pad.pulse(offset<=count/2?13:12);
   }
   throw new Error('Focus did not settle: '+target);
  }
- async function change(target){await b();await pick(target);await x();}
+ async function change(target){await b();await pick(target,'#controls');await x();}
  assert.equal((await diag()).stage,'approach');
  await x();
  await hold(12,'stage','eq','wire','Approach');
