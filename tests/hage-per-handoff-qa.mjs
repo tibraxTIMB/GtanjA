@@ -62,7 +62,7 @@ async function check(name, entry, expectedPath, options, run, init) {
 
 
 const roadProbe=String.raw`
-window.qaHageRoad=(mode='home')=>{
+window.qaHageRoad=(mode='home', kind='normal')=>{
  const per=mode==='per'||mode==='vigdis'||mode==='petra',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
  const target=gate?{x:birExitGoal.x,z:birExitGoal.z-26,label:'BIR · Innkøyring'}:navigationGoal();
  const path=gate?{points:[{x:birExitGoal.x,z:birExitGoal.z-9}]}:roadRoute(target);
@@ -72,7 +72,13 @@ window.qaHageRoad=(mode='home')=>{
  // Navigation graph ends on the public road. Take the final site approach as
  // a driver does, steering normally from the road endpoint to the marker.
  const start={x:p.x,z:p.z}, distance=p.distance;
- const points=[start,...path.points,{x:target.x,z:target.z}].filter((q,i,a)=>!i||Math.hypot(q.x-a[i-1].x,q.z-a[i-1].z)>.1);
+ let route=path.points;
+ if(kind==='forecourt'&&target.label==='Bilverkstaden'&&start.x>60&&start.x<90&&start.z< -20&&start.z> -40){
+  // Player-style detour south of the traffic merge at the health centre, then rejoin the actual map route.
+  const rejoin=route.findIndex(point=>point.x<48&&Math.abs(point.z)<2);
+  if(rejoin>=0)route=[{x:72,z:-26},{x:72,z:-16},{x:69,z:-10},{x:62,z:-5.5},{x:54,z:-5.5},{x:48,z:-2.5},...route.slice(rejoin)];
+ }
+ const points=[start,...route,{x:target.x,z:target.z}].filter((q,i,a)=>!i||Math.hypot(q.x-a[i-1].x,q.z-a[i-1].z)>.1);
  const buttons=Array.from({length:17},()=>({pressed:false,touched:false,value:0}));
  const fake={id:'Xbox One Controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons};
  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[fake]});
@@ -230,67 +236,67 @@ async function explainPetraScore(page){
  assert.equal(done.progress.stars['story:post'],1);
  assert.match(summary,/\b[3-9] merknader til lastkøyringa\b/,'Explain why one star was awarded despite zero collisions and wrong answers');
 }
-async function finishPetra(page){
+async function finishPetra(page, nils=false){
+ const ch=nils?{id:"fool",prior:"post",person:"Noldusen Nils · Bilverkstaden",first:"Bilverkstaden",mid:"StropShop",last:"Bilverkstaden",next:"bjarte",stem:"nils",opening:/Nils: .*postkasse/,prompt:/Stroppa er skadd/,answers:["Ny uskadd stropp","Godkjende festepunkt","Kontroller last og sikring"],close:/snu teikninga opp ned/}:{id:"post",prior:"vigdis",person:"Post-Petra · Postterminalen",first:"Postterminalen",mid:"Rådhuset",last:"Helsesenter",next:"fool",stem:"petra",opening:/Petra: .*grøne døra/,prompt:/Helse, mottak 2/,answers:["Helsesenter","Sporingsnummeret","Lever til rett mottak"],close:/pakke som kom fram/};
+ const sid="story:"+ch.id, nextId="story:"+ch.next;
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
  const mark=async name=>{if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,name+'.json'),JSON.stringify(await page.context().storageState()));};
  const act=page.locator('#activityAction'), featured=page.locator('#featuredStart');
  const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
  const drive=async goal=>{
-  const depart=await page.evaluate(()=>qaHageRoad('petra'));
+  const depart=await page.evaluate(kind=>qaHageRoad('petra',kind),nils&&goal===ch.first&&process.env.GTANJA_NILS_DETOUR==='1'?'forecourt':'normal');
   assert.equal(depart?.goal,goal);
-  console.log('PETRA LEG DEPART',JSON.stringify(depart));
+  console.log(ch.stem.toUpperCase()+' LEG DEPART',JSON.stringify(depart));
   let arrived;
   try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:390000,polling:300});}
-  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('PETRA LEG TRACE',JSON.stringify(arrived));}
+  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log(ch.stem.toUpperCase()+' LEG TRACE',JSON.stringify(arrived));}
   assert.equal(arrived.reason,'arrived');
   assert(arrived.driven>10&&arrived.coupled&&arrived.jump<3);
  };
- assert.equal((await save()).progress.completed['story:vigdis'],1);
+ assert.equal((await save()).progress.completed['story:'+ch.prior],1);
  await page.locator('#titleJobs').click();
  await featured.waitFor({state:'visible'});
- assert.match(await page.locator('#featuredInfo').textContent(),/Post-Petra · Postterminalen/);
+ assert.equal(await page.locator('#featuredInfo').textContent(),ch.person);
  assert.equal(await featured.textContent(),'Vis rute til oppdrag');
  await featured.click();
  await page.locator('#mapClose').click({timeout:15000});
- await drive('Postterminalen');
- await mark('petra-at-station-browser');
+ await drive(ch.first);
+ await mark(ch.stem+'-at-station-browser');
  await page.locator('#activityOpen').click({timeout:12000});
  assert.equal(await featured.textContent(),'Start kapittel');
  await featured.click();
- assert.match(await page.locator('#storyPrompt').textContent(),/Petra: .*grøne døra/);
+ assert.match(await page.locator('#storyPrompt').textContent(),ch.opening);
  await choose('Start køyring');
  await act.click({timeout:12000});
  const picked=(await save()).active;
- assert.equal(picked.id,'story:post');
+ assert.equal(picked.id,sid);
  assert.equal(picked.i,1);assert.equal(picked.cargo,'boxes');
- await mark('petra-picked-browser');
- await drive('Rådhuset');
+ await mark(ch.stem+'-picked-browser');
+ await drive(ch.mid);
  await act.click({timeout:12000});
- assert.match(await page.locator('#storyPrompt').textContent(),/Helse, mottak 2/);
- await choose('Helsesenter');
- await choose('Sporingsnummeret');
- await choose('Lever til rett mottak');
+ assert.match(await page.locator('#storyPrompt').textContent(),ch.prompt);
+ for(const label of ch.answers)await choose(label);
  await choose('Fortset oppdraget');
  const resolved=(await save()).active;
  assert.equal(resolved.runId,picked.runId);
  assert.equal(resolved.i,2);
  assert.equal(resolved.storyTasks[1].mistakes,0);
  assert.equal(resolved.cargo,'boxes');
- await mark('petra-address-browser');
- await drive('Helsesenter');
+ await mark(ch.stem+'-midway-browser');
+ await drive(ch.last);
  await act.click({timeout:12000});
  await page.locator('#storyPanel').waitFor({state:'visible',timeout:14000});
- assert.match(await page.locator('#storyPrompt').textContent(),/pakke som kom fram/);
+ assert.match(await page.locator('#storyPrompt').textContent(),ch.close);
  const done=await save();
  assert.equal(done.active,null);
- assert.equal(done.progress.completed['story:post'],1);
- assert.equal((await diag()).campaign.next,'story:fool');
- await mark('petra-completed-browser');
+ assert.equal(done.progress.completed[sid],1);
+ assert.equal((await diag()).campaign.next,nextId);
+ await mark(ch.stem+'-completed-browser');
  await page.reload();
  await page.locator('#titleContinue').click({timeout:60000});
- assert.equal((await diag()).campaign.next,'story:fool');
- console.log('PETRA COMPLETE',JSON.stringify({best:done.progress.best['story:post'],stars:done.progress.stars['story:post'],next:'story:fool'}));
+ assert.equal((await diag()).campaign.next,nextId);
+ console.log(ch.stem.toUpperCase()+' COMPLETE',JSON.stringify({best:done.progress.best[sid],stars:done.progress.stars[sid],next:nextId}));
 }
 async function finishVigdis(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
@@ -462,5 +468,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
