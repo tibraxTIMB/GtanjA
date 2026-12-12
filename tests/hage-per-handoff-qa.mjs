@@ -63,7 +63,7 @@ async function check(name, entry, expectedPath, options, run, init) {
 
 const roadProbe=String.raw`
 window.qaHageRoad=(mode='home')=>{
- const per=mode==='per',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
+ const per=mode==='per'||mode==='vigdis',exiting=mode==='exit',gate=mode==='gate', station=mode==='station', bir=mode==='public';
  const target=gate?{x:birExitGoal.x,z:birExitGoal.z-26,label:'BIR · Innkøyring'}:navigationGoal();
  const path=gate?{points:[{x:birExitGoal.x,z:birExitGoal.z-9}]}:roadRoute(target);
  if(!target||!path||!path.points.length)return null;
@@ -204,6 +204,68 @@ async function finishPer(page){
  await page.locator('#titleContinue').click({timeout:60000});
  assert.equal((await diag()).campaign.next,'story:vigdis');
 }
+async function finishVigdis(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ const diag=()=>page.evaluate(()=>lightningDiagnostics());
+ const mark=async name=>{if(process.env.GTANJA_PER_OUT)await writeFile(resolve(process.env.GTANJA_PER_OUT,name+'.json'),JSON.stringify(await page.context().storageState()));};
+ const act=page.locator('#activityAction'), featured=page.locator('#featuredStart');
+ const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:12000});
+ const drive=async goal=>{
+  const depart=await page.evaluate(()=>qaHageRoad('vigdis'));
+  assert.equal(depart?.goal,goal);
+  console.log('VIGDIS LEG DEPART',JSON.stringify(depart));
+  let arrived;
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:390000,polling:300});}
+  finally{arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('VIGDIS LEG TRACE',JSON.stringify(arrived));}
+  assert.equal(arrived.reason,'arrived');
+  assert(arrived.driven>15&&arrived.coupled&&arrived.jump<3);
+ };
+ assert.equal((await save()).progress.completed['story:per'],1);
+ await page.locator('#titleJobs').click();
+ await featured.waitFor({state:'visible'});
+ assert.match(await page.locator('#featuredInfo').textContent(),/Vaffel-Vigdis · Vaffelstova/);
+ assert.equal(await featured.textContent(),'Vis rute til oppdrag');
+ await featured.click();
+ await page.locator('#mapClose').click({timeout:15000});
+ await drive('Vaffelstova');
+ await mark('vigdis-at-station-browser');
+ await page.locator('#activityOpen').click({timeout:12000});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ assert.match(await page.locator('#storyPrompt').textContent(),/Vigdis: .*Vaflane/);
+ await choose('Start køyring');
+ await act.click({timeout:12000});
+ const picked=(await save()).active;
+ assert.equal(picked.id,'story:vigdis');
+ assert.equal(picked.i,1);assert.equal(picked.cargo,'boxes');
+ await mark('vigdis-picked-browser');
+ await drive('Idrettsplass');
+ await act.click({timeout:12000});
+ assert.match(await page.locator('#storyPrompt').textContent(),/rørekassa/);
+ await choose('Lågt og sentrert');
+ await choose('Kassane merkte dommarbord');
+ await choose('At lasta er sikra og stabil');
+ await choose('Fortset oppdraget');
+ const delivered=(await save()).active;
+ assert.equal(delivered.runId,picked.runId);
+ assert.equal(delivered.i,2);
+ assert.equal(delivered.cargo,null);
+ assert.equal(delivered.storyTasks[1].mistakes,0);
+ await mark('vigdis-delivered-browser');
+ await drive('Vaffelstova');
+ await act.click({timeout:12000});
+ await page.locator('#storyPanel').waitFor({state:'visible',timeout:14000});
+ assert.match(await page.locator('#storyPrompt').textContent(),/Vaffelen har framleis fire hjørne/);
+ const done=await save();
+ assert.equal(done.active,null);
+ assert.equal(done.progress.completed['story:vigdis'],1);
+ assert.equal((await diag()).campaign.next,'story:post');
+ await mark('vigdis-completed-browser');
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ assert.equal((await diag()).campaign.next,'story:post');
+ console.log('VIGDIS COMPLETE',JSON.stringify({best:done.progress.best['story:vigdis'],stars:done.progress.stars['story:vigdis'],next:'story:post'}));
+}
 async function routeToPer(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -289,5 +351,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check('Per reached and conversation resumed from actual Hagebonanza completion','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
