@@ -21,7 +21,7 @@ import {buildBIR} from './bir-20.mjs?v=rx5';
 import {buildCivic} from './civic-11.mjs';
 import {landscapeLift,materialLift} from './landscape-16.mjs?v=l2';
 import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=g1';
-import {createTraffic} from './traffic-30.mjs?v=g2';
+import {createTraffic} from './traffic-30.mjs?v=g2-oriented1';
 import {makeLanes} from './junctions-10.mjs?v=la1';
 import {addTownDetails} from './district-details-19.mjs';
 import {makeNetwork,ground,waterInfo,nodes,destinations,spawn,bounds,civicSites} from './town-plan-19.mjs';

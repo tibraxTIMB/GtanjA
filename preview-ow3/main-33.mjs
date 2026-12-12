@@ -49,7 +49,7 @@ import {nearestFacility} from './city-sites-27.mjs';
 import {createRivalTags} from './rival-tags-26.mjs';
 import {begin as beginDialogue,choices as dialogueChoices,conversationView,choose as dialogueChoose,EXIT as DIALOGUE_EXIT,statistics as dialogueStatistics} from './dialogue-engine-33.mjs?v=christmas04';
 import {loadPlayCanvas} from './playcanvas-runtime-249.mjs';
-import {Lightning} from './drive-21.mjs?v=g1';
+import {Lightning} from './drive-21.mjs?v=g1-oriented1';
 import {birZone,stationApproach,releasePose,rigInRecoveryArea,stuckSeconds,rearSightline} from './mission-clear-mf2.mjs?v=home-release1';
 import {arrivalStatus,focusMode} from './quality-flow-q1.mjs?v=bir-focus1';
 import {arrivalDistance,approachText,resultStats,reportToken,cargoRank,recoveryMessage} from './quality-pass-q10.mjs';
@@ -67,7 +67,7 @@ import {thumbGrip,thumbCommand,holdPedal,appliedPedals,arrowCommand,touchSteerin
 import {createFeedback} from './adaptive-feedback-09.mjs?v=la1';
 import {stick,roadSupport} from '../ignition/lightning/controls-205.mjs';
 import {buildArena} from '../ignition/lightning/park-205.mjs';
-import {buildFjord} from './town-world-32.mjs?v=christmas-bridge-qa';
+import {buildFjord} from './town-world-32.mjs?v=christmas-bridge-qa-oriented1';
 import {buildTanja} from './tanja-03.mjs';
 import {buildCarShell} from './car-02.mjs';
 import {ParkingDrive,stages,parkingStatus,rotateWheel,absoluteSteer,parkingStars,cameraNames,ackermann,footprints,minimumClearance,predictParking} from './parking-academy-37.mjs';
