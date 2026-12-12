@@ -1,0 +1,84 @@
+/* Keep the reversing bay clear without changing cockpit, portrait or physics. */
+@media (orientation: landscape) {
+  body.parking:not(.bzCockpit) #parkingPanel {
+    top: max(46px, calc(env(safe-area-inset-top) + 40px));
+    bottom: auto;
+    left: max(8px, env(safe-area-inset-left));
+    transform: none;
+    width: min(230px, 27vw);
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    text-align: left;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel > :not(button) {
+    grid-column: 1 / -1;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel > button {
+    min-height: 44px;
+    padding: 3px;
+    font-size: 10px;
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body.parking:not(.bzCockpit) #academyEngineering {
+    margin: 0;
+  }
+  body.parking:not(.bzCockpit) #academyReturn:not([hidden]) {
+    margin: 0;
+    width: auto;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel:has(> #academyLesson:not([hidden])) > #academyCoach {
+    display: none;
+  }
+  body.parking:not(.bzCockpit) #academyTools:not([hidden]) {
+    position: fixed;
+    inset: max(46px, calc(env(safe-area-inset-top) + 40px)) auto auto calc(max(8px, env(safe-area-inset-left)) + min(230px, 27vw) + 14px);
+    transform: none;
+    width: min(310px, 46vw);
+    max-height: calc(100dvh - 58px);
+    overflow: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools[hidden]) #academyEngineering {
+    display: none;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel:has(#academyTools:not([hidden])) #academyEngineering {
+    position: fixed;
+    top: max(54px, calc(env(safe-area-inset-top) + 48px));
+    left: calc(max(8px, env(safe-area-inset-left)) + min(230px, 27vw) + 22px);
+    width: calc(min(310px, 46vw) - 16px);
+    z-index: 21;
+  }
+  body.parking:not(.bzCockpit) #academyTools:not([hidden]) {
+    padding-top: 45px;
+  }
+  body.parking:not(.bzCockpit) #academyQuality {
+    display: none;
+  }
+  body.parking:not(.bzCockpit) #academyCoach,
+  body.parking:not(.bzCockpit) #academyLesson:not([hidden]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-height: 2.5em;
+    overflow: hidden;
+  }
+}
+@media (orientation: landscape) {
+  body.parking:not(.bzCockpit) #parkingPanel > #academyMenu {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel > #academyReturn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  body.parking:not(.bzCockpit) #parkingPanel > #academyHub {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
