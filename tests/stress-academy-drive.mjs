@@ -12,6 +12,7 @@ import {blindsideFixture} from './academy-blindside-fixture.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json', '.wasm':'application/wasm'};
+const entryDir=process.env.ACADEMY_ENTRY==='canonical'?'fjord-drive':'preview-ow3';
 const cdn = 'https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/';
 const engine = resolve(root, 'node_modules/playcanvas');
 const server = createServer(async (req, res) => {
@@ -41,8 +42,8 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
-  if (fixture) await page.route('**/preview-ow3/main-33.mjs*', async route => {
-    const original = await readFile(resolve(root, 'preview-ow3/main-33.mjs'), 'utf8');
+  if (fixture) await page.route('**/'+entryDir+'/main-33.mjs*', async route => {
+    const original = await readFile(resolve(root, entryDir, 'main-33.mjs'), 'utf8');
     await route.fulfill({contentType:'text/javascript',body:original+'\n'+fixture});
   });
   try {
@@ -66,7 +67,29 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 // Start at the natural first Academy spawn. The fixture only reads physics; no state override.
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes','/christmas-preview.html','/preview-ow3/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
+  await check(process.env.ACADEMY_CASE==='return'?'Standalone Academy returns to its launch menu':process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes',entryDir==='fjord-drive'?'/':'/christmas-preview.html','/'+entryDir+'/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
+    if(process.env.ACADEMY_CASE==='return'){
+      const screen=page.locator('#titleScreen'),out=page.locator('#academyReturn');
+      await page.locator('#titleGames').click();
+      await page.locator('#titleBtau').click();
+      await page.waitForFunction(()=>window.academyRoadState().active);
+      const fromTitle=await out.textContent();
+      console.log('ACADEMY TITLE RETURN LABEL',fromTitle);
+      assert.equal(fromTitle,'Til startmenyen');
+      // Changing stage must preserve the original entry and exit path.
+      await page.locator('#academyMenu').click();
+      await page.locator('#academyStage').selectOption('4');
+      await page.waitForFunction(()=>window.academyRoadState().index===4);
+      assert.equal(await out.textContent(),'Til startmenyen');
+      if(await page.locator('#academyTools').isVisible())await page.locator('#academyToolsClose').click();
+      await out.click();
+      await screen.waitFor({state:'visible',timeout:10000});
+      assert(!(await page.evaluate(()=>window.academyRoadState().active)));
+      await page.locator('#titleContinue').click();
+      await screen.waitFor({state:'hidden',timeout:10000});
+      assert(!(await page.evaluate(()=>window.academyRoadState().active)));
+      return;
+    }
     if(process.env.ACADEMY_CASE==='pad-roundtrip'){
       const pad=await setupPad(page);
       const state=()=>page.evaluate(()=>window.academyRoadState());
