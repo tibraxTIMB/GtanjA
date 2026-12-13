@@ -48,3 +48,5 @@ Status: integration baseline, not a complete or released build. 2026-12-13.
 - GESAMTWERK now uses a distinct test save namespace across the game, Load Master and Plug & Pray. Optional explicit production-save copy at gesamtwerk-start.html refuses to overwrite existing test progress and excludes temporary load drafts. Data-copy behavior is tested; full semantic compatibility of real legacy saves remains to be demonstrated.
 
 - Connected the existing in-game radio playlist to rights-confirmed local audio imports from Radio Tanja Studio. Existing recorded tracks and theme slots remain. Imported genres map to the six existing game channels; locally stored tracks refresh on game focus. Studio editing and game playback still have separate UI, and physical audio playback is unverified.
+
+- Added candidate-specific independent real browser gates for touch/rotation, full hitch coupling, BTAU landscape and controller-operated Load Master, and software-WebGL frame/distance comparison with canonical ROADFLOW. These are automated desktop/emulated inputs, not physical phone/TV evidence. No final promotion until test results are reviewed.

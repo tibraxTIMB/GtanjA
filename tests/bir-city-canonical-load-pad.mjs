@@ -88,7 +88,7 @@ async function run(page) {
  await page.locator('#loadOverlay').waitFor({state:'visible'});
  const frame=await (await page.locator('#loadFrame').elementHandle()).contentFrame();
  await frame.waitForFunction(()=>window.loadDiagnostics?.().renderer,null,{timeout:45000});
- assert.equal(new URL(frame.url()).pathname,'/fjord-drive/load.html');
+ assert.equal(new URL(frame.url()).pathname,process.env.GTANJA_GESAMTWERK==='1'?'/preview-ow3/load.html':'/fjord-drive/load.html');if(process.env.GTANJA_GESAMTWERK==='1')assert.equal(new URL(frame.url()).searchParams.get('release'),'gesamtwerk');
  assert.equal(new URL(frame.url()).searchParams.get('mission'),mission);
  console.log('Reached actual canonical workshop');
  assert.equal(await frame.evaluate(()=>typeof window.gtanjaLoadPad),'function','No controller handoff in canonical workshop');
@@ -170,7 +170,7 @@ async function run(page) {
 }
 try {
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('Canonical Load Master', '/','/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
+ await check('Canonical Load Master', process.env.GTANJA_GESAMTWERK==='1'?'/gesamtwerk-test.html':'/',process.env.GTANJA_GESAMTWERK==='1'?'/preview-ow3/weltbau.html':'/fjord-drive/weltbau.html',{viewport:{width:960,height:540}},run);
 } finally {
  if(browser)await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));

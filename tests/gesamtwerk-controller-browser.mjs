@@ -145,11 +145,25 @@ async function probeController(page, supported, disconnect=false) {
     gamepadPolls:measured.calls,controllerDistance:driven,keyboardFallback:!supported}));
 }
 
+async function probePerformance(page){
+ await page.locator('#titleContinue').click();
+ await page.locator('#titleScreen').waitFor({state:'hidden'});
+ await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+ const read=()=>page.evaluate(()=>{const d=window.lightningDiagnostics();return {build:d.build,position:d.position,frames:d.frames,renderScale:d.renderScale,fps:d.measuredFPS,performance:d.performance,road:d.worldStats.roadSurfaceTriangles??null}});
+ const before=await read(),started=Date.now();
+ await page.keyboard.down('ArrowUp');
+ try{await page.waitForTimeout(3500)}finally{await page.keyboard.up('ArrowUp')}
+ const after=await read(),seconds=(Date.now()-started)/1000,frames=after.frames-before.frames;
+ assert.ok(frames>0&&after.position.distance>before.position.distance,'actual browser input moves vehicle and renders');
+ console.log('GW12 SOFTWARE-WEBGL PERFORMANCE',JSON.stringify({build:after.build,seconds,frames,fps:frames/seconds,position:after.position,distance:after.position.distance-before.position.distance,scale:after.renderScale,performance:after.performance,road:after.road}));
+}
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const options={viewport:{width:1280,height:720}};
   if(process.env.GTANJA_PS5==='1')console.log('Simulated standard-mapped DualSense (not physical hardware)');
   await check('GESAMTWERK 01 test entry controller and keyboard recovery','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,page=>probeController(page,true,true),installPad);
+  await check('Canonical Roadflow comparison','/','/fjord-drive/weltbau.html',options,probePerformance);
+  await check('GESAMTWERK actual browser performance','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,probePerformance);
   
 } finally {
   if(browser)await browser.close();

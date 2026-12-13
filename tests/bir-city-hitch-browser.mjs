@@ -57,7 +57,7 @@ async function check(name, entry, expectedPath, options, run) {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  if(process.env.GTANJA_HITCH_FULL!=='1')await check('BIR CITY: fri sikt når ein ryggjer i Plug & Pray', '/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
+  if(process.env.GTANJA_HITCH_FULL!=='1')await check('BIR CITY: fri sikt når ein ryggjer i Plug & Pray', process.env.GTANJA_GESAMTWERK==='1'?'/gesamtwerk-test.html':'/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
     {viewport:{width:852,height:393},isMobile:true,hasTouch:true},async page=>{
       const visible=id=>page.locator('#'+id).isVisible();
       const state=()=>page.evaluate(()=>({labels:['hitchCoach','hitchChecklist','hitchDistance','hitchAlign','hitchCabin','hitchClose'].map(id=>[id,getComputedStyle(document.getElementById(id)).display]),
@@ -88,7 +88,7 @@ try {
       console.log('HITCH SIGHTLINE PASSED',JSON.stringify({start,stopped:await state()}));
     });
   else await check('BIR CITY: manuell til- og fråkopling frå tittelskjermen',
-    '/preview-ow3/weltbau.html?entry=menu&qa=manual','/preview-ow3/weltbau.html',
+    process.env.GTANJA_GESAMTWERK==='1'?'/preview-ow3/weltbau.html?entry=menu&release=gesamtwerk&qa=manual':'/preview-ow3/weltbau.html?entry=menu&qa=manual','/preview-ow3/weltbau.html',
     {viewport:{width:852,height:393},isMobile:true,hasTouch:true},async page=>{
       const next=page.locator('#hitchNext'), dock=page.locator('#hitchDock');
       const state=()=>page.evaluate(()=>window.lightningDiagnostics().homeState);

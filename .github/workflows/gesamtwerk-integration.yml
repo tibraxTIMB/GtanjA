@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [controller, campaign]
+        suite: [controller, campaign, mobile, hitch, academy, load]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,3 +34,11 @@ jobs:
         run: node tests/gesamtwerk-controller-browser.mjs
       - if: matrix.suite == 'campaign'
         run: env CAMPAIGN_GESAMTWERK=1 CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
+      - if: matrix.suite == 'mobile'
+        run: env GTANJA_GESAMTWERK=1 node tests/bir-city-mobile-browser.mjs
+      - if: matrix.suite == 'hitch'
+        run: env GTANJA_GESAMTWERK=1 GTANJA_HITCH_FULL=1 node tests/bir-city-hitch-browser.mjs
+      - if: matrix.suite == 'academy'
+        run: env GTANJA_GESAMTWERK=1 ACADEMY_CASE=landscape-hud node tests/stress-academy-drive.mjs
+      - if: matrix.suite == 'load'
+        run: env GTANJA_GESAMTWERK=1 node tests/bir-city-canonical-load-pad.mjs
