@@ -406,7 +406,22 @@ try {
       const control=step.kind==='talk'?'#activityTalk':'#activityAction';
       await page.waitForFunction(sel=>{const e=document.querySelector(sel);return e&&!e.disabled&&!e.closest('[hidden],[inert]')&&e.getClientRects().length;},control,{timeout:8000});
       await activate(control);
-      await page.waitForFunction(i=>window.sideQA.state().i!==i,state.i,{timeout:4000});
+      if(d.id==='kvist-garden'&&step.kind==='wood'){
+        phase='Load Master garden packing';
+        const frame=page.locator('#loadFrame');await frame.waitFor({state:'visible',timeout:30000});
+        const ctx=await (await frame.elementHandle()).contentFrame();
+        assert.equal(new URL(ctx.url()).searchParams.get('mission'),'garden');
+        assert.equal(new URL(ctx.url()).searchParams.get('release'),'gesamtwerk');
+        await ctx.waitForFunction(()=>window.loadDiagnostics?.()?.renderer&&typeof window.qaPackPilot85==='function',null,{timeout:45000});
+        const packed=await ctx.evaluate(()=>window.qaPackPilot85());assert(packed.ok,JSON.stringify(packed));
+        await ctx.locator('[data-step=check]').evaluate(e=>e.click());
+        await ctx.locator('#finish').evaluate(e=>e.click());
+        await frame.waitFor({state:'hidden',timeout:30000});
+        const live=await page.evaluate(()=>window.lightningDiagnostics());
+        assert(live.load.cargo===4&&live.load.mass===123&&live.load.attached&&live.homeState.coupled,JSON.stringify(live.load));
+        console.log('GARDEN LOAD APPROVED',JSON.stringify(live.load));
+      }
+      await page.waitForFunction(i=>window.sideQA.state().i!==i,state.i,{timeout:15000});
       steps++;
      }
      phase='reward';await page.locator('.missionResultCard').waitFor({state:'visible',timeout:4000});
