@@ -28,7 +28,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 const preview=process.env.GTANJA_NPC_PREVIEW==='1';
-const gameFolder=preview?'preview-ow3':'fjord-drive';
+const gw=process.env.GTANJA_NPC_GESAMTWERK==='1';const gameFolder=gw?'gesamtwerk':preview?'preview-ow3':'fjord-drive';
 const entryPath='/'+gameFolder+'/weltbau.html';
 
 async function check(name, entry, expectedPath, options, run, fixture = '') {
@@ -112,7 +112,7 @@ const mobile=process.env.GTANJA_NPC_MOBILE==='1';
 const width=+(process.env.GTANJA_NPC_WIDTH||390),height=+(process.env.GTANJA_NPC_HEIGHT||844);
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(gameFolder+' named NPC roundtrip (staged proximity)', preview?entryPath+'?entry=menu':'/', entryPath,
+  await check(gameFolder+' named NPC roundtrip (staged proximity)', gw?entryPath+'?entry=menu&release=gesamtwerk':preview?entryPath+'?entry=menu':'/', entryPath,
     mobile?{viewport:{width,height},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:720}},
     async page=>{
       const painted=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -167,7 +167,7 @@ try {
           await tap(page.locator('#staffTalk'));
           await page.locator('#dialoguePanel').waitFor({state:'visible',timeout:3000});
           assert.equal(await page.locator('#dialogueName').innerText(),n.name);
-          await tap(page.locator('#dialogueChoices button[data-reply-id]').first());
+          if(gw){await page.waitForTimeout(400);const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
           assert.equal(await page.locator('#dialogueFeed .dialogueYou').count(),1);
           assert((await page.locator('#dialogueFeed .dialogueNpc').count())>=2);
           await tap(page.locator('#dialogueHistory'));
@@ -195,6 +195,14 @@ try {
           const leave=page.locator('#dialogueLeave');
           if(await leave.isVisible())await tap(leave).catch(()=>{});
         }
+      }
+      if(gw&&!initial&&seen.some(n=>n.id==='kvist')){
+        assert(await page.evaluate(()=>window.qaNpcPlacement('place','kvist')));await tap(page.locator('#staffJob'));await page.locator('#storyPanel').waitFor({state:'visible'});await page.waitForTimeout(400);
+        assert.match(await page.locator('#storyTitle').innerText(),/Hageoppdraget/);
+        const measure=()=>page.locator('#storyPanel').evaluate(e=>{const r=e.getBoundingClientRect(),controls=[...e.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length).map(b=>{const q=b.getBoundingClientRect();return {text:b.textContent,top:q.top,bottom:q.bottom,hit:b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))}});return {top:r.top,bottom:r.bottom,scroll:e.scrollHeight-e.clientHeight,controls,height:innerHeight}});
+        let layout=await measure();console.log('SIGHTLINE STORY',JSON.stringify(layout));assert(layout.top>=0&&layout.bottom<=layout.height+1&&layout.scroll<=2&&layout.controls.every(b=>b.top>=0&&b.bottom<=layout.height+1&&b.hit),'Mission intro must fit and controls be accessible');
+        await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),1);await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),1);await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),0);
+        await tap(page.locator('#storyChoices button').filter({hasText:'Ikkje no'}));assert(await page.locator('#storyPanel').isHidden());
       }
       await page.reload({waitUntil:'domcontentloaded',timeout:120000});
       await page.locator('#titleScreen').waitFor({state:'visible',timeout:150000});
