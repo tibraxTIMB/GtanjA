@@ -10,3 +10,6 @@ export function miniMapView(size,speed,active){
 }
 
 export function shouldRefreshMap(last,next,elapsed){if(!last||elapsed>=.6||last.goal!==next.goal)return true;const rotation=Math.abs(Math.atan2(Math.sin(next.yaw-last.yaw),Math.cos(next.yaw-last.yaw)));return Math.hypot(next.x-last.x,next.z-last.z)>=.7||rotation>=.025||Math.abs(next.speed-last.speed)>=.7;}
+
+// Only the unladen free-road forward arcade path uses this bounded recovery.
+export function freeDriveBudget(dt,wall,factor=1.55){const nominal=Number.isFinite(dt)?Math.max(0,dt):0,real=Number.isFinite(wall)?Math.max(0,wall):0;return Math.min(.50,Math.min(.34,Math.max(nominal,real))*Math.max(1,Math.min(1.55,factor)))}
