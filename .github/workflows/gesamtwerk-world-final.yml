@@ -13,8 +13,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: garden-workshop
-            command: SIDE_ONLY=kvist-garden node tests/gesamtwerk-stress-side-missions.mjs
+          - name: side-missions
+            command: node tests/gesamtwerk-stress-side-missions.mjs
+          - name: dynamic-events
+            command: SIDE_MODE=dynamic node tests/gesamtwerk-stress-side-missions.mjs
+          - name: activities
+            command: SIDE_MODE=arcade-launch node tests/gesamtwerk-stress-side-missions.mjs
+          - name: map-and-recovery
+            command: WORLD_CAMPSITE_TURNOFF=1 node tests/gesamtwerk-stress-world.mjs
+          - name: driving-recovery
+            command: node tests/gesamtwerk-stress-recovery.mjs
+          - name: ice-drive
+            command: SIDE_MODE=ice-drive node tests/gesamtwerk-stress-side-missions.mjs
+          - name: dispatch-route
+            command: SIDE_MODE=dispatch-route node tests/gesamtwerk-stress-side-missions.mjs
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
