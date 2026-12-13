@@ -1,0 +1,25 @@
+name: GESAMTWERK visual performance comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: ['qa/gesamtwerk-sightline-performance']
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/gesamtwerk-sightline-performance.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sightline-real-render-comparison
+          path: test-output/sightline/*.png
+          if-no-files-found: ignore
