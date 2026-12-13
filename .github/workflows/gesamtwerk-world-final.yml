@@ -1,0 +1,38 @@
+name: GESAMTWERK world and side activity acceptance
+on:
+  push:
+    branches: ['qa/gesamtwerk-world-final']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: side-missions
+            command: node tests/gesamtwerk-stress-side-missions.mjs
+          - name: dynamic-events
+            command: SIDE_MODE=dynamic node tests/gesamtwerk-stress-side-missions.mjs
+          - name: activities
+            command: SIDE_MODE=arcade-launch node tests/gesamtwerk-stress-side-missions.mjs
+          - name: map-and-recovery
+            command: WORLD_CAMPSITE_TURNOFF=1 node tests/gesamtwerk-stress-world.mjs
+          - name: driving-recovery
+            command: node tests/gesamtwerk-stress-recovery.mjs
+          - name: ice-drive
+            command: SIDE_MODE=ice-drive node tests/gesamtwerk-stress-side-missions.mjs
+          - name: dispatch-route
+            command: SIDE_MODE=dispatch-route node tests/gesamtwerk-stress-side-missions.mjs
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - run: ${{ matrix.command }}
