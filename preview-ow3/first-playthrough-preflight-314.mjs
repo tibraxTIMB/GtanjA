@@ -6,6 +6,6 @@ const net=makeNetwork({engineering:true,junctionEngineering:true});
 const report=auditCampaign({targets:[...destinations,...facilityTargets],paths:net.paths,speedAt:()=>10,origin:spawn});
 console.log('FIRST PLAYTHROUGH PREFLIGHT',JSON.stringify(report));
 assert.equal(report.chapters.length,20);assert.equal(report.steps,74);assert.equal(report.stars,60);
-assert.equal(report.deliveryObjects,7);assert.equal(report.reloads,81);assert(report.handbook);
+assert.equal(report.deliveryObjects,7);assert.equal(report.sortedObjects,3);assert.equal(report.reloads,84);assert(report.handbook);
 assert.equal(report.missingRoutes.length,0,JSON.stringify(report.missingRoutes));
-console.log('FIRST PLAYTHROUGH PREFLIGHT PASS: canonical road geometry, 74 steps, 81 restores, 7 items, 60 stars');
+console.log('FIRST PLAYTHROUGH PREFLIGHT PASS: canonical road geometry, 74 steps, 84 restores, 10 items, 60 stars');

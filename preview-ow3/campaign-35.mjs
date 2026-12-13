@@ -133,13 +133,14 @@ export const campaign=[
   ],
   [
    "Tanja sin heimebase",
-   "Rygg presist inn",
+   "Rygg minst 2 m mot markeringa med hengaren rett. Stopp når Tanja er på plass.",
    "reverse"
   ],
   [
    "StropShop",
    "Lever lånt utstyr",
-   "unload"
+   "unload",
+   "Lever stroppesettet"
   ]
  ],
  [
@@ -179,11 +180,14 @@ export const campaign=[
   [
    "Vaffelstova",
    "Lever fangsten",
-   "unload"
+   "unload",
+   "Lever fiskekassane"
   ],
   [
    "Hamna",
-   "Få forklaringa"
+   "Få forklaringa",
+   "stop",
+   "Høyr forklaringa"
   ]
  ],
  [
@@ -193,8 +197,9 @@ export const campaign=[
   "Tour de Tanja",
   [
    "Idrettsplass",
-   "Hent serviceutstyr",
-   "boxes"
+   "Hent sykkelutstyret på Idrettsplassen",
+   "boxes",
+   "Hent sykkelutstyret"
   ],
   [
    "Bilverkstaden",
@@ -202,8 +207,9 @@ export const campaign=[
   ],
   [
    "Idrettsplass",
-   "Lever utstyret",
-   "unload"
+   "Lever sykkelutstyret på Idrettsplassen",
+   "unload",
+   "Lever sykkelutstyret"
   ]
  ],
  [
@@ -214,7 +220,8 @@ export const campaign=[
   [
    "Gardane",
    "Last gjerde og trevirke",
-   "wood"
+   "wood",
+   "Last gjerde og trevirke"
   ],
   [
    "Sagbruket",
@@ -222,8 +229,9 @@ export const campaign=[
   ],
   [
    "Gardane",
-   "Lever nytt gjerde",
-   "unload"
+   "Lever det nye gjerdet på Gardane",
+   "unload",
+   "Lever det nye gjerdet"
   ]
  ],
  [
@@ -234,16 +242,20 @@ export const campaign=[
   [
    "Campingplassen",
    "Hent defekt teltutstyr",
-   "wood"
+   "wood",
+   "Hent teltutstyret"
   ],
   [
    "PimpMyTrailer",
-   "Finn rett teltstenger"
+   "Finn rette teltstenger",
+   "stop",
+   "Ta med teltstengene"
   ],
   [
    "Møbelbutikken",
-   "Hent madrass",
-   "boxes"
+   "Hent madrassen",
+   "boxes",
+   "Hent madrassen"
   ],
   [
    "Campingplassen",
@@ -259,7 +271,8 @@ export const campaign=[
   [
    "Skule",
    "Hent demonstrasjonsutstyr",
-   "boxes"
+   "boxes",
+   "Hent forsøksutstyret"
   ],
   [
    "Byggjevarehuset",
@@ -267,13 +280,14 @@ export const campaign=[
   ],
   [
    "Tanja sin heimebase",
-   "Rygg presist med last",
+   "Rygg minst 2 m mot markeringa med hengaren rett. Stopp når Tanja er på plass.",
    "reverse"
   ],
   [
    "Skule",
-   "Lever forsøket",
-   "unload"
+   "Lever forsøksutstyret på skulen",
+   "unload",
+   "Lever forsøksutstyret"
   ]
  ],
  [
@@ -357,7 +371,8 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent saksdokumenta",
-   "boxes"
+   "boxes",
+   "Last saksdokumenta"
   ],
   [
    "Postterminalen",
@@ -381,17 +396,20 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent scenemateriala",
-   "wood"
+   "wood",
+   "Last scenemateriala"
   ],
   [
    "Idrettsplass",
    "Lever scena",
-   "unload"
+   "unload",
+   "Lever scena"
   ],
   [
    "Vaffelstova",
    "Hent vaflar",
-   "boxes"
+   "boxes",
+   "Last vaflane"
   ],
   [
    "Idrettsplass",
@@ -400,7 +418,9 @@ export const campaign=[
   ],
   [
    "Rådhuset",
-   "Motta politisk støtte til vaskesaka"
+   "Motta politisk støtte til vaskesaka",
+   "stop",
+   "Stadfest støtta"
   ]
  ],
  [
@@ -415,12 +435,14 @@ export const campaign=[
   [
    "Byggjevarehuset",
    "Hent Elgopaten sitt konfirmasjonsbilete",
-   "wood"
+   "wood",
+   "Last konfirmasjonsbiletet"
   ],
   [
    "Gardane",
    "Set konfirmasjonsbiletet tilbake på elgskiltet",
-   "unload"
+   "unload",
+   "Set biletet på elgskiltet"
   ],
   [
    "Bensinstasjonen",
@@ -439,7 +461,8 @@ export const campaign=[
   [
    "Rådhuset",
    "Hent mandat til kommunal handbok for påboden vask og spa",
-   "boxes"
+   "boxes",
+   "Last saksmandatet"
   ],
   [
    "Bil- og hengarvask",
@@ -448,11 +471,15 @@ export const campaign=[
   ],
   [
    "BIR",
-   "Få Berit si miljøfråsegn om vaskevatn"
+   "Få Berit si miljøfråsegn om vaskevatn",
+   "stop",
+   "Ta imot miljøfråsegna"
   ],
   [
    "Politistasjonen",
-   "Få trafikkfråsegn om tilkomst til tilhengjarspa"
+   "Få trafikkfråsegn om tilkomst til tilhengjarspa",
+   "stop",
+   "Ta imot trafikkfråsegna"
   ],
   [
    "Bensinstasjonen",

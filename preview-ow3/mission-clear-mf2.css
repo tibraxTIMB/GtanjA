@@ -10,7 +10,7 @@ body.mf2Mission #birGame #birProgress{font-weight:800;font-size:12px!important;l
 body.mf2Mission #birGame #birAction:not(:disabled){min-height:40px!important;background:#98dcad!important;color:#13291b!important;font-weight:850}
 body.mf2Mission #birGame #birDeliveryItems button:not(:disabled){min-height:40px!important}
 body.mf2Mission #birManifest{display:none}
-body.mf2Mission #gameplayContext #facilityPanel,body.mf2Mission #gameplayContext #staffPanel{display:none!important}
+body.mf2Mission #gameplayContext #facilityPanel,body.mf2Mission.gameplayMoving #gameplayContext #staffPanel{display:none!important}
 body.mf2Mission #gameplayContext #notice{font-size:10px!important;line-height:1.15!important;padding:3px 5px!important;max-width:100%!important}
 body.mf2Mission #npcJobPanel:not([hidden]){width:100%!important;padding:5px 7px!important;gap:2px 5px!important}
 body.mf2Mission #npcJobPanel #npcJobText{font-size:11px!important}
@@ -113,4 +113,26 @@ body.mf2Mission #birDeliveryItems button[data-correct=false]:not(:disabled){back
  body.playerFirst.mf2Mission #activityHud #activityProgress{max-height:6px}
  body.playerFirst.mf2Mission #activityHud #activityProgress i{height:5px}
  body.playerFirst.mf2Mission #activityHud #activityAction:not(:disabled){font-size:clamp(15px,1.3vw,20px)}
+}
+
+
+/* Keep only the immediate instruction and controls while rolling backwards.
+   Warnings, navigation, reversal controls and actionable buttons stay mounted. */
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityTitle,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityDetail,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #activityProgress,
+body.playerFirst.rearSightline #activityHud:not([hidden]) #pfParkingCheck{
+ display:none!important;
+}
+
+/* When parked beside an NPC on a very short phone, give the immediate action
+   one row above the pedals. Route text comes back as soon as driving resumes. */
+@media (orientation:portrait) and (max-width:370px) and (max-height:620px){
+ body.gameplayHUD.mf2Mission:not(.bzCockpit):not(.sightMoving):not(.gameplayMoving):not(.scenicLooking):has(#staffPanel:not([hidden]) #staffTalk:enabled):has(#activityHud:not([hidden]) #activityAction:disabled) #navMini{visibility:hidden;pointer-events:none}
+ body.gameplayHUD.mf2Mission:not(.bzCockpit):not(.sightMoving):not(.gameplayMoving):not(.scenicLooking):has(#staffPanel:not([hidden]) #staffTalk:enabled):has(#activityHud:not([hidden]) #activityAction:disabled) #gameplayContext > #staffPanel{order:-3!important}
+ body.gameplayHUD.mf2Mission:not(.bzCockpit):not(.sightMoving):not(.gameplayMoving):not(.scenicLooking):has(#staffPanel:not([hidden]) #staffTalk:enabled):has(#activityHud:not([hidden]) #activityAction:disabled) #gameplayContext{
+  --parked-conversation-top:min(var(--portrait-context-top,350px),max(0px,calc(100dvh - var(--portrait-reserve,190px) - 84px)));
+  top:var(--parked-conversation-top)!important;
+  max-height:min(100px,max(0px,calc(100dvh - var(--portrait-reserve,190px) - var(--parked-conversation-top))))!important;
+ }
 }

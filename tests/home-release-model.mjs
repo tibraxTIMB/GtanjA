@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {rigInRecoveryArea,releasePose} from '../preview-ow3/mission-clear-mf2.mjs';
+const inside=(x,z)=>Math.abs(x)<9&&z>-12&&z<8;
+const base={x:0,z:0,yaw:0,tx:0,tz:-4.8,tyaw:0};
+assert(rigInRecoveryArea(base,inside));
+assert(!rigInRecoveryArea({...base,tx:8.1},inside),'Trailer footprint cannot cross the edge');
+assert(!rigInRecoveryArea({...base,x:0,z:6.2},inside),'Car nose cannot cross the edge');
+assert(!rigInRecoveryArea({...base,yaw:NaN},inside));
+const world={bounds:{minX:-20,maxX:20,minZ:-20,maxZ:20},height:()=>0,obstacles:[{x:0,z:2,hx:.6,hz:.6,kind:'solid'}]};
+const released=releasePose(world,base,()=>false,q=>rigInRecoveryArea(q,inside),false,6);
+assert(released&&rigInRecoveryArea(released,inside));
+assert(Math.hypot(released.x-base.x,released.z-base.z)<=6.001);
+assert.equal(releasePose(world,base,()=>true,q=>rigInRecoveryArea(q,inside),false,6),null,'Never recover through water');
+console.log('SafeHouse local recovery model passed');

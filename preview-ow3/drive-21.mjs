@@ -45,8 +45,11 @@ const overlaps=(x,z,yaw,len,r,soft=false)=>{
  const edge=boundaryDepth(x,z,w.bounds);if(!soft&&edge>0)hits.set('boundary',edge);
  for(const o of w.nearObstacles?.(x,z)??w.obstacles??[]){
   if(softObject(o,explorer)!==soft)continue;let depth=0;
+  const obb=o.obb,rotated=Array.isArray(obb)&&obb.length===3&&obb.every(Number.isFinite)&&obb[1]>0&&obb[2]>0;
+  const c=rotated?Math.cos(obb[0]):1,s=rotated?Math.sin(obb[0]):0,hw=rotated?obb[1]:o.hx,hl=rotated?obb[2]:o.hz;
   for(const t of [-len/2,0,len/2]){
-   const dx=Math.abs(x+Math.sin(yaw)*t-o.x)-o.hx,dz=Math.abs(z+Math.cos(yaw)*t-o.z)-o.hz;
+   const x0=x+Math.sin(yaw)*t-o.x,z0=z+Math.cos(yaw)*t-o.z;
+   const dx=Math.abs(x0*c-z0*s)-hw,dz=Math.abs(x0*s+z0*c)-hl;
    const d=Math.hypot(Math.max(0,dx),Math.max(0,dz))+Math.min(0,Math.max(dx,dz));
    depth+=Math.max(0,r-d);
   }

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {journeyReleaseAllowed,journeyReleasePose} from '../fjord-drive/journey-release-320.mjs';
+const parked={city:true,stopped:true,coupled:true,restricted:false};
+assert(journeyReleaseAllowed(parked));
+for(const k of ['city','stopped','coupled'])assert(!journeyReleaseAllowed({...parked,[k]:false}));
+assert(!journeyReleaseAllowed({...parked,restricted:true}));
+const rig={x:8,z:0,yaw:0,tx:8,tz:-4.8,tyaw:0};
+const world={bounds:{minX:-60,maxX:60,minZ:-70,maxZ:70},height:()=>0,isRoad:(x,z)=>Math.abs(x)<=2.7,nearObstacles:()=>[]};
+const found=journeyReleasePose(world,rig,()=>false);
+assert(found&&Math.abs(found.x)<=2.7&&Math.abs(found.tx)<=2.7);
+assert(Math.hypot(found.x-rig.x,found.z-rig.z)<=24);
+assert.equal(journeyReleasePose(world,rig,()=>true),null);
+assert.equal(journeyReleasePose({...world,isRoad:()=>false},rig,()=>false),null);
+assert.equal(journeyReleasePose({...world,nearObstacles:()=>[{x:0,z:0,hx:12,hz:70}]},rig,()=>false),null);
+console.log('PASS a nearby road exists, blocked/no road refusal, and context gates');

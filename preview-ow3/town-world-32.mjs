@@ -14,14 +14,14 @@ import {population,backgroundPopulation,characterRoster,characterIds} from './li
 import {createPeople,createElk} from './people-34.mjs';
 import {createTownLife} from './town-life-31.mjs';
 import {createWildlife} from './wildlife-30.mjs';
-import {buildCityFacilities} from './city-build-28.mjs';
+import {buildCityFacilities} from './city-build-28.mjs?v=christmas04';
 import {facilities,facilityTargets,reserved,makeFacilityGrade,facilityRoad} from './city-sites-27.mjs';
 import {createBirStaff} from './town-npc-32.mjs';
 import {buildBIR} from './bir-20.mjs?v=rx5';
 import {buildCivic} from './civic-11.mjs';
 import {landscapeLift,materialLift} from './landscape-16.mjs?v=l2';
 import {roadDesign,buildRoadDetails} from './road-design-19.mjs?v=g1';
-import {createTraffic} from './traffic-30.mjs?v=g1';
+import {createTraffic} from './traffic-30.mjs?v=g2-oriented1';
 import {makeLanes} from './junctions-10.mjs?v=la1';
 import {addTownDetails} from './district-details-19.mjs';
 import {makeNetwork,ground,waterInfo,nodes,destinations,spawn,bounds,civicSites} from './town-plan-19.mjs';
@@ -58,7 +58,7 @@ export function buildFjord(pc,app){
  for(const path of net.paths){const {points:pts,w,type}=path;if(type==='bridge')stats.bridges++;// Surface generated once as a union after all structural spans.
  
  
- if(type==='bridge'){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,y=net.roadHeight(x,z,type);if(waterInfo(x,z)<0){box(x,y-.35,z,w+2.8,.95,l+.25,concrete,Math.atan2(dx,dz));if(i%8===0)box(x,(y+at(x,z))/2-.6,z,2.2,Math.max(1,y-at(x,z)-.8),2.8,concrete)}if(waterInfo(x,z)<2&&i>4&&i<pts.length-4)for(const sign of [-1,1]){const px=x+sign*dz/l*(w/2+.55),pz=z-sign*dx/l*(w/2+.55);box(px,y+.78,pz,.18,.28,l+.12,metal,Math.atan2(dx,dz));if(i%4===0){box(px,y+.44,pz,.18,.88,.18,metal);obstacles.push({x:px,z:pz,hx:.13,hz:.13})}}}}
+ if(type==='bridge'){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,y=net.roadHeight(x,z,type);if(waterInfo(x,z)<0){box(x,y-.35,z,w+2.8,.95,l+.25,concrete,Math.atan2(dx,dz));if(i%8===0)box(x,(y+at(x,z))/2-.6,z,2.2,Math.max(1,y-at(x,z)-.8),2.8,concrete)}if(waterInfo(x,z)<2&&i>4&&i<pts.length-4)for(const sign of [-1,1]){const px=x+sign*dz/l*(w/2+.55),pz=z-sign*dx/l*(w/2+.55);box(px,y+.78,pz,.18,.28,l+.12,metal,Math.atan2(dx,dz));if(i%4===0){box(px,y+.44,pz,.18,.88,.18,metal);obstacles.push({x:px,z:pz,hx:.13,hz:.13,structure:'bridge-parapet'})}}}}
  }
  // Through tunnel: arched interior, rock-covered outer shell, road remains continuous.
  for(const path of net.paths.filter(p=>p.type==='tunnel')){

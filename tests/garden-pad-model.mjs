@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import * as E from '../preview-ow3/load-engine-22.mjs';
+const s=E.makeGame('garden','practice');
+assert(E.start(s));
+assert.deepEqual(s.items.map(o=>o.id),['soil','twig','leaves','soil2']);
+const positions=[[-.20,.55],[.25,.55],[-.25,1.15],[.20,1.15]];
+assert(s.items.every((o,i)=>E.place(s,o.id,...positions[i],0)),s.message);
+assert(E.toggleGroup(s),s.message);
+assert(E.toggleNet(s),s.message);
+assert.deepEqual(E.issues(s),[]);
+assert(E.prepareTrial(s).ok);
+assert(E.finish(s));
+const profile=E.drivingProfile(s);
+assert(profile?.approved&&profile.cargo.length===4&&profile.cargo.reduce((n,o)=>n+o.kg,0)===123);
+assert(profile.equipment.net&&profile.equipment.groupRig.length===2);
+console.log('Garden load model passed: four real workshop items, 123 kg, straps, net, brake trial and approval');

@@ -3,14 +3,14 @@ export const conversations={
   "berit": [
     {
       "id": "Runden",
-      "opening": "Jasså, Tanja er på farten igjen? Håpar du har sortert skikkeleg denne gongen. Har du eit lass til oss?",
+      "opening": "Tanja! Eg kjende att nasehjulet før eg såg bilen. Kva har de med dykk i dag?",
       "branches": [
         {
           "kind": "learn",
           "q": "Ja, og eg har sortert alt før eg kom.",
           "a": "Flott! Då går det mykje fortare. Følg køyreretninga rundt hallen, så kjem du til mottaka.",
           "follow": "Kvar skal eg stoppa når eg lossar?",
-          "reply": "I den merkte stoppsona ved rett mottak. Då kjem dei andre forbi.",
+          "reply": "I den merkte stoppsona, ikkje midt i svingen. Stopp heilt før du lossar; då kjem også nestemann fram.",
           "alternate": "Eg lovar å ikkje laga kork.",
           "alternateReply": "Det er musikk i øyra mine. God flyt, god dag!"
         },
@@ -19,7 +19,7 @@ export const conversations={
           "q": "Eg er litt usikker på kvar eg skal lossa. Kan du hjelpa?",
           "a": "Sjølvsagt. Kva du har med avgjer mottaket. Bruk anleggskartet eller spør oss ved stasjonen.",
           "follow": "Kva gjer eg om eg køyrer forbi mottaket?",
-          "reply": "Følg runden og skiltinga vidare. Ikkje køyr mot straumen.",
+          "reply": "Ta ein runde til. Anleggskartet viser mottaka. Ein ekstra runde er betre enn å rygga mot køen.",
           "alternate": "Då følgjer eg kartet rundt hallen.",
           "alternateReply": "Flott. Stopp ved mottaket før du lossar."
         },
@@ -41,7 +41,7 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Eg vil levera ting som andre kan bruka. Kva tek de imot?",
-          "a": "Ting som kan brukast på nytt, treng ikkje bli avfall.",
+          "a": "Start ved ombruksmottaket. Ein heil stol er ein stol der; i restavfallet er han berre ei tung avgjerd.",
           "follow": "Kva om tingen treng ein liten reparasjon?",
           "reply": "Spør oss ved ombruksmottaket; tilstanden avgjer kva som kan leverast der."
         },
@@ -862,9 +862,9 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Det var fint gjort. Korleis deler me vegen best?",
-          "a": "God avstand, roleg fart og tolmod.",
+          "a": "Vent til både bilen og Tanja kjem forbi med god avstand. Eg har ikkje lyst til å helsa på hengarkarmen med olbogen.",
           "follow": "Kva om det ikkje er plass til å passera?",
-          "reply": "Då ventar ein til det er trygt.",
+          "reply": "Då ventar du. Og om du tek servicepatruljen: Bilverkstaden først, Fjordbrua etterpå.",
           "alternate": "Eg har ikkje så dårleg tid at eg må pressa meg forbi.",
           "alternateReply": "Det set me på to hjul pris på."
         },
@@ -873,7 +873,7 @@ export const conversations={
           "q": "Eig nokon av oss vegen åleine?",
           "a": "Ingen trafikant eig vegen åleine.",
           "follow": "Korleis løyser me konflikt i tronge parti?",
-          "reply": "Reduser fart og ver føreseieleg."
+          "reply": "Slepp gassen og la syklisten halda lina si. På servicepatruljen må du stoppa bilen i det merkte feltet ved Fjordbrua før du leverer."
         },
         {
           "kind": "joke",
@@ -1468,7 +1468,7 @@ export const conversations={
           "q": "Var det eigentleg ei historie om ein komfyr?",
           "a": "Historia mi har fleire avstikkarar enn fylkesvegen.",
           "follow": "Kva hadde svogeren gjort annleis i dag?",
-          "reply": "Målt døra først. Han seier det sjølv, etter 28 år."
+          "reply": "Målt døra før han køyrde ut. Og spurt ved Bensinstasjonen kvar Hamna låg, i staden for å følgja svogeren sin magekjensle."
         },
         {
           "kind": "joke",
@@ -1486,7 +1486,7 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Korleis burde de ha frakta pianoet?",
-          "a": "Store tunge gjenstandar krev eigna transportutstyr.",
+          "a": "Med ein hengar som toler vekta. Det fann me ut då pianokrakken åleine fekk mopeden til å sjå oppgjeven ut.",
           "follow": "Fann de ein eigna hengar til slutt?",
           "reply": "Ja, og nokre som kunne handtera det tunge løftet. Mopeden fekk fri."
         },
@@ -1542,9 +1542,9 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Korleis held du ein så stor hekk i sjakk?",
-          "a": "Jamn skjøtsel gjer det lettare å handtera greinene.",
+          "a": "Eg klipper litt om gongen. Når greinene stikk over karmane, er det hekken som har vunne den runden.",
           "follow": "Kvar gjer du av kvisten?",
-          "reply": "Eg sorterer han som hageavfall og køyrer til mottaket.",
+          "reply": "Ved Hagesenteret får du greie på kva som skal hentast. På BIR går kvisten til hageavfallet, ikkje til trevirket.",
           "alternate": "Då blir det vel fleire turar med Tanja?",
           "alternateReply": "Ho skal ikkje måtta bera heile hagen på éin tur."
         },
@@ -1571,9 +1571,9 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Korleis blir lauv til kompost?",
-          "a": "Organisk materiale kan brytast ned og bli kompost.",
+          "a": "Lauvet får ligga saman med litt tørt kvist. Berre vått lauv blir til ein sleip stabel som eg må spa om.",
           "follow": "Kva treng nedbrytinga?",
-          "reply": "Passande fukt, luft, tid og ei god blanding av materiale."
+          "reply": "Luft og tolmod. Tanja er god til å frakta lauvet, men ho skal sleppa å vera kompostbinge."
         },
         {
           "kind": "challenge",
@@ -1911,9 +1911,9 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Korleis organiserer du køen?",
-          "a": "Ei enkel køordning kan gjera servering rettferdig.",
+          "a": "Éi kø ved Vaffelstova. Den som har hengar, får ikkje plass i køen for både bilen og hengaren.",
           "follow": "Kva gjer du når alle kjem etter trening?",
-          "reply": "Eg førebur det eg kan og serverer i turordning."
+          "reply": "Eg steikjer det eg rekk. Skal du hjelpa idrettslaget, så finn du Idrettsplassen på kartet, ikkje bak vaffelkøen."
         },
         {
           "kind": "challenge",
@@ -1967,9 +1967,9 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Men korleis kjem folk seg vidare frå enden?",
-          "a": "Det må vera eit samanhengande samband. Eg må sjå på siste biten òg.",
+          "a": "Dei kjem seg ikkje vidare på fortauet, og det er problemet. Eg målte breidda, men gløymde å gå heile turen.",
           "follow": "Kva med kryssinga ved torget?",
-          "reply": "Ho må vera trygg og tilgjengeleg.",
+          "reply": "Eg må sjå om ein kan kryssa utan å bli ståande bak eit skilt. Vil du finna meg seinare, søk etter Rådhuset på kartet.",
           "alternate": "Då må du ut og sjå på staden, Rolf.",
           "alternateReply": "Ja. Kartet kan ikkje gå den turen for meg."
         },
@@ -1996,7 +1996,7 @@ export const conversations={
         {
           "kind": "learn",
           "q": "Korleis gir me vatnet trygge flaumvegar?",
-          "a": "Vatn treng trygge flaumvegar og gode avrenningsløysingar.",
+          "a": "Me må sjå kvar bekken kan renna når han går over breiddene. Å stryka den blå streken på kartet hjelper ikkje.",
           "follow": "Kva kan skje om flaumvegen blir bygd att?",
           "reply": "Vatnet kan ta andre vegar og skada bygg eller infrastruktur."
         },

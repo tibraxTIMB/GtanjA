@@ -1,0 +1,73 @@
+name: Christmas candidate stress tests
+on:
+  push:
+    branches: [christmas-release-x01-x15]
+    paths:
+      - 'preview-ow3/**'
+      - 'tests/**'
+      - '.github/workflows/christmas-stress.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gtanja-christmas-stress
+  cancel-in-progress: false
+jobs:
+  browser-stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Sequential browser tests
+        run: |
+          set +e
+          # Full regression every third run or when explicitly selected on the candidate branch.
+          full=0
+          force_full=0 # Set to 1 on the candidate branch before a handoff.
+          if [ "$force_full" -eq 1 ] || [ "$((GITHUB_RUN_NUMBER % 3))" -eq 0 ]; then full=1; fi
+          lane=focused
+          if [ "$full" -eq 1 ]; then lane=full; fi
+          printf 'Test lane: %s\n' "$lane"
+          # Start only after the previous workflow has released the concurrency group.
+          printf '%s Initial cooldown: 180 seconds\n' "$(date -Is)"
+          sleep 180
+          run_case() {
+            label="$1"
+            limit="$2"
+            shift 2
+            if [ "$runs" -gt 0 ]; then
+              printf '%s Cooldown: 180 seconds after previous run\n' "$(date -Is)"
+              sleep 180
+            fi
+            runs=$((runs+1))
+            printf '\n%s START %s\n' "$(date -Is)" "$label"
+            timeout --kill-after=10s "$limit" "$@"
+            status=$?
+            printf '%s END %s status=%s\n' "$(date -Is)" "$label" "$status"
+            printf '| %s | %s |\n' "$label" "$status" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != 0 ]; then failures=$((failures+1)); fi
+          }
+          failures=0
+          runs=0
+          printf 'Candidate: `%s` · Mode: `%s`\n\n| Test | Exit code |\n|---|---:|\n' "$GITHUB_SHA" "$lane" >> "$GITHUB_STEP_SUMMARY"
+          node tests/home-release-model.mjs || failures=$((failures+1))
+          if [ "$full" -eq 1 ]; then run_case SafeHouse-local-recovery-after-real-contact 180s env RECOVERY_CASES=home EXPECT_HOME_LOCAL_RELEASE=1 node tests/stress-recovery.mjs; fi
+          node tests/garden-pad-model.mjs || failures=$((failures+1))
+          node tests/bir-outro-model.mjs || failures=$((failures+1))
+          node tests/load-pad-modality.mjs || failures=$((failures+1))
+          node preview-ow3/quality-flow-q1-test.mjs || failures=$((failures+1))
+          if [ "$full" -eq 1 ]; then run_case BTau-landscape-clearance-and-return 360s env ACADEMY_CASE=landscape-hud node tests/stress-academy-drive.mjs; fi
+          run_case Elgopaten-board-drive-and-dismount 425s env CAMPAIGN_START=19 CAMPAIGN_STOP=19 CAMPAIGN_FAST=1 CAMPAIGN_TRUSTED=1 CAMPAIGN_ELK_RIDE=1 node tests/stress-campaign.mjs
+          if [ "$full" -eq 1 ]; then run_case Main-campaign-UI-regression-with-staged-stops 650s env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs; fi
+          node tests/load-pad-model.mjs || failures=$((failures+1))
+          node tests/load-pad-pause.mjs || failures=$((failures+1))
+          if [ "$full" -eq 1 ]; then run_case Entry-and-mission-regression 600s node tests/christmas-entry.mjs; fi
+          exit "$((failures>0))"

@@ -32,11 +32,37 @@ export function buildRouteGraph(paths,speedAt){
 }
 export function directions(route,heading){
  if(!route?.points?.length)return {symbol:'•',text:'Ingen samanhengande rute',distance:0};
- const pts=route.points,steps=[];let total=0,last=0;
+ const pts=route.points.filter((point,i,all)=>i===0||dist(all[i-1],point)>.04),steps=[];let total=0,last=0;
  const angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
- for(let i=1;i<pts.length;i++){total+=dist(pts[i-1],pts[i]);if(i<pts.length-1&&(!steps.length||total-last>=12)){const a=pts[Math.max(0,i-3)],b=pts[Math.min(pts.length-1,i+3)],d=wrap(angle(pts[i],b)-angle(a,pts[i]));if(Math.abs(d)>.63){steps.push({symbol:d<0?'↱':'↰',text:d<0?'Ta til høgre':'Ta til venstre',distance:total});last=total}}}
- if(pts.length>1&&Math.abs(wrap(angle(pts[0],pts[Math.min(pts.length-1,4)])-heading))>2.25)return {symbol:'↶',text:'Snu når det er trygt',distance:0,steps};
+ for(let i=1;i<pts.length;i++){
+  total+=dist(pts[i-1],pts[i]);
+  if(i>=pts.length-1||(steps.length&&total-last<12))continue;
+  const corner=wrap(angle(pts[i],pts[i+1])-angle(pts[i-1],pts[i]));
+  const a=pts[Math.max(0,i-3)],b=pts[Math.min(pts.length-1,i+3)];
+  // Read a sharp corner from its own two legs. The broader chord is only
+  // for gradual bends: a later switchback can reverse the chord's sign.
+  const d=Math.abs(corner)>.63?corner:wrap(angle(pts[i],b)-angle(a,pts[i]));
+  if(Math.abs(d)>.63){steps.push({symbol:d<0?'↱':'↰',text:d<0?'Ta til høgre':'Ta til venstre',distance:total});last=total}
+ }
+ const firstLeg=pts.slice(1).find(p=>dist(pts[0],p)>.04);
+ if(firstLeg&&Math.abs(wrap(angle(pts[0],firstLeg)-heading))>2.25)return {symbol:'↶',text:'Snu når det er trygt',distance:0,steps};
  const next=steps[0]??{symbol:'↑',text:'Følg vegen til målet',distance:route.distance};return {...next,steps};
+}
+
+// Local guidance uses the same yaw convention as the road graph and steering.
+// Positive yaw corresponds to ArrowLeft in the game.
+export function offroadBearing(from,to,heading){
+ const a=Math.atan2(to.x-from.x,to.z-from.z)-heading;
+ const d=Math.atan2(Math.sin(a),Math.cos(a));
+ return Math.abs(d)>2.2?'↶':d>.5?'↰':d<-.5?'↱':'↑';
+}
+// The road graph ends on the carriageway, not at a destination inside a plot.
+export function approachDirections(route,position,goal){
+ const end=route?.points?.at(-1);
+ if(end&&goal&&dist(end,goal)>6&&dist(position,end)<12){
+  return {symbol:offroadBearing(position,goal,position.yaw),text:'Ta av frå vegen mot målet',distance:0};
+ }
+ return directions(route,position.yaw);
 }
 export const distanceText=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m';
 export const timeText=s=>s<60?Math.max(0,Math.round(s))+' sek':Math.ceil(s/60)+' min';

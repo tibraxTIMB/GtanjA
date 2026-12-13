@@ -2,9 +2,16 @@ import {facilities,world,onLot,onAccess,facilityRoad} from './city-sites-27.mjs'
 export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occupy,clear,stats,buildings,waterInfo,parking,materials:M}){
  const {road,pave,concrete,white,yellow,wood,roof,glass,metal,dark,red,blue,cream,grey,green,orange,leaf,brick,rock}=M;
  const apron=mat('Facility paving',[.36,.38,.39]),sidewalk=mat('City paving',[.62,.62,.59]),asphalt=mat('City asphalt access',[.20,.22,.24]),lawn=mat('Camp meadow',[.36,.47,.25]),signMaterial=mat('City signs 27',[1,1,1]),palette=[cream,brick,grey,green,red];
- const titles=[...facilities.map(s=>s.id==='fuel'?'BENZEN':s.id==='home'?'SAFEHOUSE':s.label.toUpperCase()),'MATBUTIKK','BAKERI','APOTEK','HOTELL','KAFÉ','KONTOR','SENTRUM','TORGET','P','INN','UT','STROPSHOP','PIMPMYTRAILER'];
+ // Reuse the existing atlas and batching: a readable visual identity at frequently used stops.
+ const landmarkSigns={home:['#264256','#a7e0ff'],garden:['#214836','#a6e9b2'],repair:['#292d42','#ffd068'],saw:['#543622','#ffd0a8'],contract:['#483549','#e4bbff'],bus:['#213f61','#9edcff'],cafe:['#582c3a','#ffc7a3']};
+ const titles=[...facilities.map(s=>s.id==='fuel'?'BENZEN':s.id==='home'?'SAFEHOUSE':s.label.toUpperCase()),'MATBUTIKK','BAKERI','APOTEK','HOTELL','KAFÉ','KONTOR','STROPSHOP','PIMPMYTRAILER'];
  const c=document.createElement('canvas');c.width=2048;c.height=1024;const ctx=c.getContext('2d');
- titles.forEach((t,i)=>{const x=i%4*512,y=Math.floor(i/4)*128;ctx.fillStyle=i<facilities.length?(i===8?'#224d79':i===9?'#ae3126':i===1?'#b04e23':'#244d43'):'#283c50';ctx.fillRect(x+4,y+4,504,120);ctx.strokeStyle='#e9e8df';ctx.lineWidth=3;ctx.strokeRect(x+8,y+8,496,112);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';let size=62;do{ctx.font='900 '+size+'px sans-serif';if(ctx.measureText(t).width<470)break;size-=2}while(size>29);ctx.fillText(t,x+256,y+64,470)});
+ titles.forEach((t,i)=>{const x=i%4*512,y=Math.floor(i/4)*128,s=facilities[i],landmark=landmarkSigns[s?.id];
+ ctx.fillStyle=landmark?.[0]??(s?(s.id==='police'?'#224d79':s.id==='fire'?'#ae3126':s.id==='fuel'?'#b04e23':'#244d43'):'#283c50');ctx.fillRect(x+4,y+4,504,120);
+ ctx.strokeStyle=landmark?.[1]??'#e9e8df';ctx.lineWidth=landmark?5:3;ctx.strokeRect(x+8,y+8,496,112);
+ if(landmark){ctx.fillStyle=landmark[1];ctx.fillRect(x+19,y+22,7,84);ctx.fillRect(x+486,y+22,7,84)}
+ const usable=landmark?446:470;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';let size=66;
+ do{ctx.font='900 '+size+'px sans-serif';if(ctx.measureText(t).width<usable)break;size-=2}while(size>29);ctx.fillText(t,x+256,y+64,usable)});
  const tex=new pc.Texture(app.graphicsDevice,{width:2048,height:1024,format:pc.PIXELFORMAT_RGBA8,mipmaps:true,anisotropy:8});tex.setSource(c);signMaterial.diffuseMap=tex;signMaterial.useLighting=false;signMaterial.update();
  function sign(x,y,z,w,ht,i,fx,fz){const dx=fz*w/2,dz=-fx*w/2,u=(i%4)/4,v=Math.floor(i/4)/8;add(signMaterial,[x-dx,y-ht/2,z-dz,x+dx,y-ht/2,z+dz,x+dx,y+ht/2,z+dz,x-dx,y+ht/2,z-dz],[0,1,2,0,2,3],[u+.003,v+.120,u+.247,v+.120,u+.247,v+.005,u+.003,v+.005])}
  function pad(x,z,w,d,m,offset=.12){const nx=Math.max(1,Math.ceil(w/2)),nz=Math.max(1,Math.ceil(d/2)),p=[],ix=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const X=x-w/2+w*i/nx,Z=z-d/2+d*j/nz;p.push(X,at(X,Z)+offset,Z)}for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*(nx+1)+i;ix.push(k,k+nx+1,k+1,k+1,k+nx+1,k+nx+2)}add(m,p,ix)}
@@ -24,7 +31,12 @@ export function buildCityFacilities({pc,app,net,design,box,cone,add,mat,at,h,occ
  line(s,-5.5,front-3,.12,6);line(s,5.5,front-3,.12,6);
  for(const side of [-1,1]){lamp(s,side*(s.w/2-2),front-3);for(let j=0;j<3;j++){const u=side*(s.w/2-4-j*3.1);if(Math.abs(u)<7)continue;line(s,u,front-6,.11,5.3)}}
  // Entrance sign is outside the 11.6m clear throat.
- {const u=-s.w/2+3,v=front-2,q=world(s,u,v),V=parking?.intersects(...q,.6)?front-9:v;const p=world(s,u,V);if(!parking?.intersects(...p,.6)){piece(s,u,V,1.5,.13,3,.13,metal,true);panel(s,u,V,3,6.2,1.1,i)}}
+ {const u=-s.w/2+3,v=front-2,q=world(s,u,v),V=parking?.intersects(...q,.6)?front-9:v;const p=world(s,u,V);if(!parking?.intersects(...p,.6)){piece(s,u,V,1.5,.13,3,.13,metal,true);
+ if(landmarkSigns[s.id]){
+  // Mount readable faces on both sides of the existing post. No new collider or lane marking.
+  panel(s,u,V+.08,3,8,1.38,i);
+  const [x,z]=world(s,u,V-.08);sign(x,at(x,z)+3,z,8,1.38,i,-s.fx,-s.fz);
+ }else panel(s,u,V,3,6.2,1.1,i)}}
  if(s.kind==='fuel'){structure(s,0,back+7,s.w-6,12,4.7,cream,i);for(const side of [-1,1]){piece(s,side*8,-1,2.35,.36,4.7,.36,metal,true);piece(s,side*8,-1,.85,1.1,1.7,.7,red,true);piece(s,side*8,.38,.88,.6,.65,.08,dark)}piece(s,0,-1,4.85,24,.50,13,red);piece(s,0,-1,5.16,24.4,.12,13.4,cream);panel(s,0,5.6,4.85,16,1,i)}
  else if(s.kind==='wash'){for(const side of [-1,1]){const u=side*7;piece(s,u-3.4,-5,1.7,.25,3.4,14,concrete,true);piece(s,u+3.4,-5,1.7,.25,3.4,14,concrete,true);piece(s,u,-5,3.7,7,.3,14,blue);piece(s,u,-10,1.6,6.7,3.2,.22,grey,true);piece(s,u+2.7,-4,1.2,.45,2.4,.65,metal);line(s,u,-4,5.5,11,asphalt)}panel(s,0,2.1,3.85,18,1.1,i)}
  else if(s.kind==='trailer'){structure(s,-14,back+7,25,12,5.0,grey,titles.indexOf('STROPSHOP'),2);structure(s,14,back+7,25,12,5.0,blue,titles.indexOf('PIMPMYTRAILER'),2);for(const u of [-23,0,23]){const q=world(s,u,-2);if(!parking?.intersects(...q,2.4))parkedTrailer(s,u,-2,metal)}}
