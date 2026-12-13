@@ -4,6 +4,7 @@ import {parkingCheck} from './player-first-pf.mjs';
 import {raceRoutes,projectRace} from './trailer-race-ow03.mjs';
 import {completedAtStation} from './bir-delivery-304.mjs?v=birfix1';
 import {taskPassed} from './story-play-36.mjs';
+const missionReasons={"golf-flags":"Flaggstengene har forsvunne før klubbturneringa. Hent nye på byggjevarehuset og redd startfeltet før spelarane kjem.","golf-bunker":"Greenkeeperen står med tom sandhaug. Hent bunkersand hos entreprenøren og lever ved golfklubben.","golf-waffle":"Ingen golfturnering utan vaflar. Hent kassane på Vaffelstova og lever dei ved klubbhuset.","grill":"Per har kjøpt eit grillbord som ikkje vil folda seg ut. Hent bordet, finn reservedelar i ombruksbutikken og lever det tilbake.","campbreak":"Campinggjestene har fått feil madrass. Hent han, byt på PimpMyTrailer og redd nattesøvnen.","sheep":"Ein sau har rømt frå garden. Hent sauen, skaff nytt gjerde og få rømlingen heim.","bureau":"Rådhuset har fått avslag på søknaden om å søkja. Frakt papira til postterminalen og kom tilbake med kopien.","tour":"Ta Tanja på ein rundtur til fossen, Fjordbrua, utsikta og gardane. Stopp ved kvart merkte utsiktspunkt.","precision":"Vis at du meistrar Tanja baklengs. Rygg inn på tre ulike stader, rett opp vogntoget og godkjenn kvar parkering.","rival":"Gaupen, Tysse og Tredal utfordrar deg til ei rundreise. Stopp ved alle rivalmåla i rekkjefølgje og avslutt ved BIR. Dette er ei rundreise, ikkje eit kappløp.","clean":"Tanja fortener litt stell. Fyll tanken, vask hengaren og få ein teknisk kontroll på bilverkstaden."};
 export const jobs=[
 ['kvist-garden','Kvist-Kari · Hageoppdraget',200,[['Hagesenteret','Last og sikre kvist og hageavfall','wood'],['BIR','Sorter og lever all last','unload']],'Køyr til Hagesenteret, last og sikre i Load Master, og lever kvart kolli ved rett mottak på BIR.'],
 ['golf-flags','Flagga på ville vegar',160,[['Byggjevarehuset','Hent nye flaggstenger','wood'],['Golfklubben','Parker ved klubbhuset og lever flaggstengene','unload']]],
@@ -43,7 +44,7 @@ export const jobs=[
 ['rival','Trailer Wars',350,[['BIR','Start'],['Industriparken','Gunnar sitt mål'],['Hamna','Tommy sitt mål'],['Fjordbrua','Trine sitt mål'],['BIR','Fullfør']]],
 ['talk','Smalltalk Escape',90,[['Sentrum','Avslutt småpraten','talk'],['Vaffelstova','Kom deg vidare']]],
 ['clean','Tanja på stell',120,[['Bensinstasjonen','Fyll tanken','fuel'],['Bil- og hengarvask','Vask Tanja','wash'],['Bilverkstaden','Teknisk kontroll','repair']]]
-].map(([id,title,reward,steps,reason])=>({id,title,reward,steps,...(reason?{reason}:{}),category:['tour','precision','rival','clean'].includes(id)?'activity':'side'}));
+].map(([id,title,reward,steps,reason])=>({id,title,reward,steps,...((reason||missionReasons[id])?{reason:reason||missionReasons[id]}:{}),category:['tour','precision','rival','clean'].includes(id)?'activity':'side'}));
 export const races=raceRoutes.map(d=>({...d,category:'activity',race:true,targetTime:90,reward:150,steps:[[d.origin,'Start – tom Tanja','raceStart']]}));
 jobs.push(...races,...playDefs);
 export const incidents=[
