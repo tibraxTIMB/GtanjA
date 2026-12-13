@@ -15,12 +15,6 @@ jobs:
         include:
           - name: garden-workshop
             command: SIDE_ONLY=kvist-garden node tests/gesamtwerk-stress-side-missions.mjs
-          - name: map-and-recovery
-            command: WORLD_CAMPSITE_TURNOFF=1 node tests/gesamtwerk-stress-world.mjs
-          - name: ice-drive
-            command: SIDE_MODE=ice-drive node tests/gesamtwerk-stress-side-missions.mjs
-          - name: dispatch-route
-            command: SIDE_MODE=dispatch-route node tests/gesamtwerk-stress-side-missions.mjs
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4

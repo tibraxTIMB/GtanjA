@@ -204,6 +204,9 @@ window.sideQA={
   return summ(d);
  },
  state(){const s=current(cityJob);return {id:cityJob?.def.id??null,i:cityJob?.i??null,done:Object.assign({},cityProgress.completed),step:s?.kind??null,place:s?.target?.label??null,bir:birWorld,paused,board:$('activityBoard').hidden,story:$('storyPanel').hidden,storyContent:$('storyPanel').innerText.slice(0,900),storyButtons:[...$('storyChoices').querySelectorAll('button')].map(e=>({text:e.textContent,visible:!!e.getClientRects().length}))};},
+ gardenEnter(){p.reset(-379,-52,0);birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();},
+ gardenState(){return {birWorld,ready:!!birDelivery,station:birTarget()?.id??null,ceremony:!!birExitReport};},
+ gardenStation(){const station=birTarget();if(!station)return false;p.reset(station.x,station.z,0);p.tx=station.x+3;p.tz=station.z;birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();navCache=null;return true;},
  place(){
   const s=current(cityJob);if(!s)return null;
   const q=sortTarget(cityJob);
@@ -222,7 +225,7 @@ window.sideQA={
 `;
 try {
  browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check('side missions stress', '/gesamtwerk-test.html', '/gesamtwerk/weltbau.html',
+ await check('side missions stress', '/gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk&qa=load85', '/gesamtwerk/weltbau.html',
   {viewport:{width:800,height:450}},async page=>{
    await page.locator('#titleContinue').click();
    await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
@@ -378,6 +381,26 @@ try {
       if(!state.id)break;
       assert(steps<d.steps+1,'step loop');
       phase='step '+state.i+' '+state.step;
+      if(d.id==='kvist-garden'&&state.step==='unload'){
+       phase='garden cargo delivery';
+       await page.evaluate(()=>window.sideQA.gardenEnter());
+       await page.waitForFunction(()=>{const q=window.sideQA.gardenState();return q.birWorld&&q.ready&&q.station},null,{timeout:15000});
+       let delivered=0;
+       while((await page.evaluate(()=>window.sideQA.state().i))===state.i){
+         assert(delivered<4,'Only four cargo items expected');
+         assert(await page.evaluate(()=>window.sideQA.gardenStation()));
+         await page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first().waitFor({state:'visible',timeout:15000});
+         await page.locator('#birDeliveryItems button[data-correct=true]:not(:disabled)').first().evaluate(e=>e.click());delivered++;
+         await page.waitForTimeout(100);
+       }
+       assert.equal(delivered,4);
+       if((await page.evaluate(()=>window.sideQA.gardenState())).ceremony){
+        await page.evaluate(()=>window.sideQA.exitStage());
+        await page.keyboard.down('ArrowUp');try{await page.waitForFunction(()=>{const q=window.sideQA.gardenState();return !q.birWorld&&!q.ceremony},null,{polling:75,timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+        if(!(await page.evaluate(()=>window.sideQA.state().paused))){await page.keyboard.down('ArrowDown');try{await page.waitForFunction(()=>Math.abs(window.lightningDiagnostics().position.speed)<.45||window.sideQA.state().paused,null,{timeout:30000})}finally{await page.keyboard.up('ArrowDown')}}
+       }
+       steps++;console.log('GARDEN FOUR CARGO ITEMS DELIVERED');continue;
+      }
       const step=await page.evaluate(()=>window.sideQA.place());
       if(step.sort){
        phase='BIR sorting '+step.station;
