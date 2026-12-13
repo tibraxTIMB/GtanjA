@@ -67,7 +67,7 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 // Start at the natural first Academy spawn. The fixture only reads physics; no state override.
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(process.env.ACADEMY_CASE==='return'?'Standalone Academy returns to its launch menu':process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes',entryDir==='fjord-drive'?'/':'/christmas-preview.html','/'+entryDir+'/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
+  await check(process.env.ACADEMY_CASE==='return'?'Standalone Academy returns to its launch menu':process.env.ACADEMY_CASE==='blind'?'Blindside: Academy exam with simulated standard controls':process.env.ACADEMY_CASE==='landscape-hud'?'Rett bak: landscape HUD and normal reverse':'Rett bak: Academy reverse without pose changes',entryDir==='fjord-drive'?'/':process.env.GTANJA_GESAMTWERK==='1'?'/gesamtwerk-test.html':'/christmas-preview.html','/'+entryDir+'/weltbau.html',{viewport:process.env.ACADEMY_CASE==='landscape-hud'?{width:852,height:393}:{width:760,height:440},hasTouch:process.env.ACADEMY_CASE==='landscape-hud',acceptDownloads:true},async page=>{
     if(process.env.ACADEMY_CASE==='return'){
       const screen=page.locator('#titleScreen'),out=page.locator('#academyReturn');
       await page.locator('#titleGames').click();
@@ -171,7 +171,8 @@ try {
         assert(toolButton&&toolButton.height>=44,'Tools remain a usable touch target');
         assert(await page.locator('#academyExplain').isHidden(),'No duplicate tutorial button over the scene');
         assert(await page.locator('#academyReturn').isVisible(),'Return stays available');
-        await page.locator('#centerWheel').tap({trial:true});
+        if(await page.locator('#centerWheel').isVisible())await page.locator('#centerWheel').tap({trial:true});
+        else {assert(await page.locator('#leftArrow').isVisible()&&await page.locator('#rightArrow').isVisible(),'Default arrow steering must remain visible');await page.locator('#leftArrow').tap({trial:true});await page.locator('#rightArrow').tap({trial:true});}
         await menu.tap({trial:true});
         await page.locator('#academyReturn').tap({trial:true});
         console.log('ACADEMY LANDSCAPE HUD',JSON.stringify({width,height,panel}));
@@ -222,7 +223,8 @@ try {
     try {
       await page.waitForFunction(()=>window.academyRoadState().distance>2,null,{polling:40,timeout:25000});
       console.log('ACADEMY REVERSE MOVING',JSON.stringify(await state()));
-      await page.waitForFunction(()=>window.academyRoadState().remaining<=.27,null,{polling:25,timeout:55000});
+      // Practice work speed is up to 2.5 m/s; brake before the target by the actual stopping distance. Keep the same scoring tolerance.
+      await page.waitForFunction(()=>{const q=window.academyRoadState();return q.remaining<=q.speed*q.speed/(2*3.8)+.16},null,{polling:25,timeout:55000});
       await page.keyboard.down('Space');
     } finally { await page.keyboard.up(pedal); }
     try {

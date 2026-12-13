@@ -1,0 +1,53 @@
+name: GESAMTWERK playable test package
+on:
+  push:
+    branches: ['integration/gesamtwerk-01']
+    paths:
+      - '.github/workflows/gesamtwerk-package.yml'
+      - 'tools/gesamtwerk-local-server.py'
+      - 'docs/GESAMTWERK-01-PLAYTEST.md'
+      - 'preview-ow3/**'
+      - 'gesamtwerk-*.html'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create independent test distribution
+        run: |
+          mkdir -p /tmp/gw01
+          git archive HEAD | tar -x -C /tmp/gw01
+          cd /tmp/gw01
+          npm install --prefix /tmp/gw-engine --no-save --package-lock=false playcanvas@2.8.0
+          mkdir -p vendor/playcanvas
+          cp -r /tmp/gw-engine/node_modules/playcanvas/build vendor/playcanvas/
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          root=Path.cwd()
+          cdn='https://cdn.jsdelivr.net/npm/playcanvas@2.8.0/'
+          for p in root.rglob('*'):
+              if not p.is_file() or p.suffix not in {'.mjs','.js','.html'} or 'vendor' in p.parts: continue
+              s=p.read_text(encoding='utf-8',errors='strict')
+              if cdn in s:
+                  rel=os.path.relpath(root/'vendor/playcanvas',p.parent).replace(os.sep,'/')
+                  if not rel.startswith('.'): rel='./'+rel
+                  p.write_text(s.replace(cdn,rel+'/'),encoding='utf-8')
+          PY
+          test -f gesamtwerk-test.html
+          test -f vendor/playcanvas/build/playcanvas.mjs
+          cp docs/GESAMTWERK-01-PLAYTEST.md LES-MEG.md
+          cp tools/gesamtwerk-local-server.py START.py
+          printf '%s\n' "$GITHUB_SHA" > BUILD.txt
+          python3 START.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTanjA-GESAMTWERK-01-TEST
+          path: /tmp/gw01/
+          retention-days: 14
+          compression-level: 6

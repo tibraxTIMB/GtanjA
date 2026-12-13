@@ -58,7 +58,7 @@ async function check(name, entry, expectedPath, options, run) {
 
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check('BIR CITY direct cold start, mobile rotation and touch driving', '/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
+  await check('BIR CITY direct cold start, mobile rotation and touch driving', process.env.GTANJA_GESAMTWERK==='1'?'/gesamtwerk-test.html':'/preview-ow3/weltbau.html?entry=menu','/preview-ow3/weltbau.html',
     {viewport:{width:393,height:852},isMobile:true,hasTouch:true},testMobileRotation);
 } finally {
   if(browser)await browser.close();

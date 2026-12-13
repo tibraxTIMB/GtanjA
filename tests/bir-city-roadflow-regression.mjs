@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {Lightning} from '../fjord-drive/drive-21.mjs';
+import {clip,buildRoadSurface,bridgeDeck} from '../fjord-drive/road-surface-rx1.mjs';
+import {blendedRoadHeight} from '../fjord-drive/flow-world-rx5.mjs';
+import {readFileSync} from 'node:fs';
+const world={surface:()=> 'asphalt',height:()=>0,speedLimit:()=>10,obstacles:[]};
+function run(boost,gear=1){const car=new Lightning();car.reset(0,-80,0);for(let n=0;n<900;n++)car.step(1/60,{gas:1,gear,steer:0,coupled:true,freeDriveBoost:boost},world);return car;}
+assert.ok(run(true).speed>run(false).speed*1.15,'free drive faster');
+assert.ok(Math.abs(run(true,-1).speed-run(false,-1).speed)<1e-8,'reverse unchanged');
+const net={segments:[{a:[-5,0],b:[5,0],w:4,type:'road'}],nearest:()=>null};
+let calls=0;const stats={};buildRoadSurface({net,lanes:{turns:[]},design:{junctions:[],pavementDistance:(x,z)=>Math.hypot(Math.max(0,Math.abs(x)-5),z)-2},h:()=>0,add:(m,p,ix)=>{calls++;assert.ok(p.every(Number.isFinite));assert.ok(ix.every(i=>i>=0&&i<p.length/3));},road:{},shoulder:{},stats});
+assert.ok(calls&&stats.roadSurfaceTriangles>0&&stats.vergeTriangles>0);
+assert.equal(bridgeDeck({nearest:()=>({s:{type:'bridge',w:4},d:1}),roadHeight:()=>5},0,0),5);
+assert.equal(blendedRoadHeight(net,0,0,2),2);
+const town=readFileSync(new URL('../fjord-drive/town-world-32.mjs',import.meta.url),'utf8');
+const main=readFileSync(new URL('../fjord-drive/main-33.mjs',import.meta.url),'utf8');
+const html=readFileSync(new URL('../fjord-drive/weltbau.html',import.meta.url),'utf8');
+assert.ok(town.includes('buildRoadSurface({net,lanes,design,h,add,road,shoulder,stats})'));
+assert.ok(main.includes('controls.freeDriveBoost='));
+assert.ok(html.includes('ROADFLOW 01'));
+console.log('Canonical road union, free-drive boost and reverse isolation passed');
