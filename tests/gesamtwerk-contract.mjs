@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {journeyReleaseAllowed} from '../preview-ow3/journey-release-320.mjs';
+import {ready} from '../preview-ow3/activities-31.mjs';
+import {flowFactor} from '../preview-ow3/flow-world-rx5.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+assert.ok(read('gesamtwerk-test.html').includes('preview-ow3/weltbau.html?entry=menu'));
+const html=read('preview-ow3/weltbau.html'),main=read('preview-ow3/main-33.mjs'),world=read('preview-ow3/town-world-32.mjs');
+assert.ok(html.includes('GESAMTWERK 01')&&html.includes('id="journeyRelease"'));
+assert.ok(world.includes('buildRoadSurface(')&&world.includes('blendedRoadHeight('));
+for(const feature of ['drawPhone','drawBoard','pollGamepad','releaseJourney','localRelease','flowFactor','qualityDecision','recordReverseTravel'])assert.ok(main.includes(feature),feature);
+assert.equal(flowFactor({free:true,gear:1}),1.55);assert.equal(flowFactor({free:true,gear:-1}),1);
+assert.equal(journeyReleaseAllowed({city:true,stopped:true,coupled:true,restricted:false}),true);
+assert.equal(journeyReleaseAllowed({city:true,stopped:true,coupled:true,restricted:true}),false);
+console.log('GESAMTWERK integration entry and core feature contracts passed');
