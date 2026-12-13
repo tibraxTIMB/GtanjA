@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {loadPlayCanvas,engineURLs} from './playcanvas-runtime-249.mjs';
+const good={Application:class{},Entity:class{}};
+let calls=[];
+assert.equal(await loadPlayCanvas(async url=>{calls.push(url);return good}),good);
+assert.deepEqual(calls,[engineURLs[0]]);
+calls=[];
+assert.equal(await loadPlayCanvas(async url=>{calls.push(url);if(url===engineURLs[0])throw Error('network');return good}),good);
+assert.deepEqual(calls,engineURLs);
+assert.equal(await loadPlayCanvas(async url=>url===engineURLs[0]?{}:good),good);
+await assert.rejects(loadPlayCanvas(async()=>{throw Error('network')}),/jsdelivr.*unpkg/);
+console.log('PlayCanvas pinned primary, fallback, invalid module and failure diagnostics PASS');

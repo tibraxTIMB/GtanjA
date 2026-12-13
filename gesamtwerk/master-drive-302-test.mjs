@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {noticeDecision} from './notice-priority-302.mjs';import {birSiteMap,nextBirStops} from './bir-world-map-302.mjs';import {stations} from './bir-20.mjs';
+const critical=noticeDecision(null,'Stopp',100,'critical');assert(critical);assert.equal(noticeDecision(critical,'Hei',101,'social'),null);assert.equal(noticeDecision(critical,'Stopp',102,'critical'),null);assert(noticeDecision(critical,'Hei',critical.until+1,'social'));assert(noticeDecision(noticeDecision(null,'Hei',0,'social'),'Stopp',1,'critical'));
+for(const size of [112,126,184,320]){const map=birSiteMap(size,size);assert.equal(map.stations.length,11);assert.equal(new Set(map.stations.map(s=>s.id)).size,11);for(const s of map.stations)assert(s.screen.x>=0&&s.screen.y>=0&&s.screen.x<=size&&s.screen.y<=size)}
+assert.deepEqual(nextBirStops([{sort:'garden'},{sort:'wood'},{sort:'garden'}]).map(s=>s.id),['wood','garden']);assert.equal(nextBirStops([{sort:'unknown'}]).length,0);assert.deepEqual(birSiteMap(184,184).stations.map(s=>s.id),stations.map(s=>s.id));
+console.log('MASTER DRIVE 302: message priority and canonical BIR map geometry PASS');

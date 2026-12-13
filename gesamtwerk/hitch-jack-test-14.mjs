@@ -1,0 +1,6 @@
+import * as E from './hitch-engine-14.mjs';
+function observe(s,id){E.startLight(s,id,0);for(let i=0;i<14;i++)E.inspectLight(s,.1);return E.test(s,id,E.circuitOK(s,id))}
+let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++};
+function atJack(){const s=E.newGame();E.move(s,0,210);E.attachWire(s,1);E.crank(s,14400);E.move(s,-s.x,-s.z);E.crank(s,-14400);E.crank(s,360);E.crank(s,-7200);ck(E.stage(s)==='jack','jack');return s}
+for(let i=0;i<100;i++){const s=atJack();ck(!E.raiseWheel(s,1)&&s.wheel===0,'locked tube');ck(!E.rotateClamp(s,15)&&s.clamp===1,'stop');for(let n=0;n<50;n++)E.rotateClamp(s,-18);ck(s.clamp===0&&s.clampTurns===2.5,'open screw');ck(!E.rotateClamp(s,-18),'open stop');E.raiseWheel(s,.4);E.clampJack(s,1);ck(E.stage(s)==='jack'&&!E.raiseWheel(s,1),'partial locked');E.clampJack(s,0);E.raiseWheel(s,1);for(let n=0;n<50;n++)E.rotateClamp(s,18);ck(E.stage(s)==='plug'&&s.clamp===1,'transport lock');ck(E.jackStatus(s).clearance===274,'clearance');ck(!E.clampJack(s,0),'plug stage guard');ck(!E.crank(s,100),'plug crank guard');}
+const s=E.newGame();ck(E.holdRate(s,'crank',0)<E.holdRate(s,'crank',2),'progressive');ck(E.holdRate(s,'clamp',2)<E.holdRate({...s,approached:true,wire:1,latched:true,liftTest:true},'crank',2),'fast retraction');console.log('A04 jack QA:',checks);

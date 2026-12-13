@@ -1,0 +1,5 @@
+export function pickTarget(ts,x,y){let best=null,d=Infinity;for(const t of ts){const q=Math.hypot(x-t.x,y-t.y);if(q<=t.radius&&q<d){best=t;d=q}}return best}
+export function angularDelta(a,b,c){const ax=a.x-c.x,ay=a.y-c.y,bx=b.x-c.x,by=b.y-c.y;if(Math.min(Math.hypot(ax,ay),Math.hypot(bx,by))<9)return 0;const d=((Math.atan2(by,bx)-Math.atan2(ay,ax))*180/Math.PI+540)%360-180;return Math.abs(d)<=100?d:0}
+export function along(a,b,axis){const l=axis.x**2+axis.y**2;return l<64?0:((b.x-a.x)*axis.x+(b.y-a.y)*axis.y)/l}
+export function planar(a,b,r,f){const det=r.x*f.y-r.y*f.x;if(Math.abs(det)<25)return null;const x=b.x-a.x,y=b.y-a.y;return [(x*f.y-y*f.x)/det,(r.x*y-r.y*x)/det]}
+export function available(st,ps,angle,locked){switch(st){case'approach':case'retreat':return ['approach'];case'wire':case'unwire':return ['wire'];case'align':return ['align','crank'];case'lift':case'retract':case'support':return ['crank'];case'jack':case'drop':return ['clamp','wheel'];case'release':return ['handle','crank'];case'plug':return [{lid:'lid',orient:'twist',push:'push',lock:'twist'}[ps]].filter(Boolean);case'unplug':return locked||angle>.001?['twist']:['push'];default:return []}}

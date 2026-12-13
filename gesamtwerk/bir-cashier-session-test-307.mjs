@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {beginGateFee,chooseGateFee,restoreGateFee} from './bir-cashier-306.mjs';import {snapshot} from './city-session-86.mjs';
+let visit=beginGateFee('one-307',[{kg:75}]);visit=chooseGateFee(visit,'chat');visit=chooseGateFee(visit,'pay');assert.deepEqual(restoreGateFee(JSON.parse(JSON.stringify(visit))),visit);assert.equal(restoreGateFee({...visit,actions:['pay','pay']}),null);
+const progress={credits:20,birAccount:{debt:80,total:100}};const saved=snapshot({progress,birFee:visit,npcXP:0});assert.deepEqual(saved.birFee,visit);assert.equal(saved.progress.credits,20);assert(!('birAccount' in saved.progress));assert.equal(progress.credits,20);assert.equal(chooseGateFee(visit,'pay'),visit);
+console.log('BIR CASHIER 307B: cosmetic receipt, no debit, no debt, replay PASS');

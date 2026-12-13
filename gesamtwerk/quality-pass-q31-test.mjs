@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {missionPrompt,stepLabel,npcArrival} from './mission-flow-mf1.mjs';
+import {featureGuide} from './player-first-pf.mjs';
+import {discover} from './play-quality-rx4.mjs';
+const target={x:0,z:0,label:'Verkstaden'}, pose={x:50,z:0,tx:0,tz:0,speed:0};
+assert.equal(missionPrompt({kind:'stop',target},pose,target.label),'Køyr til Verkstaden · 50 m');
+assert.equal(missionPrompt({kind:'reverse',target},pose,target.label),'Rygg Tanja inn i feltet');
+assert.equal(missionPrompt({kind:'stop',target},{...pose,x:8,speed:1},target.label),'Brems og stopp i feltet');
+assert.equal(npcArrival({...pose,x:1},target).ready,true);
+assert.equal(npcArrival(pose,target).ready,false);
+assert.equal(stepLabel({kind:'unload'}),'Lever last');
+assert.ok(featureGuide[0][1].includes('fritt'));
+const secret={x:218,z:647,speed:0,surface:'grass'};
+assert.equal(discover(['frosttoppen'],secret,true)?.id,'frost-kaffi');
+assert.equal(discover(['frosttoppen','frost-kaffi'],secret,true),null);
+assert.equal(discover([],secret,false),null);
+console.log('Q31: ten assertions passed');

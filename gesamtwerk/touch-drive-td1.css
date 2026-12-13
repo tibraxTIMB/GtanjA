@@ -1,0 +1,26 @@
+/* TD1: practical touch targets. Preserve precision parking controls. */
+#settings .studioFooter{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0 0;background:#16232f;z-index:2}
+#settings .studioFooter button{min-height:44px;font-weight:700}
+#settings #resume{background:#9bdcb4;color:#14291e;border-color:#b5e7ca}
+#settings #returnTitle{background:#293945;color:#f4f7f6}
+#settings #returnTitle:disabled{opacity:.45}
+#settings label{min-height:28px}
+#settings input[type=checkbox]{width:21px;height:21px;accent-color:#9bdcb4}
+#settings select{min-height:36px}
+#steer,#gas,#brake{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#steer.wheel{border-radius:18px;touch-action:none}
+#steer.wheel #knob,#steerScale,#steerRead,#assistState{pointer-events:none}
+#steer.wheel.gripped{background:radial-gradient(circle,#14272b30 45%,#9ad8bb25 55%,#14272b15 76%)}
+.pedal.gripped{border-color:#d5f0dc;box-shadow:0 0 0 2px #bbebcc55,0 4px 12px #0006}
+#brake.gripped{border-color:#efb4a9}
+@media (orientation:landscape) and (max-height:500px){
+ body:not(.parking) #steer.wheel{width:min(29vw,calc(clamp(148px,47vh,194px)*var(--control-scale)));height:min(29vw,calc(clamp(148px,47vh,194px)*var(--control-scale)));padding:7px}
+ body:not(.parking) #steerInfo{top:-32px;left:0}
+ body:not(.parking) #pedalInfo{top:-34px}
+ body:not(.parking) #gas,body:not(.parking) #brake{width:min(13vw,calc(76px*var(--control-scale)));min-width:46px;height:calc(clamp(88px,34vh,125px)*var(--control-scale));min-height:70px;padding:7px;border-radius:16px}
+ body:not(.parking) #gas{height:calc(clamp(101px,38vh,143px)*var(--control-scale))}
+ body:not(.parking) #right{gap:9px}
+ #settings{top:max(5px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));width:min(520px,calc(100vw - 16px));max-height:none;overflow-y:auto;overscroll-behavior:contain;z-index:90}
+ #settings .studioTabs button{min-height:40px;font-size:12px}
+ #settings section{gap:9px}
+}
