@@ -37,6 +37,7 @@ async function check(name, entry, expectedPath, options, run, init) {
     if (!file.startsWith(engine + sep)) return route.abort();
     await route.fulfill({body: await readFile(file), contentType: 'text/javascript'});
   });
+  await page.route('**/main-33.mjs*',async route=>{const response=await route.fetch();const body=await response.text();await route.fulfill({response,body:body+'\nwindow.qaVisualDevice=()=>({samples:app.graphicsDevice.samples,backBufferSamples:app.graphicsDevice.backBuffer?.samples??null,maxSamples:app.graphicsDevice.maxSamples,requested:app.graphicsDevice.backBufferAntialias,pixelRatio:app.graphicsDevice.maxPixelRatio});'});});
   try {
     if (init) await page.addInitScript(init,process.env.GTANJA_PS5==='1'?'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)':'Xbox One Controller');
     await page.goto(origin + entry);
@@ -60,14 +61,14 @@ async function runDrive(page,label,scale){
  await page.locator('#titleContinue').click();
  await page.locator('#titleScreen').waitFor({state:'hidden'});
  await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
- if(scale!==null){await page.evaluate(v=>{const q=document.querySelector('#quality');q.value=String(v);q.dispatchEvent(new Event('change'))},scale)}
+ if(scale!==null){await page.evaluate(v=>{const q=document.querySelector('#quality');q.value=[...q.options].find(o=>Number(o.value)===v).value;q.dispatchEvent(new Event('change'))},scale)}
  const start=await page.evaluate(()=>window.prepareScenicDrive?.());assert.ok(start);
- const read=()=>page.evaluate(()=>{const d=window.lightningDiagnostics(),c=document.querySelector('#view');const gl=c.getContext('webgl2')??c.getContext('webgl');return {position:d.position,frames:d.frames,scale:d.renderScale,performance:d.performance,pixels:[c.width,c.height],css:[c.clientWidth,c.clientHeight],antialias:gl?.getContextAttributes()?.antialias??null,road:d.worldStats.roadSurfaceTriangles??null,details:d.worldStats.activeDetailTiles??null}});
+ const read=()=>page.evaluate(()=>{const d=window.lightningDiagnostics(),c=document.querySelector('#view');const gl=c.getContext('webgl2')??c.getContext('webgl');return {position:d.position,frames:d.frames,scale:d.renderScale,performance:d.performance,pixels:[c.width,c.height],css:[c.clientWidth,c.clientHeight],defaultFramebufferAntialias:gl?.getContextAttributes()?.antialias??null,device:window.qaVisualDevice(),road:d.worldStats.roadSurfaceTriangles??null,details:d.worldStats.activeDetailTiles??null}});
  await page.waitForTimeout(1000);const before=await read(),started=performance.now();
  await page.keyboard.down('ArrowUp');try{await page.waitForTimeout(6000)}finally{await page.keyboard.up('ArrowUp')}
  const after=await read(),seconds=(performance.now()-started)/1000;
  assert(after.frames>before.frames&&after.position.distance>before.position.distance,'Vehicle moves using real keyboard input');
- if(scale!==null){assert.equal(after.scale,scale,'Selected quality is retained while driving');assert.equal(before.scale,scale);assert.equal(after.antialias,true,'MSAA context requested and enabled')}
+ if(scale!==null){assert.equal(after.scale,scale,'Selected quality is retained while driving');assert.equal(before.scale,scale);assert.equal(after.device.requested,true,'PlayCanvas back buffer antialias requested');if(after.device.maxSamples>1)assert(after.device.samples>1&&after.device.backBufferSamples>1,'PlayCanvas multisample render target active')}
  console.log('SIGHTLINE PERFORMANCE',JSON.stringify({label,seconds,frames:after.frames-before.frames,fps:(after.frames-before.frames)/seconds,distance:after.position.distance-before.position.distance,before,after}));
  await mkdir('test-output/sightline',{recursive:true});await page.screenshot({path:'test-output/sightline/'+label+'.png',timeout:30000});
 }
