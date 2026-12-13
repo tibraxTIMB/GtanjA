@@ -5,6 +5,7 @@ import {raceRoutes,projectRace} from './trailer-race-ow03.mjs';
 import {completedAtStation} from './bir-delivery-304.mjs?v=birfix1';
 import {taskPassed} from './story-play-36.mjs';
 export const jobs=[
+['kvist-garden','Kvist-Kari · Hageoppdraget',200,[['Hagesenteret','Last og sikre kvist og hageavfall','wood'],['BIR','Sorter og lever all last','unload']],'Køyr til Hagesenteret, last og sikre i Load Master, og lever kvart kolli ved rett mottak på BIR.'],
 ['golf-flags','Flagga på ville vegar',160,[['Byggjevarehuset','Hent nye flaggstenger','wood'],['Golfklubben','Parker ved klubbhuset og lever flaggstengene','unload']]],
 ['golf-bunker','Sand i maskineriet',180,[['Entreprenørfirmaet','Hent sekkar med bunkersand','boxes'],['Golfklubben','Lever sanden til greenkeeperen','unload']]],
 ['golf-waffle','Bogey og vaflar',140,[['Vaffelstova','Hent vaffelkassane til klubbturneringa','boxes'],['Golfklubben','Lever på klubbhusplassen','unload']]],

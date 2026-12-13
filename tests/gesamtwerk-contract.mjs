@@ -32,3 +32,7 @@ function drive(boost,gear){const p=new Lightning();p.reset(0,-80,0);for(let n=0;
 assert.ok(drive(true,1).speed>drive(false,1).speed*1.15);
 assert.ok(Math.abs(drive(true,-1).speed-drive(false,-1).speed)<1e-8);
 console.log('Candidate road mesh and drive metrics',JSON.stringify({road:stats,standard:drive(false,1).speed,free:drive(true,1).speed,reverse:drive(true,-1).speed}));
+
+import {jobs as sideJobs,createJob} from '../preview-ow3/activities-31.mjs';
+import {loadMission} from '../preview-ow3/load-bridge-75.mjs';
+const kvist=sideJobs.find(d=>d.id==='kvist-garden');assert.ok(kvist&&!kvist.story);const garden=createJob(kvist,[{label:'Hagesenteret',x:1,z:1},{label:'BIR',x:2,z:2}],{});assert.ok(garden);assert.equal(loadMission(garden),'garden');assert.equal(garden.steps.length,2);assert.equal(garden.steps[1].kind,'unload');
