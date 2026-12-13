@@ -1,0 +1,34 @@
+name: GESAMTWERK full dialogue and campaign sightline
+on:
+  push:
+    branches: ['qa/gesamtwerk-complete-sightline']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [[693, 320], [390, 844]]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - run: env GTANJA_NPC_GESAMTWERK=1 GTANJA_NPC_MOBILE=1 GTANJA_NPC_WIDTH=${{ matrix.viewport[0] }} GTANJA_NPC_HEIGHT=${{ matrix.viewport[1] }} node tests/bir-city-canonical-npc-matrix.mjs
+  campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - run: env CAMPAIGN_GESAMTWERK=1 CAMPAIGN_FAST=1 node tests/gesamtwerk-sightline-campaign.mjs
