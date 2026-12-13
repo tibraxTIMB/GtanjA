@@ -5,7 +5,7 @@ import {workshopAudio} from './load-audio-18.mjs';
 import {findPlace} from './load-assist-22.mjs';
 import {installLoadPad} from './load-pad-tv.mjs?v=tv3';
 import {loadPadPause} from './load-pad-pause.mjs';
-const padPause=loadPadPause();
+const padPause=loadPadPause({includePractice:true});
 const query=new URLSearchParams(location.search),embedded=window.parent!==window&&query.get('embedded')==='1',sessionNonce=query.get('nonce'),fixedMission=query.get('mission'),draftKey=embedded?query.get('draft'):null;
 const sound=workshopAudio();let step='load';let testing=false;const $=id=>document.getElementById(id);let sceneError=null;let s=E.makeGame(),scene=null,mode='load',page=0,last=performance.now(),result=null;let equipmentTab='gate',panelKey='left',rigTool='cross';const per=6;
 const miniGroup=document.createElement('optgroup'),oldGroup=document.createElement('optgroup');miniGroup.label='MINIGAMES';oldGroup.label='Øvrige oppdrag';$('mission').append(miniGroup,oldGroup);for(const m of E.missions){const o=document.createElement('option');o.value=m.id;o.textContent=m.name;(m.free?$('mission'):m.mini?miniGroup:oldGroup).append(o)}$('mission').value='free';if(embedded&&E.missions.some(m=>m.id===fixedMission)){document.body.classList.add('embedded');$('mission').value=fixedMission;$('mission').disabled=true;const pm=query.get('kind')==='arcade'&&query.get('playMode')==='timed'?'timed':'practice';$('playMode').value=pm;$('playMode').disabled=true;s=E.makeGame(fixedMission,pm);const restored=readDraft(localStorage,draftKey,s,q=>{E.metrics(q);E.issues(q)});if(restored){s=restored;s.message='Tanja: Me held fram med lastinga.'}s.selected=s.items.find(o=>o.id===s.selected)?.id??s.items[0]?.id??null;}

@@ -223,7 +223,8 @@ try {
     try {
       await page.waitForFunction(()=>window.academyRoadState().distance>2,null,{polling:40,timeout:25000});
       console.log('ACADEMY REVERSE MOVING',JSON.stringify(await state()));
-      await page.waitForFunction(()=>window.academyRoadState().remaining<=.27,null,{polling:25,timeout:55000});
+      // Practice work speed is up to 2.5 m/s; brake before the target by the actual stopping distance. Keep the same scoring tolerance.
+      await page.waitForFunction(()=>{const q=window.academyRoadState();return q.remaining<=q.speed*q.speed/(2*3.8)+.16},null,{polling:25,timeout:55000});
       await page.keyboard.down('Space');
     } finally { await page.keyboard.up(pedal); }
     try {
