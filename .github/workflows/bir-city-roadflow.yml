@@ -1,0 +1,16 @@
+name: BIR CITY Roadflow regression
+on:
+  push:
+    branches: [main, 'fix/bir-city-roadflow-20261213']
+  pull_request:
+    branches: [main]
+jobs:
+  roadflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check fjord-drive/town-world-32.mjs && node --check fjord-drive/main-33.mjs && node --check fjord-drive/drive-21.mjs
+      - run: node tests/bir-city-roadflow-regression.mjs
