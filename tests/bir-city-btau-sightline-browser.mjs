@@ -155,7 +155,14 @@ async function testSightline(page){
   const cues=await page.locator('#academyCoach:visible, #academyLesson:visible').count();
   assert(cues<=1,'Redundant coaching text covers the scene');
   assert(await page.locator('#academyReturn').isVisible(),'Return stays available');
-  await page.locator('#centerWheel').tap({trial:true});
+  if(await page.locator('#style').inputValue()==='arrows'){
+   assert(await page.locator('#centerWheel').isHidden(),'Self-centering arrows do not need a reset button');
+   for(const id of ['#leftArrow','#rightArrow']){
+    const target=await page.locator(id).boundingBox();
+    assert(target&&target.width>=44&&target.height>=44,'Arrow touch target smaller than 44px');
+    await page.locator(id).tap({trial:true});
+   }
+  }else await page.locator('#centerWheel').tap({trial:true});
   await menu.tap({trial:true});
   await page.locator('#academyReturn').tap({trial:true});
   if(width===640){
@@ -215,5 +222,5 @@ async function testSightline(page){
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
  if(process.env.GTANJA_BTAU_PS5==='1')await check('Simulated DualSense opens BTAU and reverses','/','/fjord-drive/weltbau.html',{viewport:{width:1280,height:720}},testBtauPad);
- else await check('Ordinary BTAU exterior sightline and reverse','/','/fjord-drive/weltbau.html',{viewport:{width:852,height:393},hasTouch:true},testSightline);
+ else await check('Ordinary BTAU exterior sightline and reverse','/','/fjord-drive/weltbau.html',{viewport:{width:852,height:393},hasTouch:true},testSightline,process.env.GTANJA_BTAU_ROTARY==='1'?()=>localStorage.setItem('gtanja.cockpit09',JSON.stringify({style:'rotary'})):null);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
