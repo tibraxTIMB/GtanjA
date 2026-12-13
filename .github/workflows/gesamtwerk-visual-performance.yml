@@ -1,5 +1,6 @@
 name: GESAMTWERK visual performance comparison
 on:
+  workflow_dispatch:
   push:
     branches: ['qa/gesamtwerk-sightline-performance']
 permissions:
