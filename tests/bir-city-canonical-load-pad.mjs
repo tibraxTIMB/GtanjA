@@ -160,6 +160,7 @@ async function run(page) {
  await pad.focusViaPad(frame,'body',{css:'[data-step=check]'},true);
  await pad.focusViaPad(frame,'body',{css:'#finish'},true);
  await page.locator('#loadOverlay').waitFor({state:'hidden'});
+ if(process.env.GTANJA_GESAMTWERK==='1'){await page.locator('#storyPanel').waitFor({state:'visible'});assert.match(await page.locator('#storySpeaker').textContent(),/OPPDRAG FULLFØRT/);await mainNav(page,pad,'#storyPanel','#storyChoices button:last-child');await page.locator('#storyPanel').waitFor({state:'hidden'});}
  const end=await page.evaluate(()=>window.lightningDiagnostics());
  assert.equal(end.load.active,null);
  assert.equal(end.journey.world,'city');

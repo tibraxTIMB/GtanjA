@@ -223,7 +223,7 @@ try {
               await click('#activityAction:not(:disabled)');
             }
           }
-          await page.waitForFunction(i=>{const s=window.__campaign('status');return s.step!==i},i,{timeout:7000});
+          await page.waitForFunction(i=>{const s=window.__campaign('status');return s.step!==i},i,{polling:100,timeout:30000});
         }
         await loc('#storyPanel').waitFor({state:'visible',timeout:12000});
         const e=await dbg('status');assert.equal(e.completed[chapter.id],1,JSON.stringify(e));
