@@ -150,9 +150,11 @@ async function probePerformance(page){
  await page.locator('#titleScreen').waitFor({state:'hidden'});
  await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
  const read=()=>page.evaluate(()=>{const d=window.lightningDiagnostics();return {build:d.build,position:d.position,frames:d.frames,renderScale:d.renderScale,fps:d.measuredFPS,performance:d.performance,road:d.worldStats.roadSurfaceTriangles??null}});
+ const start=await page.evaluate(()=>window.prepareScenicDrive?.());assert.ok(start,'QA setup selects clear straight lane; actual movement remains keyboard-driven');
+ await page.waitForTimeout(1000);
  const before=await read(),started=Date.now();
  await page.keyboard.down('ArrowUp');
- try{await page.waitForTimeout(3500)}finally{await page.keyboard.up('ArrowUp')}
+ try{await page.waitForTimeout(6000)}finally{await page.keyboard.up('ArrowUp')}
  const after=await read(),seconds=(Date.now()-started)/1000,frames=after.frames-before.frames;
  assert.ok(frames>0&&after.position.distance>before.position.distance,'actual browser input moves vehicle and renders');
  console.log('GW12 SOFTWARE-WEBGL PERFORMANCE',JSON.stringify({build:after.build,seconds,frames,fps:frames/seconds,position:after.position,distance:after.position.distance-before.position.distance,scale:after.renderScale,performance:after.performance,road:after.road}));
@@ -162,8 +164,8 @@ try {
   const options={viewport:{width:1280,height:720}};
   if(process.env.GTANJA_PS5==='1')console.log('Simulated standard-mapped DualSense (not physical hardware)');
   await check('GESAMTWERK 01 test entry controller and keyboard recovery','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,page=>probeController(page,true,true),installPad);
-  await check('Canonical Roadflow comparison','/','/fjord-drive/weltbau.html',options,probePerformance);
-  await check('GESAMTWERK actual browser performance','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,probePerformance);
+  await check('Canonical road comparison','/fjord-drive/weltbau.html?entry=menu&qa=culture','/fjord-drive/weltbau.html',options,probePerformance);
+  await check('GESAMTWERK actual road performance','/preview-ow3/weltbau.html?entry=menu&release=gesamtwerk&qa=culture','/preview-ow3/weltbau.html',options,probePerformance);
   
 } finally {
   if(browser)await browser.close();

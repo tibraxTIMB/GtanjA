@@ -1,3 +1,4 @@
+import {memoXZ} from './exact-world-cache.mjs';
 import {terrainTint,forestPlan} from './landscape-hack-l1.mjs?v=l2';
 import {blendedRoadHeight} from './flow-world-rx5.mjs';
 import {buildRoadSurface,bridgeDeck} from './road-surface-rx1.mjs?v=rx5';
@@ -42,7 +43,7 @@ export function buildFjord(pc,app){
  const litWindow=mat('Village window light',[.15,.25,.32],.5),litLamp=mat('Village lamp light',[.88,.85,.73],.3);const facilityGrade=makeFacilityGrade(net);
  const winter=createWinter(net);const parcels=civicSites.map(s=>({...s,y:net.terrain(s.x,s.z)}));
  function at(x,z){let y=net.terrain(x,z);for(const p of parcels){const d=Math.max(Math.abs(x-p.x)-p.w/2,Math.abs(z-p.z)-p.d/2),f=Math.max(0,Math.min(1,1-d/5));if(f>0&&design.pavementDistance(x,z)>1)y=y+(p.y-y)*f}return design.pavementDistance(x,z)>.3?winter.grade(x,z,facilityGrade(x,z,y)):y}
- const h=(x,z)=>bridgeDeck(net,x,z)??(design.pavementDistance(x,z)<=.3?blendedRoadHeight(net,x,z,net.height(x,z)):at(x,z));const traffic=createTraffic(pc,root,net,lanes,h),parking=traffic.parkingCorridors();stats.parkingSurfaceM2=parking.tiles.length;
+ design.pavementDistance=memoXZ(design.pavementDistance);const h=memoXZ((x,z)=>bridgeDeck(net,x,z)??(design.pavementDistance(x,z)<=.3?blendedRoadHeight(net,x,z,net.height(x,z)):at(x,z)));const traffic=createTraffic(pc,root,net,lanes,h),parking=traffic.parkingCorridors();stats.parkingSurfaceM2=parking.tiles.length;
  materialLift({pc,app,materials:{road,wood,roof,redRoof,concrete,brick,rock,grass,forest,water,glass,fallWater},stats});
 
  // L1: continuous elevation/coast/vegetation colour, no extra ground faces.

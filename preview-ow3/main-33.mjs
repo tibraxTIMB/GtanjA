@@ -69,7 +69,7 @@ import {thumbGrip,thumbCommand,holdPedal,appliedPedals,arrowCommand,touchSteerin
 import {createFeedback} from './adaptive-feedback-09.mjs?v=la1';
 import {stick,roadSupport} from '../ignition/lightning/controls-205.mjs';
 import {buildArena} from '../ignition/lightning/park-205.mjs';
-import {buildFjord} from './town-world-32.mjs?v=gesamtwerk01-lod3';
+import {buildFjord} from './town-world-32.mjs?v=gesamtwerk01-cache4';
 import {buildTanja} from './tanja-03.mjs';
 import {buildCarShell} from './car-02.mjs';
 import {ParkingDrive,stages,parkingStatus,rotateWheel,absoluteSteer,parkingStars,cameraNames,ackermann,footprints,minimumClearance,predictParking} from './parking-academy-37.mjs';
@@ -368,7 +368,7 @@ function navigationGoal(){if(world===hardanger&&birWorld){const s=birTarget();if
 function goalName(q){return q?.facilityId==='home'?'SafeHouse':q?.label??(q===current(cityJob)?.target?current(cityJob)?.text:null)??'Oppdragsmål'}
 function chooseNavigation(q){mapGoal=birWorld&&q===birExitGoal&&resumeCityWaypoint(mapGoal)?mapGoal:q===activeNavigationGoal()?null:q??null;navCache=null;mapSelect.value=q&&targets.includes(q)?String(targets.indexOf(q)):'';if(!mapPanel.hidden)drawCity();drawMap()}
 function arrow(ctx,x,y,a,size,color){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=color;ctx.strokeStyle='#101b24';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(-size*.62,size*.65);ctx.lineTo(0,size*.35);ctx.lineTo(size*.62,size*.65);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-function drawRoads(ctx,segs,project,scale){for(const layer of [0,1]){ctx.lineCap='round';ctx.lineJoin='round';for(const s of segs){const a=project(...s.a),b=project(...s.b),w=Math.max(1.1,(s.w??7)*scale);ctx.strokeStyle=layer?(s.type==='winter'?'#9bd8ed':s.type==='bridge'?'#f5ecd3':'#fffdf7'):'#9caaa5';ctx.lineWidth=layer?w:w+1.5;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}}}
+function drawRoads(ctx,segs,project,scale){const lines=segs.map(s=>({a:project(...s.a),b:project(...s.b),w:Math.max(1.1,(s.w??7)*scale),color:s.type==='winter'?'#9bd8ed':s.type==='bridge'?'#f5ecd3':'#fffdf7'}));ctx.lineCap='round';ctx.lineJoin='round';for(const layer of [0,1]){let color=null,width=null;for(const s of lines){const c=layer?s.color:'#9caaa5',w=layer?s.w:s.w+1.5;if(c!==color||w!==width){if(color!==null)ctx.stroke();ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=w;color=c;width=w}ctx.moveTo(...s.a);ctx.lineTo(...s.b)}if(color!==null)ctx.stroke()}}
 // Network-based navigation: graph vertices are shared road samples.
 let navCache=null;
 function roadRoute(q){if(!q||world!==hardanger)return null;if(q.playPoint){const distance=Math.hypot(p.x-q.x,p.z-q.z);return {points:[{x:p.x,z:p.z},{x:q.x,z:q.z}],distance,seconds:distance/5,offroad:true}}if(navCache&&waypointKey(navCache.q)===waypointKey(q)&&Math.hypot(navCache.x-p.x,navCache.z-p.z)<5&&Math.hypot(navCache.tx-q.x,navCache.tz-q.z)<3)return navCache.result;routeGraph??=buildRouteGraph(hardanger.paths,(x,z)=>hardanger.speedLimit(x,z));const result=routeGraph.route(p,q);navCache={q,x:p.x,z:p.z,tx:q.x,tz:q.z,result};return result}
