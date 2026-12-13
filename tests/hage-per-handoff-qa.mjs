@@ -220,6 +220,14 @@ window.qaHageRoad=(mode='home', kind='normal')=>{
   const rejoin=route.findIndex(point=>point.x> -438&&Math.abs(point.z)<3);
   if(rejoin>=0)route=[{x:-452,z:.2},{x:-447,z:1.0},{x:-441,z:1.2},...route.slice(rejoin)];
  }
+ if(kind==='knut-police-approach'&&target.label==='Politistasjonen'&&Math.hypot(start.x-110,start.z-4)<4){
+  // Gentle site approach from the previously driven street turn; no position changes.
+  route=[{x:111.8,z:8},{x:111.4,z:12},{x:110.6,z:17}];
+ }
+ if(kind==='knut-hall-east'&&target.label==='Rådhuset'&&start.x>=148&&start.x<=165&&Math.abs(start.z)<4){
+  // Driver resumes in the right-hand lane rather than tracking the map centre through traffic.
+  route=[{x:start.x+7,z:-1.9},{x:181,z:-2.2},{x:205,z:-2.2},{x:231,z:-2.2},{x:259,z:-1.8},{x:272,z:2.3},{x:276,z:10}];
+ }
  const points=[start,...route,{x:target.x,z:target.z}].filter((q,i,a)=>!i||Math.hypot(q.x-a[i-1].x,q.z-a[i-1].z)>.1);
  const buttons=Array.from({length:17},()=>({pressed:false,touched:false,value:0}));
  const fake={id:'Xbox One Controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons};
@@ -773,6 +781,88 @@ async function reachTommyAcademy(page){
  console.log('TOMMY COMPLETE',JSON.stringify({reward:done.progress.best['story:tommy'],stars:done.progress.stars['story:tommy'],next:'story:trine'}));
 }
 
+async function finishKnut(page){
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
+ const diag=()=>page.evaluate(()=>lightningDiagnostics());
+ const act=page.locator('#activityAction'),featured=page.locator('#featuredStart');
+ const mark=async name=>{
+  if(!process.env.GTANJA_PER_OUT)return;
+  const dest=resolve(process.env.GTANJA_PER_OUT,'knut-'+name+'-browser.json'),temp=dest+'.tmp';
+  await writeFile(temp,JSON.stringify(await page.context().storageState()));
+  await rename(temp,dest);
+ };
+ const choose=text=>page.locator('#storyChoices').getByRole('button',{name:text,exact:true}).click({timeout:15000});
+ const drive=async goal=>{
+  const nearPolice=goal==='Politistasjonen'&&process.env.GTANJA_KNUT_POLICE_APPROACH==='1';
+  const depart=await page.evaluate(kind=>qaHageRoad('long-road',kind),nearPolice?'knut-police-approach':goal==='Rådhuset'&&process.env.GTANJA_KNUT_HALL_EAST==='1'?'knut-hall-east':'cautious-road');
+  assert.equal(depart?.goal,goal);
+  console.log('KNUT LEG DEPART',JSON.stringify(depart));
+  let arrived,pending=Promise.resolve(),interval;
+  if(process.env.GTANJA_PER_OUT)interval=setInterval(()=>{
+    pending=pending.then(()=>mark('driving')).catch(e=>console.warn('KNUT CHECKPOINT',e.message));
+  },30000);
+  try{await page.waitForFunction(()=>qaHageRoadStatus().reason,null,{timeout:565000,polling:300});}
+  finally{clearInterval(interval);await pending;arrived=await page.evaluate(()=>qaHageRoadStatus());console.log('KNUT LEG TRACE',JSON.stringify(arrived));}
+  assert.equal(arrived.reason,'arrived');
+  assert(arrived.driven>(nearPolice?6:15)&&arrived.coupled&&arrived.jump<3);
+ };
+ assert.equal((await save()).progress.completed['story:trine'],1);
+ let load;
+ if(process.env.GTANJA_KNUT_RESUME==='1'){
+  load=(await save()).active;
+  assert.equal(load.id,'story:knut');assert([1,2,3].includes(load.i));assert.equal(load.cargo,'boxes');
+  await page.locator('#titleContinue').click({timeout:60000});
+  await page.locator('#titleScreen').waitFor({state:'hidden'});
+ }else{
+ await page.locator('#titleJobs').click();
+ await featured.waitFor({state:'visible'});
+ assert.match(await page.locator('#featuredInfo').textContent(),/Kontor-Knut .* Rådhuset/);
+ assert.equal(await featured.textContent(),'Vis rute til oppdrag');
+ await featured.click();
+ await page.locator('#mapClose').click({timeout:30000});
+ await drive('Rådhuset');
+ await mark('at-hall');
+ await page.locator('#activityOpen').click({timeout:12000});
+ assert.equal(await featured.textContent(),'Start kapittel');
+ await featured.click();
+ assert.match(await page.locator('#storyPrompt').textContent(),/Knut: Saksframlegget manglar vedlegget/);
+ await choose('Start køyring');
+ await act.click({timeout:12000});
+ load=(await save()).active;
+ assert.equal(load.id,'story:knut');assert.equal(load.i,1);assert.equal(load.cargo,'boxes');
+ await mark('picked');
+ }
+ if(load.i<=1){
+  await drive('Postterminalen');
+  await act.click({timeout:15000});
+  const sent=(await save()).active;
+  assert.equal(sent.i,2);assert.equal(sent.cargo,'boxes');assert.equal(sent.runId,load.runId);
+  await mark('sent');
+ }
+ if(load.i<=2){
+  await drive('Politistasjonen');
+  await act.click({timeout:15000});
+  const police=(await save()).active;
+  assert.equal(police.i,3);assert.equal(police.cargo,'boxes');assert.equal(police.runId,load.runId);
+  await mark('police');
+ }
+ await drive('Rådhuset');
+ await mark('at-return');
+ await act.click({timeout:15000});
+ await choose('Saksframlegg og mandat');
+ await choose('Relevante fagfråsegner');
+ await choose('Komplett, identifiserbar sak til handsaming');
+ await choose('Fortset oppdraget');
+ const done=await save();
+ assert.equal(done.active,null);assert.equal(done.progress.completed['story:knut'],1);
+ assert.equal((await diag()).campaign.next,'story:mayor');
+ await mark('completed');
+ await page.reload();
+ await page.locator('#titleContinue').click({timeout:60000});
+ assert.equal((await diag()).campaign.next,'story:mayor');
+ console.log('KNUT COMPLETE',JSON.stringify({reward:done.progress.best['story:knut'],stars:done.progress.stars['story:knut'],next:'story:mayor'}));
+}
+
 async function finishTrine(page){
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1')));
  const diag=()=>page.evaluate(()=>lightningDiagnostics());
@@ -1294,5 +1384,5 @@ async function routeToPer(page){
 }
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
- await check(process.env.GTANJA_TRINE==='1'?'Trine Tredal actual campaign from Tommy':process.env.GTANJA_TOMMY_REAL==='1'?'Tommy Academy road entry from genuine Gunnar completion':process.env.GTANJA_GUNNAR==='1'?'Gunnar Gaupen from genuine Professor Pål completion':process.env.GTANJA_PROFESSOR==='1'?'Professor Pål from genuine Camilla completion':process.env.GTANJA_CAMILLA==='1'?'Camping-Camilla from genuine Tor completion':process.env.GTANJA_TOR==='1'?'Traktor-Tor from genuine Svein completion':process.env.GTANJA_SVEIN==='1'?'Sykkel-Svein from genuine Frode completion':process.env.GTANJA_FRODE==='1'?'Fiskar-Frode from genuine Sissel completion':process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion',preview?'/preview-ow3/weltbau.html?entry=menu':'/','/'+entryDir+'/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_TRINE==='1'?finishTrine:process.env.GTANJA_TOMMY_REAL==='1'?reachTommyAcademy:process.env.GTANJA_GUNNAR==='1'?finishGunnar:process.env.GTANJA_PROFESSOR==='1'?finishProfessor:process.env.GTANJA_CAMILLA==='1'?finishCamilla:process.env.GTANJA_TOR==='1'?page=>finishPetra(page,false,false,true):process.env.GTANJA_SVEIN==='1'?page=>finishPetra(page,false,true):process.env.GTANJA_FRODE==='1'?finishFrode:process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
+ await check(process.env.GTANJA_KNUT==='1'?'Kontor-Knut actual campaign from Trine':process.env.GTANJA_TRINE==='1'?'Trine Tredal actual campaign from Tommy':process.env.GTANJA_TOMMY_REAL==='1'?'Tommy Academy road entry from genuine Gunnar completion':process.env.GTANJA_GUNNAR==='1'?'Gunnar Gaupen from genuine Professor Pål completion':process.env.GTANJA_PROFESSOR==='1'?'Professor Pål from genuine Camilla completion':process.env.GTANJA_CAMILLA==='1'?'Camping-Camilla from genuine Tor completion':process.env.GTANJA_TOR==='1'?'Traktor-Tor from genuine Svein completion':process.env.GTANJA_SVEIN==='1'?'Sykkel-Svein from genuine Frode completion':process.env.GTANJA_FRODE==='1'?'Fiskar-Frode from genuine Sissel completion':process.env.GTANJA_SISSEL==='1'?'Sladre-Sissel full chapter from genuine Bjarte completion':process.env.GTANJA_BJARTE==='1'?'Bjarte reverse and return from real Nils completion':process.env.GTANJA_PER_COPY==='1'?'Per dialogue names the actual destination':process.env.GTANJA_NILS==='1'?'Nils delivery from genuine Petra completion':process.env.GTANJA_PETRA_SCORE==='1'?'Petra outcome explains load handling score':process.env.GTANJA_PETRA==='1'?'Post-Petra delivery from genuine Vigdis completion':process.env.GTANJA_VIGDIS==='1'?'Vaffel-Vigdis delivery from genuine Per completion':'Per reached and conversation resumed from actual Hagebonanza completion',preview?'/preview-ow3/weltbau.html?entry=menu':'/','/'+entryDir+'/weltbau.html',{viewport:{width:1280,height:720}},process.env.GTANJA_KNUT==='1'?finishKnut:process.env.GTANJA_TRINE==='1'?finishTrine:process.env.GTANJA_TOMMY_REAL==='1'?reachTommyAcademy:process.env.GTANJA_GUNNAR==='1'?finishGunnar:process.env.GTANJA_PROFESSOR==='1'?finishProfessor:process.env.GTANJA_CAMILLA==='1'?finishCamilla:process.env.GTANJA_TOR==='1'?page=>finishPetra(page,false,false,true):process.env.GTANJA_SVEIN==='1'?page=>finishPetra(page,false,true):process.env.GTANJA_FRODE==='1'?finishFrode:process.env.GTANJA_SISSEL==='1'?finishSissel:process.env.GTANJA_BJARTE==='1'?finishBjarte:process.env.GTANJA_PER_COPY==='1'?verifyPerCopy:process.env.GTANJA_NILS==='1'?page=>finishPetra(page,true):process.env.GTANJA_PETRA_SCORE==='1'?explainPetraScore:process.env.GTANJA_PETRA==='1'?finishPetra:process.env.GTANJA_VIGDIS==='1'?finishVigdis:process.env.GTANJA_PER_FINISH==='1'?finishPer:routeToPer);
 }finally{if(browser)await browser.close();await new Promise(done=>server.close(done));}
