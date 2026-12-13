@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check preview-ow3/main-33.mjs && node --check preview-ow3/activities-31.mjs && node --check preview-ow3/journey-release-320.mjs
-      - run: node tests/gesamtwerk-contract.mjs && node tests/bir-city-roadflow-regression.mjs && node preview-ow3/radio-test-320.mjs
+      - run: node tests/gesamtwerk-save-copy.mjs && node tests/gesamtwerk-contract.mjs && node tests/bir-city-roadflow-regression.mjs && node preview-ow3/radio-test-320.mjs
       - run: node tests/journey-release-model.mjs && node tests/campaign-reverse-odometer-model.mjs && node tests/per-dialogue-route-model.mjs && node tests/load-pad-model.mjs && node tests/load-pad-pause.mjs
       - run: node preview-ow3/quality-flow-q1-test.mjs && node preview-ow3/mission-flow-mf1-test.mjs && node preview-ow3/gamepad-tv-gp1-test.mjs && node preview-ow3/touch-drive-td1-test.mjs
   browser:
