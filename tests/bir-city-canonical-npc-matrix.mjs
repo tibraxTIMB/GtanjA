@@ -196,6 +196,14 @@ try {
           if(await leave.isVisible())await tap(leave).catch(()=>{});
         }
       }
+      if(gw&&!initial&&seen.some(n=>n.id==='kvist')){
+        assert(await page.evaluate(()=>window.qaNpcPlacement('place','kvist')));await tap(page.locator('#staffJob'));await page.locator('#storyPanel').waitFor({state:'visible'});await page.waitForTimeout(400);
+        assert.match(await page.locator('#storyTitle').innerText(),/Hageoppdraget/);
+        const measure=()=>page.locator('#storyPanel').evaluate(e=>{const r=e.getBoundingClientRect(),controls=[...e.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length).map(b=>{const q=b.getBoundingClientRect();return {text:b.textContent,top:q.top,bottom:q.bottom,hit:b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))}});return {top:r.top,bottom:r.bottom,scroll:e.scrollHeight-e.clientHeight,controls,height:innerHeight}});
+        let layout=await measure();console.log('SIGHTLINE STORY',JSON.stringify(layout));assert(layout.top>=0&&layout.bottom<=layout.height+1&&layout.scroll<=2&&layout.controls.every(b=>b.top>=0&&b.bottom<=layout.height+1&&b.hit),'Mission intro must fit and controls be accessible');
+        await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),1);await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),1);await tap(page.locator('#storyChoices .routeToggle'));assert.equal(await page.locator('.missionBriefSteps li:visible').count(),0);
+        await tap(page.locator('#storyChoices button').filter({hasText:'Ikkje no'}));assert(await page.locator('#storyPanel').isHidden());
+      }
       await page.reload({waitUntil:'domcontentloaded',timeout:120000});
       await page.locator('#titleScreen').waitFor({state:'visible',timeout:150000});
       const memo=await page.evaluate(()=>window.lightningDiagnostics().dialogueMemory);

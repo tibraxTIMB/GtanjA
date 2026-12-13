@@ -47,3 +47,10 @@ body.gameplayHUD:not(.bzCockpit):not(.sightMoving):not(.npcConversation) #gamepl
 /* Paused reading: keep only the panel, not a competing driving overlay. */
 body:has(#storyPanel:not([hidden])) #activityHud,body:has(#storyPanel:not([hidden])) #gameplayContext,body:has(#storyPanel:not([hidden])) #localOffer,body:has(#storyPanel:not([hidden])) #acceptedStart,body:has(#storyPanel:not([hidden])) #navMini{visibility:hidden!important;pointer-events:none!important}
 body.gameplayHUD:not(.bzCockpit):not(.sightMoving):not(.npcConversation) #gameplayContext:has(> #staffPanel:not([hidden]) #staffTalk:enabled){transform:none!important;z-index:24!important;clip-path:none!important}
+
+#storyPanel[data-phase=intro] #storyChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#storyPanel[data-phase=intro] #storyChoices .missionSummary{grid-column:1;align-self:center}
+#storyPanel[data-phase=intro] #storyChoices .routeToggle{grid-column:2;min-height:36px}
+#storyPanel[data-phase=intro] #storyChoices .missionBriefSteps{grid-column:1/-1}
+#storyPanel[data-phase=intro] #storyChoices button:not(.routeToggle){font-weight:700}
+#storyPanel[data-phase=intro] #storyChoices button:not(.routeToggle):first-of-type{background:#286044}
