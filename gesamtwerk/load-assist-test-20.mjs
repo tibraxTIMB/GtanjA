@@ -1,0 +1,3 @@
+import * as E from './load-engine-19.mjs';import {findPlace} from './load-assist-20.mjs';
+let checks=0,placed=0;for(const o of E.catalog){const s=E.makeGame();E.addItem(s,o.id);if(o.l>2){for(const k of ['left','right','lower','remove'])E.gateAction(s,k)}const before=JSON.stringify(s),p=findPlace(s,s.selected);if(before!==JSON.stringify(s))throw Error('assist mutated state');checks++;if(p){if(!E.place(s,s.selected,p.x,p.z,p.rot))throw Error('assist invalid placement');checks++;placed++}}
+console.log(JSON.stringify({assistChecks:checks,placed,catalog:E.catalog.length}));

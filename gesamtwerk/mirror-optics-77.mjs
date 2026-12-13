@@ -1,0 +1,5 @@
+// Local vehicle coordinates (+x left, +z forward). Flat mirror law, no vehicle branding.
+const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+export function reflect(v,n){return v.map((x,i)=>x-2*dot(v,n)*n[i])}
+export function mirrorRay(side,eye,mount,adjust=0,pitch=0){const baseline=[.39,1.25,.48],rad=Math.PI/180,yaw=Math.PI+side*(7+adjust)*rad,el=(-4+pitch)*rad,target=[Math.sin(yaw)*Math.cos(el),Math.sin(el),Math.cos(yaw)*Math.cos(el)],incoming=norm(mount.map((x,i)=>x-baseline[i])),normal=norm(incoming.map((x,i)=>x-target[i])),ray=norm(reflect(norm(mount.map((x,i)=>x-eye[i])),normal));return {yaw:Math.atan2(ray[0],ray[2]),pitch:Math.asin(ray[1])/rad,normal,ray}}
+export function mirrorLayout(aspect,focus,side){const hh=Math.tan(67*Math.PI/360),hw=hh*aspect,focused=focus===side;const w=focused?Math.min(hw*1.72,1.25):Math.min(hw*.71,.72),h=w*.60;return {x:focus===0?side*(hw-w/2-.045):0,y:focus===0?hh*.38:hh*.12,w,h,visible:focus===0||focused}}

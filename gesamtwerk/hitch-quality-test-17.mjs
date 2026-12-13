@@ -1,0 +1,3 @@
+import * as Q from './hitch-quality-17.mjs';
+import * as E from './hitch-engine-14.mjs';
+let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++};const s=E.newGame();s.x=19;s.z=-90;for(const release of [false,true]){s.release=release;for(let i=0;i<=1000;i++){const f=i/1000,p=Q.wirePosition(s,f);ck(p.every(Number.isFinite),'wire finite');if(i>0){const q=Q.wirePosition(s,(i-1)/1000);ck(Math.hypot(...p.map((x,k)=>x-q[k]))<.005,'continuous wire path')}}}ck(Q.elapsedForeground(1500,0,true)===1.5,'low FPS clock');ck(Q.elapsedForeground(1500,0,false)===0,'background paused');ck(Q.elapsedForeground(0,1500,true)===0,'negative clock');console.log('A10 quality checks:',checks);

@@ -1,0 +1,107 @@
+import {library,challengeDefs} from './load-library-03.mjs';
+// LOAD MASTER: separate metric static engineering puzzle. Game assumptions, not road approval.
+export const spec=Object.freeze({w:1.5,l:2,h:.60,tare:145,payload:750,axle:1.94,front: .94,emptyBall:20,ballMax:75,ballMin:5,gateMass:8,sideMax:.12});
+const item=(id,name,kg,w,l,h,kind,secure='strap')=>({id,name,kg,w,l,h,kind,secure});
+const originalMissions=[
+{id:'garden',name:'Hagearbeid på høggir',brief:'Kvist-Kari har klipt hekken. Sorter og sikre alle sekkane.',items:[item('soil','Jordsekk',40,.40,.55,.24,'soil'),item('twig','Kvistbunt',25,.48,.65,.65,'branches','net'),item('leaves','Lauvsekk',18,.45,.56,.45,'leaves','net'),item('soil2','Jordsekk 2',40,.40,.55,.24,'soil')]},
+{id:'move',name:'Sofa på avvegar',brief:'Sladre-Sissel har ein stol, ei kommode og flyttekassar.',items:[item('chair','Lenestol',35,.72,.78,.83,'chair'),item('dresser','Kommode',65,.54,.76,.67,'dresser'),item('box1','Flyttekasse',18,.38,.42,.35,'box'),item('box2','Flyttekasse 2',22,.38,.42,.35,'box')]},
+{id:'stone',name:'Stein, saks, last',brief:'Container-Arne har tung last. Vekta er viktigare enn volumet.',items:[item('stone1','Steinkasse A',180,.48,.62,.40,'stone'),item('stone2','Steinkasse B',180,.48,.62,.40,'stone'),item('stone3','Steinkasse C',120,.48,.62,.35,'stone'),item('sand','Sandsekk',75,.43,.53,.25,'soil')]},
+{id:'office',name:'Referatet til referatet',brief:'Kontor-Knut har arkiv og utstyr til rådhuset.',items:[item('cabinet','Arkivskap',82,.48,.70,.88,'dresser'),item('paper1','Papirkasse A',30,.42,.50,.40,'box'),item('paper2','Papirkasse B',30,.42,.50,.40,'box'),item('paper3','Papirkasse C',25,.42,.50,.40,'box'),item('chair','Kontorstol',18,.48,.50,.68,'chair')]},
+{id:'mixed',name:'BIR-ekspressen',brief:'Blanda last, fleire avfallstypar. Tunge ting lågt, lette ting sikra.',items:[item('stone','Steinkasse',190,.50,.64,.42,'stone'),item('wood','Vedkasse',70,.46,.62,.45,'wood'),item('twig','Kvistbunt',22,.43,.56,.65,'branches','net'),item('box','Pappkasse',12,.40,.55,.48,'box','net'),item('soil','Jordsekk',45,.42,.52,.25,'soil')]},
+{id:'overload',name:'Eit lass for mykje',brief:'Ikkje alt får vera med. Vel eit trygt lass med minst 600 kg. Resten må takast på neste tur.',minLoad:600,items:[item('stone1','Steinkasse A',250,.48,.65,.40,'stone'),item('stone2','Steinkasse B',250,.48,.65,.40,'stone'),item('stone3','Steinkasse C',250,.48,.65,.40,'stone'),item('sand','Sandsekk',95,.43,.53,.25,'soil')]}
+];
+export const missions=[{id:'free',name:'Fri lasting · Bossbibliotek',brief:'Vel fritt frå biblioteket. Ingen tidsfrist.',free:true,items:[]},...originalMissions.map((m,i)=>({...m,seconds:[100,115,125,115,100,135][i]})),...challengeDefs.map(([id,name,brief,seconds,ids])=>({id,name,brief,seconds,items:ids.map((id,i)=>({...library.find(o=>o.id===id),id:id+'-'+i}))}))];
+export const catalog=library;
+const instance=o=>({...o,x:0,z:0,rot:0,loaded:false,secured:false,long:false,y:0,support:null});
+export function makeGame(id='free'){const mission=missions.find(m=>m.id===id)??missions[0];return {mission,items:mission.items.map(instance),net:false,gate:{position:'closed',left:true,right:true},done:false,attempts:0,selected:null,elapsed:0,started:false,expired:false,serial:0,message:mission.free?'Opne bossbiblioteket og vel last.':'Trykk Start når du er klar.'}}
+export function addItem(s,id){if(!s.mission.free||s.done||s.items.length>=40)return false;const o=library.find(o=>o.id===id);if(!o)return false;const q=instance({...o,id:o.id+'#'+(++s.serial)});s.items.push(q);s.selected=q.id;s.message=q.name+' er klar til lasting.';return true}
+export function discard(s,id){if(!s.mission.free||s.done)return false;const o=s.items.find(o=>o.id===id);if(!o||o.loaded)return false;s.items=s.items.filter(q=>q!==o);if(s.selected===id)s.selected=null;return true}
+export function start(s){if(s.done||s.started||s.mission.free)return false;s.started=true;s.message='Last, balanser og sikre før tida går ut.';return true}
+export function tick(s,dt){if(!s.started||s.done||!Number.isFinite(dt)||dt<=0)return false;s.elapsed+=dt;if(s.elapsed>=s.mission.seconds){s.elapsed=s.mission.seconds;s.done=true;s.expired=true;s.message='Tida er ute. Prøv oppdraget på nytt.';return true}return false}
+export function active(s){return !s.done&&(s.mission.free||s.started)}
+
+export function dims(o,rot=o.rot){return rot%180===0?[o.w,o.l]:[o.l,o.w]}
+
+// Stack only on stable flat boxes or dense closed sacks. No stacking on appliances, glass or irregular objects.
+const stackable=o=>['box','soil','leaves','bag','slab','brick'].includes(o.kind)&&o.h<=.48;
+const dependents=(s,o)=>s.items.some(q=>q.loaded&&q.support===o.id);
+const overlap=(a,b,w,l,x,z)=>Math.abs(a.x-x)<(dims(a)[0]+w)/2-1e-6&&Math.abs(a.z-z)<(dims(a)[1]+l)/2-1e-6;
+export function placement(s,o,x,z,rot=o.rot){
+ if(!Number.isFinite(x)||!Number.isFinite(z)||![0,90].includes(rot))return null;
+ const [w,l]=dims(o,rot);if(Math.abs(x)+w/2>spec.w/2+1e-7||z-l/2< -1e-7||z+l/2>spec.l+1e-7)return null;
+ if(dependents(s,o))return null;
+ const hits=s.items.filter(q=>q!==o&&q.loaded&&overlap(q,o,w,l,x,z));
+ if(!hits.length)return {y:0,support:null};
+ if(!stackable(o)||hits.length!==1)return null;
+ const q=hits[0],[qw,ql]=dims(q);if(!stackable(q)||q.y>1e-6||o.kg>q.kg||q.h+o.h>.85||Math.abs(x-q.x)+w/2>qw/2+.001||Math.abs(z-q.z)+l/2>ql/2+.001)return null;
+ return {y:q.h,support:q.id}
+}
+export function canPlace(s,o,x,z,rot=o.rot){return !!placement(s,o,x,z,rot)}
+export function place(s,id,x,z,rot){const o=s.items.find(i=>i.id===id);if(!o||!active(s))return false;rot=rot??o.rot;const p=placement(s,o,x,z,rot);if(!p){s.message=dependents(s,o)?'Ta av det som ligg oppå først.':'Finn ein ledig plass innanfor karmen.';s.attempts++;return false}Object.assign(o,{x,z,rot,...p,loaded:true,secured:false,long:false});if(p.support){const base=s.items.find(q=>q.id===p.support);base.secured=base.long=false}s.net=false;s.selected=id;s.message=p.support?'Stabla på '+s.items.find(q=>q.id===p.support).name+'.':o.name+' er lasta.';return true}
+export function remove(s,id){const o=s.items.find(i=>i.id===id);if(!o||!active(s))return false;if(dependents(s,o)){s.message='Ta av det som ligg oppå først.';return false}Object.assign(o,{loaded:false,secured:false,long:false,y:0,support:null});s.net=false;s.message=o.name+' er sett av.';return true}
+export function rotate(s,id){const o=s.items.find(i=>i.id===id);if(!o||!active(s))return false;const r=o.rot===0?90:0;if(o.loaded)return place(s,id,o.x,o.z,r);o.rot=r;return true}
+export function secure(s,id){const o=s.items.find(i=>i.id===id);if(!o?.loaded||false||!active(s))return false;o.secured=!o.secured;s.message=o.secured?'Stropp festa på '+o.name+'.':'Stropp løyst.';return true}
+export function toggleNet(s){if(!active(s)||!s.items.some(o=>o.loaded))return false;s.net=!s.net;s.message=s.net?'Lastenettet er festa.':'Lastenettet er løyst.';return true}
+export function metrics(s){const a=s.items.filter(o=>o.loaded),load=a.reduce((n,o)=>n+o.kg,0),mass=spec.tare+load-(s.gate.position==='removed'?spec.gateMass:0);const removed=s.gate.position==='removed',gateMass=removed?spec.gateMass:0;const ball=spec.emptyBall+gateMass*(2.94-spec.axle)/spec.axle+a.reduce((n,o)=>n+o.kg*(spec.axle-spec.front-o.z)/spec.axle,0),side=a.reduce((n,o)=>n+o.kg*o.x,0)/Math.max(1,mass),cgHeight=(spec.tare*.4+a.reduce((n,o)=>n+o.kg*(.56+(o.y??0)+o.h/2),0))/mass;const axle=mass-ball;const missing=a.filter(o=>!restraint(s,o).ok);const high=a.filter(o=>o.h+(o.y??0)>spec.h);return {load,mass,ball,side,cgHeight,axle,missing:missing.map(o=>o.name),high:high.map(o=>o.name),count:a.length}}
+export function issues(s){const m=metrics(s),a=[];if(m.load>spec.payload)a.push('Overlast: '+Math.round(m.load-spec.payload)+' kg for mykje.');if(!s.mission.free&&m.count===0)a.push('Lasteplanet er tomt.');if(s.gate.position==='open')a.push('Lukk bakluka eller ta henne av før avreise.');if(s.gate.position==='closed'&&(!s.gate.left||!s.gate.right))a.push('Lås begge baklukelåsane.');if(!s.mission.free&&(s.mission.minLoad?m.load<s.mission.minLoad:m.count!==s.items.length))a.push(s.mission.minLoad?'Oppdraget krev minst '+s.mission.minLoad+' kg.':'Alle gjenstandane skal vera med.');if(m.ball<minBall(m.mass))a.push('For lågt kuletrykk. Flytt tung last framover.');if(m.ball>spec.ballMax)a.push('For høgt kuletrykk. Flytt last mot akslingen.');if(Math.abs(m.side)>spec.sideMax)a.push('Skeiv lastfordeling. Flytt last mot midten.');if(m.missing.length){const o=s.items.find(o=>o.loaded&&!restraint(s,o).ok),r=restraint(s,o);a.push(o.name+': '+r.reason)}return a}
+export function finish(s){if(!active(s))return false;const a=issues(s);if(a.length){s.message=a[0];s.attempts++;return false}s.done=true;s.message='Tanja er klar!';const m=metrics(s);return {score:Math.max(0,Math.round(1000-s.attempts*15-Math.abs(m.ball-Math.min(50,Math.max(20,m.mass*.07)))*3-Math.abs(m.side)*500+(s.mission.free?0:Math.max(0,s.mission.seconds-s.elapsed)*2))),elapsed:s.elapsed,...m}}
+
+// Illustrative directional force balance in kgf-equivalent, not certified lashing calculations.
+
+// Simplified educational kgf-equivalent model. Actual sidewall/anchor ratings are unknown.
+const loose=o=>o.secure==='net'&&!['leaves','bag'].includes(o.kind)||['branches','tree'].includes(o.kind);
+export function restraint(s,o){
+ const slick=['washer','dryer','dishwasher','fridge','freezer','stove','microwave','appliance','metal','barrel','window','toilet','sink','pipe','slab'].includes(o.kind);
+ const soft=['soil','leaves','bag','twig','branches'].includes(o.kind),y=o.y??0,[w,l]=dims(o),above=y+o.h>spec.h+.001;
+ const mu=slick?.18:soft||o.kind==='tyre'?.45:.28,friction=mu*(o.kg+(o.secured?70:0)),direct=o.long?350:0,side=o.secured?180:0;
+ const closed=s.gate.position==='closed'&&s.gate.left&&s.gate.right;
+ // Credit only light, low, soft cargo against a nearby wall, never heavy or tall rigid loads.
+ const contained=soft&&o.kg<=45&&!above&&y<.001;
+ const frontSupport=contained&&o.z-l/2<=.055?o.kg:0;
+ const rearSupport=contained&&closed&&spec.l-o.z-l/2<=.055?o.kg*.5:0;
+ const wallSide=contained&&Math.abs(o.x)+w/2>=spec.w/2-.055?o.kg*.5:0;
+ // Flexible closed sacks/loose vegetation are contained by a secured net over locked sides.
+ const cover=s.net&&closed&&soft&&o.kg<=45&&!above?o.kg*.70:0;
+ const netNeeded=loose(o)||o.secure==='net'&&above,netOK=!netNeeded||s.net;
+ const forward=friction+direct+frontSupport,back=friction+direct+rearSupport+cover,lateral=friction+side+direct*.35+wallSide+cover;
+ const tipping=above&&!soft&&(o.h/Math.min(w,l)>1.2)&&!(o.long&&o.secured);
+ const stacked=y>0&&!(o.secured&&o.long||s.net&&closed&&soft);
+ const settle=settling(s),minor=settle.ok&&settle.items.some(v=>v.id===o.id);
+ const ok=netOK&&!tipping&&!stacked&&(forward>=o.kg||minor)&&back>=o.kg*.5&&lateral>=o.kg*.5;
+ return {ok,minor,forward,back,lateral,rearSupport,need:[o.kg,o.kg*.5,o.kg*.5],reason:!netOK?'Dekk laus last med nett.':tipping?'Kan velta – bruk både tverr- og langsgåande sikring.':stacked?'Sikra den stabla lasta.':minor&&ok?'Lita, avgrensa setjing mot framkarmen (spelmargin).':forward<o.kg?'Kan gli framover. Flytt inntil karm (lett last), eller sikre.':back<o.kg*.5?'Kan gli bakover.':lateral<o.kg*.5?'Kan gli sidevegs.':'Lasten ligg trygt i spelmodellen.'}
+}
+export function trial(s){return s.items.filter(o=>o.loaded).map(o=>{const r=restraint(s,o);return {id:o.id,name:o.name,ok:r.ok,reason:r.reason,dx:r.lateral<r.need[2]?.14:0,dz:r.minor?-(settling(s).items.find(v=>v.id===o.id)?.distance??0):r.forward<r.need[0]?-.20:r.back<r.need[1]?.20:0,tip:r.reason.includes('velta')?12:0}})}
+export function longitudinal(s,id){const o=s.items.find(q=>q.id===id);if(!o?.loaded||!active(s))return false;o.long=!o.long;s.message=o.long?'Langsgåande sikring festa.':'Langsgåande sikring løyst.';return true}
+
+export const minBall=mass=>Math.max(5,Math.min(25,mass*.04));
+export function gateAction(s,action){
+ if(!active(s))return false;const g=s.gate;
+ if(s.net){s.message='Løys nettet før du flyttar bakluka.';return false}
+ if(action==='left'||action==='right'){if(g.position!=='closed'){s.message='Lukka bakluka før du brukar låsane.';return false}g[action]=!g[action];s.message=g[action]?'Låsen er festa.':'Låsen er opna.';return true}
+ if(action==='lower'&&g.position==='closed'){if(g.left||g.right){s.message='Opne begge låsane først.';return false}g.position='open';s.message='Bakluka er nedfelt. Ikkje bruk henne som lasterampe.';return true}
+ if(action==='remove'&&g.position==='open'){g.position='removed';s.message='Bakluka er teken av og sett på bakken.';return true}
+ if(action==='mount'&&g.position==='removed'){g.position='open';g.left=g.right=false;s.message='Bakluka er sett tilbake på hengslene.';return true}
+ if(action==='raise'&&g.position==='open'){g.position='closed';s.message='Bakluka er lukka. Fest begge låsane.';return true}
+ return false
+}
+
+// Explicit gameplay margin, not a legal or engineering exemption.
+// Only soft, covered, low, light vegetation/closed sacks on the floor. No credit for rigid cargo.
+export const settlingLimits=Object.freeze({mass:60,perItem:30,travel:.20,moment:60});
+export function settling(s){
+ const loaded=s.items.filter(o=>o.loaded),items=[];
+ if(!s.net||s.gate.position!=='closed'||!s.gate.left||!s.gate.right)return {ok:false,items,moment:0,deltaBall:0};
+ for(const o of loaded){
+  if(!['leaves','bag','twig','branches'].includes(o.kind)||o.kg>settlingLimits.perItem||o.h>spec.h||o.y>.001||o.long||o.secured)continue;
+  if(loaded.some(q=>q.support===o.id))continue;
+  const [w,l]=dims(o),gap=Math.max(0,o.z-l/2);
+  if(gap<=.055||gap>settlingLimits.travel)continue;
+  // Only an unobstructed path to the front wall; do not model a collision with other cargo as harmless.
+  if(loaded.some(q=>q!==o&&Math.abs(q.x-o.x)<(dims(q)[0]+w)/2-1e-6&&q.z-dims(q)[1]/2<o.z+l/2&&q.z+  dims(q)[1]/2>0))continue;
+  items.push({id:o.id,kg:o.kg,distance:gap});
+ }
+ const mass=items.reduce((a,v)=>a+v.kg,0),moment=items.reduce((a,v)=>a+v.kg*9.81*v.distance,0),deltaBall=moment/(9.81*spec.axle);
+ const tare=spec.tare-(s.gate.position==='removed'?spec.gateMass:0),total=tare+loaded.reduce((a,v)=>a+v.kg,0),ball=spec.emptyBall+loaded.reduce((a,v)=>a+v.kg*(spec.axle-spec.front-v.z)/spec.axle,0);
+ const ok=items.length>0&&mass<=settlingLimits.mass&&moment<=settlingLimits.moment&&ball>=minBall(total)&&ball+deltaBall<=spec.ballMax;
+ return {ok,items,moment,deltaBall,mass};
+}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {stages,ParkingDrive,poseAt,geometry,minimumClearance,blocked,academyObstacles} from './parking-academy-37.mjs';
+import {referenceRun} from './academy-reference-81.mjs';
+import {animalCrossing} from './academy-hazard-226.mjs';
+import {diplomaProgress} from './academy-diploma-221.mjs';
+assert.equal(stages.length,11);
+const animal=stages[10];assert(animal.hazard);const run=referenceRun(animal,10);assert(run.complete&&run.hazard.stopped&&run.hazard.phase==='clear');assert.equal(run.contacts,0);assert(run.frames.every(p=>!blocked(p,{obstacles:academyObstacles(animal,10)})));
+const cross=animalCrossing(animal.hazard),parked={...poseAt(0,-10,Math.PI),speed:0};for(let i=0;i<180;i++)cross.step(1/60,parked);assert.equal(cross.phase,'waiting');assert(!cross.done);
+const p=poseAt(0,0,0),o={x:geometry.carHalfW+1,z:0,hx:.5,hz:.5};assert(Math.abs(minimumClearance(p,{obstacles:[o]}).distance-.5)<1e-9);assert.equal(minimumClearance(p,{obstacles:[{...o,x:0}]}).distance,0);
+const empty=new ParkingDrive(),loaded=new ParkingDrive();empty.reset(0,0,0);loaded.reset(0,0,0);loaded.loadMass=550;for(let i=0;i<60;i++)for(const v of [empty,loaded])v.step(1/60,{gear:1,gas:1,steer:0},{obstacles:[]});assert(loaded.speed<empty.speed&&loaded.speed>0);
+const m=new Map(),store={getItem:k=>m.get(k)};for(let i=0;i<stages.length;i++)m.set('gtanja.academy37.practice.'+i,'3');assert(!diplomaProgress(store,stages.length,4).eligible);m.set('gtanja.academy37.exam.4','1');assert(diplomaProgress(store,stages.length,4).eligible);
+console.log('ACADEMY 223–226: eleven courses, animal crossing, CAD clearance, mass and diploma gate PASS');

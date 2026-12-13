@@ -1,0 +1,66 @@
+/* TP1. Keep the original portrait handset on desktop; adapt to a short mobile viewport. */
+#tanjaPhone #phoneHomeCompact{display:none}
+#phoneBody .phoneOfferActions{display:flex;flex-direction:column;gap:8px}
+#phoneBody .phoneOfferActions button{width:100%}
+#phoneBody>*{min-width:0;flex-shrink:0}
+#phoneBody .phoneApp>span:last-child{overflow-wrap:anywhere}
+#phoneBody .phoneOffer strong{overflow-wrap:anywhere}
+#phoneBody .phoneOfferActions .phoneSecondary{border:1px solid #78978b55}
+@media (orientation:landscape) and (max-height:500px){
+ #tanjaPhone{justify-content:center;align-items:center;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:linear-gradient(90deg,#09191775,#091917a8)}
+ #tanjaPhone .phoneShell{width:min(760px,100%);height:100%;border:3px solid #171c1b;border-radius:24px;box-shadow:0 0 0 1px #8b9a94,0 10px 36px #0008;background:radial-gradient(ellipse at 4% 0%,#315b4c 0%,transparent 64%),linear-gradient(150deg,#172d2e,#101a20 78%);animation:tp1In .18s ease-out}
+ @keyframes tp1In{from{opacity:.3;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+ #tanjaPhone .phoneStatus{height:22px;padding:0 16px;font-size:11px}
+ #tanjaPhone .phoneIsland{width:52px;height:11px}
+ #tanjaPhone .phoneHeader{padding:0 10px 5px;gap:8px;min-height:49px}
+ #tanjaPhone .phoneHeader strong{font-size:21px;line-height:1.1}
+ #tanjaPhone .phoneHeader small{font-size:9px;letter-spacing:1.1px}
+ #tanjaPhone #phoneBack,#tanjaPhone #phoneClose,#tanjaPhone #phoneHomeCompact{width:44px;height:44px;min-height:44px;flex:none;padding:0;display:grid;place-items:center;background:#ffffff13;color:#eff7f3;border-radius:14px;font-size:28px;text-align:center}
+ #tanjaPhone #phoneHomeCompact svg{display:block}
+ #tanjaPhone[data-screen=home] #phoneHomeCompact,#tanjaPhone #phoneBack[hidden]{display:none!important}
+ #tanjaPhone .phoneDock{display:none}
+ #phoneBody{padding:5px 12px 12px;gap:8px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ #tanjaPhone #phoneBody button{min-height:44px;font-size:13px;line-height:1.3;padding:8px 10px}
+ #phoneBody[data-screen=home]{display:grid;grid-template-columns:minmax(150px,.88fr) minmax(0,1.7fr);grid-template-rows:minmax(min-content,1fr) auto;align-content:start;align-items:start;gap:8px 13px}
+ #phoneBody[data-screen=home]>.phoneHero{grid-column:1;grid-row:1;padding:13px 12px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:5px}
+ #phoneBody[data-screen=home]>.phoneHero strong{font-size:20px;line-height:1.18}
+ #phoneBody[data-screen=home]>.phoneHero p{font-size:12px;line-height:1.35}
+ #phoneBody[data-screen=home]>.phoneHero .phonePrimary{margin-top:5px;min-height:44px}
+ #phoneBody[data-screen=home]>.phoneGuide{grid-column:1;grid-row:2;align-self:stretch;padding:7px}
+ #phoneBody[data-screen=home]>.phoneApps{grid-column:2;grid-row:1/3;align-self:stretch;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(74px,auto);align-content:center;gap:6px;padding:1px}
+ #tanjaPhone #phoneBody .phoneApp{font-size:11px;min-width:0;padding:5px 1px;gap:5px;line-height:1.2;min-height:74px;justify-content:center}
+ #phoneBody .phoneAppIcon{width:46px;height:46px;border-radius:14px}
+ #phoneBody .phoneAppIcon svg{width:25px;height:25px}
+ #phoneBody .phoneAppCount{right:calc(50% - 29px);top:2px}
+ #phoneBody:is([data-screen=inbox],[data-screen=jobs],[data-screen=racing],[data-screen=contacts],[data-screen=help],[data-screen=garage]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
+ #phoneBody:is([data-screen=inbox],[data-screen=jobs],[data-screen=racing],[data-screen=contacts],[data-screen=help],[data-screen=garage])>h3,#phoneBody:is([data-screen=inbox],[data-screen=jobs],[data-screen=racing],[data-screen=contacts],[data-screen=help],[data-screen=garage])>p{grid-column:1/-1}
+ #phoneBody .phoneOffer{min-height:68px;grid-template-columns:38px minmax(0,1fr) 8px;gap:7px}
+ #phoneBody .phoneOffer small{white-space:normal;overflow:visible;text-overflow:clip}
+ #phoneBody .phoneAvatar{width:36px;height:36px}
+ #phoneBody .phoneFeature{padding:11px}
+ #phoneBody .phoneFeature button{margin-top:8px}
+ #phoneBody[data-screen=offer]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:start}
+ #phoneBody[data-screen=offer]>.phoneContact{grid-column:1/-1;padding:3px 0}
+ #phoneBody[data-screen=offer]>.phoneBubble{max-width:100%;grid-column:1;grid-row:2/4}
+ #phoneBody[data-screen=offer]>.phoneMission{grid-column:2;grid-row:2}
+ #phoneBody[data-screen=offer]>.phoneOfferActions{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #phoneBody[data-screen=offer]>.phoneOfferActions>.phonePrimary{grid-column:1/-1}
+ #phoneBody .radioActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #phoneBody a{color:#bcdfd0}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:620px){
+ #phoneBody[data-screen=home]{grid-template-columns:minmax(130px,.85fr) minmax(0,1.6fr)}
+ #phoneBody[data-screen=home]>.phoneApps{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(66px,auto)}
+ #phoneBody .phoneAppIcon{width:40px;height:40px}
+ #tanjaPhone #phoneBody .phoneApp{min-height:66px;font-size:11px}
+}
+@media (orientation:portrait) and (max-width:600px){
+ #tanjaPhone{justify-content:center;padding:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));background:#09191770}
+ #tanjaPhone .phoneShell{width:min(410px,100%);height:min(740px,100%)}
+ #tanjaPhone #phoneBack,#tanjaPhone #phoneClose{width:44px;height:44px;min-height:44px}
+ #tanjaPhone #phoneBody button{min-height:44px}
+ #phoneBody .phoneApps{gap:10px}
+ #phoneBody .phoneAppIcon{width:50px;height:50px}
+ #phoneBody .phoneOffer small{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){#tanjaPhone .phoneShell{animation:none!important}}

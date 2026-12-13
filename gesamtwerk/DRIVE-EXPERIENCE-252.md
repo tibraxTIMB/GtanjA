@@ -1,0 +1,7 @@
+# DRIVE EXPERIENCE 252 — design review
+- CarX Street: open-world camera and minimal driving HUD; source https://play.google.com/store/apps/details?id=com.carxtech.sr and https://steamcommunity.com/app/1114150/announcements/ (PC HUD customization is a design reference, not a claim about the mobile feature).
+- Truckers of Europe 3: trailer transport, engine sounds, realistic interior and multiple touch controls; https://apps.apple.com/us/app/truckers-of-europe-3/id1630315603
+- GRID Autosport: multiple control methods, adjustable assistance; https://www.feralinteractive.com/en/faqs/gridautosport/1.6/android/
+- Asphalt Legends: accessible controls; https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/573-how-can-i-change-the-control-options/
+Implementation: reuse original uploaded logo from diploma module, not a fabricated trailer photo; generic art removed. More responsive chase camera at ordinary road speeds, no changes to speed limits, precision or collision mechanics. Longer legible contextual notices. Fix portrait HUD stale orientation variables. Retain actual browser overlap assertions and test original logo loading.
+Release gate: 251 run 46721356682 failed portrait HUD layout; 46721343104 failed old world-10 forward speed test, separate legacy path. Load handoff and pedal safety passed. Do not publish until candidate rerun and mobile gameplay review. Physical phone FPS and visual quality still unverified.
