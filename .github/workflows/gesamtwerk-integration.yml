@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check preview-ow3/main-33.mjs && node --check preview-ow3/activities-31.mjs && node --check preview-ow3/journey-release-320.mjs
-      - run: node tests/gesamtwerk-contract.mjs && node tests/bir-city-roadflow-regression.mjs
+      - run: node tests/gesamtwerk-contract.mjs && node tests/bir-city-roadflow-regression.mjs && node preview-ow3/radio-test-320.mjs
       - run: node tests/journey-release-model.mjs && node tests/campaign-reverse-odometer-model.mjs && node tests/per-dialogue-route-model.mjs
   browser:
     runs-on: ubuntu-24.04
@@ -26,4 +26,4 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/gesamtwerk-controller-browser.mjs
-      - run: env CAMPAIGN_FAST=1 node tests/stress-campaign.mjs
+      - run: env CAMPAIGN_GESAMTWERK=1 CAMPAIGN_FAST=1 node tests/stress-campaign.mjs

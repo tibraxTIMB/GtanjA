@@ -33,3 +33,10 @@ Status: integration baseline, not a complete or released build. 2026-12-13.
 - Verify hitch, BTAU, Load Master, radio/phone, navigation, races and optional activities, pause/reload/return/recovery, disconnect and reconnect.
 - Explicit build ID and SHA in UI; compare actual deployed entry and its loaded assets to intended SHA. Keep rollback ref; never claim live without verification.
 - Production publication only after release gate; no seasonal forks, new costs or cross-project dependencies.
+
+## 2026-12-13 candidate assembly
+- Staged a test-only entry at gesamtwerk-test.html using the richer OW3 runtime, retaining the old production index and the tested ROADFLOW branch for comparison. The candidate uses existing preview storage; production-save migration remains unverified and is not performed automatically.
+- Ported guarded street recovery, stricter Academy stop threshold, controller-disconnect pause and embedded hitch controller dispatch from canonical BIR CITY into OW3. Reused OW3 road/flow/phone/racing/world/career modules. They are present, not individually certified.
+- Imported Radio Tanja 320 authoring studio and local sketch/import UI, linked from TanjaPhone. The studio and existing in-game radio still have different playlists/storage; full integration is outstanding. No change to lyrics.
+- Added candidate-specific model and browser controller gates, plus an opt-in candidate campaign UI run without Christmas release scope. Campaign harness stages inter-site positions, not a full naturally driven run.
+- Remaining: branch-by-branch detailed reconciliation of mobile/landscape/load/night changes, OW3 vs canonical campaign and controller behavior, navigation and side jobs, actual physics/FPS comparison, full natural campaign, physical devices, unified audio playback, canonical entry promotion and deployment verification.

@@ -71,7 +71,7 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 const evidence={chapters:[],staged:[],clicks:0,domClicks:0,choices:0,loadPacks:0,loadStorage:[],sorted:0,drivenGateExits:0,attempts:[]};
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(process.env.CAMPAIGN_SCOPE_ONLY?'Load Master draft scope and restore':'UI campaign', '/preview-ow3/weltbau.html?entry=menu&release=christmas&qa=load85','/preview-ow3/weltbau.html',{viewport:{width:760,height:440}},async page=>{
+  await check(process.env.CAMPAIGN_SCOPE_ONLY?'Load Master draft scope and restore':'UI campaign', process.env.CAMPAIGN_GESAMTWERK==='1'?'/preview-ow3/weltbau.html?entry=menu&build=gesamtwerk01&qa=load85':'/preview-ow3/weltbau.html?entry=menu&release=christmas&qa=load85','/preview-ow3/weltbau.html',{viewport:{width:760,height:440}},async page=>{
     const loc=(id)=>page.locator(id);
     async function click(id){
       if(process.env.CAMPAIGN_TRUSTED){await loc(id).first().click({timeout:30000});evidence.clicks++;return;}
