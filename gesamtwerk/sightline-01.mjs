@@ -12,14 +12,14 @@ export function installReadingPages(doc){
   const prev=make('‹ Replikk',()=>{states[kind].text--;refresh(kind)}),next=make('Replikk ›',()=>{states[kind].text++;refresh(kind)});
   const more=make('Fleire val ›',()=>{states[kind].choices++;refresh(kind)});
   const status=doc.createElement('span');status.className='readingStatus';status.setAttribute('aria-live','polite');bar.append(status);
-  if(kind==='dialogue')panel.insertBefore(bar,by('dialogueChoices'));else panel.insertBefore(bar,by('storyChoices'));
+  bar.hidden=true;if(kind==='dialogue')panel.insertBefore(bar,by('dialogueChoices'));else panel.insertBefore(bar,by('storyChoices'));
   bars[kind]={bar,prev,next,more,status};
  }
  function original(el){const current=el.textContent;if(!originals.has(el)||current!==written.get(el)){originals.set(el,current)}return originals.get(el)}
  function write(el,value){written.set(el,value);if(el.textContent!==value)el.textContent=value}
  function hide(el,on){if(el.hidden!==on)el.hidden=on}
  function refresh(kind){const panel=panels[kind],s=states[kind],ui=bars[kind];if(panel.hidden)return;const short=win.innerHeight<500,limit=short?110:win.innerWidth<420?145:220;let el,source;
-  if(kind==='dialogue'){const feed=by('dialogueFeed');const rows=[...feed.children];const history=panel.classList.contains('showHistory');if(history){source=rows.flatMap(row=>textPages(original(row.querySelector('p')),limit).map(text=>({row,text})));s.text=Math.max(0,Math.min(s.text,source.length-1));for(const row of rows)row.classList.toggle('readingOff',row!==source[s.text]?.row);const row=source[s.text]?.row;if(row)write(row.querySelector('p'),source[s.text].text);el=null}else{for(const row of rows)row.classList.remove('readingOff');el=feed.querySelector('.dialogueLatest p');if(el)source=textPages(original(el),limit)}}else{el=by('storyPrompt');source=textPages(original(el),limit)}
+  if(kind==='dialogue'){const feed=by('dialogueFeed');const rows=[...feed.children];const history=panel.classList.contains('showHistory');if(history){source=rows.flatMap(row=>textPages(original(row.querySelector('p')),limit).map(text=>({row,text})));s.text=Math.max(0,Math.min(s.text,source.length-1));for(const row of rows)row.classList.toggle('readingOff',row!==source[s.text]?.row);const row=source[s.text]?.row;if(row)write(row.querySelector('p'),source[s.text].text);el=null}else{for(const row of rows){row.classList.remove('readingOff');const p=row.querySelector('p');if(p&&originals.has(p)&&!row.classList.contains('dialogueLatest'))write(p,original(p))}el=feed.querySelector('.dialogueLatest p');if(el)source=textPages(original(el),limit)}}else{el=by('storyPrompt');source=textPages(original(el),limit)}
   source=source??[''];s.text=Math.max(0,Math.min(s.text,source.length-1));if(el)write(el,source[s.text]);
   const choices=by(kind==='dialogue'?'dialogueChoices':'storyChoices'),buttons=[...choices.children].filter(e=>e.tagName==='BUTTON');
   // Story buttons stay in their original order; route information is explicitly expandable.

@@ -167,7 +167,7 @@ try {
           await tap(page.locator('#staffTalk'));
           await page.locator('#dialoguePanel').waitFor({state:'visible',timeout:3000});
           assert.equal(await page.locator('#dialogueName').innerText(),n.name);
-          if(gw){const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
+          if(gw){await page.waitForTimeout(400);const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
           assert.equal(await page.locator('#dialogueFeed .dialogueYou').count(),1);
           assert((await page.locator('#dialogueFeed .dialogueNpc').count())>=2);
           await tap(page.locator('#dialogueHistory'));

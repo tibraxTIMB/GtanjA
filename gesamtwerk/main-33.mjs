@@ -60,7 +60,7 @@ import {poseOf,finitePose,inBounds,clampRig} from './explorer-flow-ex1.mjs';
 import {npcArrival,missionZone,zoneSegments,missionPrompt,stepLabel,missionFarewell} from './mission-flow-mf1.mjs?v=christmas02';
 import {trailerPitch,findRescue} from './offroad-rescue-or1.mjs?v=g1';
 import {shoreCount,shoreLines} from './shore-guard-rx3.mjs';
-import {visualPolicy,installReadingPages} from './sightline-01.mjs?v=1';
+import {visualPolicy,installReadingPages} from './sightline-01.mjs?v=2';
 import {discover,driveHud} from './play-quality-rx4.mjs?v=gr2';
 import {CockpitInput,profiles,thumbSteer,pedalTarget,swipeGear} from './cockpit-input-08.mjs';
 import {fixedInput} from './steering-09.mjs';
