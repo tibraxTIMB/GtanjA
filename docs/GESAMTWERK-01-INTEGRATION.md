@@ -46,3 +46,5 @@ Status: integration baseline, not a complete or released build. 2026-12-13.
 - Extended acceptance checks to build the actual candidate road mesh, compare 20 ordered campaign IDs, model the free-drive and reverse pace, and execute candidate mission/control modules. Browser controller and staged campaign run independently so one failure does not conceal the other.
 
 - GESAMTWERK now uses a distinct test save namespace across the game, Load Master and Plug & Pray. Optional explicit production-save copy at gesamtwerk-start.html refuses to overwrite existing test progress and excludes temporary load drafts. Data-copy behavior is tested; full semantic compatibility of real legacy saves remains to be demonstrated.
+
+- Connected the existing in-game radio playlist to rights-confirmed local audio imports from Radio Tanja Studio. Existing recorded tracks and theme slots remain. Imported genres map to the six existing game channels; locally stored tracks refresh on game focus. Studio editing and game playback still have separate UI, and physical audio playback is unverified.
