@@ -28,7 +28,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 const preview=process.env.GTANJA_NPC_PREVIEW==='1';
-const gameFolder=preview?'preview-ow3':'fjord-drive';
+const gw=process.env.GTANJA_NPC_GESAMTWERK==='1';const gameFolder=gw?'gesamtwerk':preview?'preview-ow3':'fjord-drive';
 const entryPath='/'+gameFolder+'/weltbau.html';
 
 async function check(name, entry, expectedPath, options, run, fixture = '') {
@@ -112,7 +112,7 @@ const mobile=process.env.GTANJA_NPC_MOBILE==='1';
 const width=+(process.env.GTANJA_NPC_WIDTH||390),height=+(process.env.GTANJA_NPC_HEIGHT||844);
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  await check(gameFolder+' named NPC roundtrip (staged proximity)', preview?entryPath+'?entry=menu':'/', entryPath,
+  await check(gameFolder+' named NPC roundtrip (staged proximity)', gw?entryPath+'?entry=menu&release=gesamtwerk':preview?entryPath+'?entry=menu':'/', entryPath,
     mobile?{viewport:{width,height},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:720}},
     async page=>{
       const painted=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -167,7 +167,7 @@ try {
           await tap(page.locator('#staffTalk'));
           await page.locator('#dialoguePanel').waitFor({state:'visible',timeout:3000});
           assert.equal(await page.locator('#dialogueName').innerText(),n.name);
-          await tap(page.locator('#dialogueChoices button[data-reply-id]').first());
+          if(gw){const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
           assert.equal(await page.locator('#dialogueFeed .dialogueYou').count(),1);
           assert((await page.locator('#dialogueFeed .dialogueNpc').count())>=2);
           await tap(page.locator('#dialogueHistory'));
