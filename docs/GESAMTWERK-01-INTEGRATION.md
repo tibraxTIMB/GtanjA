@@ -1,0 +1,35 @@
+# GTanjA 6 – BIR CITY · GESAMTWERK 01
+Status: integration baseline, not a complete or released build. 2026-12-13.
+## Ground truth
+- Production source before Roadflow: 720cea7571fb6c360d40055197f85a6d797b16b2 (PR #23).
+- Tested Roadflow baseline: fad9cf3e26e1bf5ff43a4e547cb009a587d5c5ca (PR #24). Push workflows 49089502908 and 49089502869 succeeded. These are automated results, not physical playtesting.
+- Canonical entry remains index.html → fjord-drive/weltbau.html?entry=menu. No Christmas release or preview substitution.
+- Do not rewrite main or remove historical refs. Do not overwrite current files with older full-directory copies.
+## Integration inventory
+| Source | Work to reconcile (not necessarily missing in its entirety) |
+| --- | --- |
+| main / PR 23 | Preserve 20 chapter IDs, actual campaign progress, canonical recovery, controller entry, Academy, hitch and load flow |
+| ROADFLOW 01 / PR 24 | Preserve continuous pavement union, height blending, bridges, free-drive boost, adaptive graphics and regression |
+| preview-ow3 on baseline | Port only missing or better implementations: player-first HUD, world-play, gameplay revival, arcade flow, living world, seamless play, TanjaPhone, radio, startup, mission clear/flow, quality/recovery, GTA-style pad and touch controls |
+| mission-engine-2 / PR 22 | Reconcile OW01–12: mission registry, phone, trailer racing, living world, relationships, Kjeft, economy, SafeHouse, career, grand jobs, presentation, release gates |
+| clear-drive-missions-324 / PR 21 | Sightline/HUD and Kvist-Kari; reconcile with current campaign ID and cargo logic |
+| radio-tanja-studio-320 / PR 20 | Reconcile radio runtime and studio; keep offline/local-only and zero cost; optional authoring tools separate from player runtime |
+| weltbau-navigator / PR 3 | Evaluate routing and junction anticipation, retain existing route and map semantics |
+| bir-city/night-btau-sightlines | Verify visible rig, portrait/landscape sightline |
+| bir-city/night-hitch-landscape-20261210 | Reconcile landscape crank, confirmation and controller |
+| bir-city/night-load-mobile-20261210 | Reconcile mobile cargo and timer |
+| bir-city/qa-short-controller-route-20261210 | Reconcile controller/loading fixes and browser coverage |
+## Implementation order
+1. Inventory each feature against canonical runtime, mark present/equivalent, missing, conflicting, superseded or intentionally archive. Record exact source and target. Inspect older branches and tags for distinct features; commit counts are not feature counts. Do not reintroduce known bugs.
+2. Keep canonical route, campaign, storage and recovery as contracts. Consolidate road geometry, driving dynamics and performance first; use measured browser comparisons, not only model tests.
+3. Integrate shared UI, navigation, phone, mission registry, world play and optional activities in small verified commits. Preserve original mission IDs, save compatibility, cargo, rewards and route state.
+4. Reconcile radio, racing, economy, career, relationships, safehouse, optional features and all Academy subgames. One entry, one authoritative runtime, no duplicated player menus or campaign state.
+5. Test the actual canonical entry; retain preview/history for rollback/evidence only. Document every missing/intentional exclusion and why.
+## Release gate
+- Syntax/import checks, unit/model suites and all relevant CI green against exact release SHA.
+- Real browser: cold start and existing save; PC keyboard, mobile portrait/landscape; no UI covering driving; simulated controller clearly labeled; physical phone/TV/controller separately evidenced by actual devices.
+- Compare measured road continuity, acceleration, reverse distance, route quality, frame rate and frame-time against baseline and OW3; no regressions or frame-dependent motion. Free-drive pace should not change precision, Academy or mission scoring unless explicitly validated.
+- Campaign 20/20 from fresh persistent save with ordinary controls, honest disclosure of any checkpoint/test placement; no lost cargo, duplicated reward or broken unlocks. Preserve earlier evidence but do not substitute it for testing the integrated build.
+- Verify hitch, BTAU, Load Master, radio/phone, navigation, races and optional activities, pause/reload/return/recovery, disconnect and reconnect.
+- Explicit build ID and SHA in UI; compare actual deployed entry and its loaded assets to intended SHA. Keep rollback ref; never claim live without verification.
+- Production publication only after release gate; no seasonal forks, new costs or cross-project dependencies.
