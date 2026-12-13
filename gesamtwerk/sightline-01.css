@@ -23,7 +23,7 @@
 #storyPanel .missionResultStats{gap:4px}
 #storyPanel .missionResultStats b{font-size:15px}
 #storyPanel .mf2Ribbon{display:none}
-#storyPanel.routeOpen{max-height:90dvh;overflow:auto}
+#storyPanel .missionBriefSteps:not(.routeCollapsed){font-size:12px;line-height:1.25;padding-left:20px}
 #storyPanel:has(.spaHandbook){max-height:90dvh;overflow:auto}
 body.sightMoving #activityHud:not([hidden]){overflow:hidden!important;max-height:65px!important}
 body.sightMoving #activityHud #activityDetail,body.sightMoving #activityHud #activityTitle,body.sightMoving #activityHud #activityProgress{display:none!important}
@@ -31,3 +31,5 @@ body.sightMoving #gameplayContext #notice:not([data-priority=critical]):not([dat
 body.sightMoving #gameplayContext #staffPanel,body.sightMoving #gameplayContext #facilityPanel,body.sightMoving #localOffer{display:none!important}
 @media(orientation:portrait){#dialoguePanel #dialogueChoices,#storyPanel #storyChoices{grid-template-columns:1fr}#dialoguePanel #dialogueChoices button{min-height:44px}}
 @media(orientation:landscape) and (max-height:440px){#dialoguePanel:not([hidden]),#storyPanel:not([hidden]){width:min(510px,calc(100vw - 20px));padding:6px 9px!important;gap:3px!important}#dialoguePanel #dialogueFeed p,#storyPanel #storyPrompt{font-size:13px!important;line-height:1.25!important}#dialoguePanel header button,#storyPanel header button{min-height:34px!important;padding:4px 7px}#dialoguePanel #dialogueChoices button{min-height:44px!important}#storyPanel .missionResultStats small{font-size:9px}}
+
+@media(orientation:landscape) and (max-height:350px){#storyPanel #storyFeedback:empty{display:none}#storyPanel #storyChoices .missionSummary{font-size:11px}#storyPanel #storyChoices .routeToggle{min-height:36px}#storyPanel #storyChoices .missionResultCard{margin:0}#storyPanel #storyPrompt{font-size:12px!important}}
