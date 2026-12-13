@@ -44,3 +44,9 @@ jobs:
         run: env GTANJA_GESAMTWERK=1 node tests/bir-city-canonical-load-pad.mjs
       - if: matrix.suite == 'title'
         run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs
+      - if: matrix.suite == 'title' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TITELWERK-actual-browser-screenshots
+          path: test-output/title/*.png
+          if-no-files-found: ignore

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
@@ -146,17 +146,20 @@ async function probeController(page, supported, disconnect=false) {
 }
 
 async function probeTitle(page){
+ await mkdir('test-output/title',{recursive:true});
+ const hero=await page.evaluate(()=>window.lightningDiagnostics().titleHero);assert.equal(hero.wheels,2);assert.ok(Math.abs(hero.wallHeight-.60)<1e-5);assert.equal(hero.model,'TANJA 750XL');
  for(const [width,height] of [[1280,720],[852,393],[693,320],[568,320],[390,844],[360,640]]){
   await page.setViewportSize({width,height});
   await page.waitForTimeout(250);
-  const layout=await page.evaluate(()=>{const rect=id=>{const e=document.querySelector(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.height>0}};const panel=document.querySelector('.titleContent');return {hero:rect('.titleArt'),quote:rect('.titleQuote'),primary:rect('#titleContinue'),jobs:rect('#titleJobs'),academy:rect('#titleGames'),shortcuts:rect('.titleShortcuts'),scroll:panel.scrollHeight-panel.clientHeight,quoteText:document.querySelector('#titleTanjaLine').textContent}});
+  const layout=await page.evaluate(()=>{const rect=id=>{const e=document.querySelector(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.height>0}};const panel=document.querySelector('.titleContent'),logo=document.querySelector('#titleTanjaLogo');return {hero:rect('.titleArt'),quote:rect('.titleQuote'),primary:rect('#titleContinue'),jobs:rect('#titleJobs'),academy:rect('#titleGames'),garage:rect('#titleGarage'),reverse:rect('#titleBtauDirect'),logo:rect('#titleTanjaLogo'),logoLoaded:logo.complete&&logo.naturalWidth===195&&logo.naturalHeight===78,shortcuts:rect('.titleShortcuts'),scroll:panel.scrollHeight-panel.clientHeight,quoteText:document.querySelector('#titleTanjaLine').textContent}});
   assert(layout.hero.w>100&&layout.hero.h>80&&layout.quote.visible&&layout.quoteText.includes('tur'));
-  assert(layout.primary.h>=44&&layout.jobs.h>=44&&layout.academy.h>=44);
+  assert(layout.primary.h>=44&&layout.jobs.h>=44&&layout.academy.h>=44&&layout.garage.h>=44&&layout.reverse.h>=44);assert(layout.logoLoaded&&layout.logo.visible);
   assert(layout.primary.y+layout.primary.h<=layout.jobs.y+1);
   assert(layout.jobs.x+layout.jobs.w<=layout.academy.x+1);
   assert(layout.primary.x>=0&&layout.primary.x+layout.primary.w<=width+1);
   assert(layout.quote.y>=layout.hero.y&&layout.quote.y+layout.quote.h<=layout.hero.y+layout.hero.h+1);
   console.log('TITLE LAYOUT',JSON.stringify({width,height,...layout}));
+  await page.screenshot({path:'test-output/title/'+width+'x'+height+'.png',timeout:30000});
  }
  await page.locator('#titleGames').click();
  assert(await page.locator('#titleAcademy').isVisible());
@@ -166,6 +169,7 @@ async function probeTitle(page){
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleGames');
  await page.locator('#titleContinue').focus();await page.keyboard.press('Shift+Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleFullscreen');
+ await page.locator('#titleGarage').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Garasje');await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
 }
 async function probePerformance(page){
  await page.locator('#titleContinue').click();

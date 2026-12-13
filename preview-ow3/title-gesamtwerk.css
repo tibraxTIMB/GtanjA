@@ -78,3 +78,58 @@ body.titleHeroLive #titleScreen .titleArt{background:linear-gradient(180deg,#102
  #titleScreen #titleAcademy .academyDisciplines button{min-height:44px;padding:4px 7px}
 }
 @media(prefers-reduced-motion:reduce){#titleScreen *{animation:none!important;transition:none!important}}
+
+/* TITELWERK 02 — original artwork, warm light and the real 750XL, not a new logo. */
+body.titleHeroLive #titleScreen .tanjaIdentity{left:5%;top:5%;max-width:54%;justify-items:start;text-align:left}
+body.titleHeroLive #titleScreen #titleTanjaLogo{width:clamp(135px,19vw,238px);max-width:100%;border-radius:4px;box-shadow:0 3px 14px #0005}
+body.titleHeroLive #titleScreen .tanjaIdentity span{color:#fff3df;font-size:10px;letter-spacing:.08em}
+body.titleHeroLive #titleScreen .titleArt{background:linear-gradient(180deg,#10212880,transparent 30%,transparent 64%,#0c191ec9)}
+body.titleHeroLive #titleScreen .titleContent,.titleContent{background:linear-gradient(145deg,#26363b,#16282e 48%,#101b22)}
+#titleScreen .titleQuote{background:#13242eea;border:1px solid #d7b77b;border-radius:13px;max-width:430px;padding:12px 15px}
+#titleScreen .titleQuote:after{content:'';position:absolute;top:-8px;left:22%;width:13px;height:13px;background:#13242e;border-left:1px solid #d7b77b;border-top:1px solid #d7b77b;transform:rotate(45deg)}
+#titleMainActions #titleContinue{background:linear-gradient(125deg,#ffe5a3,#f2c56d);border-color:#ffedc2;box-shadow:0 3px 12px #0004}
+#titleMainActions .titleDestinations button,#titleMainActions .titleDestinations #titleGames,#titleMainActions .titleSecondary button{background:linear-gradient(135deg,#263945,#1a2a34);border:1px solid #5a737e;color:#eef4f4}
+#titleMainActions .titleDestinations #titleGames strong{color:#eef4f4}
+.titleSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#titleMainActions .titleSecondary button{display:flex;align-items:center;gap:9px;padding:9px 10px;min-height:54px}
+.titleSecondary svg{width:22px;height:22px;flex:0 0 22px;color:#e8ca95}
+.titleSecondary button span{display:grid;gap:3px;min-width:0}
+.titleSecondary strong{font-size:14px}
+.titleSecondary small{font-size:11px;color:#c5d9d4}
+.titleShortcuts:has(>button[hidden]:first-child):has(>button[hidden]:last-child){display:none}
+#titleScreen .titleBrand strong{white-space:nowrap}
+@media (orientation:portrait){
+ body.titleHeroLive #titleScreen .tanjaIdentity{top:4%;left:4%;max-width:45%}
+ body.titleHeroLive #titleScreen #titleTanjaLogo{width:clamp(98px,28vw,156px)}
+ #titleScreen .titleQuote{padding:7px 10px;gap:3px}
+ #titleMainActions .titleSecondary button{min-height:48px;padding:6px 7px}
+ .titleSecondary strong{font-size:12px}.titleSecondary small{font-size:10px}
+}
+@media (orientation:portrait) and (max-height:740px){
+ #titleScreen{grid-template-rows:minmax(0,31%) minmax(0,1fr)}
+ body.titleHeroLive #titleScreen .titleContent,.titleContent{padding:8px 12px max(8px,env(safe-area-inset-bottom));gap:5px}
+ #titleScreen .titleBrand strong{font-size:40px}
+ #titleScreen .titleBrand{grid-template-columns:auto 1fr;column-gap:10px;align-items:end}
+ #titleScreen .titleOverline{grid-column:1/-1;font-size:9px}
+ #titleScreen .titleCity{font-size:12px;letter-spacing:.15em}
+ #titleMainActions{gap:5px}
+ #titleMainActions #titleContinue{min-height:50px;padding:6px 8px}
+ #titleContinue strong{font-size:19px}#titleContinue small{font-size:10px}
+ #titleMainActions .titleDestinations button{min-height:48px;padding:6px 7px}
+ .titleDestinations small,.titleSecondary small{font-size:10px}
+ #titleMainActions .titleShortcuts button{min-height:44px;padding:4px 6px}
+ #titleScreen .titleUtilities button{padding:5px 7px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ body.titleHeroLive #titleScreen .tanjaIdentity{top:4%;max-width:57%}
+ body.titleHeroLive #titleScreen #titleTanjaLogo{width:clamp(108px,18vw,180px)}
+ #titleScreen .titleQuote{padding:7px 10px;font-size:14px}
+ #titleMainActions .titleSecondary button{min-height:44px;padding:4px 7px;gap:5px}
+ .titleSecondary svg{width:18px;height:18px;flex-basis:18px}
+ .titleSecondary strong{font-size:12px}.titleSecondary small{font-size:10px}
+ .titleSecondary{gap:5px}
+ #titleMainActions .titleShortcuts button{min-height:44px}
+ #titleScreen .titleUtilities{flex-shrink:0}
+ #titleScreen .titleEdition{display:none}
+ #titleScreen .titleBrand .titleOverline{display:none}
+}
