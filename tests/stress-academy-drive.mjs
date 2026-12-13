@@ -171,7 +171,8 @@ try {
         assert(toolButton&&toolButton.height>=44,'Tools remain a usable touch target');
         assert(await page.locator('#academyExplain').isHidden(),'No duplicate tutorial button over the scene');
         assert(await page.locator('#academyReturn').isVisible(),'Return stays available');
-        await page.locator('#centerWheel').tap({trial:true});
+        if(await page.locator('#centerWheel').isVisible())await page.locator('#centerWheel').tap({trial:true});
+        else {assert(await page.locator('#leftArrow').isVisible()&&await page.locator('#rightArrow').isVisible(),'Default arrow steering must remain visible');await page.locator('#leftArrow').tap({trial:true});await page.locator('#rightArrow').tap({trial:true});}
         await menu.tap({trial:true});
         await page.locator('#academyReturn').tap({trial:true});
         console.log('ACADEMY LANDSCAPE HUD',JSON.stringify({width,height,panel}));
