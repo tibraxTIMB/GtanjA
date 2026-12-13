@@ -42,3 +42,5 @@ Status: integration baseline, not a complete or released build. 2026-12-13.
 - Remaining: branch-by-branch detailed reconciliation of mobile/landscape/load/night changes, OW3 vs canonical campaign and controller behavior, navigation and side jobs, actual physics/FPS comparison, full natural campaign, physical devices, unified audio playback, canonical entry promotion and deployment verification.
 
 - Reconciled the specific outstanding short-controller-route branch practice timer wording, 44px mobile Load Master touch controls, stationary BTAU portrait layout and Plug & Pray touch targets without overwriting the newer parked-NPC dialogue layout. Browser acceptance remains outstanding.
+
+- Extended acceptance checks to build the actual candidate road mesh, compare 20 ordered campaign IDs, model the free-drive and reverse pace, and execute candidate mission/control modules. Browser controller and staged campaign run independently so one failure does not conceal the other.
