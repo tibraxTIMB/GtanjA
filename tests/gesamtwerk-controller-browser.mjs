@@ -145,6 +145,28 @@ async function probeController(page, supported, disconnect=false) {
     gamepadPolls:measured.calls,controllerDistance:driven,keyboardFallback:!supported}));
 }
 
+async function probeTitle(page){
+ for(const [width,height] of [[1280,720],[852,393],[693,320],[568,320],[390,844],[360,640]]){
+  await page.setViewportSize({width,height});
+  await page.waitForTimeout(250);
+  const layout=await page.evaluate(()=>{const rect=id=>{const e=document.querySelector(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.height>0}};const panel=document.querySelector('.titleContent');return {hero:rect('.titleArt'),quote:rect('.titleQuote'),primary:rect('#titleContinue'),jobs:rect('#titleJobs'),academy:rect('#titleGames'),shortcuts:rect('.titleShortcuts'),scroll:panel.scrollHeight-panel.clientHeight,quoteText:document.querySelector('#titleTanjaLine').textContent}});
+  assert(layout.hero.w>100&&layout.hero.h>80&&layout.quote.visible&&layout.quoteText.includes('tur'));
+  assert(layout.primary.h>=44&&layout.jobs.h>=44&&layout.academy.h>=44);
+  assert(layout.primary.y+layout.primary.h<=layout.jobs.y+1);
+  assert(layout.jobs.x+layout.jobs.w<=layout.academy.x+1);
+  assert(layout.primary.x>=0&&layout.primary.x+layout.primary.w<=width+1);
+  assert(layout.quote.y>=layout.hero.y&&layout.quote.y+layout.quote.h<=layout.hero.y+layout.hero.h+1);
+  console.log('TITLE LAYOUT',JSON.stringify({width,height,...layout}));
+ }
+ await page.locator('#titleGames').click();
+ assert(await page.locator('#titleAcademy').isVisible());
+ for(const id of ['titleHitch','titleBtau','titleLoad'])assert(await page.locator('#'+id).isVisible());
+ await page.keyboard.press('Escape');
+ assert(await page.locator('#titleMainActions').isVisible());
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'titleGames');
+ await page.locator('#titleContinue').focus();await page.keyboard.press('Shift+Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'titleFullscreen');
+}
 async function probePerformance(page){
  await page.locator('#titleContinue').click();
  await page.locator('#titleScreen').waitFor({state:'hidden'});
@@ -163,10 +185,11 @@ try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const options={viewport:{width:1280,height:720}};
   if(process.env.GTANJA_PS5==='1')console.log('Simulated standard-mapped DualSense (not physical hardware)');
+  if(process.env.GW_TITLE_ONLY==='1'){await check('TITELWERK responsive front page','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,probeTitle);}else{
   await check('GESAMTWERK 01 test entry controller and keyboard recovery','/gesamtwerk-test.html','/preview-ow3/weltbau.html',options,page=>probeController(page,true,true),installPad);
   await check('Canonical road comparison','/fjord-drive/weltbau.html?entry=menu&qa=culture','/fjord-drive/weltbau.html',options,probePerformance);
   await check('GESAMTWERK actual road performance','/preview-ow3/weltbau.html?entry=menu&release=gesamtwerk&qa=culture','/preview-ow3/weltbau.html',options,probePerformance);
-  
+  }
 } finally {
   if(browser)await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));

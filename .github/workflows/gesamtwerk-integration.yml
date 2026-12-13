@@ -15,14 +15,14 @@ jobs:
       - run: node --check preview-ow3/main-33.mjs && node --check preview-ow3/activities-31.mjs && node --check preview-ow3/journey-release-320.mjs
       - run: node tests/gesamtwerk-drive-budget.mjs && node tests/gesamtwerk-world-cache.mjs && node tests/gesamtwerk-save-copy.mjs && node tests/gesamtwerk-contract.mjs && node tests/bir-city-roadflow-regression.mjs && node preview-ow3/radio-test-320.mjs && node tests/gesamtwerk-radio-bridge.mjs
       - run: node tests/journey-release-model.mjs && node tests/campaign-reverse-odometer-model.mjs && node tests/per-dialogue-route-model.mjs && node tests/load-pad-model.mjs && node tests/load-pad-pause.mjs
-      - run: node preview-ow3/quality-flow-q1-test.mjs && node preview-ow3/mission-flow-mf1-test.mjs && node preview-ow3/gamepad-tv-gp1-test.mjs && node preview-ow3/touch-drive-td1-test.mjs
+      - run: node preview-ow3/startup-flow-s1-test.mjs && node preview-ow3/quality-flow-q1-test.mjs && node preview-ow3/mission-flow-mf1-test.mjs && node preview-ow3/gamepad-tv-gp1-test.mjs && node preview-ow3/touch-drive-td1-test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        suite: [controller, campaign, mobile, hitch, academy, load]
+        suite: [controller, campaign, mobile, hitch, academy, load, title]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,3 +42,5 @@ jobs:
         run: env GTANJA_GESAMTWERK=1 ACADEMY_CASE=landscape-hud node tests/stress-academy-drive.mjs
       - if: matrix.suite == 'load'
         run: env GTANJA_GESAMTWERK=1 node tests/bir-city-canonical-load-pad.mjs
+      - if: matrix.suite == 'title'
+        run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs

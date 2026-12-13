@@ -6,6 +6,8 @@ on:
       - '.github/workflows/gesamtwerk-package.yml'
       - 'tools/gesamtwerk-local-server.py'
       - 'docs/GESAMTWERK-01-PLAYTEST.md'
+      - 'preview-ow3/**'
+      - 'gesamtwerk-*.html'
 permissions:
   contents: read
 jobs:
