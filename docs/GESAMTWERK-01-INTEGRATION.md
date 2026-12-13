@@ -40,3 +40,5 @@ Status: integration baseline, not a complete or released build. 2026-12-13.
 - Imported Radio Tanja 320 authoring studio and local sketch/import UI, linked from TanjaPhone. The studio and existing in-game radio still have different playlists/storage; full integration is outstanding. No change to lyrics.
 - Added candidate-specific model and browser controller gates, plus an opt-in candidate campaign UI run without Christmas release scope. Campaign harness stages inter-site positions, not a full naturally driven run.
 - Remaining: branch-by-branch detailed reconciliation of mobile/landscape/load/night changes, OW3 vs canonical campaign and controller behavior, navigation and side jobs, actual physics/FPS comparison, full natural campaign, physical devices, unified audio playback, canonical entry promotion and deployment verification.
+
+- Reconciled the specific outstanding short-controller-route branch practice timer wording, 44px mobile Load Master touch controls, stationary BTAU portrait layout and Plug & Pray touch targets without overwriting the newer parked-NPC dialogue layout. Browser acceptance remains outstanding.
