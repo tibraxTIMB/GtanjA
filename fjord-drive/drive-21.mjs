@@ -22,13 +22,20 @@ const advice=g===1&&i.laneSupport?w.roadAdvice?.(this):null;this.advisedSpeed=ad
 this.limit=limit;this.driveDemand=brake>0||i.handbrake||g===0||Math.abs(this.speed)>=limit?0:gas;
 const h=w.height??(()=>0),dx=Math.sin(this.yaw),dz=Math.cos(this.yaw),slope=clamp((h(this.x+dx,this.z+dz)-h(this.x-dx,this.z-dz))/2,-.6,.6);
 const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
+// Combined longitudinal/lateral grip budget, forward driving only.
+const cornering=!precision&&g===1, lateralCap=Math.min(grip,load?.lateralCap??Infinity), lateralUse=clamp(speed*speed*Math.abs(curvature)/Math.max(.1,lateralCap),0,1), reserve=Math.sqrt(Math.max(0,1-lateralUse*lateralUse));
+const approach=clamp((limit-speed)/Math.max(1.8,limit*.18),0,1), appliedGas=cornering?gas*Math.min(1,approach*1.15)*(.25+.75*reserve):gas;
+if(cornering)this.driveDemand=brake>0||i.handbrake?0:appliedGas;
 if(precision){const target=g*gas*(g<0?1.35:2.2);this.speed=move(this.speed,brake>0||i.handbrake?0:target,dt*(i.handbrake?3.8:brake>0?.65+3.15*brake:gas>.01?1.25:1.7))}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(load?Math.max(.4,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*load.brakeFactor+9.81*slope*direction):(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake)))*dt)}
+else if(cornering&&speed>limit+.15){this.speed=move(this.speed,g*limit,Math.min(grip*.60,Math.max(.45,(speed-limit)*1.25))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
 else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(3,(speed-limit)*1.6)*dt)}
-else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=Math.max(.08,torque-9.81*slope*g-.12-.0018*speed*speed);this.speed=move(this.speed,g*limit,drive*dt)}
+else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power)*appliedGas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=torque-9.81*slope*g-.12-.0018*speed*speed;this.speed=cornering?clamp(this.speed+clamp(drive,-grip*.6,grip*reserve)*dt,0,limit):move(this.speed,g*limit,Math.max(.08,drive)*dt)}
 if(Math.abs(this.speed)<.025&&gas<.01)this.speed=0;
-const yr=this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
-this.slip=move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8),-1.6,1.6),dt*9);
+// Limit achieved yaw to available road/load grip.
+const usedCurvature=cornering?clamp(curvature,-lateralCap/Math.max(1,this.speed*this.speed),lateralCap/Math.max(1,this.speed*this.speed)):curvature;
+const yr=this.speed*usedCurvature;this.yaw=wrap(this.yaw+yr*dt);
+this.slip=move(this.slip,clamp(-yr*this.speed*(cornering?({asphalt:.032,gravel:.075,grass:.115}[this.surface]??.115):.045*(this.surface==='asphalt'?1:1.8)),-1.6,1.6),dt*(cornering?(this.surface==='asphalt'?12:7):9));
 this.x+=(Math.sin(this.yaw)*this.speed+Math.cos(this.yaw)*this.slip)*dt;this.z+=(Math.cos(this.yaw)*this.speed-Math.sin(this.yaw)*this.slip)*dt;if(precision){Object.assign(this,precisionCar(old,this.speed*dt,this.wheelAngle));this.slip=0}
 if(i.coupled!==false){const hx=this.x-2.2*Math.sin(this.yaw),hz=this.z-2.2*Math.cos(this.yaw);this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-2.6*Math.sin(this.tyaw);this.tz=hz-2.6*Math.cos(this.tyaw);}
 // Moving traffic may overlap an already stationary rig. Allow escape, not deeper penetration.
@@ -60,7 +67,7 @@ const worsens=(after,x,z,yaw,len,r)=>{
 };
 const next=wrap(this.yaw-this.tyaw);this.impact=Math.max(0,this.impact-dt*2);
 if(gateHit||parkedHit||worsens(carAfter,old.x,old.z,old.yaw,2.4,1.02)||worsens(trailerAfter,old.tx,old.tz,old.tyaw,1.6,1.02)||(i.coupled!==false&&g<0&&Math.abs(next)>1.35&&Math.abs(next)>Math.abs(alpha))){this.impact=Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}
-this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*curvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
+this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*usedCurvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
 this.articulation=i.coupled===false?0:wrap(this.yaw-this.tyaw);this.distance+=Math.hypot(this.x-old.x,this.z-old.z);
 this.pitch=move(this.pitch,-clamp((this.speed-previous)/dt,-12,8)*.45,dt*18);this.roll=move(this.roll,clamp(-yr*this.speed*.8,-7,7),dt*24);
 this.heave=(this.surface==='asphalt'?.015:this.surface==='gravel'?.045:.09)*Math.sin(this.distance*5)*Math.min(1,Math.abs(this.speed)/3);
