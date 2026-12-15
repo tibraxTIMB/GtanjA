@@ -1,0 +1,38 @@
+name: WELTBAU Navigator QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'fjord-drive/navigator*'
+      - '.github/workflows/navigator-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Route graph and road simulation regression
+        run: |
+          node fjord-drive/navigator-route-test.mjs
+          node fjord-drive/navigator-town-test.mjs
+          node fjord-drive/steering-test-09.mjs
+          node fjord-drive/cockpit-test-09.mjs
+          node fjord-drive/parking-test-03.mjs
+          for f in fjord-drive/navigator*.mjs; do node --check "$f"; done
+      - run: |
+          npm install --no-save --package-lock=false playwright playcanvas@2.8.0
+          npx playwright install --with-deps chromium
+      - name: Actual browser navigation and driving
+        run: node fjord-drive/navigator-browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigator-qa
+          path: navigator-qa/
+          if-no-files-found: warn
