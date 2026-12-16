@@ -54,3 +54,15 @@ body.gameplayHUD:not(.bzCockpit):not(.sightMoving):not(.npcConversation) #gamepl
 #storyPanel[data-phase=intro] #storyChoices .missionBriefSteps{grid-column:1/-1}
 #storyPanel[data-phase=intro] #storyChoices button:not(.routeToggle){font-weight:700}
 #storyPanel[data-phase=intro] #storyChoices button:not(.routeToggle):first-of-type{background:#286044}
+
+/* QUALITÄTSWERK: short landscape completion panels retain every result and both actions. */
+@media(orientation:landscape) and (max-height:350px){
+ #storyPanel[data-phase=complete]:not([hidden]){
+  box-sizing:border-box;max-height:calc(100dvh - 14px);width:min(640px,calc(100vw - 20px));overflow:auto;overscroll-behavior:contain;
+ }
+ #storyPanel[data-phase=complete] header{padding-bottom:3px;flex-shrink:0}
+ #storyPanel[data-phase=complete] #storyChoices{flex-shrink:0;gap:3px}
+ #storyPanel[data-phase=complete] .missionResultCard{padding:2px 0!important}
+ #storyPanel[data-phase=complete] .missionResultStats>div{gap:1px}
+ #storyPanel[data-phase=complete] .missionSummary{line-height:1.2}
+}
