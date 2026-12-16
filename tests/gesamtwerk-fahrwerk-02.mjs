@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {cornerBudget,gripCurvature,progressivePedal} from '../gesamtwerk/fahrwerk-02.mjs';
+import {Lightning} from '../gesamtwerk/drive-21.mjs';
+const cases=[];
+const check=(name,fn)=>{fn();cases.push(name);console.log('PASS '+name)};
+check('smooth throttle and full range',()=>{let prev=-1;for(let i=0;i<=100;i++){const x=i/100,y=progressivePedal(x);assert.ok(y>=prev&&y<=x+1e-12);prev=y}assert.equal(progressivePedal(1),1);assert.equal(progressivePedal(.5,false),.5)});
+check('load and surface grip budgets',()=>{for(const grip of [8.5,5.2,3.5])for(const load of [undefined,2])for(const speed of [0,2,8,20])for(const angle of [-.3,0,.3]){const b=cornerBudget(speed,angle,grip,load,30,1);assert.ok(b.gas>=0&&b.gas<=1&&b.reserve>=0&&b.reserve<=1);assert.ok(speed*speed*Math.abs(gripCurvature(angle,speed,b.lateral))<=b.lateral+1e-10)}assert.ok(cornerBudget(10,.08,8.5,2,30,1).gas<cornerBudget(10,0,8.5,2,30,1).gas)});
+const world=surface=>({surface:()=>surface,height:()=>0,isRoad:()=>surface==='asphalt',obstacles:[],bounds:{minX:-1e5,maxX:1e5,minZ:-1e5,maxZ:1e5}});
+const step=(p,w,u)=>{p.step(1/60,u,w);assert.ok([p.speed,p.x,p.z,p.yaw,p.slip,p.tx,p.tz].every(Number.isFinite))};
+for(const [surface,cap] of [['asphalt',8.5],['gravel',5.2],['grass',3.5]])check(surface+' actual corner grip',()=>{const w=world(surface),p=new Lightning();p.reset(0,0,0);for(let j=0;j<360;j++)step(p,w,{gear:1,gas:1,steer:0,coupled:false});const straight=p.speed;for(let j=0;j<180;j++){const yaw=p.yaw;step(p,w,{gear:1,gas:1,steer:.8,coupled:false});const d=Math.atan2(Math.sin(p.yaw-yaw),Math.cos(p.yaw-yaw));assert.ok(Math.abs(d)*60*Math.abs(p.speed)<=cap+1e-7)}assert.ok(p.speed<straight)});
+check('precision reverse remains bounded',()=>{const p=new Lightning(),w=world('asphalt');p.reset(0,0,0);for(let j=0;j<180;j++)step(p,w,{gear:-1,gas:1,steer:0,coupled:false,reverseProfile:'coupling'});assert.ok(p.speed<0&&Math.abs(p.speed)<=1.35+1e-9)});
+check('winter drive finite',()=>{const p=new Lightning(),w=world('ice');p.reset(0,0,0);for(let j=0;j<300;j++)step(p,w,{gear:1,gas:1,steer:.6,coupled:true});assert.ok(Number.isFinite(p.distance))});
+console.log(cases.length+'/'+cases.length+' FAHRWERK 02 checks passed');
