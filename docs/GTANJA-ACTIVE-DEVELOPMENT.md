@@ -27,3 +27,15 @@
 
 ## Release gate
 Run branch-only QA, do not weaken assertions to get green. Reconcile main and all relevant PR25 features by file and behavior, not by copying an old runtime. No merge, deployment, publication, automatic overwrite, branch deletion, or main edits without explicit authorization. No claim of a measured 65% quality increase without a reproducible baseline. Record exact commit, CI run and remaining physical acceptance gaps before any release.
+
+## Production sweep 01–08 — 16 December 2026
+Confirmed green baseline: [run 49848464216](https://github.com/tibraxTIMB/GtanjA/actions/runs/49848464216), commit 39606a0446c5e614402919ab78e33af50eebde51, all five jobs passed (including the corrected campaign finale). This is staged browser acceptance, not physical play.
+- FAHRWERK: fix distance accounting for 30 Hz arcade movement; keep jump and non-city filters.
+- SPIELWERK: preserve the green 20-chapter staged campaign. Continuous driving and race feel remain open.
+- SIGHTLINE: preserve fixed image quality and verified finale layout. Physical FPS not measured.
+- STEUERWERK/TITELWERK: restore PR25 controller disconnect/reconnect, keyboard fallback and six-viewport title tests targeting gesamtwerk.
+- KLANGWERK: invalidate obsolete pending play requests on station/track changes; regression for delayed rejection added.
+- WELTBAU: restore exact-coordinate bounded cache regression, including invalid coordinates. No geometry simplification.
+- FEINSCHLIFF: refresh runtime cache revisions; keep one branch and one active runtime.
+- GOLD MASTER: expand CI to seven jobs (model + six browser suites), including controller/title. Latest expanded gate must pass before any release review. Physical PC, mobile, controller and actual audio testing remain required.
+No measured 65% increase or completed physical acceptance is claimed. No publication or main changes.
