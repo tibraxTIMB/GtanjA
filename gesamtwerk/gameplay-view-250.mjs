@@ -13,3 +13,7 @@ export function shouldRefreshMap(last,next,elapsed){if(!last||elapsed>=.6||last.
 
 // Only the unladen free-road forward arcade path uses this bounded recovery.
 export function freeDriveBudget(dt,wall,factor=1.55){const nominal=Number.isFinite(dt)?Math.max(0,dt):0,real=Number.isFinite(wall)?Math.max(0,wall):0;return Math.min(.50,Math.min(.34,Math.max(nominal,real))*Math.max(1,Math.min(1.55,factor)))}
+
+// Race traffic and player use the same bounded simulation time. Never recover extra
+// wall-clock time for only one participant after a slow render or tab interruption.
+export function raceFrameBudget(dt){return Math.min(.1,Math.max(0,Number.isFinite(dt)?dt:0));}
