@@ -2,6 +2,9 @@ name: GESAMTWERK FAHRWERK 02 verification
 on:
   push:
     branches: ['development/gesamtwerk-save-guard-01']
+concurrency:
+  group: gesamtwerk-quality-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -17,13 +20,14 @@ jobs:
       - run: node tests/gesamtwerk-fahrwerk-02.mjs
       - run: node gesamtwerk/city-session-test-86.mjs && node tests/gesamtwerk-sightline-model.mjs
       - run: node fjord-drive/fahrwerk-01-test.mjs
+      - run: node tests/gesamtwerk-drive-budget.mjs && node tests/gesamtwerk-world-cache.mjs && node tests/gesamtwerk-radio-bridge.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        suite: [dialogue-landscape, dialogue-portrait, campaign, visual-performance]
+        suite: [dialogue-landscape, dialogue-portrait, campaign, visual-performance, controller, title]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,3 +43,7 @@ jobs:
         run: env CAMPAIGN_GESAMTWERK=1 CAMPAIGN_FAST=1 node tests/gesamtwerk-sightline-campaign.mjs
       - if: matrix.suite == 'visual-performance'
         run: node tests/gesamtwerk-sightline-performance.mjs
+      - if: matrix.suite == 'controller'
+        run: node tests/gesamtwerk-controller-browser.mjs
+      - if: matrix.suite == 'title'
+        run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs
