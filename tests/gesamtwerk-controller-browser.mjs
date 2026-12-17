@@ -40,6 +40,7 @@ async function check(name, entry, expectedPath, options, run, init) {
   try {
     if (init) await page.addInitScript(init,process.env.GTANJA_PS5==='1'?'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)':'Xbox One Controller');
     await page.goto(origin + entry);
+    if(entry==='/')await page.locator('#start').click();
     await page.waitForURL(url => url.pathname === expectedPath);
     await page.waitForFunction(() => {
       const loading = document.querySelector('#loading');
@@ -145,6 +146,26 @@ async function probeController(page, supported, disconnect=false) {
     gamepadPolls:measured.calls,controllerDistance:driven,keyboardFallback:!supported}));
 }
 
+async function probeReleaseEntry(browser){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ const raw=JSON.stringify({version:1,progress:{credits:100},npc:{xp:20},active:null});
+ const key='gtanja.citysession.v1',scoped='gtanja.release.gesamtwerk:'+key;
+ try{
+  await page.addInitScript(([key,raw])=>{if(location.pathname==='/')localStorage.setItem(key,raw)},[key,raw]);
+  await page.goto(origin+'/');
+  await page.locator('#copy').waitFor({state:'visible'});
+  assert.equal(await page.locator('#legacy').getAttribute('href'),'fjord-drive/weltbau.html?entry=menu');
+  assert.equal(await page.locator('#start').getAttribute('href'),'gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk');
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),scoped),null,'No automatic import');
+  await page.locator('#copy').click();
+  await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('kopierte'));
+  assert.deepEqual(await page.evaluate(([a,b])=>[localStorage.getItem(a),localStorage.getItem(b)],[key,scoped]),[raw,raw]);
+  await page.reload();
+  await page.locator('#migration').waitFor({state:'hidden'});
+  assert.deepEqual(await page.evaluate(([a,b])=>[localStorage.getItem(a),localStorage.getItem(b)],[key,scoped]),[raw,raw]);
+  console.log('RELEASE ENTRY: explicit import preserves original and existing candidate; legacy link retained');
+ }finally{await page.close()}
+}
 async function probeTitle(page){
  await mkdir('test-output/title',{recursive:true});
  const hero=await page.evaluate(()=>window.lightningDiagnostics().titleHero);assert.equal(hero.wheels,2);assert.ok(Math.abs(hero.wallHeight-.60)<1e-5);assert.equal(hero.model,'TANJA 750XL');
@@ -189,7 +210,7 @@ try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const options={viewport:{width:1280,height:720}};
   if(process.env.GTANJA_PS5==='1')console.log('Simulated standard-mapped DualSense (not physical hardware)');
-  if(process.env.GW_TITLE_ONLY==='1'){await check('TITELWERK responsive front page','/gesamtwerk-test.html','/gesamtwerk/weltbau.html',options,probeTitle);}else{
+  if(process.env.GW_TITLE_ONLY==='1'){await probeReleaseEntry(browser);await check('TITELWERK responsive front page via release entry','/','/gesamtwerk/weltbau.html',options,probeTitle);}else{
   await check('GESAMTWERK 01 test entry controller and keyboard recovery','/gesamtwerk-test.html','/gesamtwerk/weltbau.html',options,page=>probeController(page,true,true),installPad);
   await check('Canonical road comparison','/fjord-drive/weltbau.html?entry=menu&qa=culture','/fjord-drive/weltbau.html',options,probePerformance);
   await check('GESAMTWERK actual road performance','/gesamtwerk/weltbau.html?entry=menu&release=gesamtwerk&qa=culture','/gesamtwerk/weltbau.html',options,probePerformance);
