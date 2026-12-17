@@ -1,0 +1,17 @@
+name: GESAMTWERK ROADFLOW and race regression
+on:
+  push:
+    branches: ['development/gesamtwerk-save-guard-01']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  roadflow-race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/gesamtwerk-roadflow-race-regression.mjs
