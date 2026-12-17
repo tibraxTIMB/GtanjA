@@ -1,1 +1,24 @@
-<!doctype html><html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTanjA 6 – BIR City</title><meta http-equiv="refresh" content="0;url=fjord-drive/weltbau.html?entry=menu"><style>body{margin:0;background:#14232b;color:#e9efef;font:16px system-ui;display:grid;place-content:center;min-height:100dvh;text-align:center}b{color:#f34c42}a{display:inline-block;color:#fff;background:#2c624b;padding:16px;border-radius:8px;text-decoration:none}</style></head><body><h1><b>GT</b>anj<b>A</b> 6</h1><p>BIR CITY</p><a href="fjord-drive/weltbau.html?entry=menu">Start spelet</a></body></html>
+<!doctype html>
+<html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTanjA 6 – BIR CITY</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#14232b;color:#e9efef;font:16px/1.5 system-ui}main{box-sizing:border-box;width:min(100%,32rem);padding:24px}h1{line-height:1.15;margin:0 0 8px}b{color:#f34c42}p{margin:8px 0 18px}a,button{display:block;box-sizing:border-box;width:100%;text-align:center;padding:14px;margin:10px 0;border:0;border-radius:8px;background:#2c624b;color:#fff;text-decoration:none;font:inherit;font-weight:700}button,.secondary{background:#30434d}a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:3px}small{color:#becbd0}button:disabled{opacity:.6}</style></head>
+<body><main><h1><b>GT</b>anj<b>A</b> 6</h1><p>BIR CITY · GESAMTWERK</p>
+<a id="start" href="gesamtwerk/weltbau.html?entry=menu&amp;build=gesamtwerk01&amp;release=gesamtwerk">Start spelet</a>
+<section id="migration" hidden><p>Du har lagring frå den eldre utgåva. Kopier framdrifta før du startar dersom du vil halde fram der du slapp.</p><button id="copy" type="button">Kopier tidlegare framdrift</button><p id="result" role="status" aria-live="polite"></p></section>
+<a id="legacy" class="secondary" href="fjord-drive/weltbau.html?entry=menu">Opne tidlegare utgåve</a>
+<small>Dei to utgåvene har separat lagring. Originalen blir ikkje overskriven.</small></main>
+<script type="module">
+import {copyProduction,productionKeys,scope} from './gesamtwerk/gesamtwerk-save-copy.mjs?v=guard01';
+const panel=document.querySelector('#migration'),button=document.querySelector('#copy'),result=document.querySelector('#result');
+try{
+ const old=productionKeys(localStorage);
+ const occupied=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith(scope)&&!['gtanja.visual.quality','gtanja.cockpit09','gtanja.lightning.sensitivity'].includes(k.slice(scope.length)));
+ panel.hidden=old.length===0||occupied;
+}catch{}
+button.addEventListener('click',()=>{
+ button.disabled=true;
+ try{
+  const r=copyProduction(localStorage);
+  result.textContent=r.status==='ok'?(r.copied?r.copied+' lagringsnøklar kopierte. Originalen er uendra.':'Ingen nye data å kopiere.'):r.status==='occupied'?'Den nye utgåva har allereie framdrift. Ingen data er endra.':r.status==='invalid'?'Den eldre kampanjelagringa kunne ikkje validerast. Ingen data er kopierte.':'Kopieringa kunne ikkje gjennomførast.';
+ }catch{result.textContent='Lagring er ikkje tilgjengeleg.'}finally{button.disabled=false}
+});
+</script></body></html>
