@@ -144,7 +144,14 @@ try {
           console.log('STEP',ch+1,i+1,JSON.stringify(step));
           if(step.bir){
             await dbg('birEnter');
-            await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.birWorld&&s.deliveryReady&&s.birTarget},undefined,{timeout:12000});
+            // Poll on a timer rather than requestAnimationFrame: logic-only browser QA disables rendering.
+            // Keep the same gate, target and delivery assertions and the same deadline.
+            try{
+              await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.birWorld&&s.deliveryReady&&s.birTarget},undefined,{polling:100,timeout:12000});
+            }catch(error){
+              console.error('BIR ENTRY TIMEOUT',JSON.stringify({chapter:chapter.id,step:i,beforeSort:await dbg('status')}));
+              throw error;
+            }
             while((await dbg('status')).step===i){
               const b=await dbg('bir');
               if(!b)throw Error('No BIR station');

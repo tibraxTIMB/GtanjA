@@ -1,4 +1,5 @@
 import {terrainGrip,rallyRack} from './fjord-gigafix-g1.mjs';
+import {cornerBudget,gripCurvature} from './fahrwerk-02.mjs';
 import {boundaryDepth,softObject,slideRig} from './explorer-flow-ex1.mjs?v=mf2';
 import {climbDrive,collisionWorsens} from './offroad-rescue-or1.mjs?v=g1';
 import {laneAuthority,laneBlend,laneSpeed} from './lane-assist-la1.mjs?v=g1';
@@ -30,12 +31,18 @@ const free=!!i.flowArcade&&g===1&&!precision&&!winter,boost=i.freeDriveBoost&&g=
 this.limit=limit;this.driveDemand=brake>0||i.handbrake||g===0||Math.abs(this.speed)>=limit?0:gas;
 const h=w.height??(()=>0),dx=Math.sin(this.yaw),dz=Math.cos(this.yaw),slope=clamp((h(this.x+dx,this.z+dz)-h(this.x-dx,this.z-dz))/2,-.6,.6);
 const speed=Math.abs(this.speed), direction=Math.sign(this.speed)||g;
+// Keep winter drift, reverse, coupling and off-road recovery on their existing paths.
+const cornering=!precision&&!winter&&g===1&&!(terrainAssist&&Math.abs(slope)>.12);
+const budget=cornering?cornerBudget(speed,curvature,grip,load?.lateralCap,limit,gas):null;
+const appliedGas=budget?budget.gas:gas;
+if(budget)this.driveDemand=brake>0||i.handbrake?0:appliedGas;
 if(precision){const target=g*gas*(g<0?1.35:2.2);this.speed=move(this.speed,brake>0||i.handbrake?0:target,dt*(i.handbrake?3.8:brake>0?.65+3.15*brake:gas>.01?1.25:1.7))}else if(brake>0||i.handbrake){this.speed=move(this.speed,0,(load?Math.max(.4,(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake))*load.brakeFactor+9.81*slope*direction):(i.handbrake?grip*1.15:Math.min(grip,1.1+10*brake)))*dt)}
 else if(g===0||gas<.01){this.speed=move(this.speed,0,Math.max(.12,.35+.018*speed+9.81*slope*direction)*dt)}
-else if(speed>limit){this.speed=move(this.speed,g*limit,Math.max(winter?.7:free?1.4:3,(speed-limit)*(winter?.55:free?.85:1.6))*dt)}
-else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power*boost)*gas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=climbDrive(torque,slope,g,speed,gas,terrainAssist);this.speed=move(this.speed,g*limit,drive*dt)}
+else if(speed>limit){const rate=budget?Math.min(grip*.60,Math.max(.45,(speed-limit)*1.25)):Math.max(winter?.7:free?1.4:3,(speed-limit)*(winter?.55:free?.85:1.6));this.speed=move(this.speed,g*limit,rate*dt)}
+else {const loadFactor=load?.powerFactor??1/(1+clamp(Number(i.loadMass)||0,0,750)/1400),torque=(g<0?2.8:power*boost)*appliedGas*loadFactor*(1-.5*speed/Math.max(limit,1));const drive=climbDrive(torque,slope,g,speed,appliedGas,terrainAssist);this.speed=move(this.speed,g*limit,(budget?Math.min(drive,grip*budget.reserve):drive)*dt)}
 if(Math.abs(this.speed)<.025&&gas<.01)this.speed=0;
-const glide=winter?iceMotion({speed:this.speed,curvature,steer:this.steer,slip:this.slip,handbrake:i.handbrake,surface:this.surface,dt}):null;const yr=glide?.yawRate??this.speed*curvature;this.yaw=wrap(this.yaw+yr*dt);
+const usedCurvature=budget?gripCurvature(curvature,this.speed,budget.lateral):curvature;
+const glide=winter?iceMotion({speed:this.speed,curvature,steer:this.steer,slip:this.slip,handbrake:i.handbrake,surface:this.surface,dt}):null;const yr=glide?.yawRate??this.speed*usedCurvature;this.yaw=wrap(this.yaw+yr*dt);
 this.slip=glide?glide.slip:move(this.slip,clamp(-yr*this.speed*.045*(this.surface==='asphalt'?1:1.8)*terrainGrip(this.surface,this.steer,i.handbrake,this.speed,!!i.freeDriveBoost&&!load&&g===1)*(this.laneAssistActive?1-.70*assistWeight:1),-1.6,1.6),dt*9);if(Math.abs(this.speed)<.04)this.slip=0;
 this.x+=(Math.sin(this.yaw)*this.speed+Math.cos(this.yaw)*this.slip)*dt;this.z+=(Math.cos(this.yaw)*this.speed-Math.sin(this.yaw)*this.slip)*dt;if(precision){Object.assign(this,precisionCar(old,this.speed*dt,this.wheelAngle));this.slip=0}
 if(i.coupled!==false){const hx=this.x-2.2*Math.sin(this.yaw),hz=this.z-2.2*Math.cos(this.yaw);this.tyaw=Math.atan2(hx-this.tx,hz-this.tz);this.tx=hx-2.6*Math.sin(this.tyaw);this.tz=hz-2.6*Math.cos(this.tyaw);}
@@ -66,7 +73,7 @@ const shore=shoreBlocked(w.shoreWet,old,this,coupled),gateHit=gate(this);this.ga
 const solid=blocked(this),fold=jack(this);
 if(shore||gateHit||parkedHit||solid||fold){const slide=(explorer||maneuver)&&coupled&&!gateHit&&!parkedHit&&!fold&&!i.handbrake?slideRig(old,this,q=>!blocked(q)&&!gate(q)&&!jack(q)&&!shoreBlocked(w.shoreWet,old,q,coupled),coupled,i.steer||0):null;if(slide){Object.assign(this,slide.pose);this.speed*=Math.max(.12,slide.factor);this.slip=0;this.sliding=true;this.impact=shore||this.boundaryBlocked?0:Math.min(.09,Math.abs(previous)/50)}else{this.impact=shore||this.boundaryBlocked?0:Math.min(1,Math.abs(this.speed)/5);Object.assign(this,old);this.speed=0;this.slip=0}}
 if(explorer){const soft=overlaps(this.x,this.z,this.yaw,2.4,.85,true),softTrailer=coupled?overlaps(this.tx,this.tz,this.tyaw,1.6,.85,true):new Map(),prior=overlaps(old.x,old.z,old.yaw,2.4,.85,true),priorTrailer=coupled?overlaps(old.tx,old.tz,old.tyaw,1.6,.85,true):new Map();this.softContact=soft.size+softTrailer.size>0;if([...soft.keys()].some(k=>!prior.has(k))||[...softTrailer.keys()].some(k=>!priorTrailer.has(k)))this.speed*=.90}
-this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*curvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
+this.loadDynamics=towForces(load,(this.speed-previous)/dt,this.speed*this.speed*usedCurvature,this.loadStress,dt);this.loadStress=this.loadDynamics?.stress??0;
 this.articulation=i.coupled===false?0:wrap(this.yaw-this.tyaw);this.distance+=Math.hypot(this.x-old.x,this.z-old.z);
 this.pitch=move(this.pitch,-clamp((this.speed-previous)/dt,-12,8)*.45,dt*18);this.roll=move(this.roll,clamp(-yr*this.speed*.8,-7,7),dt*24);
 this.heave=(this.surface==='ice'?.008:this.surface==='packed_snow'?.028:this.surface==='asphalt'?.015:this.surface==='gravel'?.045:.09)*Math.sin(this.distance*5)*Math.min(1,Math.abs(this.speed)/3);
