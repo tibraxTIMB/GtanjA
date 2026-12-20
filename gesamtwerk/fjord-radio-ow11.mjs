@@ -1,5 +1,5 @@
 import {validTrack} from './radio-core-320.mjs';
-import {themeTitle,themeVersions,bundledThemes} from './tanja-theme-ow11.mjs';
+import {themeTitle,themeVersions,bundledThemes} from './tanja-theme-ow11.mjs?v=scope1';
 // Actual recorded, openly licensed music. No synthesized fallback.
 const mac=(title,isrc)=>({title,artist:'Kevin MacLeod',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',source:'https://incompetech.com/music/royalty-free/index.html?isrc='+isrc,url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+encodeURIComponent(title)+'.mp3',fallback:'https://raw.githubusercontent.com/noobsandnerdsgroup/audio/24a545705ba6277d03c2c2d736048a72ff12d681/'+encodeURIComponent(title)+'.mp3'});
 const commons=(title,artist,file,license,licensePath)=>({title,artist,license,licenseUrl:'https://creativecommons.org/licenses/'+licensePath+'/',source:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),url:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)});

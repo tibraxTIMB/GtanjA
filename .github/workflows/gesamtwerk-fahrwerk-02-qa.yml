@@ -21,6 +21,22 @@ jobs:
       - run: node gesamtwerk/city-session-test-86.mjs && node tests/gesamtwerk-sightline-model.mjs
       - run: node fjord-drive/fahrwerk-01-test.mjs
       - run: node tests/gesamtwerk-drive-budget.mjs && node tests/gesamtwerk-world-cache.mjs && node tests/gesamtwerk-radio-bridge.mjs
+  manual-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package exact candidate for an isolated manual test (not a deployment)
+        run: |
+          mkdir -p "$RUNNER_TEMP/manual"
+          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/manual"
+          rm -rf "$RUNNER_TEMP/manual/.github" "$RUNNER_TEMP/manual/tests" "$RUNNER_TEMP/manual/docs"
+          cp "$RUNNER_TEMP/manual/gesamtwerk-test.html" "$RUNNER_TEMP/manual/index.html"
+          git rev-parse HEAD > "$RUNNER_TEMP/manual/BUILD-COMMIT.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtanja-player-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/manual/
+          retention-days: 7
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -46,4 +62,4 @@ jobs:
       - if: matrix.suite == 'controller'
         run: node tests/gesamtwerk-controller-browser.mjs
       - if: matrix.suite == 'title'
-        run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs
+        run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs && node tests/gesamtwerk-final-review-browser.mjs
