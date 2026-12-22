@@ -133,3 +133,22 @@ body.titleHeroLive #titleScreen .titleContent,.titleContent{background:linear-gr
  #titleScreen .titleEdition{display:none}
  #titleScreen .titleBrand .titleOverline{display:none}
 }
+
+/* Gift release: four obvious destinations; less common actions stay accessible on demand. */
+#titleMoreActions[hidden]{display:none!important}
+#titleMoreActions{display:grid;gap:8px}
+#titleMainActions #titleMore{background:#14262e;border-color:#49616a}
+#titleMainActions #titleRadio{border-color:#cfad74}
+#titleMainActions .titleDestinations button{min-height:54px;padding:8px 10px}
+#titleMainActions .titleDestinations strong{font-size:clamp(13px,1.4vw,17px)}
+#titleScreen .titleEdition{font-weight:700;white-space:nowrap}
+@media (orientation:landscape) and (max-height:500px){
+ #titleMainActions .titleDestinations button{min-height:44px;padding:4px 6px}
+ #titleMainActions .titleDestinations strong{font-size:12px}
+ #titleMainActions .titleDestinations small{font-size:10px}
+ #titleMoreActions{gap:5px}
+}
+@media (orientation:portrait) and (max-height:740px){
+ #titleMainActions .titleDestinations button{min-height:48px;padding:5px 7px}
+ #titleMainActions .titleDestinations strong{font-size:13px}
+}
