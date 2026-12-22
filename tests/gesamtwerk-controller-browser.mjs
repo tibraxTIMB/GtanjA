@@ -18,6 +18,15 @@ const server = createServer(async (req, res) => {
     if (!file.startsWith(root + sep)) throw new Error('Outside project');
     const content = await readFile(file);
     res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    if(process.env.GW_TITLE_ONLY==='1'&&name==='/gesamtwerk/main-33.mjs'){
+      // Only the local test server supplies a goal pose. Production still validates the stop.
+      res.end(content.toString()+`
+window.testReversePose=(exam=false)=>{
+        if(exam)beginStage(4);
+        const [x,z,yaw]=stages[stageIndex].goal;
+        p.reset(x+Math.sin(yaw)*4.8,z+Math.cos(yaw)*4.8,yaw);
+      };`);return;
+    }
     res.end(content);
   } catch {
     res.writeHead(404).end('Not found');
@@ -203,6 +212,17 @@ async function probeTitle(page){
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleFullscreen');
  await page.locator('#titleRadio').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Radio');await page.locator('#radioNow').waitFor({state:'visible'});assert(await page.getByRole('button',{name:/Neste låt/}).isVisible());assert(await page.getByRole('button',{name:/Tanja Country/}).isVisible());await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
  await page.locator('#titleMore').click();assert.equal(await page.locator('#titleMore').getAttribute('aria-expanded'),'true');for(const id of ['titleGarage','titleBtauDirect'])assert(await page.locator('#'+id).isVisible());await page.locator('#titleGarage').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Garasje');await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
+ await page.setViewportSize({width:852,height:393});
+ await page.locator('#titleGames').click();await page.locator('#titleBtau').click();
+ await page.evaluate(()=>window.testReversePose());
+ await page.locator('#btauGo').waitFor({state:'visible',timeout:40000});
+ assert.match(await page.locator('#btauGo').innerText(),/Neste øving/);
+ await page.locator('#btauGo').click();
+ await page.evaluate(()=>window.testReversePose(true));
+ await page.locator('#btauGo').waitFor({state:'visible',timeout:40000});
+ assert.match(await page.locator('#btauHeading').innerText(),/Meisterprøva/);
+ await page.locator('#btauGo').click();await page.locator('#titleScreen').waitFor({state:'visible'});
+ assert(await page.locator('#btauPass').isHidden());console.log('BTAU terminal screen returns to title');
 }
 async function probePerformance(page){
  await page.locator('#titleContinue').click();
