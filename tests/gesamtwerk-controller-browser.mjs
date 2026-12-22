@@ -169,6 +169,7 @@ async function probeReleaseEntry(browser){
 async function probeTitle(page){
  await mkdir('test-output/title',{recursive:true});
  const hero=await page.evaluate(()=>window.lightningDiagnostics().titleHero);assert.equal(hero.wheels,2);assert.ok(Math.abs(hero.wallHeight-.60)<1e-5);assert.equal(hero.model,'TANJA 750XL');
+ assert.equal(await page.evaluate(()=>window.lightningDiagnostics().worldStats.explorerSecrets),12);
  for(const [width,height] of [[1280,720],[852,393],[693,320],[568,320],[390,844],[360,640]]){
   await page.setViewportSize({width,height});
   await page.waitForTimeout(250);

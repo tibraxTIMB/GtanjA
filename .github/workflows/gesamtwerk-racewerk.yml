@@ -17,6 +17,8 @@ jobs:
           node --check tests/gesamtwerk-stress-side-missions.mjs
           node gesamtwerk/trailer-race-traffic-test-ow03.mjs
           node gesamtwerk/mission-flow-mf1-test.mjs
+          node gesamtwerk/explorer-offroad-test-01.mjs
+          node gesamtwerk/quality-pass-q31-test.mjs
           node gesamtwerk/flow-world-rx5-test.mjs
   race:
     strategy:
