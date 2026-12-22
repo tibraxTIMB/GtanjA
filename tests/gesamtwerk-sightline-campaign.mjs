@@ -160,10 +160,15 @@ try {
           console.log('STEP',ch+1,i+1,JSON.stringify(step));
           if(step.bir){
             await dbg('birEnter');
-            // Poll on a timer rather than requestAnimationFrame: logic-only browser QA disables rendering.
-            // Keep the same gate, target and delivery assertions and the same deadline.
+            // Check from the runner: the browser can stall timers during scene construction.
             try{
-              await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.birWorld&&s.deliveryReady&&s.birTarget},undefined,{polling:100,timeout:12000});
+              const deadline=Date.now()+12000;
+              for(;;){
+                const state=await dbg('status');
+                if(state.phase==='inside'&&state.birWorld&&state.deliveryReady&&state.birTarget)break;
+                if(Date.now()>=deadline)throw Error('BIR did not become ready in 12 seconds');
+                await new Promise(resolve=>setTimeout(resolve,100));
+              }
             }catch(error){
               console.error('BIR ENTRY TIMEOUT',JSON.stringify({chapter:chapter.id,step:i,beforeSort:await dbg('status')}));
               throw error;
@@ -395,3 +400,4 @@ try {
   await browser?.close();
   await new Promise(resolveClose=>server.close(resolveClose));
 }
+

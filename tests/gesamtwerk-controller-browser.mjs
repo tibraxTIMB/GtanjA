@@ -40,7 +40,17 @@ async function check(name, entry, expectedPath, options, run, init) {
   try {
     if (init) await page.addInitScript(init,process.env.GTANJA_PS5==='1'?'DualSense Wireless Controller (Vendor: 054c Product: 0ce6)':'Xbox One Controller');
     await page.goto(origin + entry);
-    if(entry==='/')await page.locator('#start').click();
+    if(entry==='/'){
+      const viewport=page.viewportSize();
+      await page.evaluate(async()=>{const img=new Image();img.src='gesamtwerk/juleutgaava.jpg';await img.decode()});
+      for(const [width,height] of [[1280,800],[390,844],[320,568],[693,320],[568,320]]){
+        await page.setViewportSize({width,height});
+        const box=await page.locator('#start').boundingBox();
+        assert(box&&box.y>=0&&box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width,'Visible start '+width);
+      }
+      if(viewport)await page.setViewportSize(viewport);
+      await page.locator('#start').click();
+    }
     await page.waitForURL(url => url.pathname === expectedPath);
     await page.waitForFunction(() => {
       const loading = document.querySelector('#loading');
