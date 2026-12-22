@@ -1,0 +1,65 @@
+name: GESAMTWERK FAHRWERK 02 verification
+on:
+  push:
+    branches: ['development/gesamtwerk-save-guard-01']
+concurrency:
+  group: gesamtwerk-quality-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check gesamtwerk/main-33.mjs && node --check gesamtwerk/drive-21.mjs
+      - run: node tests/gesamtwerk-save-guard-01.mjs
+      - run: node tests/gesamtwerk-fahrwerk-02.mjs
+      - run: node gesamtwerk/city-session-test-86.mjs && node tests/gesamtwerk-sightline-model.mjs
+      - run: node fjord-drive/fahrwerk-01-test.mjs
+      - run: node tests/gesamtwerk-drive-budget.mjs && node tests/gesamtwerk-world-cache.mjs && node tests/gesamtwerk-radio-bridge.mjs
+  manual-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package exact candidate for an isolated manual test (not a deployment)
+        run: |
+          mkdir -p "$RUNNER_TEMP/manual"
+          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/manual"
+          rm -rf "$RUNNER_TEMP/manual/.github" "$RUNNER_TEMP/manual/tests" "$RUNNER_TEMP/manual/docs"
+          cp "$RUNNER_TEMP/manual/gesamtwerk-test.html" "$RUNNER_TEMP/manual/index.html"
+          git rev-parse HEAD > "$RUNNER_TEMP/manual/BUILD-COMMIT.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtanja-player-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/manual/
+          retention-days: 7
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [dialogue-landscape, dialogue-portrait, campaign, visual-performance, controller, title]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.suite == 'dialogue-landscape'
+        run: env GTANJA_NPC_GESAMTWERK=1 GTANJA_NPC_MOBILE=1 GTANJA_NPC_WIDTH=693 GTANJA_NPC_HEIGHT=320 GTANJA_NPC_ONLY=per,kvist node tests/bir-city-canonical-npc-matrix.mjs
+      - if: matrix.suite == 'dialogue-portrait'
+        run: env GTANJA_NPC_GESAMTWERK=1 GTANJA_NPC_MOBILE=1 GTANJA_NPC_WIDTH=390 GTANJA_NPC_HEIGHT=844 GTANJA_NPC_ONLY=per,kvist node tests/bir-city-canonical-npc-matrix.mjs
+      - if: matrix.suite == 'campaign'
+        run: env CAMPAIGN_GESAMTWERK=1 CAMPAIGN_FAST=1 node tests/gesamtwerk-sightline-campaign.mjs
+      - if: matrix.suite == 'visual-performance'
+        run: node tests/gesamtwerk-sightline-performance.mjs
+      - if: matrix.suite == 'controller'
+        run: node tests/gesamtwerk-controller-browser.mjs
+      - if: matrix.suite == 'title'
+        run: env GW_TITLE_ONLY=1 node tests/gesamtwerk-controller-browser.mjs && node tests/gesamtwerk-final-review-browser.mjs

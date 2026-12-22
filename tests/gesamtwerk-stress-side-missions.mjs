@@ -204,6 +204,8 @@ window.sideQA={
   return summ(d);
  },
  state(){const s=current(cityJob);return {id:cityJob?.def.id??null,i:cityJob?.i??null,done:Object.assign({},cityProgress.completed),step:s?.kind??null,place:s?.target?.label??null,bir:birWorld,paused,board:$('activityBoard').hidden,story:$('storyPanel').hidden,storyContent:$('storyPanel').innerText.slice(0,900),storyButtons:[...$('storyChoices').querySelectorAll('button')].map(e=>({text:e.textContent,visible:!!e.getClientRects().length}))};},
+ raceGrid(){const c=cityJob?.course,s=current(cityJob);if(!c||s?.kind!=='raceStart')return false;const d=c.startD,[x,z]=hardanger.laneData.target(c.route,d),[nx,nz]=hardanger.laneData.target(c.route,d+.5),yaw=Math.atan2(nx-x,nz-z);steerPose({x,z,yaw,tx:x-4.8*Math.sin(yaw),tz:z-4.8*Math.cos(yaw),tyaw:yaw,speed:0,gear:1,slip:0,impact:0,articulation:0});$('lane').checked=true;return {x,z,yaw};},
+ raceView(){const status=hardanger.traffic.raceStatus(p);return {countdown:status?.countdown??null,elapsed:status?.elapsed??null,gate:racePortal.enabled,hint:$('activityNext').textContent,distance:p.distance,speed:p.speed,rank:status?.rank??null};},
  gardenEnter(){p.reset(-379,-52,0);birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();},
  gardenState(){return {birWorld,ready:!!birDelivery,station:birTarget()?.id??null,ceremony:!!birExitReport};},
  gardenStation(){const station=birTarget();if(!station)return false;p.reset(station.x,station.z,0);p.tx=station.x+3;p.tz=station.z;birGate=restoreGateState('inside',p,{x:p.tx,z:p.tz},true);clear();navCache=null;return true;},
@@ -301,6 +303,30 @@ try {
      },selector);
      assert(clicked,'not visible/enabled: '+selector);
    };
+   if(process.env.SIDE_MODE==='race-launch'){
+     const id=process.env.RACE_ID??'race:fjord';
+     assert(await page.evaluate(id=>window.sideQA.origin(id),id));
+     await activate('#activityOpen');await activate('.missionTabs [data-kind="activity"]');await activate('[data-mission-id="'+id+'"]');
+     await page.locator('#storyChoices').getByRole('button',{name:'Start oppdraget',exact:true}).click();
+     const start=await page.evaluate(()=>window.sideQA.raceGrid());assert(start,JSON.stringify(start));
+     await page.waitForFunction(()=>window.sideQA.raceView().gate);
+     await page.locator('#activityAction:not(:disabled)').click();
+     await page.waitForFunction(()=>window.sideQA.raceView().countdown>0,null,{timeout:12000});
+     const before=await page.evaluate(()=>window.sideQA.raceView());
+     assert(before.gate&&before.hint.includes('START OM'),JSON.stringify(before));
+     await page.keyboard.down('ArrowUp');try{
+       await page.waitForFunction(()=>window.sideQA.raceView().countdown===0,null,{timeout:30000});
+       const green=await page.evaluate(()=>window.sideQA.raceView());
+       await page.waitForFunction(d=>window.sideQA.raceView().distance>d+6,green.distance,{timeout:30000});
+     }finally{await page.keyboard.up('ArrowUp')}
+     const after=await page.evaluate(()=>window.sideQA.raceView());
+     assert(after.elapsed>0&&after.gate&&/PORT|MÅL/.test(after.hint),JSON.stringify(after));
+     console.log('RACE REAL INPUT',JSON.stringify({id,before,after}));
+     await page.evaluate(()=>window.sideQA.abort());
+     assert.equal(await page.evaluate(()=>window.sideQA.raceView().countdown),null);
+     console.log('PASS race launch, countdown, real throttle, gate and cancel');
+     return;
+   }
    if(process.env.SIDE_MODE==='ice-drive'){
      assert(await page.evaluate(()=>window.placeIceStart()),'Stage at the city rink entrance once');
      await page.locator('#activityOpen').click();

@@ -68,13 +68,29 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
   }
 }
 
-const evidence={chapters:[],staged:[],clicks:0,domClicks:0,choices:0,loadPacks:0,loadStorage:[],sorted:0,drivenGateExits:0,attempts:[]};
+const evidence={chapters:[],staged:[],clicks:0,domClicks:0,choices:0,loadPacks:0,loadStorage:[],sorted:0,drivenGateExits:0,nonFinalGateExits:[],attempts:[]};
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   await check(process.env.CAMPAIGN_SCOPE_ONLY?'Load Master draft scope and restore':'UI campaign', process.env.CAMPAIGN_GESAMTWERK==='1'?'/gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk&qa=load85':'/gesamtwerk/weltbau.html?entry=menu&release=christmas&qa=load85','/gesamtwerk/weltbau.html',{viewport:{width:693,height:320}},async page=>{
     const loc=(id)=>page.locator(id);
     async function click(id){
-      if(id.startsWith('#storyChoices button')){await page.waitForTimeout(120);for(let i=0;i<8&&!await loc(id).first().isVisible();i++){const next=loc('#storyPanel .readingNav button').filter({hasText:'Fleire val'});if(!await next.isVisible())break;await next.click();await page.waitForTimeout(50);}}
+      if(id.startsWith('#storyChoices button')){
+        const visible=selector=>{const q=document.querySelector(selector);return !!q&&!q.disabled&&!q.closest('[hidden]')&&q.getClientRects().length>0};
+        const next=loc('#storyPanel .readingNav button').filter({hasText:'Fleire val'});
+        for(let i=0;i<8;i++){
+          const state=await page.waitForFunction(({id})=>{
+            const v=selector=>{const q=document.querySelector(selector);return !!q&&!q.disabled&&!q.closest('[hidden]')&&q.getClientRects().length>0};
+            if(v(id))return 'target';
+            const b=[...document.querySelectorAll('#storyPanel .readingNav button')].find(e=>e.textContent.includes('Fleire val')&&!e.disabled&&!e.closest('[hidden]')&&e.getClientRects().length);
+            return b?'nav':false;
+          },{id},{polling:100,timeout:30000});
+          if(await state.jsonValue()==='target')break;
+          const before=await loc('#storyPanel .readingStatus').textContent();
+          await next.click({timeout:30000});
+          await page.waitForFunction(before=>document.querySelector('#storyPanel .readingStatus').textContent!==before,before,{polling:100,timeout:30000});
+        }
+        await page.waitForFunction(visible,id,{polling:100,timeout:30000});
+      }
 
       if(process.env.CAMPAIGN_TRUSTED){await loc(id).first().click({timeout:30000});evidence.clicks++;return;}
       await page.waitForFunction(id=>{const q=document.querySelector(id);return !!q&&!q.disabled&&!q.closest('[hidden]')&&q.getClientRects().length},id,{polling:100,timeout:90000});
@@ -144,7 +160,19 @@ try {
           console.log('STEP',ch+1,i+1,JSON.stringify(step));
           if(step.bir){
             await dbg('birEnter');
-            await page.waitForFunction(()=>{const s=window.__campaign('status');return s.phase==='inside'&&s.birWorld&&s.deliveryReady&&s.birTarget},undefined,{timeout:12000});
+            // Check from the runner: the browser can stall timers during scene construction.
+            try{
+              const deadline=Date.now()+12000;
+              for(;;){
+                const state=await dbg('status');
+                if(state.phase==='inside'&&state.birWorld&&state.deliveryReady&&state.birTarget)break;
+                if(Date.now()>=deadline)throw Error('BIR did not become ready in 12 seconds');
+                await new Promise(resolve=>setTimeout(resolve,100));
+              }
+            }catch(error){
+              console.error('BIR ENTRY TIMEOUT',JSON.stringify({chapter:chapter.id,step:i,beforeSort:await dbg('status')}));
+              throw error;
+            }
             while((await dbg('status')).step===i){
               const b=await dbg('bir');
               if(!b)throw Error('No BIR station');
@@ -153,7 +181,10 @@ try {
               evidence.sorted++;
               await page.waitForTimeout(50);
             }
-            if((await dbg('status')).ceremonyPending){
+            const afterSort=await dbg('status');
+            const nonFinalExit=!afterSort.ceremonyPending&&afterSort.birWorld&&afterSort.step!==null&&afterSort.nextPlace!=='BIR';
+            if(afterSort.ceremonyPending||nonFinalExit){
+              if(nonFinalExit){assert.equal(afterSort.navTarget,'bir-exit','BIR exit guidance before resuming external mission');evidence.nonFinalGateExits.push(ch+1);}
               await dbg('exit');
               await page.keyboard.down('ArrowUp');
               try{await page.waitForFunction(()=>{const s=window.__campaign('status');return ['outside','approach'].includes(s.phase)&&!s.ceremonyPending;},undefined,{polling:75,timeout:30000});}
@@ -295,6 +326,7 @@ try {
       }catch(error){console.error('CAMPAIGN FAILURE', JSON.stringify({ch:ch+1,chapter,step,state:await dbg('status'),body:(await page.locator('body').innerText()).slice(-3300)}),error.message);throw error}
     }
     assert.equal(evidence.chapters.length,run-first);
+    if(first<=13&&run>=14)assert(evidence.nonFinalGateExits.includes(14),'Chapter 14 must actually drive out of BIR after sorting');
   },blindsideFixture+`
     const auditPlace=(target, yaw=target.parking?.yaw??0)=>{
       const n=target.parking?2.4:0;
@@ -304,7 +336,7 @@ try {
     window.__campaign=(action,id)=>{
       if(action==='logicOnly'){app.autoRender=false;return true;}
       if(action==='campaign')return campaign.map(v=>({id:v.id,title:v.title,steps:v.steps.length}));
-      if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
+      if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,navTarget:navigationGoal()?.id??null,nextPlace:current(cityJob)?.target?.label??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
       if(action==='elkRide'){
         const e=hardanger.elk;
         const button=$('elkRideAction');
@@ -368,3 +400,4 @@ try {
   await browser?.close();
   await new Promise(resolveClose=>server.close(resolveClose));
 }
+

@@ -1,1 +1,36 @@
-<!doctype html><html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTanjA 6 – BIR City</title><meta http-equiv="refresh" content="0;url=fjord-drive/weltbau.html?entry=menu"><style>body{margin:0;background:#14232b;color:#e9efef;font:16px system-ui;display:grid;place-content:center;min-height:100dvh;text-align:center}b{color:#f34c42}a{display:inline-block;color:#fff;background:#2c624b;padding:16px;border-radius:8px;text-decoration:none}</style></head><body><h1><b>GT</b>anj<b>A</b> 6</h1><p>BIR CITY</p><a href="fjord-drive/weltbau.html?entry=menu">Start spelet</a></body></html>
+<!doctype html>
+<html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTanjA 6 – BIR CITY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 35% 20%,#193651,#070e18 75%);color:#fff4d9;font:16px/1.45 system-ui;padding:16px}
+main{display:grid;grid-template-columns:46% 54%;width:min(100%,900px);border-radius:18px;background:#0a1725;overflow:hidden;box-shadow:0 22px 72px #0009;border:1px solid #37495a}
+.hero{background:url('gesamtwerk/juleutgaava.jpg') center 58%/cover;min-height:min(64vw,572px)}
+.body{align-self:center;padding:clamp(18px,4vw,48px);text-align:center}
+h1{margin:12px 0 0;line-height:1;letter-spacing:-.072em;font-size:clamp(44px,7.4vw,84px);font-weight:1000;font-style:italic;color:#fff5dc;text-shadow:0 4px #02060a}b{color:#ff4736}em{font-size:.67em;color:#dce7ef}
+.city{font-weight:950;letter-spacing:.15em;font-size:clamp(20px,3vw,32px);margin:7px 0 18px}
+.edition,footer{font-size:11px;font-weight:750;color:#f1bd71;letter-spacing:.16em;margin:0}footer{margin-top:15px;color:#a0b4c9}
+p{margin:0 0 21px}a,button{display:block;width:100%;text-align:center;padding:14px;margin:10px 0;border:0;border-radius:9px;background:#fec665;color:#101d2b;text-decoration:none;font:inherit;font-weight:800;cursor:pointer}#start{font-size:19px}#start:hover{background:#ffda90}button,.secondary{background:#30434d;color:white}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{opacity:.6}[hidden]{display:none!important}
+details{font-size:13px;color:#bbcede}summary{cursor:pointer;padding:10px 0}#migration{border-top:1px solid #547078;margin-top:12px;padding-top:10px}#migration p{font-size:13px;margin:0 0 10px}
+@media(max-width:640px) and (orientation:portrait){body{padding:10px}main{grid-template-columns:1fr;max-width:460px}.hero{min-height:0;height:clamp(174px,39svh,435px);background-position:center 61%}.body{padding:18px}h1{font-size:clamp(46px,15vw,70px)}.city{margin:5px 0 9px}p{margin-bottom:12px}footer{margin-top:5px}}
+@media(max-height:500px) and (orientation:landscape){body{padding:5px}.hero{min-height:0;background-position:center 61%}.body{padding:10px 18px}h1{font-size:42px;margin:4px 0}.city{margin:0 0 5px;font-size:18px}p{margin:4px 0;font-size:14px}footer{display:none}summary{padding:6px}#start{margin:6px 0;padding:10px}}
+</style></head>
+<body><main><div class="hero" role="img" aria-label="Tanja på veg til BIR medan Elgopaten lurer i skogen"></div><div class="body"><p class="edition">JULEUTGÅVA 2026</p><h1><b>GT</b><em>anj</em><b>A</b> 6</h1><p class="city">BIR CITY</p>
+<p>God jul! Skal me ta ein tur til BIR?</p>
+<a id="start" href="gesamtwerk/weltbau.html?entry=menu&amp;build=gesamtwerk01&amp;release=gesamtwerk">Spel GTanjA 6</a>
+<section id="migration" hidden><p>Du har lagring frå den eldre utgåva. Kopier framdrifta før du startar dersom du vil halde fram der du slapp.</p><button id="copy" type="button">Kopier tidlegare framdrift</button><p id="result" role="status" aria-live="polite"></p></section>
+<details><summary>Tidlegare utgåve</summary><a id="legacy" class="secondary" href="fjord-drive/weltbau.html?entry=menu">Opne eldre Fjord Drive</a><small>Dei to utgåvene har separat lagring. Originalen blir ikkje overskriven.</small></details><footer>TinyWerk Studio</footer></div></main>
+<script type="module">
+import {copyProduction,productionKeys,scope} from './gesamtwerk/gesamtwerk-save-copy.mjs?v=guard01';
+const panel=document.querySelector('#migration'),button=document.querySelector('#copy'),result=document.querySelector('#result');
+try{
+ const old=productionKeys(localStorage);
+ const occupied=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith(scope)&&!['gtanja.visual.quality','gtanja.cockpit09','gtanja.lightning.sensitivity'].includes(k.slice(scope.length)));
+ panel.hidden=old.length===0||occupied;
+}catch{}
+button.addEventListener('click',()=>{
+ button.disabled=true;
+ try{
+  const r=copyProduction(localStorage);
+  result.textContent=r.status==='ok'?(r.copied?r.copied+' lagringsnøklar kopierte. Originalen er uendra.':'Ingen nye data å kopiere.'):r.status==='occupied'?'Den nye utgåva har allereie framdrift. Ingen data er endra.':r.status==='invalid'?'Den eldre kampanjelagringa kunne ikkje validerast. Ingen data er kopierte.':'Kopieringa kunne ikkje gjennomførast.';
+ }catch{result.textContent='Lagring er ikkje tilgjengeleg.'}finally{button.disabled=false}
+});
+</script></body></html>

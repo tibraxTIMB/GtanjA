@@ -30,5 +30,5 @@ export function installReadingPages(doc){
  function schedule(){if(queued)return;queued=true;win.requestAnimationFrame(()=>{queued=false;refresh('dialogue');refresh('story')})}
  for(const [kind,panel] of Object.entries(panels)){const observer=new win.MutationObserver(schedule);observer.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})}
  win.addEventListener('resize',schedule);
- return {reset(kind){states[kind]={text:0,choices:0};panels[kind].classList.remove('routeOpen');schedule()}};
+ return {refresh,reset(kind){states[kind]={text:0,choices:0};panels[kind].classList.remove('routeOpen');schedule()}};
 }
