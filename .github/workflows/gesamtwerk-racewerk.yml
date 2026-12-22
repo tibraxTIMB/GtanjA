@@ -1,0 +1,35 @@
+name: RACEWERK mission quality
+on:
+  push:
+    branches: ['development/gesamtwerk-save-guard-01']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check gesamtwerk/main-33.mjs
+          node --check gesamtwerk/town-world-32.mjs
+          node --check gesamtwerk/activities-31.mjs
+          node --check tests/gesamtwerk-stress-side-missions.mjs
+          node gesamtwerk/trailer-race-traffic-test-ow03.mjs
+          node gesamtwerk/mission-flow-mf1-test.mjs
+          node gesamtwerk/flow-world-rx5-test.mjs
+  race:
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ['race:fjord','race:harbour','race:tredal']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2 playcanvas@2.8.0
+      - run: npx playwright install --with-deps chromium
+      - run: SIDE_MODE=race-launch RACE_ID='${{ matrix.id }}' node tests/gesamtwerk-stress-side-missions.mjs
