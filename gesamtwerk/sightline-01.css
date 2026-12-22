@@ -87,3 +87,23 @@ body.gameplayHUD:not(.bzCockpit):not(.sightMoving):not(.npcConversation) #gamepl
  #dialoguePanel:not([hidden]) #dialogueActions{gap:3px}
  #dialoguePanel.showHistory:not([hidden]) #dialogueFeed{overflow:auto!important;overscroll-behavior:contain}
 }
+
+/* Gift release gate: the Elgopaten introduction has more text than the
+   other chapter intros. On short landscape screens use the available safe
+   area and width, rather than letting the bottom actions spill below it.
+   Keep the full 44px action targets and the complete brief. */
+@media (orientation:landscape) and (max-height:350px){
+ #storyPanel[data-phase=intro]:not([hidden]){
+  box-sizing:border-box;
+  width:min(640px,calc(100vw - 24px))!important;
+  max-height:calc(100dvh - max(7px,env(safe-area-inset-top)) - max(7px,env(safe-area-inset-bottom)))!important;
+  padding:5px 8px!important;
+  gap:3px!important;
+  overflow:auto;
+  overscroll-behavior:contain;
+ }
+ #storyPanel[data-phase=intro] header{padding-bottom:3px;flex-shrink:0}
+ #storyPanel[data-phase=intro] #storyChoices{flex-shrink:0;gap:3px}
+ #storyPanel[data-phase=intro] #storyChoices .missionSummary{line-height:1.2}
+ #storyPanel[data-phase=intro] #storyChoices button:not(.routeToggle){min-height:44px!important}
+}
