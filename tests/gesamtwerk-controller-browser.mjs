@@ -210,9 +210,9 @@ async function probeTitle(page){
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleGames');
  await page.locator('#titleContinue').focus();await page.keyboard.press('Shift+Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleFullscreen');
+ await page.setViewportSize({width:852,height:393});
  await page.locator('#titleRadio').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Radio');await page.locator('#radioNow').waitFor({state:'visible'});assert(await page.getByRole('button',{name:/Neste låt/}).isVisible());assert(await page.getByRole('button',{name:/Tanja Country/}).isVisible());await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
  await page.locator('#titleMore').click();assert.equal(await page.locator('#titleMore').getAttribute('aria-expanded'),'true');for(const id of ['titleGarage','titleBtauDirect'])assert(await page.locator('#'+id).isVisible());await page.locator('#titleGarage').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Garasje');await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
- await page.setViewportSize({width:852,height:393});
  await page.locator('#titleGames').click();await page.locator('#titleBtau').click();
  await page.evaluate(()=>window.testReversePose());
  await page.locator('#btauGo').waitFor({state:'visible',timeout:40000});
