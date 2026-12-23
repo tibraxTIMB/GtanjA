@@ -31,7 +31,6 @@ body.gameplayHUD:has(#staffPanel:not([hidden]) #staffTalk:enabled) #gameplayCont
 #elkVoice:not([hidden]){pointer-events:none;position:fixed;z-index:16;bottom:max(10px,env(safe-area-inset-bottom));left:46%;transform:translateX(-50%);width:min(39vw,380px);box-sizing:border-box;border:1px solid #ba854c;border-left:4px solid #f39449;border-radius:9px;padding:8px 11px;background:#111918f5;color:#fff4dc;font:600 14px/1.32 system-ui;box-shadow:0 3px 14px #0006}
 #elkVoice b{display:block;color:#ffc989;font-size:11px;letter-spacing:.12em;margin-bottom:2px}
 #elkVoice[data-danger=true]{border-color:#ff6748;background:#291610f5}
-body:has(#storyPanel:not([hidden]),#staffPanel:not([hidden]) #staffTalk:enabled,#elkRidePanel:not([hidden]),#settings:not([hidden]),#tanjaPhone:not([hidden]),#titleScreen:not([hidden]),#cityMap:not([hidden]),#activityBoard:not([hidden]),#journeyPanel:not([hidden])) #elkVoice{display:none!important}
 @media(orientation:portrait){#elkVoice:not([hidden]){bottom:calc(var(--portrait-reserve,190px) + 8px);width:90vw;left:50%}
 body:has(#activityHud:not([hidden])) #elkVoice:not([hidden]){bottom:auto;top: max(6px,env(safe-area-inset-top));width:60vw}}
 /* A mission and a reply share the same row on landscape phones. */

@@ -23,7 +23,7 @@ body.gameplayHUD #gameplayContext #npcJobPanel#npcJobPanel:not([hidden]){
 #npcJobPanel #npcJobCancel{grid-column:2;grid-row:1/3;min-height:40px}
 #npcJobPanel #npcJobComplete{grid-column:1/-1}
 body.gameplayHUD #npcJobPanel:has(#npcJobComplete:not([hidden])) #npcJobHint,
-body.gameplayHUD:has(#acceptedStart:not([hidden])) :is(#localOffer,#facilityPanel,#notice,#reverseHUD),
+body.gameplayHUD:has(#acceptedStart:not([hidden])) :is(#localOffer,#facilityPanel,#reverseHUD),
 body.gameplayHUD[data-mission-focus=npc] #gameplayContext :is(#notice:not([data-priority=critical]),#staffPanel),
 body.gameplayHUD[data-mission-focus=city] #gameplayContext #notice:not([data-priority=critical]):not([data-priority=maneuver]),
 body.gameplayHUD.mf2Mission :is(#townClock,#steerInfo){display:none!important}

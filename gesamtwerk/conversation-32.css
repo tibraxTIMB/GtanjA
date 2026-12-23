@@ -1,0 +1,121 @@
+/* The turn and its controls are separate rows. Only the text can shrink,
+   and it remains scrollable with the existing Les vidare control. */
+:is(#dialoguePanel,#storyPanel):not([hidden]) {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  overflow-x:hidden;
+  scroll-padding-block:8px;
+}
+:is(#dialoguePanel,#storyPanel):not([hidden]) > * {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+:is(#dialoguePanel,#storyPanel):not([hidden]) header {
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+}
+:is(#dialoguePanel,#storyPanel) header :is(div,#storyTitle) {
+  flex:1 1 auto;
+  min-width:0;
+  text-align:left;
+}
+:is(#dialoguePanel,#storyPanel) header :is(button,.readRest) {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+#dialoguePanel #dialogueHistory {font-size:12px;min-height:36px}
+#dialoguePanel #dialogueActions {flex-wrap:wrap}
+#dialoguePanel #dialogueActions button {white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#dialoguePanel #dialogueActions #dialogueLeave {flex:1 1 116px}
+#dialoguePanel #dialogueFeed .dialogueLatest p {margin:0;line-height:1.36}
+#dialoguePanel #dialogueFeed>div {min-width:0;overflow-wrap:anywhere}
+#dialoguePanel.showHistory #dialogueFeed>div {color:#f0f6f6;opacity:1}
+#dialoguePanel.showHistory #dialogueFeed strong {color:#ffd691;line-height:1.4}
+#dialoguePanel.showHistory #dialogueFeed .dialogueYou strong {color:#a9ebd2}
+#dialoguePanel #dialogueChoices>button:only-child,
+#storyPanel #storyChoices>button:only-child {grid-column:1/-1}
+#storyPanel #storyChoices>:is(.missionSummary,.missionBriefSteps,.missionResultCard,.spaHandbook),
+#storyPanel #storyChoices .missionBriefSteps li {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  line-height:1.32;
+}
+#storyPanel #storyChoices>.spaHandbook {grid-column:1/-1}
+#storyPanel[data-phase=intro] #storyChoices button.routeToggle {
+  background:#24404b;
+  color:#ffe2ae;
+  border-color:#587681;
+}
+#storyPanel[data-phase=intro] #storyChoices .missionBriefSteps+button {
+  background:#286044;
+  border-color:#84c9a0;
+}
+#storyPanel[data-phase=complete] #storyChoices .missionResultCard {
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+
+}
+#storyPanel[data-phase=complete] .missionResultStats {min-width:0}
+#storyPanel[data-phase=complete] .missionResultStats>div {align-content:start;overflow-wrap:anywhere}
+#storyPanel[data-phase=complete] .missionResultStats :is(b,small) {line-height:1.25}
+@media(orientation:portrait) and (max-width:520px) {
+  :is(#storyPanel,#dialoguePanel):not([hidden]) header:has(.readRest:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) max-content;
+    gap:4px;
+  }
+  :is(#storyPanel,#dialoguePanel):not([hidden]) header .readRest:not([hidden]) {
+    order:0;
+    grid-column:1/-1;
+    min-height:32px;
+  }
+  #storyPanel[data-phase=intro] #storyChoices .missionSummary,
+  #storyPanel[data-phase=intro] #storyChoices .routeToggle {
+    grid-column:1/-1;
+    padding:5px 8px;
+  }
+  #storyPanel #storyChoices .missionSummary {font-size:13px}
+  #storyPanel[data-phase=complete] #storyChoices .missionResultStats {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+  }
+  #storyPanel[data-phase=complete] .missionResultStats>div {gap:1px}
+}
+@media(orientation:portrait) and (max-height:620px) {
+  #storyPanel[data-phase=complete]:not([hidden]) {padding:5px 8px;gap:4px}
+  #storyPanel[data-phase=complete] #storyChoices {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #storyPanel[data-phase=complete] #storyChoices button:last-child:nth-of-type(odd){grid-column:1/-1}
+  #storyPanel[data-phase=complete] #storyChoices .missionSummary {padding:4px 7px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:320px) {
+  #storyPanel[data-phase=complete] #storyChoices .missionResultStats {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;
+  }
+  #storyPanel[data-phase=complete] .missionResultStats b {font-size:13px}
+  #storyPanel[data-phase=complete] .missionResultStats small {font-size:10px}
+  #storyPanel#storyPanel[data-phase=complete] .missionResultMark {display:none!important}
+  #storyPanel[data-phase=complete] #storyChoices .missionResultCard {grid-template-columns:minmax(0,1fr)}
+  #storyPanel[data-phase=complete] #storyChoices .missionSummary {padding:3px 6px;font-size:12px}
+}
+/* Very short landscape windows put page controls beside the heading. */
+@media(orientation:landscape) and (max-height:300px) {
+  #storyPanel[data-phase=complete]:not([hidden]):has(.readingNav:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto minmax(2.75em,1fr) auto;
+    align-items:center;
+    padding-block:3px!important;
+  }
+  #storyPanel[data-phase=complete] header {grid-area:1/1;min-width:0}
+  #storyPanel[data-phase=complete] #storyTitle {font-size:14px!important}
+  #storyPanel[data-phase=complete] .readingNav {grid-area:1/2;flex-wrap:nowrap}
+  #storyPanel[data-phase=complete] .readingStatus{display:none}
+  #storyPanel[data-phase=complete] #storyPrompt {align-self:stretch}
+  #storyPanel[data-phase=complete] :is(#storySpeaker,#storyPrompt,#storyChoices,#storyFeedback) {grid-column:1/-1}
+  #storyPanel[data-phase=complete] #storyChoices .missionSummary {font-size:11px}
+}
