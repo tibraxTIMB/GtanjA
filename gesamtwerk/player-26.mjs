@@ -24,7 +24,10 @@ export function renderRadio({radio,add,button,body,save}){
  button('Spel',()=>update(()=>{const st=radio.state();if(!st.enabled||['Avspeling sperra','Ingen spor tilgjengelege','Lydfeil'].includes(st.status))start();else radio.toggle()}),actions).id='listenToggle';
  button('Neste låt',()=>update(()=>{radio.next();start()}),actions);
  const volume=add('label','Volum',head);const input=add('input','',volume);input.type='range';input.min=0;input.max=1;input.step=.05;input.value=state.volume;input.oninput=()=>{radio.setVolume(+input.value);save()};
- const song=button('♫  Tanja – Dronninga av vegen',()=>update(()=>{radio.playTheme('dance');radio.unlock()}));song.id='playTanja';
+ const favourites=add('div','');favourites.className='tanjaSongs';
+ for(const [id,theme,label] of [['playTanja','dance','♫  Dronninga av vegen'],['playNight','godnatt','☾  God natt, vesle verda']]){
+  button(label,()=>update(()=>{radio.playTheme(theme);radio.unlock()}),favourites).id=id
+ }
  const grid=add('div','');grid.className='radioStations';
  for(const [i,station] of radio.stations.entries()){
   const b=button(station.name,()=>update(()=>{radio.select(i);start()}),grid);b.dataset.station=i;add('small',station.genre,b)
@@ -38,6 +41,7 @@ export function paintRadio(s){
  const label=(id,v)=>{if(by(id).textContent!==v)by(id).textContent=v};
  label('nowStation','RADIO TANJA   /   '+s.name);label('radioNow',s.track.title);label('radioArtist',s.track.artist+' · '+s.status);
  label('listenToggle',!s.enabled?'Spel':['Avspeling sperra','Ingen spor tilgjengelege','Lydfeil'].includes(s.status)?'Prøv att':'Pause');
+ for(const [id,key] of [['playTanja','dance'],['playNight','godnatt']])by(id).setAttribute('aria-pressed',String(s.enabled&&s.track.themeId===key));
  const bar=by('songProgress');bar.max=s.duration||1;bar.value=s.duration?s.position:0;
  for(const b of document.querySelectorAll('.radioStations button'))b.setAttribute('aria-pressed',String(+b.dataset.station===s.index));
  for(const [id,url] of [['radioSource',s.track.source],['radioLicense',s.track.licenseUrl]]){const a=by(id);a.hidden=!url;a.href=url||'#'}

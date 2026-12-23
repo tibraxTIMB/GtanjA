@@ -58,6 +58,9 @@ async function check(name, entry, expectedPath, options, run, init) {
         assert(box&&box.y>=0&&box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width,'Visible start '+width);
       }
       if(viewport)await page.setViewportSize(viewport);
+      // Exercise the direct navigation fallback for browsers without fullscreen.
+      // gesamtwerk-flow-29.mjs tests the tap-to-fullscreen entry and nested document.
+      await page.evaluate(()=>{document.documentElement.requestFullscreen=undefined;document.documentElement.webkitRequestFullscreen=undefined});
       await page.locator('#start').click();
     }
     await page.waitForURL(url => url.pathname === expectedPath);
@@ -174,7 +177,7 @@ async function probeReleaseEntry(browser){
   await page.goto(origin+'/');
   await page.locator('#copy').waitFor({state:'visible'});
   assert.equal(await page.locator('#legacy,a[href*=fjord-drive]').count(),0);
-  assert.equal(await page.locator('#start').getAttribute('href'),'gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk');
+  assert.equal(await page.locator('#start').getAttribute('href'),'gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk&v=flow29');
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),scoped),null,'No automatic import');
   await page.locator('#copy').click();
   await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('kopierte'));

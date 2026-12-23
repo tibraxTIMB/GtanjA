@@ -389,7 +389,7 @@ try {
      phase='open board';await activate('#activityOpen');
      phase='switch tab';await activate('.missionTabs [data-kind="'+(d.category??'side')+'"]');
      const text=await page.evaluate(id=>[...document.querySelectorAll('[data-mission-id]')].find(e=>e.dataset.missionId===id)?.innerText,d.id);
-     assert.match(text??'',/Her på staden|Trafikkmelding/);
+     assert.match(text??'',/Start her|Trafikkmelding/);
      phase='select mission';await activate('[data-mission-id="'+d.id+'"]');
      phase='intro';
      const started=await page.evaluate(()=>{

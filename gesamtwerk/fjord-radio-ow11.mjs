@@ -9,9 +9,12 @@ export const stations=[
  {name:'Fjord Dance',genre:'Elektronisk dansemusikk',tanjaVersion:'dance',tracks:[mac('Raving Energy','USUAN1900013'),mac('Raving Energy (faster)','USUAN1900012')]},
  {name:'Benzen FM',genre:'Funk og festmusikk',tanjaVersion:'dansband',tracks:[mac('Boogie Party','USUAN2200002'),mac('I Got a Stick Arr Bryan Teoh','USUAN2200004')]},
  {name:'Balkan Turbo',genre:'Bulgarsk folkrock',tanjaVersion:'balkan',tracks:[commons('Samodiva','Balkandji','Balkandji - Samodiva.ogg','CC BY 2.0','by/2.0')]},
- {name:'Hardanger kveld',genre:'Rolig kveldsradio',tanjaVersion:'akustisk',tracks:[mac('Chill Wave','USUAN1600048'),mac('Late Night Radio','USUAN2100003')]}
+ {name:'Hardanger kveld',genre:'Roleg kveldsradio',tanjaVersion:'akustisk',tracks:[
+  {title:'God natt, vesle verda',artist:'Tanja · Godnattsongen',themeId:'godnatt',
+   url:new URL('./godnatt.mp3',import.meta.url).href,license:'',source:'',licenseUrl:''},
+  mac('Chill Wave','USUAN1600048'),mac('Late Night Radio','USUAN2100003')]}
 ];
-// Original song versions will be added only once licensed vocal audio is available.
+// Bundled recordings and private tracks share the same playback and volume controls.
 export function createRadio(_ctx,makeAudio=()=>new Audio()){
  const audio=makeAudio();audio.preload='none';const channels=stations.map(s=>({...s,tracks:[...s.tracks]})),themeUrls=new Map();
  let index=0,pos=0,enabled=true,volume=.45,wanted=false,unlocked=false,status='Klar',fallback=false,attempts=0,pending=false,epoch=0,loaded=false;

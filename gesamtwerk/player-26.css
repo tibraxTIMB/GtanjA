@@ -35,6 +35,10 @@
 #phoneBody #listenToggle,#phoneBody .radioStations [aria-pressed=true]{background:#f6c775;color:#101e24}
 #phoneBody .radioStations [aria-pressed=true] small{color:#27414a}
 #phoneBody .radioStations button{display:grid;text-align:left;align-content:center;padding:8px;min-height:54px;font-size:14px;gap:2px}
+#phoneBody .tanjaSongs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(162px,100%),1fr));gap:6px}
+#phoneBody .tanjaSongs button{white-space:normal;line-height:1.22;min-height:46px;text-align:center;font-weight:700;padding:7px 5px;font-size:14px}
+#phoneBody #playNight{background:#253661;color:#fff1cb}
+#phoneBody .tanjaSongs [aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcf82}
 #phoneBody #playTanja{background:#7f2c24;color:#fff5e6;text-align:center;font-weight:bold;min-height:46px}
 #phoneBody .licences a{color:#b8dbe7;font-size:12px}
 #dialoguePanel#dialoguePanel:not([hidden]){background:linear-gradient(130deg,#0b1c24fa,#122e33fa);border:1px solid #658186;box-shadow:0 14px 50px #0008;border-radius:18px}

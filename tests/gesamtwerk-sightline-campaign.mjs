@@ -339,7 +339,9 @@ try {
       if(action==='fieldCheck'){
         const s=current(cityJob);
         if(!s||paused)return false;
-        const expected=loadedProfile?loadedCargoRoot:cityJob.cargo?cargoModels[cityJob.cargo]:null;
+        const variant=cargoVariant(cityJob.cargo,cityJob,null);
+        const expected=loadedProfile?loadedCargoRoot:variant?cargoModels[variant]:null;
+        if(cityJob.cargo&&!expected)return false;
         if(expected&&(!expected.enabled||!(loadedProfile?loadedCargoRoot:cargoRoot).enabled||(loadedProfile?loadedCargoRoot:cargoRoot).parent!==tanja.root||!expected.findComponents('render').length))return false;
         if(!expected&&(cargoRoot.enabled||loadedCargoRoot.enabled))return false;
         const a=$('activityNext').getBoundingClientRect(),b=$('pfDetails').getBoundingClientRect();
