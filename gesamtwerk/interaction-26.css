@@ -1,0 +1,36 @@
+/* One task at the top, one nearby person at the bottom. */
+body.gameplayHUD:has(#activityHud:not([hidden]),#staffPanel:not([hidden]) #staffTalk:enabled,#elkVoice:not([hidden])) #reverseHUD,
+body.gameplayHUD:has(#activityHud:not([hidden])) :is(#localOffer,#acceptedStart),
+body.gameplayHUD:has(#navMini:not([hidden])) #steerInfo,
+body.gameplayHUD #reverseHUD>div:has(#reverseCoach:empty),
+body:has(#dialoguePanel:not([hidden])) :is(#gameplayContext,#activityHud,#hud,#mapWrap,#navMini,#brand,#left,#right,#localOffer,#acceptedStart,#elkVoice,#elkRidePanel,#parkingNow,nav){display:none!important}
+body.gameplayHUD:has(#staffPanel:not([hidden]) #staffTalk:enabled) #gameplayContext :is(#notice,#facilityPanel){display:none!important}
+@media(orientation:landscape){
+ body.gameplayHUD.playerFirst:not(.sightMoving):not(.npcConversation) #gameplayContext#gameplayContext:has(> #staffPanel:not([hidden]) #staffTalk:enabled){
+ position:fixed!important;top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:46%!important;right:auto!important;transform:translateX(-50%)!important;width:min(350px,40vw)!important;max-width:none!important;height:auto!important;max-height:41dvh!important;overflow:auto!important;z-index:24!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ body.gameplayHUD.playerFirst:not(.sightMoving):not(.npcConversation) #gameplayContext#gameplayContext > #staffPanel:not([hidden]):has(#staffTalk:enabled){
+ order:-5!important;position:static!important;transform:none!important;box-sizing:border-box!important;width:100%!important;flex:none!important;margin:0!important}
+ body.gameplayHUD.playerFirst #gameplayContext #staffPanel #staffName{white-space:normal!important;overflow-wrap:anywhere}
+ body.gameplayHUD.playerFirst.mf2Mission:not(.sightMoving) #activityHud:not([hidden]){height:auto!important;max-height:39dvh!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y}
+}
+#dialoguePanel#dialoguePanel:not([hidden]){
+ box-sizing:border-box;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;
+ bottom:max(8px,env(safe-area-inset-bottom))!important;max-width:760px!important;width:min(760px,calc(100vw - 24px))!important;margin-inline:auto!important;
+ height:auto!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;gap:5px!important}
+#dialoguePanel#dialoguePanel:not([hidden]) > *{flex:0 0 auto!important}
+#dialoguePanel#dialoguePanel #dialogueFeed,#dialoguePanel#dialoguePanel #dialogueChoices{height:auto!important;overflow:visible!important;max-height:none!important}
+#dialoguePanel#dialoguePanel #dialogueFeed p{display:block!important;overflow:visible!important;white-space:normal!important;overflow-wrap:anywhere;max-height:none!important;line-height:1.32!important}
+#dialoguePanel#dialoguePanel #dialogueChoices button{white-space:normal!important;overflow-wrap:anywhere;height:auto!important;max-height:none!important}
+#dialoguePanel#dialoguePanel .readingNav[hidden],#dialoguePanel#dialoguePanel .readingNav button[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:400px){
+ #dialoguePanel#dialoguePanel:not([hidden]){padding:6px 9px!important;gap:3px!important}
+ #dialoguePanel#dialoguePanel #dialogueFeed>div{padding:3px 5px!important}
+ #dialoguePanel#dialoguePanel header small{display:none}
+ #dialoguePanel#dialoguePanel #dialogueFeed p{font-size:14px!important}
+}
+#elkVoice:not([hidden]){pointer-events:none;position:fixed;z-index:16;bottom:max(10px,env(safe-area-inset-bottom));left:46%;transform:translateX(-50%);width:min(39vw,380px);box-sizing:border-box;border:1px solid #ba854c;border-left:4px solid #f39449;border-radius:9px;padding:8px 11px;background:#111918f5;color:#fff4dc;font:600 14px/1.32 system-ui;box-shadow:0 3px 14px #0006}
+#elkVoice b{display:block;color:#ffc989;font-size:11px;letter-spacing:.12em;margin-bottom:2px}
+#elkVoice[data-danger=true]{border-color:#ff6748;background:#291610f5}
+body:has(#storyPanel:not([hidden]),#staffPanel:not([hidden]) #staffTalk:enabled,#elkRidePanel:not([hidden]),#settings:not([hidden]),#tanjaPhone:not([hidden]),#titleScreen:not([hidden]),#cityMap:not([hidden]),#activityBoard:not([hidden]),#journeyPanel:not([hidden])) #elkVoice{display:none!important}
+@media(orientation:portrait){#elkVoice:not([hidden]){bottom:calc(var(--portrait-reserve,190px) + 8px);width:90vw;left:50%}
+body:has(#activityHud:not([hidden])) #elkVoice:not([hidden]){bottom:auto;top: max(6px,env(safe-area-inset-top));width:60vw}}

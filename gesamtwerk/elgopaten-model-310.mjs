@@ -40,9 +40,9 @@ export function createElk(pc,root,net,height,clear=()=>true,farm={x:-360,z:590})
   if(reaction.near&&!walk){const a=Math.atan2(player.x-elk.x,player.z-elk.z);yaw+=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))*(1-Math.exp(-dt*3))}
   elk.visible=!!(initial||storySpot)&& (!!key||elk.friend||minute>=360&&minute<1260)&&Math.hypot(player.x-elk.x,player.z-elk.z)<160;
   e.enabled=elk.visible;e.setPosition(elk.x,height(elk.x,elk.z),elk.z);e.setEulerAngles(0,yaw*180/Math.PI,0);
-  const angry=elk.mood==='hissig',friendly=elk.mood==='ven',nod=friendly?Math.sin(t*2.2)*8:elk.mood==='roleg'?Math.sin(t*1.3)*3:0;
-  neck.setLocalEulerAngles((angry?14:0)+nod,0,0);head.setLocalEulerAngles(angry?-9:Math.sin(t*1.4)*2,0,angry?Math.sin(t*9)*5:0);ears.forEach((v,i)=>v.setLocalEulerAngles(angry?-28:0,Math.sin(t*2+i)*8,0));
-  legs.forEach(({hip,knee},j)=>{const phase=t*(retreat?10:6)+(j===0||j===3?0:Math.PI);hip.setLocalEulerAngles(walk?Math.sin(phase)*29:angry&&j===1?Math.max(0,Math.sin(t*10))*15:0,0,0);knee.setLocalEulerAngles(walk?Math.max(0,-Math.sin(phase))*22:0,0,0)});
+  const angry=elk.mood==='hissig'||(!elk.friend&&(retreat||elk.mood==='vaktar'&&reaction.near)),friendly=elk.mood==='ven',nod=friendly?Math.sin(t*2.2)*8:elk.mood==='roleg'?Math.sin(t*1.3)*3:0;
+  neck.setLocalEulerAngles((angry?21+Math.sin(t*5)*4:0)+nod,0,0);head.setLocalEulerAngles(angry?-12:Math.sin(t*1.4)*2,angry?Math.sin(t*5)*9:0,angry?Math.sin(t*9)*8:0);ears.forEach((v,i)=>v.setLocalEulerAngles(angry?-28:0,Math.sin(t*2+i)*8,0));
+  legs.forEach(({hip,knee},j)=>{const phase=t*(retreat?10:6)+(j===0||j===3?0:Math.PI);hip.setLocalEulerAngles(walk?Math.sin(phase)*29:angry&&j===1?Math.max(0,Math.sin(t*7))*32:0,0,0);knee.setLocalEulerAngles(walk?Math.max(0,-Math.sin(phase))*22:0,0,0)});
   if(elk.mood!==lastMood){lastMood=elk.mood;elk.changed=true}else elk.changed=false
  }};e.enabled=false;return elk;
 }

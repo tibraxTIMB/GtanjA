@@ -80,7 +80,7 @@ async function check(name, entry, expectedPath, options, run, fixture = '') {
 }
 
 const fixture = `
-window.qaNpcPlacement=(mode,id)=>{
+window.dialogueTextForQA=()=>dialogue.line;window.qaNpcPlacement=(mode,id)=>{
   if(mode==='inventory'){app.autoRender=false;return {
     people:hardanger.birStaff.people.map(({id,name,interactive,meetingPlace})=>({id,name,interactive,meetingPlace})),
     rivals:hardanger.traffic.rivals.map(({id,name})=>({id,name,interactive:true}))
@@ -147,7 +147,7 @@ try {
       // let the viewport finish that transition before the staged walk-up.
       if(mobile)await page.waitForTimeout(650);
       const {people,rivals}=await page.evaluate(()=>window.qaNpcPlacement('inventory'));
-      const candidates=[...people.filter(n=>n.interactive),...rivals].filter(n=>!process.env.GTANJA_NPC_ONLY||process.env.GTANJA_NPC_ONLY.split(',').includes(n.id));
+      const candidates=[...people.filter(n=>n.interactive),...rivals].filter(n=>!process.env.GTANJA_NPC_ONLY||process.env.GTANJA_NPC_ONLY.split(',').includes(n.id)||(gw&&/Bjarte/i.test(n.name)));
       assert(candidates.length>0);
       const seen=[], failed=[];
       for(const n of candidates){
@@ -159,6 +159,11 @@ try {
           if(mobile)assert(before.h>=44,'Snakk needs a 44 CSS-pixel touch surface');
           if(initial){
             assert.equal(before.activityHidden,false);
+            if(gw&&mobile&&width>height)assert(await page.evaluate(()=>{
+              const a=document.querySelector('#activityHud').getBoundingClientRect();
+              const b=document.querySelector('#staffPanel').getBoundingClientRect();
+              return a.bottom<=b.top||b.bottom<=a.top||a.right<=b.left||b.right<=a.left;
+            }),'No overlap between the mission and conversation');
             console.log('ACTIVE_JOB_TALK',JSON.stringify({preview,mobile,width,height,before}));
             assert.equal(before.hit,'staffTalk','parked conversation is accessible without shifting the HUD');
             if(mobile)assert(before.buttonTop>=before.cardTop&&before.buttonBottom<=before.cardBottom,
@@ -167,7 +172,9 @@ try {
           await tap(page.locator('#staffTalk'));
           await page.locator('#dialoguePanel').waitFor({state:'visible',timeout:3000});
           assert.equal(await page.locator('#dialogueName').innerText(),n.name);
-          if(gw){await page.waitForTimeout(400);const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
+          if(gw){await page.waitForTimeout(400);
+          assert(await page.evaluate(()=>document.querySelector('#dialogueFeed .dialogueLatest p').textContent===window.dialogueTextForQA()),'Entire NPC line shown');
+          const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
           assert.equal(await page.locator('#dialogueFeed .dialogueYou').count(),1);
           assert((await page.locator('#dialogueFeed .dialogueNpc').count())>=2);
           await tap(page.locator('#dialogueHistory'));
@@ -216,3 +223,4 @@ try {
   await browser?.close();
   await new Promise(resolveClose=>server.close(resolveClose));
 }
+

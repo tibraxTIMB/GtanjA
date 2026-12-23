@@ -12,7 +12,7 @@ import {sightAudit,boundsXZ,distanceToBounds} from './culture-visibility-50.mjs'
 import {planLaybys,renderLaybys} from './scenic-layby-48.mjs';
 import {buildCulture} from './cultural-world-47.mjs';
 import {population,backgroundPopulation,characterRoster,characterIds} from './living-34.mjs';
-import {createPeople,createElk} from './people-34.mjs';
+import {createPeople,createElk} from './people-34.mjs?v=interact26';
 import {createTownLife} from './town-life-31.mjs';
 import {createWildlife} from './wildlife-30.mjs';
 import {buildCityFacilities} from './city-build-28.mjs?v=christmas04';
