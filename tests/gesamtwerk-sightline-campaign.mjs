@@ -156,6 +156,8 @@ try {
         for(let i=0;i<chapter.steps;i++){
           step=await dbg('stage');
           if(!step?.kind)throw Error('No active step '+i);
+          if(!step.bir&&!['chase','race','play'].includes(step.kind))
+            await page.waitForFunction(()=>window.__campaign('fieldCheck'),null,{polling:100,timeout:15000});
           evidence.staged.push(step);
           console.log('STEP',ch+1,i+1,JSON.stringify(step));
           if(step.bir){
@@ -334,6 +336,16 @@ try {
       clear();navCache=null;
     };
     window.__campaign=(action,id)=>{
+      if(action==='fieldCheck'){
+        const s=current(cityJob);
+        if(!s||paused)return false;
+        const expected=loadedProfile?loadedCargoRoot:cityJob.cargo?cargoModels[cityJob.cargo]:null;
+        if(expected&&(!expected.enabled||!(loadedProfile?loadedCargoRoot:cargoRoot).enabled||(loadedProfile?loadedCargoRoot:cargoRoot).parent!==tanja.root||!expected.findComponents('render').length))return false;
+        if(!expected&&(cargoRoot.enabled||loadedCargoRoot.enabled))return false;
+        const a=$('activityNext').getBoundingClientRect(),b=$('pfDetails').getBoundingClientRect();
+        if(a.width&&b.width&&a.left<b.right&&a.right>b.left&&a.bottom>b.top&&a.top<b.bottom)return false;
+        return mfZone.enabled&&mfBars.every(e=>e.render.material===mfGold)
+      }
       if(action==='logicOnly'){app.autoRender=false;return true;}
       if(action==='campaign')return campaign.map(v=>({id:v.id,title:v.title,steps:v.steps.length}));
       if(action==='status')return {step:cityJob?.i??null,id:cityJob?.def.id,phase:birGate.phase,birWorld,birTarget:birTarget()?.id??null,navTarget:navigationGoal()?.id??null,nextPlace:current(cityJob)?.target?.label??null,spray:cityJob?.spray,paused,deliveryReady:!loadedProfile||!!birDelivery,ceremonyPending:!!birExitReport,completed:cityProgress.completed,stars:cityProgress.stars??{},academyPassed:cityJob?.academyResult?.passed};
