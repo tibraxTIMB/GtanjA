@@ -1,0 +1,66 @@
+#titleScreen #titleMainActions .titleDestinations{gap:6px}
+#titleScreen #titleMainActions .titleDestinations button{border-left:3px solid #9cbdc3}
+#titleScreen #titleMainActions #titleJobs{border-left-color:#f5c165}
+#titleScreen #titleMainActions #titleGames{border-left-color:#84d5aa}
+#titleScreen #titleMainActions #titleRace{border-left-color:#ff7766}
+#titleScreen #titleMainActions :is(#titleRadio,#titleMore){background:#11232c;border:1px solid #47626c}
+#titleScreen #titleMainActions :is(#titleRadio,#titleMore) small{display:none}
+#titleScreen .titleContent{justify-content:safe center}
+@media(orientation:landscape) and (max-height:480px){
+ body.titleHeroLive #titleScreen .titleContent{padding:6px 10px;gap:4px;justify-content:flex-start}
+ #titleScreen #titleContext,#titleScreen .titleOverline,#titleScreen .titleEdition{display:none}
+ #titleScreen #titleMainActions .titleDestinations{gap:4px}
+ #titleScreen #titleMainActions .titleDestinations button{min-height:44px;padding:3px 6px}
+ #titleScreen #titleMainActions .titleDestinations svg{width:17px;height:17px;flex-basis:17px}
+ #titleScreen #titleMainActions .titleDestinations small{display:none}
+ #titleScreen .titleBrand strong{font-size:32px}
+ #titleScreen .titleUtilities{padding-top:0}
+}
+@media(orientation:portrait) and (max-height:760px){
+ #titleScreen #titleContext{display:none}
+ #titleScreen #titleMainActions .titleDestinations button{min-height:45px;padding:4px;gap:5px}
+ #titleScreen #titleMainActions .titleDestinations small{display:none}
+ #titleScreen #titleMainActions .titleDestinations svg{width:18px;flex-basis:18px}
+}
+#phoneBody[data-page=radio] .onAir{background:linear-gradient(135deg,#22484c,#10242d);border-radius:15px;padding:14px;display:grid;gap:7px;color:#fff7de}
+#phoneBody #nowStation{color:#ffca76;letter-spacing:.09em;font-weight:800}
+#phoneBody #radioNow{font-size:clamp(17px,2vw,23px);line-height:1.15}
+#phoneBody #radioArtist{margin:0;color:#c0d6da;font-size:12px}
+#phoneBody #songProgress{height:5px;width:100%;accent-color:#ffd179}
+#phoneBody .onAir label{display:flex;gap:12px;align-items:center;font-size:13px}
+#phoneBody .onAir input{flex:1;min-width:0;accent-color:#ffca76}
+#phoneBody .radioStations,#phoneBody .onAir .radioActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#phoneBody .onAir .radioActions{grid-template-columns:repeat(3,minmax(0,1fr))}
+#phoneBody .onAir .radioActions button{min-height:44px;padding:4px;font-size:13px;text-align:center}
+#phoneBody #listenToggle,#phoneBody .radioStations [aria-pressed=true]{background:#f6c775;color:#101e24}
+#phoneBody .radioStations [aria-pressed=true] small{color:#27414a}
+#phoneBody .radioStations button{display:grid;text-align:left;align-content:center;padding:8px;min-height:54px;font-size:14px;gap:2px}
+#phoneBody #playTanja{background:#7f2c24;color:#fff5e6;text-align:center;font-weight:bold;min-height:46px}
+#phoneBody .licences a{color:#b8dbe7;font-size:12px}
+#dialoguePanel#dialoguePanel:not([hidden]){background:linear-gradient(130deg,#0b1c24fa,#122e33fa);border:1px solid #658186;box-shadow:0 14px 50px #0008;border-radius:18px}
+#dialoguePanel#dialoguePanel #dialogueFeed .dialogueLatest{border:0;border-left:3px solid #f2bd71;background:transparent;border-radius:0;padding-left:12px!important;font-weight:500}
+#dialoguePanel#dialoguePanel #dialogueChoices button{border:1px solid #547477;border-radius:16px 16px 3px 16px;background:#20494d;color:#fff8e7}
+#dialoguePanel#dialoguePanel #dialogueChoices button:hover,#dialoguePanel#dialoguePanel #dialogueChoices button:focus-visible{background:#376267;border-color:#facb86}
+#dialoguePanel#dialoguePanel #dialogueActions button,#dialoguePanel #dialogueHistory{background:transparent;border:0;color:#d5e1e3}
+#dialoguePanel #dialogueName{color:#ffd58e}
+#dialoguePanel #dialogueMeta{color:#bdd3d4}
+#dialoguePanel.showHistory #dialogueFeed .dialogueYou{background:#345345;margin-left:12%;border-radius:12px 12px 0 12px}
+#dialoguePanel.showHistory #dialogueFeed .dialogueNpc{margin-right:12%;border-radius:12px 12px 12px 0}
+#activityBoard #activityList .missionTabs{grid-column:1/-1;display:flex;gap:5px}
+#activityBoard #activityList .missionTabs button{flex:1;min-height:44px;text-align:center;place-content:center;font-weight:700}
+#activityBoard #activityList .missionTabs [aria-pressed=true]{background:#ffcc78;color:#122830}
+#activityBoard #activityList button[data-mission-id]{align-content:start;gap:5px;border-radius:10px;padding:11px}
+#activityBoard #activityList button[data-mission-id] strong{font-size:15px}
+#activityBoard #activityList .jobWhere{color:#ffda96;line-height:1.3;font-weight:700}
+#activityBoard #activityList h3{grid-column:1/-1}
+#activityBoard #activityList{align-content:start}
+#activityBoard #townNews{display:none}
+#activityBoard #featuredInfo{white-space:normal;line-height:1.35}
+body.playerFirst.mf2Mission #activityHud:not([hidden]) #activityNext{font-weight:750;line-height:1.22!important;white-space:normal!important;overflow-wrap:anywhere}
+#settings.basicOnly #moreSettings{order:2}
+#settings .studioFooter{order:3}
+#settings .studioHead small{display:none}
+#settings.basicOnly section label{min-height:42px;border-bottom:1px solid #ffffff15}
+#settings details[hidden]{display:none!important}
+#dialoguePanel#dialoguePanel.showHistory #dialogueFeed{display:flex!important;flex-direction:column;max-height:34dvh!important;overflow-y:auto!important;touch-action:pan-y}
+#dialoguePanel#dialoguePanel.showHistory #dialogueFeed>*{display:block!important;flex:none;padding:6px 10px}

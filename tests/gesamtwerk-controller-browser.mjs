@@ -173,7 +173,7 @@ async function probeReleaseEntry(browser){
   await page.addInitScript(([key,raw])=>{if(location.pathname==='/')localStorage.setItem(key,raw)},[key,raw]);
   await page.goto(origin+'/');
   await page.locator('#copy').waitFor({state:'visible'});
-  assert.equal(await page.locator('#legacy').getAttribute('href'),'fjord-drive/weltbau.html?entry=menu');
+  assert.equal(await page.locator('#legacy,a[href*=fjord-drive]').count(),0);
   assert.equal(await page.locator('#start').getAttribute('href'),'gesamtwerk/weltbau.html?entry=menu&build=gesamtwerk01&release=gesamtwerk');
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),scoped),null,'No automatic import');
   await page.locator('#copy').click();
@@ -182,7 +182,7 @@ async function probeReleaseEntry(browser){
   await page.reload();
   await page.locator('#migration').waitFor({state:'hidden'});
   assert.deepEqual(await page.evaluate(([a,b])=>[localStorage.getItem(a),localStorage.getItem(b)],[key,scoped]),[raw,raw]);
-  console.log('RELEASE ENTRY: explicit import preserves original and existing candidate; legacy link retained');
+  console.log('RELEASE ENTRY: explicit import preserves original and existing candidate; legacy links removed');
  }finally{await page.close()}
 }
 async function probeTitle(page){
@@ -193,6 +193,7 @@ async function probeTitle(page){
   await page.setViewportSize({width,height});
   await page.waitForTimeout(250);
   const layout=await page.evaluate(()=>{const rect=id=>{const e=document.querySelector(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.height>0}};const panel=document.querySelector('.titleContent'),logo=document.querySelector('#titleTanjaLogo');return {hero:rect('.titleArt'),quote:rect('.titleQuote'),primary:rect('#titleContinue'),jobs:rect('#titleJobs'),academy:rect('#titleGames'),garage:rect('#titleGarage'),reverse:rect('#titleBtauDirect'),radio:rect('#titleRadio'),more:rect('#titleMore'),logo:rect('#titleTanjaLogo'),logoLoaded:logo.complete&&logo.naturalWidth===195&&logo.naturalHeight===78,shortcuts:rect('.titleShortcuts'),scroll:panel.scrollHeight-panel.clientHeight,quoteText:document.querySelector('#titleTanjaLine').textContent}});
+  for(const id of ["titleRace","titleSide"])assert(await page.locator("#"+id).isVisible());
   assert(layout.hero.w>100&&layout.hero.h>80&&layout.quote.visible&&layout.quoteText.includes('tur'));
   assert(layout.primary.h>=44&&layout.jobs.h>=44&&layout.academy.h>=44&&layout.radio.h>=44&&layout.more.h>=44);assert(!layout.garage.visible&&!layout.reverse.visible,'Secondary shortcuts are initially collapsed');assert(layout.radio.visible&&layout.more.visible);assert(layout.logoLoaded&&layout.logo.visible);
   assert(layout.primary.y+layout.primary.h<=layout.jobs.y+1);
@@ -211,7 +212,7 @@ async function probeTitle(page){
  await page.locator('#titleContinue').focus();await page.keyboard.press('Shift+Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleFullscreen');
  await page.setViewportSize({width:852,height:393});
- await page.locator('#titleRadio').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Radio');await page.locator('#radioNow').waitFor({state:'visible'});assert(await page.getByRole('button',{name:/Neste låt/}).isVisible());assert(await page.getByRole('button',{name:/Tanja Country/}).isVisible());await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
+ await page.locator('#titleRadio').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Radio');await page.locator('#radioNow').waitFor({state:'visible'});assert(await page.getByRole('button',{name:/Neste låt/}).isVisible());assert.equal(await page.locator('#phoneBody input[type=file],#phoneBody a[href*=radio-studio]').count(),0);await page.locator('#playTanja').click();const theme=await page.locator('#radioNow').textContent();await page.getByRole('button',{name:/Neste låt/}).click();await page.getByRole('button',{name:/Førre låt/}).click();assert.equal(await page.locator('#radioNow').textContent(),theme);assert(await page.getByRole('button',{name:/Tanja Country/}).isVisible());await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
  await page.locator('#titleMore').click();assert.equal(await page.locator('#titleMore').getAttribute('aria-expanded'),'true');for(const id of ['titleGarage','titleBtauDirect'])assert(await page.locator('#'+id).isVisible());await page.locator('#titleGarage').click();await page.locator('#tanjaPhone').waitFor({state:'visible'});assert.equal(await page.locator('#phoneTitle').textContent(),'Garasje');await page.locator('#phoneClose').click();await page.locator('#titleScreen').waitFor({state:'visible'});
  await page.locator('#titleGames').click();await page.locator('#titleBtau').click();
  await page.evaluate(()=>window.testReversePose());
