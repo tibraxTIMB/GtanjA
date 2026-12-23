@@ -19,3 +19,12 @@ assert.match(firstControls(true,true,true),/R2/);
 assert.match(firstControls(false,false,true),/W/);
 assert.match(firstControls(false,true,true,false,true),/spaken/);
 console.log('Fjordbyen guidance, search and arcade control tests passed')
+import {makeNetwork,destinations,spawn} from './town-plan-19.mjs';
+import {facilityTargets} from './city-sites-27.mjs';
+import {buildRouteGraph} from './navigation-111.mjs';
+const network=makeNetwork({engineering:true,junctionEngineering:true});
+const graph=buildRouteGraph(network.paths,network.speedLimit);
+for(const t of [...destinations,...facilityTargets]){
+ assert(graph.route(spawn,t),'Missing outbound route '+t.label);
+ assert(graph.route(t,spawn),'Missing return route '+t.label)
+}

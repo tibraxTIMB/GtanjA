@@ -9,7 +9,7 @@ import {iceMotion} from './winter-world-ice1.mjs';
 import {arcadeFreedom as freedom} from './play-quality-rx4.mjs';
 import {towForces} from './tow-load-88.mjs';
 import {precisionCar,arcadeReverse} from './reverse-profile-73.mjs';
-import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steering-09.mjs';
+import {curve as steeringCurve,rack as steeringTarget,assistMix} from './steering-09.mjs?v=town26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),move=(x,t,n)=>x+clamp(t-x,-n,n);
 export class Lightning{
 constructor(){this.reset()}

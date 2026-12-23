@@ -13,7 +13,8 @@ export function assistMix(raw,manual,guide,level=1){
  const m=Math.abs(raw),turn=guide.kind!=='road',opposed=Math.abs(raw)>.12&&Math.sign(raw)!==Math.sign(guide.angle);
  // Strong deliberate override wins; selected turn stays smooth for moderate intent.
  const base=turn?.80:.66,fade=clamp(1-Math.max(0,m-.35)/.38,0,1);
- const mix=guide.driverAssist?(opposed?0:(turn?.78:.72)*clamp(1-Math.max(0,m-.15)/.43,0,1)*clamp(level,0,1)):base*fade*clamp(level,0,1);return manual*(1-mix)+guide.angle*mix;
+ // Extra support only near centre. At 15% driver input the regular blend is restored.
+ const mix=guide.driverAssist?(opposed?0:(turn?.78:.72+.14*clamp(1-m/.15,0,1))*clamp(1-Math.max(0,m-.15)/.43,0,1)*clamp(level,0,1)):base*fade*clamp(level,0,1);return manual*(1-mix)+guide.angle*mix;
 }
 export function predictCorridor(p,reverse=false,count=18){
  const dir=reverse?-1:1,step=.65,car=[],trailer=[];let x=p.x,z=p.z,yaw=p.yaw,tx=p.tx,tz=p.tz,tyaw=p.tyaw;
