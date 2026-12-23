@@ -224,6 +224,22 @@ async function probeTitle(page){
  assert.match(await page.locator('#btauHeading').innerText(),/Meisterprøva/);
  await page.locator('#btauGo').click();await page.locator('#titleScreen').waitFor({state:'visible'});
  assert(await page.locator('#btauPass').isHidden());console.log('BTAU terminal screen returns to title');
+ for(const [id,kind] of [['titleSide','side'],['titleJobs','main'],['titleRace','activity']]){
+  await page.locator('#'+id).click();
+  await page.locator('#activityBoard').waitFor({state:'visible',timeout:8000});
+  assert.equal(await page.locator('.missionTabs [aria-pressed=true]').getAttribute('data-kind'),kind);
+  const first=page.locator('#activityList button[data-mission-id]').first();
+  assert.equal(await first.getAttribute('data-kind'),kind);
+  assert((await first.locator('.jobWhere').innerText()).length>0);
+  if(kind==='activity')assert.match(await first.innerText(),/Tøm Tanja/);
+  await page.locator('#activityClose').click();
+  if(kind!=='activity'){
+   await page.locator('#menu').click();
+   assert.equal(await page.locator('#settings a[href*=html]').count(),0);
+   await page.locator('#returnTitle').click();
+   await page.locator('#titleScreen').waitFor({state:'visible'});
+  }
+ }
 }
 async function probePerformance(page){
  await page.locator('#titleContinue').click();
