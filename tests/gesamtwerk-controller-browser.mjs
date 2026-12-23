@@ -240,6 +240,20 @@ async function probeTitle(page){
    await page.locator('#titleScreen').waitFor({state:'visible'});
   }
  }
+ await page.locator('#mapOpen').click();
+ await page.locator('#cityMap').waitFor({state:'visible'});
+ assert(await page.locator('#mapMatches button').count()>0);
+ await page.locator('#mapQuery').fill('bir');
+ await page.locator('#mapMatches button').first().click();
+ assert.match(await page.locator('#navTarget').innerText(),/bir/i);
+ assert(await page.locator('#navGo').isEnabled());
+ await page.locator('#navGo').click();
+ await page.locator('#navMini').waitFor({state:'visible'});
+ await page.locator('#navMini').click();
+ await page.locator('#navClear').click();
+ assert(await page.locator('#navGo').isDisabled());
+ await page.locator('#mapClose').click();
+ console.log('Fjordbyen nearby, search, guidance and clear route passed');
 }
 async function probePerformance(page){
  await page.locator('#titleContinue').click();

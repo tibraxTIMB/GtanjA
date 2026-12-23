@@ -1,0 +1,23 @@
+#cityMap footer{touch-action:pan-y;overscroll-behavior:contain;scroll-padding:5px}
+#cityMap #navSearch[hidden],#cityMap #navSearch [hidden],#cityMap #navRouteSummary[hidden]{display:none!important}
+#cityMap #navSearch{min-width:0}
+#cityMap #navSearch label{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#cityMap :is(#mapQuery,#mapDestination){box-sizing:border-box;width:100%;font-size:16px;min-height:38px;margin:0}
+#cityMap #mapMatches{width:100%;display:grid;gap:4px}
+#cityMap #mapMatches button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:6px;min-height:44px;background:#ecf4f1;color:#18393b;border:1px solid #b2cbc5;padding:6px 9px}
+#cityMap #mapMatches small{white-space:nowrap;color:#325d65}
+#cityMap #navRouteSummary{min-width:0;overflow-wrap:anywhere}
+#cityMap #navGo:not(:disabled){background:#14534c;color:white;min-height:44px}
+#cityMap[data-guided=true] #navRouteSummary{grid-column:1/-1}
+#cityMap #navNext{line-height:1.3}
+#cityMap #navTarget{color:#142f40}
+#cityMap #rivalMapList:empty{display:none}
+@media(orientation:portrait){
+ #cityMap footer{max-height:43dvh}
+ #cityMap[data-chosen=true] #navRouteSummary{grid-row:1}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #cityMap footer{max-height:43dvh}
+ #cityMap #navSteps{order:2}
+ #cityMap #navRouteSummary{gap:2px}
+}
