@@ -1,0 +1,46 @@
+/* Preserve native line wrapping. Keep the response controls in reach even on short phones. */
+:is(#dialoguePanel,#storyPanel):not([hidden]):is(#dialoguePanel,#storyPanel){
+ --edge-l:max(9px,env(safe-area-inset-left));--edge-r:max(9px,env(safe-area-inset-right));
+ --edge-b:max(8px,env(safe-area-inset-bottom));--edge-t:max(8px,env(safe-area-inset-top));
+ inset:auto var(--edge-r) var(--edge-b) var(--edge-l)!important;
+ width:min(760px,calc(100vw - var(--edge-l) - var(--edge-r)))!important;
+ max-height:calc(100dvh - var(--edge-t) - var(--edge-b))!important;
+ overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;overflow-anchor:none
+}
+#dialoguePanel#dialoguePanel:not([hidden]) #dialogueFeed,
+#storyPanel#storyPanel:not([hidden]) #storyPrompt{
+ flex:0 1 auto!important;min-height:2.75em!important;max-height:none!important;
+ min-width:0;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;
+ scrollbar-color:#dfb970 #152831;touch-action:pan-y;overflow-anchor:none
+}
+#dialoguePanel#dialoguePanel.showHistory:not([hidden]) #dialogueFeed{max-height:55dvh!important}
+#dialoguePanel#dialoguePanel.showHistory #dialogueChoices,
+#dialoguePanel#dialoguePanel.showHistory .readingNav,
+#dialoguePanel#dialoguePanel.showHistory #dialogueMore{display:none!important}
+#dialoguePanel#dialoguePanel #dialogueFeed>div{flex:none!important;min-width:0;max-width:100%;height:auto!important}
+#dialoguePanel#dialoguePanel #dialogueFeed p,
+#storyPanel#storyPanel :is(#storyPrompt,#storyFeedback,#storyTitle,#storySpeaker),
+#storyPanel#storyPanel #storyChoices button,
+#dialoguePanel#dialoguePanel #dialogueChoices button{
+ min-width:0;white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+ text-overflow:clip!important;-webkit-line-clamp:unset!important;line-height:1.32!important
+}
+#storyPanel#storyPanel #storyChoices{flex:none;max-height:none;overflow:visible}
+#storyPanel#storyPanel #storyChoices button{height:auto!important;max-height:none!important}
+:is(#dialoguePanel,#storyPanel) header{flex:none;display:flex;gap:5px;align-items:center}
+:is(#dialoguePanel,#storyPanel) header .readRest{order:-1;flex:none;min-height:36px;padding:4px 7px;font-size:12px;background:#f8cb82;color:#16252b}
+:is(#dialoguePanel,#storyPanel) .readRest[hidden]{display:none!important}
+:is(#dialoguePanel,#storyPanel) .readingNav:not([hidden]){justify-content:flex-end;flex:none}
+:is(#dialoguePanel,#storyPanel) .readingStatus{margin:0 4px;order:-1}
+#dialoguePanel#dialoguePanel .readingNav button{background:#24404b;color:#ffe2ae;border:1px solid #587681}
+#dialoguePanel#dialoguePanel #dialogueActions button{min-height:44px}
+#dialoguePanel#dialoguePanel #dialogueName,#dialoguePanel#dialoguePanel #dialogueMeta{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:490px){
+ :is(#dialoguePanel,#storyPanel) header{flex-wrap:wrap}
+ :is(#dialoguePanel,#storyPanel) header .readRest{order:2}
+}
+@media(orientation:landscape) and (max-height:440px){
+ #dialoguePanel#dialoguePanel #dialogueChoices .dialogueMission{grid-column:auto}
+ #dialoguePanel#dialoguePanel #dialogueChoices button:only-child{grid-column:1/-1}
+ #dialoguePanel#dialoguePanel .readingNav button{min-height:34px!important}
+}

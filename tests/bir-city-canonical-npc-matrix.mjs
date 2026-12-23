@@ -136,6 +136,10 @@ try {
       await tap(page.locator('#titleContinue'));
       await page.locator('#titleScreen').waitFor({state:'hidden',timeout:15000});
       await page.waitForFunction(()=>window.lightningDiagnostics().homeState.coupled);
+      if(gw){
+        assert.equal(await page.locator('#style').inputValue(),'arc');
+        assert(await page.locator('#steer.arc').isVisible());
+      }
       const active=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gtanja.citysession.v1'))?.active);
       const initial=process.env.GTANJA_NPC_JOB_SAVE?await active():null;
       if(process.env.GTANJA_NPC_JOB_SAVE){
@@ -177,6 +181,23 @@ try {
           const layout=await page.locator('#dialoguePanel').evaluate(e=>({h:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,scroll:e.scrollHeight-e.clientHeight,feed:document.querySelector('#dialogueFeed').scrollHeight-document.querySelector('#dialogueFeed').clientHeight}));assert(layout.top>=0&&layout.scroll<=2&&layout.feed<=2,'Normal dialogue must fit without scrolling '+JSON.stringify(layout));console.log('SIGHTLINE DIALOGUE',JSON.stringify(layout))}await tap(page.locator('#dialogueChoices button[data-reply-id]:visible').first());
           assert.equal(await page.locator('#dialogueFeed .dialogueYou').count(),1);
           assert((await page.locator('#dialogueFeed .dialogueNpc').count())>=2);
+          if(gw){
+            await painted();
+            const feed=page.locator('#dialogueFeed'),line=feed.locator('.dialogueLatest p');
+            const original=await line.textContent();
+            assert.equal(original,await page.evaluate(()=>window.dialogueTextForQA()));
+            const long=Array(16).fill(original+' På veg til Øystese.').join(' ')+' SLUTT';
+            await line.evaluate((p,s)=>p.textContent=s,long);await painted();
+            const read=page.locator('#dialoguePanel .readRest');
+            assert.equal(await line.textContent(),long);
+            assert(await read.isVisible(),'Long response must offer reading control');
+            await tap(read);
+            assert(await feed.evaluate(e=>e.scrollTop>0),'Read more moves through the actual reply');
+            await feed.evaluate(e=>e.scrollTop=e.scrollHeight);await painted();
+            assert(await line.evaluate(p=>{const f=document.querySelector('#dialogueFeed').getBoundingClientRect(),r=p.getBoundingClientRect();return r.bottom<=f.bottom+2&&r.bottom>f.top&&p.scrollWidth<=p.clientWidth+1}),'Last line is inside the feed');
+            await line.evaluate((p,s)=>p.textContent=s,original);await painted();
+            assert(await page.locator('#dialogueChoices button:visible').evaluateAll(bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1)),'Reply labels fit');
+          }
           await tap(page.locator('#dialogueHistory'));
           assert.equal(await page.locator('#dialogueHistory').getAttribute('aria-expanded'),'true');
           await tap(page.locator('#dialogueLeave'));
