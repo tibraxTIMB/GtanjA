@@ -12,3 +12,13 @@ assert(r.playTheme('dance'));const url=r.state().track.url;assert(url.endsWith('
 r.setThemes([{id:'dance',blob:new Blob(['private'],{type:'audio/mpeg'})}]);assert(r.playTheme('dance'));assert(r.state().track.url.startsWith('blob:'));
 r.setThemes([]);assert(r.playTheme('dance'));assert.equal(r.state().track.url,url);
 console.log('Theme library: 6 slots, priority track, selection and removal PASS');
+// A failed remote stream must not displace the local song from the Back button.
+const player=new AudioStub(),evening=createRadio(null,()=>player);
+evening.setThemes([]);
+for(const id of ['dance','godnatt']){
+ assert(evening.playTheme(id));evening.unlock();
+ const local=evening.state().track.url;
+ evening.next();player.events.error();player.events.error();
+ evening.previous();assert.equal(evening.state().track.url,local);
+}
+console.log('Both Tanja recordings recover after skipped radio streams');
