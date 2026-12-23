@@ -1,0 +1,85 @@
+/* Embeds can be shorter than 280 CSS pixels in a landscape phone. */
+body{--gold:#ffcb64;--sea:#69e3b9;--trim:#ffca62;--gap:clamp(6px,1.1vmin,12px);background:#0b1720;color:#f4f8f7}
+body[data-task=garden],body[data-task=hagebonanza]{--trim:#a4df85}
+body[data-task=kaoskontoret]{--trim:#ecabef}
+body[data-task=tanjatetris],body[data-task=ombruk]{--trim:#77d7f6}
+body[data-phase=ready],body[data-phase=done]{--trim:var(--sea)}
+body header,body.embedded header{grid-template-columns:minmax(0,1fr) repeat(4,auto);padding:4px var(--gap);gap:6px}
+header #benchName{font-size:12px;letter-spacing:.1em;font-weight:800;color:#b7cfda}
+header #clock{font:650 13px system-ui;font-variant-numeric:tabular-nums;color:var(--trim)}
+header button{border-radius:10px;min-width:38px;min-height:36px;font-size:14px}
+button{cursor:pointer;touch-action:manipulation;transition:filter 120ms}
+button:active{filter:brightness(.86)}
+button:focus-visible{outline:3px solid white;outline-offset:1px}
+main{gap:var(--gap);padding:0 var(--gap) var(--gap)}
+.workbench{gap:0}
+.stage{border-radius:12px;box-shadow:none;background:#263c45}
+.panel{background:linear-gradient(152deg,#1d3441,#132732 80%);border:1px solid #344e5c;border-radius:14px;padding:clamp(12px,2.2vmin,22px);gap:10px;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;max-height:58dvh;align-content:safe center}
+body:not(.advanced) .panel>:not(#workGuide,#manualMode,#checkTools),
+body:not(.advanced) :is(#camera,#testDrive,#stabilityOpen,#checkIssue){display:none!important}
+body:not(.advanced) .workbench{grid-template-rows:minmax(0,1fr)}
+#workGuide{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#workPhase{font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.115em;color:var(--trim);display:flex;align-items:center;gap:8px}
+#workPhase:before{content:"";background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px);transform:skew(-20deg);height:1em;width:21px;margin-left:2px}
+#workTitle{margin:0;font-size:clamp(22px,3.2vmin,33px);letter-spacing:-.025em;line-height:1.13;text-wrap:balance;overflow-wrap:anywhere}
+#workText{margin:0;font-size:clamp(15px,2vmin,18px);line-height:1.36;color:#d5e3e7}
+#workMeter{font-size:14px;font-weight:650;color:var(--trim);font-variant-numeric:tabular-nums}
+#workMeter:after{content:"";display:block;margin-top:7px;height:5px;border-radius:6px;background:linear-gradient(to right,var(--trim) var(--packed),#395361 var(--packed))}
+#workGuide button,#manualMode,body:not(.advanced) #finish{width:100%;border-radius:10px;font-weight:700;min-height:44px;font-size:15px;line-height:1.2;white-space:normal;padding:7px 8px}
+#workGuide .major,#workGuide #tryAgain,body:not(.advanced) #finish{min-height:60px;border:0;font-size:clamp(18px,2.5vmin,22px);font-weight:800;color:#212012;background:var(--gold);box-shadow:inset 0 -3px #57300030}
+#workGuide #start{min-height:68px;font-size:22px;margin-top:6px}
+#start:after,#finish:after{content:"  →";font-weight:900}
+#manualMode{border-color:transparent;background:transparent;color:#bfdae6;font-size:14px}
+body:not(.advanced) #checkTools{order:1;padding:0;margin:0}
+body:not(.advanced) #manualMode{order:2}
+body:not(.advanced) #finish,.advanced[data-phase=ready] #finish{background:var(--sea);color:#0a2821}
+.advanced .panel{gap:6px;align-content:start;padding:6px;max-height:61dvh}
+.advanced :is(#workPhase,#workText,#workTitle){display:none}
+.advanced #workGuide:not(:has(button:not([hidden]))){display:none}
+.advanced #workGuide button.major,.advanced #manualMode{min-height:39px;font-size:14px}
+.advanced #manualMode{border-color:#46606c}
+.advanced #hint,.advanced #checkIssue,.advanced #forces{height:auto;max-height:none;overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:13px;margin:2px}
+.advanced .row button{white-space:normal;overflow-wrap:anywhere}
+.advanced #objectMenuOpen{white-space:normal;overflow:visible}
+.advanced #camera{padding-top:4px}
+@media(orientation:landscape){
+ main{grid-template-columns:minmax(0,1fr) clamp(234px,34vw,390px);grid-template-rows:minmax(0,1fr)}
+ .panel,.advanced .panel{max-height:none}
+}
+@media(max-height:475px) and (orientation:landscape),(max-height:645px) and (orientation:portrait){
+ .panel,#workGuide{gap:6px}.panel{padding:10px}
+ #workPhase{font-size:11px}#workTitle{font-size:20px}#workText{font-size:14px;line-height:1.25}
+ #workGuide button,#manualMode{min-height:38px;font-size:14px;padding:5px}
+ #workGuide .major,body:not(.advanced) #finish{min-height:49px;font-size:17px}
+ #workGuide #start{min-height:60px;font-size:21px}
+ #workMeter{font-size:13px}#workMeter:after{margin-top:4px;height:4px}
+ header button{min-height:32px}
+}
+@media(orientation:landscape) and (max-height:375px){
+ body header,body.embedded header{padding:2px 6px}
+ .panel{padding:7px 10px}.panel,#workGuide{gap:5px}
+ body[data-phase=load] #workTitle{display:none}
+ #workGuide button,#manualMode{min-height:35px;padding:4px}
+ #workGuide .major,body:not(.advanced) #finish{min-height:46px}
+ #workGuide #start{min-height:58px}
+}
+@media(orientation:landscape) and (max-height:305px){
+ body[data-phase=load] #workPhase{display:none}
+ .panel,#workGuide{gap:4px}
+ #workText{font-size:13px}
+}
+body[data-task=kulekunst]{--trim:#f1a383}
+body[data-task=langlastduell]{--trim:#f19082}
+body[data-phase=ready]{--trim:var(--sea)}
+body.embedded header #benchName{letter-spacing:.01em;font-size:14px;text-transform:none}
+body.embedded #clock{font-size:12px}
+@media(max-width:370px){body.embedded header #benchName{font-size:12px;white-space:normal}body.embedded #clock{font-size:11px}}
+#helpPanel{max-width:620px;margin-inline:auto;overflow-y:auto;padding:14px;gap:8px}
+#helpPanel>strong{font-size:20px;color:var(--gold)}
+#helpPanel p{overflow:visible;flex:none;font-size:15px;line-height:1.4;white-space:normal}
+#helpPanel details{padding:9px 0;border-top:1px solid #4c626d}
+#helpPanel summary{cursor:pointer;font-weight:bold;font-size:14px}
+#helpPanel details p{font-size:14px;color:#c8dbe3}
+#helpPanel .row{position:sticky;bottom:-14px;flex-wrap:wrap;padding:6px 0;gap:8px;background:#182b35;margin-top:auto}
+#helpPanel label{display:flex;align-items:center}#helpPanel input[type=range]{width:78px}
+#helpPanel #closeHelp{min-height:42px;font-size:16px;color:#1c2023;background:var(--gold);font-weight:750;min-width:84px}

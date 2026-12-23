@@ -1,7 +1,8 @@
+import {workshopProp} from './load-props-31.mjs';
 import {craftModel} from './load-craft-10.mjs';
 import {detailedModel} from './load-models-09.mjs';
 export function createCargoModel(o,parent,{pc,node,part,beam,mat,black,steel,tape}){const colors={soil:[.39,.26,.15],twig:[.24,.42,.14],leaves:[.40,.48,.14],chair:[.21,.38,.50],dresser:[.57,.37,.20],box:[.62,.43,.25],stone:[.42,.46,.48],wood:[.55,.34,.15]};const e=node(parent,o.name,[0,0,0]),m=mat(colors[o.kind]??colors.box),{w,l,h}=o;
- if(craftModel(o,e,{mat,part,beam,black,steel,tape,pc})||detailedModel(o,e,{mat,part,beam,black,steel,tape}))return e;
+ if(workshopProp(o,e,{part,mat})||craftModel(o,e,{mat,part,beam,black,steel,tape,pc})||detailedModel(o,e,{mat,part,beam,black,steel,tape}))return e;
  const bark=mat([.28,.19,.12]),wood=mat([.62,.43,.24]),leaf=mat([.22,.38,.12]),treated=mat([.42,.46,.27]);
  if(o.kind==='tree'){
  const green=[mat([.055,.17,.065]),mat([.09,.25,.10]),mat([.14,.32,.13]),mat([.19,.38,.16])];
