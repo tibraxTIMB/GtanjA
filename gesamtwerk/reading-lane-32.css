@@ -38,7 +38,7 @@ body.playerFirst #gameplayContext #reverseHUD header>*{max-width:100%;min-width:
   max-width:max(96px,calc(100vw - var(--tools-width,270px) - var(--map-width,100px) - 30px))!important;
   white-space:normal;line-height:1.15
  }
- body.playerFirst #gameplayContext#gameplayContext:has(#reverseHUD:not([hidden])):not(:has(#staffPanel:not([hidden]) #staffTalk:enabled)){
+ body.playerFirst:not([data-mission-focus=fee]):not([data-mission-focus=bir]) #gameplayContext#gameplayContext:has(#reverseHUD:not([hidden])):not(:has(#staffPanel:not([hidden]) #staffTalk:enabled)){
   left:var(--steer-edge,195px)!important;right:var(--pedal-edge,180px)!important;
   top:auto!important;bottom:10px!important;margin-inline:auto!important;width:auto!important;max-width:354px!important;
   transform:none!important;max-height:44dvh!important;height:auto!important;overflow-y:auto!important
